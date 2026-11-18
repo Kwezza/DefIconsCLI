@@ -4,8 +4,10 @@
 #include <dos/dosextens.h>
 #include <exec/libraries.h>
 #include <proto/dos.h>
+#include <proto/icon.h>
 #include <stdio.h>
 #include <string.h>
+#include <workbench/icon.h>
 
 #define CLONE_BUFFER_SIZE 512
 #define CLONE_TEMP_ATTEMPTS 32
@@ -691,6 +693,476 @@ cleanup:
     return error_code == ERROR_NO_FREE_STORE &&
             *destination_created_out == 0
         ? ICON_CLONE_COPY_OUT_OF_MEMORY : ICON_CLONE_COPY_FAILED;
+}
+
+static int copy_string(char *destination,
+                       size_t destination_size,
+                       const char *source)
+{
+    size_t length;
+
+    if (destination == NULL || destination_size == 0 || source == NULL)
+    {
+        return 0;
+    }
+    length = strlen(source);
+    if (length >= destination_size)
+    {
+        return 0;
+    }
+    memcpy(destination, source, length + 1);
+    return 1;
+}
+
+static int make_icon_base_path(const char *path,
+                               char *base_path,
+                               size_t base_path_size)
+{
+    size_t length = strlen(path);
+
+    if (length <= 5 || length >= base_path_size ||
+        !icon_resolver_name_equal(path + length - 5, ".info"))
+    {
+        return 0;
+    }
+    memcpy(base_path, path, length + 1);
+    base_path[length - 5] = '\0';
+    return 1;
+}
+
+IconMutationIconStatus icon_clone_amiga_inspect_icon(
+    const char *path,
+    char *default_tool,
+    size_t default_tool_size,
+    long *error_code_out,
+    void * /*context*/)
+{
+    char icon_base_path[DEFICONS_ICON_PATH_MAX];
+    struct DiskObject *disk_object;
+
+    *error_code_out = 0;
+    if (default_tool != NULL && default_tool_size != 0)
+    {
+        default_tool[0] = '\0';
+    }
+    if (IconBase == NULL ||
+        !make_icon_base_path(path, icon_base_path,
+                             sizeof(icon_base_path)))
+    {
+        *error_code_out = ERROR_INVALID_COMPONENT_NAME;
+        return ICON_MUTATION_ICON_INVALID;
+    }
+
+    disk_object = GetDiskObject((STRPTR)icon_base_path);
+    if (disk_object == NULL)
+    {
+        *error_code_out = (long)IoErr();
+        return *error_code_out == ERROR_NO_FREE_STORE
+            ? ICON_MUTATION_ICON_OUT_OF_MEMORY
+            : ICON_MUTATION_ICON_INVALID;
+    }
+    if (disk_object->do_DefaultTool != NULL &&
+        disk_object->do_DefaultTool[0] != '\0')
+    {
+        if (default_tool == NULL || default_tool_size == 0 ||
+            !copy_string(default_tool, default_tool_size,
+                         disk_object->do_DefaultTool))
+        {
+            FreeDiskObject(disk_object);
+            *error_code_out = ERROR_LINE_TOO_LONG;
+            return ICON_MUTATION_ICON_INVALID;
+        }
+    }
+    FreeDiskObject(disk_object);
+    return ICON_MUTATION_ICON_VALID;
+}
+
+int icon_clone_amiga_program_exists(const char *path,
+                                    long *error_code_out,
+                                    void * /*context*/)
+{
+    BPTR lock;
+    struct FileInfoBlock *file_info;
+    int exists;
+
+    *error_code_out = 0;
+    lock = Lock((STRPTR)path, ACCESS_READ);
+    if (lock == 0)
+    {
+        *error_code_out = (long)IoErr();
+        return is_missing_error(*error_code_out) ? 0 : -1;
+    }
+    file_info = (struct FileInfoBlock *)AllocDosObject(DOS_FIB, NULL);
+    if (file_info == NULL)
+    {
+        *error_code_out = (long)IoErr();
+        UnLock(lock);
+        return -1;
+    }
+    if (!Examine(lock, file_info))
+    {
+        *error_code_out = (long)IoErr();
+        exists = -1;
+    }
+    else
+    {
+        exists = file_info->fib_DirEntryType < 0 ? 1 : 0;
+    }
+    FreeDosObject(DOS_FIB, file_info);
+    UnLock(lock);
+    return exists;
+}
+
+static int verify_default_tool(const char *path,
+                               const char *expected_tool,
+                               long *error_code_out)
+{
+    char icon_base_path[DEFICONS_ICON_PATH_MAX];
+    struct DiskObject *disk_object;
+    const char *actual_tool;
+    int matches;
+
+    if (!make_icon_base_path(path, icon_base_path,
+                             sizeof(icon_base_path)))
+    {
+        *error_code_out = ERROR_INVALID_COMPONENT_NAME;
+        return 0;
+    }
+    disk_object = GetDiskObject((STRPTR)icon_base_path);
+    if (disk_object == NULL)
+    {
+        *error_code_out = (long)IoErr();
+        return 0;
+    }
+    actual_tool = disk_object->do_DefaultTool;
+    matches = (expected_tool == NULL || expected_tool[0] == '\0')
+        ? actual_tool == NULL || actual_tool[0] == '\0'
+        : actual_tool != NULL && strcmp(actual_tool, expected_tool) == 0;
+    FreeDiskObject(disk_object);
+    if (!matches)
+    {
+        *error_code_out = ERROR_OBJECT_WRONG_TYPE;
+    }
+    return matches;
+}
+
+static int create_backup(const char *destination_path,
+                         const char *destination_parent,
+                         char *backup_path,
+                         size_t backup_path_size,
+                         long *error_code_out)
+{
+    char backup_directory[DEFICONS_ICON_PATH_MAX];
+    char backup_file[DEFICONS_ICON_PATH_MAX];
+    int created = 0;
+    IconCloneCopyStatus status;
+
+    if (!create_temp_directory(destination_parent, backup_directory,
+                               sizeof(backup_directory), error_code_out) ||
+        !append_component(backup_directory, "original.info", backup_file,
+                          sizeof(backup_file)) ||
+        !copy_string(backup_path, backup_path_size, backup_file))
+    {
+        if (*error_code_out == 0)
+        {
+            *error_code_out = ERROR_LINE_TOO_LONG;
+        }
+        return 0;
+    }
+    status = copy_verified(destination_path, backup_file, &created,
+                           error_code_out, NULL);
+    if (status != ICON_CLONE_COPY_SUCCESS ||
+        !files_equal(destination_path, backup_file, error_code_out))
+    {
+        return 0;
+    }
+    return 1;
+}
+
+IconMutationInstallStatus icon_clone_amiga_install_icon(
+    const char *source_path,
+    const char *destination_path,
+    int override_default_tool,
+    const char *default_tool,
+    int replace,
+    char *backup_path,
+    size_t backup_path_size,
+    long *error_code_out,
+    void * /*context*/)
+{
+    char source_base[DEFICONS_ICON_PATH_MAX];
+    char destination_parent[DEFICONS_ICON_PATH_MAX];
+    char stage_directory[DEFICONS_ICON_PATH_MAX];
+    char stage_base[DEFICONS_ICON_PATH_MAX];
+    char stage_file[DEFICONS_ICON_PATH_MAX];
+    char held_original[DEFICONS_ICON_PATH_MAX];
+    char canonical_destination[DEFICONS_ICON_PATH_MAX];
+    char source_default_tool[DEFICONS_ICON_PATH_MAX];
+    char staged_default_tool[DEFICONS_ICON_PATH_MAX];
+    const char *expected_tool;
+    struct DiskObject *disk_object = NULL;
+    STRPTR original_default_tool = NULL;
+    struct TagItem put_tags[] = {
+        { ICONPUTA_PreserveOldIconImages, TRUE },
+        { TAG_DONE, 0 }
+    };
+    char *temporary_tool = NULL;
+    IconMutationInstallStatus result = ICON_MUTATION_INSTALL_FAILED;
+    IconClonePathStatus path_status;
+    long error_code = 0;
+    int stage_directory_created = 0;
+    int destination_held = 0;
+    int destination_committed = 0;
+    int target_exists;
+    const char *source_tool;
+
+    *error_code_out = 0;
+    stage_file[0] = '\0';
+    if (backup_path != NULL && backup_path_size != 0)
+    {
+        backup_path[0] = '\0';
+    }
+    if (!make_icon_base_path(source_path, source_base, sizeof(source_base)) ||
+        !split_path(destination_path, destination_parent,
+                    sizeof(destination_parent), NULL))
+    {
+        *error_code_out = ERROR_INVALID_COMPONENT_NAME;
+        return result;
+    }
+
+    path_status = amiga_inspect(destination_path, canonical_destination,
+                                sizeof(canonical_destination), &error_code,
+                                NULL);
+    if (path_status == ICON_CLONE_PATH_FOUND)
+    {
+        target_exists = 1;
+    }
+    else if (path_status == ICON_CLONE_PATH_MISSING)
+    {
+        target_exists = 0;
+    }
+    else
+    {
+        *error_code_out = error_code;
+        return result;
+    }
+    if (target_exists && !replace)
+    {
+        *error_code_out = ERROR_OBJECT_EXISTS;
+        return result;
+    }
+
+    if (icon_clone_amiga_inspect_icon(source_path, source_default_tool,
+                                      sizeof(source_default_tool),
+                                      &error_code, NULL) !=
+        ICON_MUTATION_ICON_VALID)
+    {
+        *error_code_out = error_code;
+        return result;
+    }
+    source_tool = source_default_tool[0] != '\0'
+        ? source_default_tool : NULL;
+    expected_tool = override_default_tool
+        ? (default_tool != NULL && default_tool[0] != '\0'
+               ? default_tool : NULL)
+        : source_tool;
+
+    if (!create_temp_directory(destination_parent, stage_directory,
+                               sizeof(stage_directory), &error_code))
+    {
+        *error_code_out = error_code;
+        return error_code == ERROR_NO_FREE_STORE
+            ? ICON_MUTATION_INSTALL_OUT_OF_MEMORY : result;
+    }
+    stage_directory_created = 1;
+    if (!append_component(stage_directory, "new", stage_base,
+                          sizeof(stage_base)) ||
+        !append_component(stage_directory, "new.info", stage_file,
+                          sizeof(stage_file)) ||
+        !append_component(stage_directory, "original.info", held_original,
+                          sizeof(held_original)))
+    {
+        error_code = ERROR_LINE_TOO_LONG;
+        goto cleanup;
+    }
+
+    disk_object = GetDiskObject((STRPTR)source_base);
+    if (disk_object == NULL)
+    {
+        error_code = (long)IoErr();
+        goto cleanup;
+    }
+    original_default_tool = disk_object->do_DefaultTool;
+    if (override_default_tool)
+    {
+        if (default_tool != NULL && default_tool[0] != '\0')
+        {
+            temporary_tool = (char *)default_tool;
+        }
+        disk_object->do_DefaultTool = temporary_tool;
+    }
+    if (!PutIconTagList((STRPTR)stage_base, disk_object, put_tags))
+    {
+        error_code = (long)IoErr();
+        if (error_code == 0)
+        {
+            error_code = ERROR_DISK_FULL;
+        }
+        if (override_default_tool)
+        {
+            disk_object->do_DefaultTool = original_default_tool;
+        }
+        FreeDiskObject(disk_object);
+        disk_object = NULL;
+        goto cleanup;
+    }
+    if (override_default_tool)
+    {
+        disk_object->do_DefaultTool = original_default_tool;
+    }
+    FreeDiskObject(disk_object);
+    disk_object = NULL;
+
+    if (icon_clone_amiga_inspect_icon(stage_file, staged_default_tool,
+                                      sizeof(staged_default_tool),
+                                      &error_code, NULL) !=
+            ICON_MUTATION_ICON_VALID ||
+        !verify_default_tool(stage_file, expected_tool, &error_code))
+    {
+        goto cleanup;
+    }
+
+    if (target_exists)
+    {
+        if (backup_path == NULL || backup_path_size == 0 ||
+            !create_backup(destination_path, destination_parent,
+                           backup_path, backup_path_size, &error_code))
+        {
+            goto cleanup;
+        }
+        if (!Rename((STRPTR)destination_path, (STRPTR)held_original))
+        {
+            error_code = (long)IoErr();
+            report_dos_error("Rename", destination_path, error_code);
+            goto cleanup;
+        }
+        destination_held = 1;
+    }
+
+    if (!Rename((STRPTR)stage_file, (STRPTR)destination_path))
+    {
+        error_code = (long)IoErr();
+        report_dos_error("Rename", destination_path, error_code);
+        goto rollback;
+    }
+    destination_committed = 1;
+    if (!verify_default_tool(destination_path, expected_tool, &error_code))
+    {
+        goto rollback;
+    }
+
+    if (destination_held)
+    {
+        if (!DeleteFile((STRPTR)held_original))
+        {
+            error_code = (long)IoErr();
+            report_cleanup_error(held_original, error_code);
+            goto cleanup;
+        }
+        destination_held = 0;
+    }
+    result = ICON_MUTATION_INSTALL_SUCCESS;
+    goto cleanup;
+
+rollback:
+    if (destination_committed)
+    {
+        if (!DeleteFile((STRPTR)destination_path))
+        {
+            error_code = (long)IoErr();
+            report_cleanup_error(destination_path, error_code);
+        }
+        else
+        {
+            destination_committed = 0;
+        }
+    }
+    if (destination_held && !destination_committed)
+    {
+        if (!Rename((STRPTR)held_original, (STRPTR)destination_path))
+        {
+            long rollback_error = (long)IoErr();
+            report_dos_error("rollback Rename", destination_path,
+                             rollback_error);
+            error_code = rollback_error;
+        }
+        else
+        {
+            destination_held = 0;
+        }
+    }
+
+cleanup:
+    if (disk_object != NULL)
+    {
+        FreeDiskObject(disk_object);
+    }
+    if (stage_directory_created)
+    {
+        BPTR staged_file_lock = Lock((STRPTR)stage_file, ACCESS_READ);
+        if (staged_file_lock != 0)
+        {
+            UnLock(staged_file_lock);
+            if (!DeleteFile((STRPTR)stage_file))
+            {
+                long cleanup_error = (long)IoErr();
+                report_cleanup_error(stage_file, cleanup_error);
+                if (error_code == 0)
+                {
+                    error_code = cleanup_error;
+                }
+                result = ICON_MUTATION_INSTALL_FAILED;
+            }
+        }
+    }
+    if (stage_directory_created && !destination_held &&
+        !DeleteFile((STRPTR)stage_directory))
+    {
+        long cleanup_error = (long)IoErr();
+        report_cleanup_error(stage_directory, cleanup_error);
+        if (error_code == 0)
+        {
+            error_code = cleanup_error;
+        }
+        result = ICON_MUTATION_INSTALL_FAILED;
+    }
+    *error_code_out = error_code;
+    if (error_code == ERROR_NO_FREE_STORE &&
+        result == ICON_MUTATION_INSTALL_FAILED)
+    {
+        return ICON_MUTATION_INSTALL_OUT_OF_MEMORY;
+    }
+    return result;
+}
+
+static int mutation_program_exists(const char *path,
+                                   long *error_code_out,
+                                   void *context)
+{
+    return icon_clone_amiga_program_exists(path, error_code_out, context);
+}
+
+static const IconMutationFileOps mutation_file_ops = {
+    amiga_inspect,
+    canonicalize_target,
+    icon_clone_amiga_inspect_icon,
+    mutation_program_exists,
+    icon_clone_amiga_install_icon
+};
+
+const IconMutationFileOps *icon_clone_amiga_mutation_file_ops(void)
+{
+    return &mutation_file_ops;
 }
 
 const IconCloneFileOps *icon_clone_amiga_file_ops(void)

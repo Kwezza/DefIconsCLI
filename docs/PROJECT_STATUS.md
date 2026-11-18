@@ -1,13 +1,13 @@
 # DefIconsCLI project status
 
 Status date: 18 November 2026
-Version: 0.3.0
+Version: 0.4.0
 
 Historical emulator results below are labeled as such. The prior WinUAE
 target at `192.168.0.86` is obsolete; current real-hardware tests use
 `192.168.11.195`.
 
-Milestone: safe default icon cloning
+Milestone: safe default icon assignment and Default Tool management
 
 ## Overview
 
@@ -15,9 +15,9 @@ DefIconsCLI is a standalone AmigaShell application in its own repository,
 independent of iTidy2. It reads a DefIcons database snapshot, preferring
 `ENV:deficons.prefs`, then `ENVARC:deficons.prefs`, then
 `SYS:Prefs/Env-Archive/deficons.prefs`, and reports its ordered type
-hierarchy. Version 0.3.0 keeps `ENVARC:Sys` as the primary persistent icon
-inventory and adds `CLONEICON` for creating a dedicated icon from an
-inherited source. `LIST ICONS` and `LIST INHERITED` do not probe `ENV:`; a
+hierarchy. Version 0.4.0 keeps `ENVARC:Sys` as the primary persistent icon
+inventory, retains `CLONEICON`, and adds `SETICON` and `SETTOOL` for
+recognized types. `LIST ICONS` and `LIST INHERITED` do not probe `ENV:`; a
 specific active inspection is available through `INFO TYPE=<name>`.
 
 An earlier examined AmigaOS 3.2-style startup configuration linked `RAM:ENV`
@@ -27,8 +27,8 @@ real-hardware assignments and observed active paths are recorded below.
 Older eager-copy configurations remain supported. DefIconsCLI neither
 changes assignments nor bulk-copies the archive.
 
-Only explicit `CLONEICON ... APPLY` or `CLONEICON ... SAVE` writes an icon;
-the default mode is a read-only DRYRUN. No command changes DefIcons
+Only explicit `CLONEICON`, `SETICON`, or `SETTOOL` `APPLY`/`SAVE` writes an
+icon; all three default to read-only DRYRUN. No command changes DefIcons
 preferences, Workbench settings, or the running DefIcons process. The parser's
 existing hunk and action validation has not been weakened.
 
@@ -46,6 +46,10 @@ existing hunk and action validation has not been weakened.
 - `CLONEICON TYPE=<name> [DRYRUN|APPLY|SAVE]`: clone the nearest usable
   ancestor icon, or the documented generic fallback, to
   `def_<requested-type>.info`. Omitted mode means DRYRUN.
+- `SETICON TYPE=<name> ICON=<path> [DRYRUN|APPLY|SAVE] [REPLACE] [USESOURCE]`:
+  install a supplied complete `.info` DiskObject. Omitted mode means DRYRUN.
+- `SETTOOL TYPE=<name> TOOL=<path> [DRYRUN|APPLY|SAVE] [REPLACE]`: change
+  only Default Tool and create a dedicated icon for inherited types.
 
 Command names, list modes, and type names use ASCII case-insensitive matching.
 Case-only ambiguous type names are rejected. Normal output goes to stdout and
@@ -56,6 +60,12 @@ failure.
 `CLONEICON` returns 0 for successful DRYRUN/APPLY/SAVE, 10 for invalid type,
 existing destination, inaccessible path, invalid or missing source, I/O
 failure, or partial SAVE, and 20 for insufficient memory.
+
+`SETICON` and `SETTOOL` return 0 for a completed plan or write, 10 for
+validation, no-REPLACE, backup, write, verification, rollback, or partial
+SAVE errors, and 20 for insufficient memory. A missing SETTOOL program is a
+warning and does not prevent association. Mutation requires icon.library v44+
+for `PutIconTagList`; older versions are rejected before calling that vector.
 
 ## CLONEICON safety contract
 
@@ -82,6 +92,39 @@ failure, or partial SAVE, and 20 for insufficient memory.
   atomicity against concurrent external writers is not guaranteed.
 - A completed persistent stage is retained if active activation fails and is
   reported as partial; it is not silently rolled back.
+
+## SETICON / SETTOOL safety contract
+
+- Both commands validate the parsed type, check active and persistent target
+  paths, canonicalize roots, and refuse aliased active/persistent targets.
+- Existing target icons require explicit `REPLACE`. Before replacement, the
+  backend creates a unique sibling backup directory, copies the previous
+  `.info` to `original.info`, and verifies byte equality. Backups remain after
+  success and their paths are printed.
+- The new DiskObject is written by `PutIconTagList` into a unique temporary
+  directory with `ICONPUTA_PreserveOldIconImages=TRUE`, loaded again for
+  verification of loadability and Default Tool, then renamed into place. The
+  disposable hardware harness additionally compares icon type, stack size,
+  ToolTypes, and available normal/selected planar artwork. Production does
+  not independently compare every metadata field. A failed stage restores
+  the prior target when safe; rollback errors are diagnostics and return
+  nonzero.
+- `SETICON` never writes the supplied source. `PRESERVETOOL` is the default:
+  preserve each direct destination's own Default Tool, or use that scope's
+  effective inherited Default Tool when creating a child. APPLY only selects
+  the active scope. `USESOURCE` keeps
+  the supplied DiskObject's Default Tool and ToolTypes.
+- `SETTOOL` loads the existing effective DiskObject, changes only its
+  Default Tool, and serializes a dedicated child icon for inherited types.
+  `GetDiskObject` / `PutIconTagList` semantically preserve icon type, stack
+  size, ToolTypes, and normal/selected artwork; byte identity is not promised.
+- APPLY targets only `ENV:Sys`. SAVE writes `ENVARC:Sys` first, then `ENV:Sys`;
+  an incomplete second stage is explicitly PARTIAL and returns 10. Recovery
+  uses the retained path printed for each completed replacement.
+- DRYRUN does not invoke the mutation writer. Resolver reads through an
+  on-demand ENV handler can still materialize the accessed icon in the active
+  RAM cache; this is an OS lookup side effect, not a CLI mutation write.
+- `CLONEICON` remains create-only and refuses every existing destination.
 
 ## Resolution rules and guarantees
 
@@ -148,11 +191,16 @@ archive-first commands simply avoid unnecessary active probes.
 - `src/icon_clone.c`, `src/icon_clone.h`: clone preflight, source selection,
   scope policy, alias refusal, and per-stage reporting.
 - `src/icon_clone_amiga.c`, `src/icon_clone_amiga.h`: staged byte-copy
-  backend using DOS file operations and same-volume rename.
+  backend plus icon.library staging, verified backups, replacement, and
+  rollback using DOS file operations and same-volume rename.
+- `src/icon_mutation.c`, `src/icon_mutation.h`: SETICON/SETTOOL preflight,
+  inheritance selection, policy handling, alias checks, and stage reporting.
 - `src/commands.c`, `src/commands.h`: output formatting.
 - `tests/test_parser.c`: host parser fixtures.
 - `tests/test_icon_resolver.c`: host resolver fixtures.
 - `tests/test_icon_clone.c`: host clone-state and failure-injection fixtures.
+- `tests/test_icon_mutation.c`: host policy, alias, replacement, warning, and
+  partial-SAVE fixtures.
 - `tests/test_icon_clone_amiga.c`: disposable Amiga copy-backend harness.
 
 The parser adapts the hierarchy and known action layout handled by
@@ -182,7 +230,8 @@ make test-sample SAMPLE=C:\Amiga\Workbench\Prefs\Env-Archive\deficons.prefs
 make clean
 ```
 
-`make test` passes the parser, resolver/command, and clone fixtures. Clone
+`make test` passes the parser, resolver/command, clone, and mutation fixtures.
+Clone
 cases cover dry-run without writes, APPLY, SAVE with byte equality, nearest
 and deep ancestor selection, generic fallback, existing active and persistent
 destinations, inaccessible paths, missing/invalid sources, destination
@@ -191,9 +240,9 @@ failure. The byte fixture includes Default Tool and ToolTypes markers to
 detect any content change. The archived database sample is still expected to
 parse as 124 types.
 
-The v0.3.0 VBCC cross-build succeeded on the Windows host for a 68000 target.
-`make test-amiga-clone` builds the Amiga clone-engine harness; running that
-binary on real hardware is a separate integration step.
+The v0.4.0 VBCC cross-build succeeded on the Windows host for a 68000 target.
+`make test-amiga-clone` builds the combined disposable clone and mutation
+harness; the real hardware result is recorded below.
 
 ## Amiga integration test record
 
@@ -431,6 +480,64 @@ Tools, or Workbench settings. The on-demand probe did add the accessed icon
 to the active RAM environment, which is an expected side effect of that
 explicit test.
 
+### v0.4.0 real-Amiga ENV/ENVARC and mutation tests
+
+**Machine:** `192.168.11.195`; AmigaOS 3.2, Kickstart 47.111, Workbench
+47.5, 68040/68882, `icon.library` 47.5. Initial status showed about 49.8 MB
+free fast RAM, 1.9 MB free chip RAM, and more than 800 MB free on Workbench.
+`Assign` listed assignments; `Assign ENV: EXISTS` resolved to `RAM Disk:ENV`
+and `Assign ENVARC: EXISTS` to `Workbench:Prefs/Env-Archive`. No assignment
+was changed. The archived icon directory was listed read-only.
+
+A unique scratch namespace was verified absent before use:
+`ENV:DefIconsCLI-SaveProbe-20261118` and
+`ENVARC:DefIconsCLI-SaveProbe-20261118`. An archived text marker could not
+be read through the corresponding ENV path and was not materialized. An
+active-only marker did not appear in ENVARC. For a same-named marker in both
+scopes, changing the archived value from `archive-shared-v1` to
+`archive-shared-v2` left the active value at `active-shared-v1`. The two
+assigns therefore behaved as independent storage for these paths on this
+boot; both writes are required for reliable SAVE here. All four marker files
+and both verified-empty scratch directories were removed. This does not
+establish behavior for every filesystem link type or every ENV handler.
+
+The 40,280-byte 68000 harness was staged at
+`RAM:DefIconsCLI-v040-20261118/test_icon_clone_amiga`; its download SHA-256
+matched the local build (`C0E9A255900F656C9EC998024DB49FAD968D637DB97AAAA94EA9F58A5B1792F7`).
+It returned 0 and removed its `CloneRoots`. In addition to existing clone
+checks, it passed inherited SETTOOL APPLY, icon type/stack/ToolTypes and
+normal/selected planar artwork comparisons, SETICON refusal without
+REPLACE, verified backup and Default Tool preservation, USESOURCE, SETICON
+SAVE to both disposable roots, SETTOOL SAVE for a child type, and exact
+source-byte comparison before/after. No installed ENVARC icon was written.
+
+The harness's icon.library round-trip is based on the installed
+`ENVARC:Sys/def_archive.info`. It confirms semantic preservation of the
+planar images available in that fixture; no separate GlowIcon or NewIcons
+fixture was identified. The harness verifies a new scratch icon through
+`GetDiskObject`, but immediate discovery through the production resolver's
+fixed ENV/ENVARC roots was not tested. No Workbench refresh or application
+launch was attempted.
+
+The v0.4.0 production binary and smoke script were transferred to a unique
+RAM staging directory. The script returned 0 with all 17 checks passing,
+including SETICON/SETTOOL DRYRUN and invalid-argument return codes; no APPLY
+or SAVE command was run. A separate SETICON DRYRUN returned 0 and displayed
+independent active and persistent Default Tools. INFO and resolver probes
+can still materialize icons through an on-demand ENV handler. The production
+smoke staging directory was removed after testing; the pre-existing harness
+transfer directory was left untouched.
+
+An initial harness run returned 20 after the tests had passed because a probe
+deleted a shared scratch filename twice. Only two test-created snapshots and
+empty test directories remained; they were listed, removed by exact path,
+and the corrected rerun passed with the complete root absent afterward.
+
+The scratch namespace investigation did not modify startup files, DefIcons
+preferences, installed default icons, Default Tools, or network services.
+Only the Amiga's documented direct upload/download transfer was used; no
+shared PC drive, SSH, or FTP was involved.
+
 ## Limitations and next steps
 
 - The original 11-test v0.2.0 run used the saved database before the reset.
@@ -446,25 +553,25 @@ explicit test.
   Workbench icon type, and Default Tool. It does not compare icon bytes,
   ToolTypes, stack size, or image data, so it is not a content-equivalence
   test.
-- The historical emulator observation and current hardware probe both show
-  active-path materialisation on access, but the current machine's exact
-  external-hardlink configuration, cache invalidation, and other startup
-  arrangements were not exhaustively tested. No live ENV/ENVARC write was
-  used to infer those semantics.
+- The historical external-hardlink description does not match the independent
+  scratch-path behavior observed on the current boot. Other startup and
+  filesystem configurations remain untested; no cache invalidation or
+  Workbench refresh guarantee is claimed.
 - The generic fallback policy is intentionally explicit but not verified as
   the operating system's universal fallback behavior.
 - Parser compatibility remains tested against the archived sample and one
   Amiga database only; the accepted `HUNK_CODE` variation is not confirmed
   against a live database.
-- Rules are not retained, interpreted, or evaluated. Icon writing is limited
-  to creating a new dedicated `.info` file through CLONEICON; overwrite,
-  icon editing, and preference writing are not implemented.
+- Rules are not retained, interpreted, or evaluated. SETICON/SETTOOL only
+  manage default icon DiskObjects; they do not edit recognition rules or
+  image pixels. GlowIcon/NewIcons write coverage remains a hardware fixture
+  gap.
 - Production APPLY/SAVE through the live logical ENV/ENVARC assignments was
   intentionally not attempted. The real-hardware disposable-root harness
-  verifies the clone planner, backend, both stages, byte identity, metadata,
-  and existing-file protection, but does not prove live-assignment aliasing,
-  persistent-write semantics, or Workbench refresh behavior. Continue to
-  keep production APPLY/SAVE tests on disposable roots.
+  verifies both mutation stages, backups, metadata, source immutability, and
+  replacement. The separate scratch-file test verifies ENV/ENVARC
+  independence for one namespace, not general aliasing or Workbench refresh.
+  Continue to keep production APPLY/SAVE tests on disposable roots.
 
 See [README.md](../README.md) for usage and [CHANGELOG.md](../CHANGELOG.md)
 for release history.

@@ -2,14 +2,14 @@
 
 DefIconsCLI is a standalone AmigaShell utility for inspecting the type
 hierarchy in `ENV:deficons.prefs` and the default icons associated with those
-types. Version 0.3.0 also safely clones an inherited `.info` file to create a
-dedicated default icon. If the active database is unavailable, it tries
+types. Version 0.4.0 adds safe `SETICON` and `SETTOOL` management for
+recognized types, alongside inherited `.info` cloning. If the active database is unavailable, it tries
 `ENVARC:deficons.prefs` and then `SYS:Prefs/Env-Archive/deficons.prefs`.
 It does not depend on iTidy2 at build or runtime.
 
 ## Status
 
-Version 0.3.0 implements:
+Version 0.4.0 implements:
 
 - `LIST`, `LIST FLAT`, and `LIST VERBOSE` for the DefIcons hierarchy.
 - Archive-first `LIST ICONS` for persistent icon ownership and resolution.
@@ -19,13 +19,17 @@ Version 0.3.0 implements:
   association comparison.
 - `CLONEICON TYPE=<name> [DRYRUN|APPLY|SAVE]` to create a dedicated icon
   from the nearest usable ancestor or the documented generic fallback.
+- `SETICON TYPE=<name> ICON=<path> [DRYRUN|APPLY|SAVE] [REPLACE] [USESOURCE]`
+  to install a complete supplied `.info` icon.
+- `SETTOOL TYPE=<name> TOOL=<path> [DRYRUN|APPLY|SAVE] [REPLACE]` to change
+  only a type's Default Tool, creating a dedicated child icon when needed.
 - Bounded parsing and resolution that uses the parsed parent indexes, not a
   hard-coded file-type hierarchy.
 
-CLONEICON copies the source `.info` file as opaque bytes; it does not edit or
-reconstruct artwork or metadata. It never overwrites an existing destination.
-It does not write DefIcons preferences, Workbench settings, or the running
-DefIcons process. Icon inspection uses `icon.library` read operations only.
+`CLONEICON` copies the source `.info` file as opaque bytes and never overwrites
+an existing destination. `SETICON` and `SETTOOL` use icon.library DiskObjects
+and staged replacement; they never edit pixels or generate artwork. No
+command writes DefIcons recognition rules or Workbench settings.
 
 ## Requirements and build
 
@@ -58,6 +62,8 @@ DefIconsCLI LIST ICONS
 DefIconsCLI LIST INHERITED
 DefIconsCLI INFO TYPE=<name>
 DefIconsCLI CLONEICON TYPE=<name> [DRYRUN|APPLY|SAVE]
+DefIconsCLI SETICON TYPE=<name> ICON=<path> [DRYRUN|APPLY|SAVE] [REPLACE] [USESOURCE]
+DefIconsCLI SETTOOL TYPE=<name> TOOL=<path> [DRYRUN|APPLY|SAVE] [REPLACE]
 ```
 
 `LIST` prints the indented hierarchy; `FLAT` prints one type name per line;
@@ -162,17 +168,74 @@ and does not probe `ENV:`. Existing links involving `def_RAM.info` are
 protected by the same destination and alias checks; no overwrite mode is
 provided.
 
+### SETICON and SETTOOL
+
+```text
+DefIconsCLI SETICON TYPE=zip ICON="Work:Icons/ZIP.info" DRYRUN
+DefIconsCLI SETICON TYPE=zip ICON="Work:Icons/ZIP.info" APPLY
+DefIconsCLI SETICON TYPE=zip ICON="Work:Icons/ZIP.info" SAVE REPLACE
+DefIconsCLI SETICON TYPE=zip ICON="Work:Icons/ZIP.info" SAVE USESOURCE
+DefIconsCLI SETTOOL TYPE=mod TOOL="Work:Eagle Player/Player" DRYRUN
+DefIconsCLI SETTOOL TYPE=mod TOOL="Work:Eagle Player/Player" SAVE
+```
+
+Omitting the mode means `DRYRUN`. DRYRUN does not call the mutation writer,
+but resolving an effective icon through an on-demand `ENV:` handler may
+materialize that icon in the active RAM cache. `APPLY` writes only to the active
+`ENV:Sys/def_<type>.info`; `SAVE` writes and verifies `ENVARC:Sys` first,
+then activates the icon in `ENV:Sys`, preserving each scope's Default Tool
+independently when `PRESERVETOOL` is selected. Both roots are checked
+before writes, and aliased active/persistent roots are refused. A partial
+SAVE is reported as an error with the two stage results shown separately.
+
+If either target already exists, both commands refuse unless `REPLACE` is
+explicit. Before replacement, the old `.info` is copied into a uniquely
+created sibling backup directory as `original.info`; the backup is byte-
+verified and retained after success. The new icon is staged through
+icon.library, loaded again for verification, and installed by same-volume
+rename. If installation or verification fails, the old destination is
+restored when safe. Keep the reported backup until the new icon has been
+checked; recovery should first preserve any current target, then restore the
+backup to the corresponding ENV or ENVARC destination.
+
+`SETICON` accepts an existing `.info` file and never changes the user's
+source. The default `PRESERVETOOL` policy keeps a dedicated target's current
+Default Tool independently in each destination; when the type inherits, it
+keeps that scope's effective inherited Default Tool. `USESOURCE` instead uses the supplied
+icon's Default Tool and ToolTypes. Both policies use the complete source
+DiskObject and its artwork. The file is serialized by icon.library, so
+byte-for-byte identity is not promised and filesystem comments, protection
+bits, and timestamps are not preserved. No icon pixels are decoded for
+editing or modified deliberately.
+
+`SETTOOL` changes only `do_DefaultTool` on the effective existing DiskObject.
+For inherited types it writes a dedicated `def_<type>.info`, never its
+ancestor. Artwork, selected artwork, ToolTypes, icon type, stack size, and
+other DiskObject metadata are preserved by the icon.library round-trip and
+were compared in the disposable hardware harness. Production post-write
+verification reloads the icon and checks the requested Default Tool; it does
+not independently compare every metadata field. AmigaDOS paths with
+spaces and assigns are accepted. A missing executable is a warning, not a
+failure, and DefIconsCLI never launches the selected program.
+
+These commands require `icon.library` version 44 or newer for
+`PutIconTagList`. On older libraries they fail cleanly with return code 10.
+The tested 68040 AmigaOS 3.2 system has icon.library 47.5.
+
 ## ENV: and ENVARC: behavior
 
 The external-hardlink layout described below is specific to the earlier
 startup configuration documented in
 `docs/DefIconsCli_ENV_ENVARC_Design_Notes.md`; it is not assumed for every
-Amiga. On the real 68040 target tested for v0.3.0, `ENV:` mapped to
+Amiga. On the real 68040 target tested for v0.4.0, `ENV:` mapped to
 `RAM Disk:ENV` and `ENVARC:` to `Workbench:Prefs/Env-Archive`. An explicit
-`INFO` request resolved the accessed active icon under `RAM Disk:ENV/sys`.
-That read did not prove that the machine uses the same external-hardlink
-setup or establish live write semantics. See `docs/PROJECT_STATUS.md` for
-the hardware record.
+`INFO` request had previously resolved an accessed active icon under
+`RAM Disk:ENV/sys`. A later uniquely named scratch-path test found that
+active and archived files are independent on this boot: an archive-only
+marker was not visible through ENV, active writes did not appear in ENVARC,
+and changing the archived marker did not change an existing active marker.
+Both writes are therefore required for reliable SAVE on this machine. See
+`docs/PROJECT_STATUS.md` for the detailed observations and cleanup record.
 
 On the AmigaOS 3.2-style startup configuration documented in
 `docs/DefIconsCli_ENV_ENVARC_Design_Notes.md`, `RAM:ENV` can be an external
@@ -243,6 +306,12 @@ For `CLONEICON`, `0` means DRYRUN preflight, APPLY, or SAVE completed;
 or partial SAVE; `20` means insufficient memory. A partial SAVE is never
 reported as success.
 
+For `SETICON` and `SETTOOL`, return code 0 means the plan or requested
+operation completed. Existing destinations without `REPLACE`, invalid or
+missing sources, failed backups, write/verification errors, rollback errors,
+and partial SAVE return 10. Insufficient memory returns 20. A missing
+SETTOOL executable is reported as a warning and does not prevent success.
+
 Diagnostics go to standard error; normal output goes to standard output.
 
 ## Tests and Amiga integration
@@ -253,10 +322,13 @@ error, case-insensitive lookup, cache, parent-cycle behavior, archive-first
 listing, distinct logical/physical paths, metadata comparison semantics,
 clone dry-run, APPLY/SAVE byte preservation, existing destinations, aliases,
 path-construction and copy allocation failures, and partial SAVE reporting.
+The mutation suite also covers inherited planning, PRESERVETOOL/USESOURCE,
+mandatory REPLACE, alias refusal, paths with spaces, missing-tool warnings,
+and partial SAVE.
 The host clone fixture includes Default Tool and ToolTypes markers. The
 `make test-amiga-clone` target builds a 68000 harness that runs the clone
 planner and DOS backend against disposable roots under
-`RAM:DefIconsCLITest/CloneRoots/`; it refuses to reuse that directory and
+`RAM:DefIconsCLI-v040-20261118/CloneRoots/`; it refuses to reuse that directory and
 removes only the files and directories it creates.
 
 The expanded Amiga smoke-test script is saved as
@@ -276,9 +348,11 @@ Capture the smoke output in the staging directory and retrieve it with the
 download tool. The recorded run used `RAM:DefIconsCLITest/`; it did not use a
 shared PC drive, SSH, or FTP.
 
-The v0.3.0 binary is cross-built for a 68000 target. See
-`docs/PROJECT_STATUS.md` for the v0.2.1 real-hardware baseline, v0.3.0 host
-and Amiga results, ENV/ENVARC observations, and remaining limitations.
+The v0.4.0 binary is cross-built for a 68000 target. The hardware harness
+tests mutation only against copied icons under its unique RAM roots; the
+production binary is never run with APPLY or SAVE against installed
+`ENV:Sys` or `ENVARC:Sys`. See `docs/PROJECT_STATUS.md` for the full hardware
+record and known fixture limitations.
 Never run production APPLY or SAVE against installed `ENV:Sys` or
 `ENVARC:Sys` icons during integration tests.
 

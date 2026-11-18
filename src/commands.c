@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#define DEFICONS_CLI_VERSION "0.3.0"
+#define DEFICONS_CLI_VERSION "0.4.0"
 
 static const char *default_tool_text(const char *default_tool)
 {
@@ -503,4 +503,127 @@ int command_cloneicon(const IconCloneReport *report,
     return print_clone_error(report)
         ? COMMAND_SUCCESS
         : COMMAND_OUTPUT_ERROR;
+}
+
+static const char *mutation_mode_name(IconMutationMode mode)
+{
+    switch (mode)
+    {
+        case ICON_MUTATION_APPLY:
+            return "APPLY";
+        case ICON_MUTATION_SAVE:
+            return "SAVE";
+        case ICON_MUTATION_DRYRUN:
+        default:
+            return "DRYRUN";
+    }
+}
+
+int command_icon_mutation(const IconMutationReport *report,
+                          const char *database_source)
+{
+    const char *operation;
+    const char *policy;
+
+    if (report == NULL)
+    {
+        return COMMAND_OUTPUT_ERROR;
+    }
+    operation = report->kind == ICON_MUTATION_SETICON
+        ? "SETICON" : "SETTOOL";
+    policy = report->kind == ICON_MUTATION_SETTOOL
+        ? "CHANGE DEFAULT TOOL"
+        : (report->policy == ICON_MUTATION_USE_SOURCE
+               ? "USESOURCE" : "PRESERVETOOL");
+
+    if (printf("DefIconsCLI %s\n\n"
+               "Database:          %s\n"
+               "Operation:         %s\n"
+               "Type:              %s\n"
+               "Mode:              %s\n"
+               "Status:            %s\n"
+               "Source icon:       %s\n"
+               "Effective source:  %s\n"
+               "Active Default Tool: %s\n"
+               "Persistent Default Tool: %s\n"
+               "Policy:            %s\n"
+               "Active target:     %s (%s)\n"
+               "Persistent target: %s (%s)\n",
+               DEFICONS_CLI_VERSION, database_source, operation,
+               report->type_name, mutation_mode_name(report->mode),
+               icon_mutation_status_name(report->status),
+               report->source_path[0] != '\0'
+                   ? report->source_path : "(none)",
+               report->effective_source_type[0] != '\0'
+                   ? report->effective_source_type : "(none)",
+               report->resulting_default_tool[0] != '\0'
+                   ? report->resulting_default_tool : "(not set)",
+               report->persistent_default_tool[0] != '\0'
+                   ? report->persistent_default_tool
+                   : (report->mode == ICON_MUTATION_APPLY
+                          ? "(unchanged)" : "(not set)"),
+               policy,
+               report->active_destination,
+               icon_clone_target_state_name(report->active_state),
+               report->persistent_destination,
+               icon_clone_target_state_name(report->persistent_state)) < 0)
+    {
+        return COMMAND_OUTPUT_ERROR;
+    }
+
+    if (report->active_backup[0] != '\0' &&
+        printf("Active backup:     %s\n", report->active_backup) < 0)
+    {
+        return COMMAND_OUTPUT_ERROR;
+    }
+    if (report->persistent_backup[0] != '\0' &&
+        printf("Persistent backup: %s\n", report->persistent_backup) < 0)
+    {
+        return COMMAND_OUTPUT_ERROR;
+    }
+    if (report->mode == ICON_MUTATION_DRYRUN &&
+        printf("No changes made.\n") < 0)
+    {
+        return COMMAND_OUTPUT_ERROR;
+    }
+    if (report->mode == ICON_MUTATION_APPLY &&
+        printf("Only the active ENV: icon is changed.\n") < 0)
+    {
+        return COMMAND_OUTPUT_ERROR;
+    }
+    if (report->mode == ICON_MUTATION_SAVE &&
+        report->status == ICON_MUTATION_PARTIAL &&
+        printf("Persistent result is retained; active activation failed.\n"
+               "Restore from the reported backup, or rerun SAVE after fixing the active destination.\n") < 0)
+    {
+        return COMMAND_OUTPUT_ERROR;
+    }
+    if (report->mode == ICON_MUTATION_SAVE &&
+        report->status == ICON_MUTATION_SUCCESS &&
+        printf("Persistent and active results verified.\n") < 0)
+    {
+        return COMMAND_OUTPUT_ERROR;
+    }
+    if (report->program_missing)
+    {
+        fprintf(stderr,
+                "DefIconsCLI: warning: Default Tool path does not currently resolve to a file: %s\n",
+                report->resulting_default_tool);
+    }
+    if (report->status != ICON_MUTATION_SUCCESS)
+    {
+        fprintf(stderr, "DefIconsCLI: %s failed",
+                operation);
+        if (report->error_code != 0)
+        {
+            fprintf(stderr, " (DOS error %ld)", report->error_code);
+        }
+        fprintf(stderr, ".\n");
+    }
+    if (fflush(stdout) != 0 || ferror(stdout))
+    {
+        return COMMAND_OUTPUT_ERROR;
+    }
+    return report->status == ICON_MUTATION_SUCCESS
+        ? COMMAND_SUCCESS : COMMAND_RESOLUTION_ERROR;
 }

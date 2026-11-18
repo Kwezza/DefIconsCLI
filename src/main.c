@@ -2,6 +2,7 @@
 #include "deficons_parser.h"
 #include "icon_clone.h"
 #include "icon_clone_amiga.h"
+#include "icon_mutation.h"
 #include "icon_resolver_amiga.h"
 
 #include <dos/dos.h>
@@ -23,13 +24,17 @@ static void print_usage(FILE *stream)
             "  DefIconsCLI LIST [FLAT|VERBOSE|ICONS|INHERITED]\n"
             "  DefIconsCLI INFO TYPE=<name>\n"
             "  DefIconsCLI CLONEICON TYPE=<name> [DRYRUN|APPLY|SAVE]\n"
+            "  DefIconsCLI SETICON TYPE=<name> ICON=<path> [DRYRUN|APPLY|SAVE] [REPLACE] [USESOURCE]\n"
+            "  DefIconsCLI SETTOOL TYPE=<name> TOOL=<path> [DRYRUN|APPLY|SAVE] [REPLACE]\n"
             "  LIST             Display the DefIcons type hierarchy\n"
             "  LIST FLAT        Print one type name per line\n"
             "  LIST VERBOSE     Include parent, generation, and child status\n"
             "  LIST ICONS       Inspect active and persistent default icons\n"
             "  LIST INHERITED   List types without a direct active icon\n"
             "  INFO TYPE=<name> Inspect one type and its icon inheritance\n"
-            "  CLONEICON        Copy an inherited icon; default mode is DRYRUN\n");
+            "  CLONEICON        Copy an inherited icon; default mode is DRYRUN\n"
+            "  SETICON          Install a supplied icon; default mode is DRYRUN\n"
+            "  SETTOOL          Set an icon Default Tool; default mode is DRYRUN\n");
 }
 
 static int read_database_path(const char *database_path,
@@ -158,17 +163,25 @@ static int read_database(unsigned char **data_out,
 
 int main(void)
 {
-    LONG arguments[6] = { 0, 0, 0, 0, 0, 0 };
+    LONG arguments[10] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
     struct RDArgs *read_args;
     const char *command;
     const char *mode_text;
     const char *type_text;
+    const char *icon_path_text;
+    const char *tool_path_text;
     char type_text_copy[DEFICONS_MAX_TYPE_NAME];
+    char icon_path_copy[DEFICONS_ICON_PATH_MAX];
+    char tool_path_copy[DEFICONS_ICON_PATH_MAX];
     DeficonsListMode mode = DEFICONS_LIST_TREE;
     int is_info_command = 0;
     int is_clone_command = 0;
+    int is_mutation_command = 0;
     int uses_icon_resolver = 0;
     IconCloneMode clone_mode = ICON_CLONE_DRYRUN;
+    IconMutationMode mutation_mode = ICON_MUTATION_DRYRUN;
+    IconMutationKind mutation_kind = ICON_MUTATION_SETICON;
+    IconMutationPolicy mutation_policy = ICON_MUTATION_PRESERVE_TOOL;
     unsigned char *database = NULL;
     size_t database_size = 0;
     LONG dos_error = 0;
@@ -183,14 +196,23 @@ int main(void)
     int command_result;
     int exit_code = RETURN_ERROR;
     int selected_clone_modes;
+    int selected_mutation_flags;
+    int mutation_replace = 0;
+    int mutation_usesource = 0;
     static IconCloneReport clone_report;
+    static IconMutationReport mutation_report;
+    IconMutationRequest mutation_request;
+    static const IconMutationRoots mutation_roots = {
+        "ENV:Sys",
+        "ENVARC:Sys"
+    };
     IconResolver resolver;
     int resolver_initialized = 0;
     int icon_library_open = 0;
 
     memset(&resolver, 0, sizeof(resolver));
     read_args = ReadArgs(
-        "COMMAND/A,MODE,TYPE/K,DRYRUN/S,APPLY/S,SAVE/S",
+        "COMMAND/A,MODE,TYPE/K,ICON/K,TOOL/K,DRYRUN/S,APPLY/S,SAVE/S,REPLACE/S,USESOURCE/S",
         arguments, NULL);
     if (read_args == NULL)
     {
@@ -202,14 +224,19 @@ int main(void)
     command = (const char *)(ULONG)arguments[0];
     mode_text = (const char *)(ULONG)arguments[1];
     type_text = (const char *)(ULONG)arguments[2];
-    selected_clone_modes = (arguments[3] != 0) +
-                           (arguments[4] != 0) +
-                           (arguments[5] != 0);
+    icon_path_text = (const char *)(ULONG)arguments[3];
+    tool_path_text = (const char *)(ULONG)arguments[4];
+    selected_clone_modes = (arguments[5] != 0) +
+                           (arguments[6] != 0) +
+                           (arguments[7] != 0);
+    selected_mutation_flags = selected_clone_modes;
     if (icon_resolver_name_equal(command, "INFO"))
     {
         is_info_command = 1;
         if (mode_text != NULL || type_text == NULL ||
-            selected_clone_modes != 0)
+            selected_clone_modes != 0 || icon_path_text != NULL ||
+            tool_path_text != NULL || arguments[8] != 0 ||
+            arguments[9] != 0)
         {
             fprintf(stderr, "DefIconsCLI: INFO requires TYPE=<name>\n");
             print_usage(stderr);
@@ -222,7 +249,9 @@ int main(void)
     {
         is_clone_command = 1;
         if (mode_text != NULL || type_text == NULL ||
-            selected_clone_modes > 1)
+            selected_clone_modes > 1 || icon_path_text != NULL ||
+            tool_path_text != NULL || arguments[8] != 0 ||
+            arguments[9] != 0)
         {
             fprintf(stderr,
                     "DefIconsCLI: CLONEICON requires TYPE=<name> and at most one mode\n");
@@ -230,13 +259,50 @@ int main(void)
             FreeArgs(read_args);
             return RETURN_ERROR;
         }
-        if (arguments[4] != 0)
+        if (arguments[6] != 0)
         {
             clone_mode = ICON_CLONE_APPLY;
         }
-        else if (arguments[5] != 0)
+        else if (arguments[7] != 0)
         {
             clone_mode = ICON_CLONE_SAVE;
+        }
+        uses_icon_resolver = 1;
+    }
+    else if (icon_resolver_name_equal(command, "SETICON") ||
+             icon_resolver_name_equal(command, "SETTOOL"))
+    {
+        is_mutation_command = 1;
+        mutation_kind = icon_resolver_name_equal(command, "SETICON")
+            ? ICON_MUTATION_SETICON : ICON_MUTATION_SETTOOL;
+        mutation_replace = arguments[8] != 0;
+        mutation_usesource = arguments[9] != 0;
+        if (mode_text != NULL || type_text == NULL ||
+            selected_mutation_flags > 1 ||
+            (mutation_kind == ICON_MUTATION_SETICON &&
+             (icon_path_text == NULL || tool_path_text != NULL)) ||
+            (mutation_kind == ICON_MUTATION_SETTOOL &&
+             (tool_path_text == NULL || icon_path_text != NULL ||
+              mutation_usesource)))
+        {
+            fprintf(stderr,
+                    "DefIconsCLI: %s requires TYPE and its matching ICON/TOOL argument, with at most one mode\n",
+                    command);
+            print_usage(stderr);
+            FreeArgs(read_args);
+            return RETURN_ERROR;
+        }
+        if (arguments[6] != 0)
+        {
+            mutation_mode = ICON_MUTATION_APPLY;
+        }
+        else if (arguments[7] != 0)
+        {
+            mutation_mode = ICON_MUTATION_SAVE;
+        }
+        if (mutation_usesource)
+        {
+            mutation_policy = ICON_MUTATION_USE_SOURCE;
         }
         uses_icon_resolver = 1;
     }
@@ -247,7 +313,9 @@ int main(void)
         FreeArgs(read_args);
         return RETURN_ERROR;
     }
-    else if (type_text != NULL || selected_clone_modes != 0)
+    else if (type_text != NULL || selected_clone_modes != 0 ||
+             icon_path_text != NULL || tool_path_text != NULL ||
+             arguments[8] != 0 || arguments[9] != 0)
     {
         fprintf(stderr, "DefIconsCLI: LIST does not accept TYPE=<name>\n");
         print_usage(stderr);
@@ -295,6 +363,32 @@ int main(void)
         }
         memcpy(type_text_copy, type_text, type_text_length + 1);
         type_text = type_text_copy;
+    }
+    if (icon_path_text != NULL)
+    {
+        size_t path_length = strlen(icon_path_text);
+        if (path_length >= sizeof(icon_path_copy))
+        {
+            fprintf(stderr, "DefIconsCLI: ICON path exceeds %u characters\n",
+                    (unsigned int)(sizeof(icon_path_copy) - 1));
+            FreeArgs(read_args);
+            return RETURN_ERROR;
+        }
+        memcpy(icon_path_copy, icon_path_text, path_length + 1);
+        icon_path_text = icon_path_copy;
+    }
+    if (tool_path_text != NULL)
+    {
+        size_t path_length = strlen(tool_path_text);
+        if (path_length >= sizeof(tool_path_copy))
+        {
+            fprintf(stderr, "DefIconsCLI: TOOL path exceeds %u characters\n",
+                    (unsigned int)(sizeof(tool_path_copy) - 1));
+            FreeArgs(read_args);
+            return RETURN_ERROR;
+        }
+        memcpy(tool_path_copy, tool_path_text, path_length + 1);
+        tool_path_text = tool_path_copy;
     }
     FreeArgs(read_args);
 
@@ -362,7 +456,7 @@ int main(void)
         return RETURN_ERROR;
     }
 
-    if (is_info_command || is_clone_command)
+    if (is_info_command || is_clone_command || is_mutation_command)
     {
         type_lookup = icon_resolver_find_type(types, type_count,
                                               type_text, &info_type_index);
@@ -442,6 +536,50 @@ int main(void)
                     command_result = COMMAND_RESOLUTION_ERROR;
                 }
             }
+            else if (is_mutation_command)
+            {
+                IconMutationStatus mutation_status;
+
+                if (icon_resolver_library_version() < 44)
+                {
+                    fprintf(stderr,
+                            "DefIconsCLI: SETICON/SETTOOL require icon.library version 44 or newer\n");
+                    command_result = COMMAND_RESOLUTION_ERROR;
+                }
+                else
+                {
+                    memset(&mutation_request, 0, sizeof(mutation_request));
+                    mutation_request.kind = mutation_kind;
+                    mutation_request.mode = mutation_mode;
+                    mutation_request.policy = mutation_policy;
+                    mutation_request.type_name = type_text;
+                    mutation_request.icon_path = icon_path_text;
+                    mutation_request.tool_path = tool_path_text;
+                    mutation_request.replace = mutation_replace;
+                    mutation_status = icon_mutation_run(
+                        &resolver, types, type_count, info_type_index,
+                        &mutation_request, &mutation_roots,
+                        icon_clone_amiga_mutation_file_ops(), NULL,
+                        &mutation_report);
+                    if (command_icon_mutation(&mutation_report,
+                                              database_source) != COMMAND_SUCCESS)
+                    {
+                        command_result = COMMAND_OUTPUT_ERROR;
+                    }
+                    else if (mutation_status == ICON_MUTATION_OUT_OF_MEMORY)
+                    {
+                        command_result = COMMAND_OUT_OF_MEMORY;
+                    }
+                    else if (mutation_status != ICON_MUTATION_SUCCESS)
+                    {
+                        command_result = COMMAND_RESOLUTION_ERROR;
+                    }
+                    else
+                    {
+                        command_result = COMMAND_SUCCESS;
+                    }
+                }
+            }
             else if (mode == DEFICONS_LIST_ICONS)
             {
                 command_result = command_list_icons(&resolver, types,
@@ -467,7 +605,7 @@ int main(void)
             }
             else if (command_result == COMMAND_RESOLUTION_ERROR)
             {
-                if (!is_clone_command)
+                if (!is_clone_command && !is_mutation_command)
                 {
                     fprintf(stderr,
                             "DefIconsCLI: one or more icon files could not be inspected reliably\n");

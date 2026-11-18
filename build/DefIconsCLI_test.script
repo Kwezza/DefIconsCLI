@@ -1,4 +1,5 @@
-; Read-only DefIconsCLI v0.3.0 smoke tests, including CLONEICON DRYRUN.
+; Non-mutating DefIconsCLI v0.4.0 smoke tests, including mutation DRYRUN.
+; ENV resolver reads may materialize icons in an on-demand active RAM cache.
 ; Run from this directory so the adjacent DefIconsCLI executable is found.
 ; Capture output with:
 ; Execute DefIconsCLI_test.script >RAM:DefIconsCLI-test-output.txt *><
@@ -137,6 +138,46 @@ IF $TESTRC EQ 10
     ECHO "PASS: conflicting CLONEICON modes returned 10"
 ELSE
     ECHO "FAIL: conflicting CLONEICON modes returned $TESTRC (expected 10)"
+ENDIF
+
+ECHO ""
+ECHO "TEST 14: SETICON inherited ZIP DRYRUN (expected return code 0)"
+DefIconsCLI SETICON TYPE=zip ICON=ENVARC:Sys/def_archive.info DRYRUN
+SET TESTRC $RC
+IF $TESTRC EQ 0
+    ECHO "PASS: SETICON DRYRUN returned 0"
+ELSE
+    ECHO "FAIL: SETICON DRYRUN returned $TESTRC (expected 0)"
+ENDIF
+
+ECHO ""
+ECHO "TEST 15: SETICON USESOURCE DRYRUN (expected return code 0)"
+DefIconsCLI SETICON TYPE=zip ICON=ENVARC:Sys/def_archive.info DRYRUN USESOURCE
+SET TESTRC $RC
+IF $TESTRC EQ 0
+    ECHO "PASS: SETICON USESOURCE DRYRUN returned 0"
+ELSE
+    ECHO "FAIL: SETICON USESOURCE DRYRUN returned $TESTRC (expected 0)"
+ENDIF
+
+ECHO ""
+ECHO "TEST 16: SETTOOL with a path containing spaces (expected return code 0)"
+DefIconsCLI SETTOOL TYPE=mod TOOL="Work:Missing Player With Space/Player" DRYRUN
+SET TESTRC $RC
+IF $TESTRC EQ 0
+    ECHO "PASS: SETTOOL DRYRUN returned 0"
+ELSE
+    ECHO "FAIL: SETTOOL DRYRUN returned $TESTRC (expected 0)"
+ENDIF
+
+ECHO ""
+ECHO "TEST 17: SETICON missing ICON argument (expected return code 10)"
+DefIconsCLI SETICON TYPE=zip DRYRUN
+SET TESTRC $RC
+IF $TESTRC EQ 10
+    ECHO "PASS: missing SETICON source returned 10"
+ELSE
+    ECHO "FAIL: missing SETICON source returned $TESTRC (expected 10)"
 ENDIF
 
 ECHO ""

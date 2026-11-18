@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.4.0
+
+- Add `SETICON` with DRYRUN/APPLY/SAVE, explicit REPLACE, PRESERVETOOL, and
+  USESOURCE policies for complete user-supplied `.info` files.
+- Add `SETTOOL` to change only the Default Tool, creating a dedicated icon
+  for inherited types rather than modifying an ancestor.
+- Add icon.library staging and verification, unique verified backups,
+  replacement rollback, ENV/ENVARC alias refusal, and explicit partial SAVE
+  reporting while preserving CLONEICON's no-overwrite contract.
+- Require icon.library v44 or newer for mutation and preserve old icon images
+  with `ICONPUTA_PreserveOldIconImages`.
+- Add host mutation-policy tests and expand the disposable Amiga harness to
+  verify inheritance, metadata, source immutability, replacement, backups,
+  APPLY, SAVE, and USESOURCE.
+- Investigate current real-Amiga ENV/ENVARC behavior with unique scratch files;
+  archive reads did not materialize in ENV and the two scopes behaved
+  independently. No production icon or preference was changed.
+
 ## 0.3.0
 
 - Add `CLONEICON TYPE=<name> [DRYRUN|APPLY|SAVE]`, defaulting to a read-only

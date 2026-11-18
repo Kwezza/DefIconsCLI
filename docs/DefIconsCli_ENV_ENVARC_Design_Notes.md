@@ -5,16 +5,18 @@
 **Applies to:** Classic AmigaOS, particularly the AmigaOS 3.2-style startup configuration examined here  
 **Source reviewed:** Uploaded `Startup-Sequence`, version `Startup-Sequence_HardDrive 47.25 (10.2.2025)`
 
-**Scope note:** The Startup-Sequence evidence below describes the earlier
-configuration from which this note was written. It must not be assumed to
-describe every test machine. On the real 68040 target checked on 18 November
-2026, `ENV:` resolved to `RAM Disk:ENV` and `ENVARC:` to
-`Workbench:Prefs/Env-Archive`; an explicit `INFO` read resolved an accessed
-active icon under `RAM Disk:ENV/sys` and its saved counterpart under
-`Workbench:Prefs/Env-Archive/Sys`. That observation is consistent with
-on-demand active materialisation, but did not prove that the real machine
-uses the same external-hardlink arrangement as the reviewed Startup-Sequence.
-No writes through the live assignments were used to test their relationship.
+**Scope note:** The Startup-Sequence evidence below describes one earlier
+configuration and is not assumed to describe every test machine. On the real
+68040 target checked on 18 November 2026, `ENV:` resolved to
+`RAM Disk:ENV` and `ENVARC:` to `Workbench:Prefs/Env-Archive`. An explicit
+`INFO` read had previously accessed an active icon under `RAM Disk:ENV/sys`.
+A later test in the unique, disposable `DefIconsCLI-SaveProbe-20261118`
+namespace found the two assignments independent for those paths: an archived
+marker was not available through ENV, active-only writes did not appear in
+ENVARC, and changing the archived file did not change an existing active
+copy. Both writes are needed for SAVE on that boot. The test files and
+directories were removed. This observation does not characterize every
+AmigaDOS filesystem, external-link type, or startup configuration.
 
 ## Executive summary
 
@@ -31,11 +33,12 @@ Use the **logical assigns** `ENV:` and `ENVARC:` rather than hardcoding a volume
 
 > **Important qualification:** The OS 3.2 FAQ documents retrieval on demand, but does not itself specify every cache-invalidation, directory-enumeration, or live Workbench icon-refresh edge case. The recommended dual-write strategy is therefore a conservative application design choice, and the test plan below calls out behaviour that should be verified on the target OS build.
 
-> **DefIconsCLI v0.3.0 scope:** `CLONEICON` only creates a new dedicated icon
-> when neither the active nor persistent destination exists. It never replaces
-> or backs up an existing icon. Its DRYRUN previews both scopes; APPLY writes
-> only ENV; SAVE stages and verifies ENVARC first, then ENV. These clone
-> semantics are stricter than the general replacement design options below.
+> **DefIconsCLI v0.4.0 scope:** `CLONEICON` remains create-only and refuses
+> existing icons. `SETICON` and `SETTOOL` require explicit `REPLACE` for an
+> existing destination, retain a verified backup, stage metadata through
+> icon.library, and roll back when safe. All mutation defaults to DRYRUN;
+> SAVE stages ENVARC before ENV and reports partial results. The production
+> commands were hardware-tested only against disposable roots.
 
 ## 1. Evidence from the actual Startup-Sequence
 
@@ -159,10 +162,10 @@ A useful user-facing status model is:
 - Update `ENV:Sys/` with the same file for the current session.
 - Report both results independently. A successful archive write and a failed active update must not be described as complete success.
 
-For the v0.3.0 **CLONEICON** command, an existing active or archived target is
-instead a hard refusal; there is no backup, replacement, FORCE, or OVERWRITE
-option. The replacement guidance here describes a future icon-editing
-operation and must not be applied to CLONEICON.
+`CLONEICON` remains a hard refusal when either destination exists. `SETICON`
+and `SETTOOL` are the replacement-capable commands: they require `REPLACE`,
+make and verify a unique backup, stage the new DiskObject through
+`PutIconTagList`, and attempt rollback if installation or verification fails.
 
 Conceptual CLI example (use a real icon source and test command semantics on the target system):
 
@@ -182,6 +185,17 @@ These commands illustrate destination choice, **not** a complete error-safe tran
 With lazy loading, there are at least two relevant states: archived content on disk and content already loaded into the active RAM environment. If DefIconsCli replaces the archive only, a previously loaded working copy may remain stale. Writing both locations gives a straightforward, predictable rule for the application.
 
 The OS 3.2 FAQ confirms *on-demand retrieval* but is not a complete guarantee about automatic live cache invalidation after an archived file changes. The dual-write policy avoids needing to depend on that unspecified detail.
+
+#### v0.4.0 hardware observation
+
+The current 68040 target did not expose a marker written only under
+`ENVARC:DefIconsCLI-SaveProbe-20261118` through the corresponding `ENV:` path.
+An active-only marker likewise did not appear under ENVARC. After creating
+the same-named marker in both roots, changing the archived content left the
+active content unchanged. This demonstrates independent storage for the
+tested directories on that boot; it is not evidence that all `ENV:` assigns
+or filesystem links behave this way. SAVE writes and verifies both locations
+for this reason. No live `ENV:Sys` or `ENVARC:Sys` icon was modified.
 
 ### 3.4 Avoid unnecessary RAM consumption
 
@@ -224,28 +238,21 @@ A minimal separation of concerns:
 Icon discovery
     -> list default icons from ENVARC:Sys/
 
-Icon reader/editor
-    -> load a selected source .info file
-    -> preserve intended icon metadata
+Icon metadata operation
+  -> GetDiskObject from source or effective inherited icon
+  -> change only requested metadata
+  -> PutIconTagList into a unique staging directory
 
 Persistence service
-    -> Apply: write ENV:Sys/
-    -> Save: backup, write ENVARC:Sys/, verify, then update ENV:Sys/
-    -> Restore: restore archive backup and re-apply active copy
+  -> Apply: stage, verify, and install under ENV:Sys/
+  -> Save: backup and install ENVARC:Sys/, then ENV:Sys/
+  -> rollback an individual failed replacement when safe
 
 UI / CLI reporting
     -> show archived state, active state, and per-destination errors
 ```
 
-Recommended command semantics for DefIconsCli (proposed names, not claims about its existing command-line interface):
-
-- `list`: enumerate persistent icons, optionally compare selected active versions.
-- `apply`: install an icon into `ENV:` for this session.
-- `save`: install persistently and activate now.
-- `backup` / `restore`: protect existing `.info` files.
-- `verify`: compare file contents or deliberate icon metadata, according to what the user wants to check.
-
-Consider supporting a read-only **dry run** that reports target paths and overwrite actions before any changes are made.
+The implemented commands are `SETICON TYPE=<type> ICON=<file> [DRYRUN|APPLY|SAVE] [REPLACE] [USESOURCE]` and `SETTOOL TYPE=<type> TOOL=<path> [DRYRUN|APPLY|SAVE] [REPLACE]`. DRYRUN is the default. `PRESERVETOOL` preserves each destination's own Default Tool, or that scope's effective inherited tool when creating a child; APPLY only uses ENV. `USESOURCE` uses the supplied icon's Default Tool and ToolTypes. SETTOOL clones an inherited icon before changing its Default Tool. `REPLACE` is required for existing targets. Backups are retained after successful replacement, and their paths are printed for recovery. Production post-write verification checks that the icon reloads and the requested Default Tool matches; the disposable hardware harness separately compares additional metadata and artwork fields.
 
 ## 5. Compatibility expectations
 
@@ -277,18 +284,18 @@ The precise behaviour of directory enumeration, cache invalidation, soft-link ch
 
 ## 7. Implementation checklist
 
-- [ ] Use `ENV:` and `ENVARC:` assigns, not hardcoded drive names.
+- [x] Use `ENV:` and `ENVARC:` assigns, not hardcoded drive names.
 - [ ] Enumerate permanent `def_*.info` icons from the archive.
-- [ ] Distinguish Use/Apply from Save in CLI and documentation.
-- [ ] Write active and archived destinations for Save.
-- [ ] Back up existing archived icons before destructive changes.
-- [ ] Verify writes and provide destination-specific error messages.
+- [x] Distinguish Use/Apply from Save in CLI and documentation.
+- [x] Write active and archived destinations for Save.
+- [x] Back up existing icons before replacement.
+- [x] Verify staged writes and report destination-specific stage results.
 - [ ] Avoid forced loading of all archived icons into RAM.
 - [ ] Distinguish icon-image management from classification-rule management.
 - [ ] Handle `def_RAM.info` with its startup soft link in mind.
 - [ ] Test on both eager-copy and lazy-copy environments.
 - [ ] Verify immediate Workbench refresh behaviour rather than promising it.
-- [ ] Document restore/recovery procedures.
+- [x] Document backup paths and recovery guidance.
 
 ## 8. Sources
 

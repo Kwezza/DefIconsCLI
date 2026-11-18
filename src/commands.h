@@ -5,6 +5,7 @@
 #include "deficons_types.h"
 #include "icon_resolver.h"
 #include "icon_clone.h"
+#include "icon_mutation.h"
 
 typedef enum DeficonsListMode {
     DEFICONS_LIST_TREE = 0,
@@ -38,5 +39,7 @@ int command_info(IconResolver *resolver,
                  const char *database_source);
 int command_cloneicon(const IconCloneReport *report,
                       const char *database_source);
+int command_icon_mutation(const IconMutationReport *report,
+                          const char *database_source);
 
 #endif
