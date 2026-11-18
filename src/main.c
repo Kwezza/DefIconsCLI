@@ -1,5 +1,7 @@
 #include "commands.h"
 #include "deficons_parser.h"
+#include "icon_clone.h"
+#include "icon_clone_amiga.h"
 #include "icon_resolver_amiga.h"
 
 #include <dos/dos.h>
@@ -20,12 +22,14 @@ static void print_usage(FILE *stream)
             "Usage:\n"
             "  DefIconsCLI LIST [FLAT|VERBOSE|ICONS|INHERITED]\n"
             "  DefIconsCLI INFO TYPE=<name>\n"
+            "  DefIconsCLI CLONEICON TYPE=<name> [DRYRUN|APPLY|SAVE]\n"
             "  LIST             Display the DefIcons type hierarchy\n"
             "  LIST FLAT        Print one type name per line\n"
             "  LIST VERBOSE     Include parent, generation, and child status\n"
             "  LIST ICONS       Inspect active and persistent default icons\n"
             "  LIST INHERITED   List types without a direct active icon\n"
-            "  INFO TYPE=<name> Inspect one type and its icon inheritance\n");
+            "  INFO TYPE=<name> Inspect one type and its icon inheritance\n"
+            "  CLONEICON        Copy an inherited icon; default mode is DRYRUN\n");
 }
 
 static int read_database_path(const char *database_path,
@@ -108,8 +112,11 @@ static int read_database(unsigned char **data_out,
         DATABASE_DEFAULT_PATH
     };
     size_t index;
+    size_t attempted = 0;
     int result = 0;
     LONG last_error = 0;
+    LONG errors[3] = { 0, 0, 0 };
+    int results[3] = { 0, 0, 0 };
 
     *source_path_out = NULL;
     for (index = 0;
@@ -119,30 +126,39 @@ static int read_database(unsigned char **data_out,
         *source_path_out = database_paths[index];
         result = read_database_path(database_paths[index],
                                     data_out, size_out, &last_error);
+        results[index] = result;
+        errors[index] = last_error;
+        attempted++;
         if (result == 1)
         {
             *source_path_out = database_paths[index];
             *dos_error_out = 0;
-            return 1;
+            break;
         }
         if (result == -1 || result == -2)
         {
-            *dos_error_out = last_error;
-            return result;
-        }
-        if (result == -3)
-        {
-            continue;
+            break;
         }
     }
 
+    for (index = 0; index < attempted; index++)
+    {
+        if (results[index] == 0 || results[index] == -3)
+        {
+            fprintf(stderr,
+                    "DefIconsCLI: DOS operation=%s path=%s error=%ld fallback-attempted=%s\n",
+                    results[index] == -3 ? "Read" : "Open",
+                    database_paths[index], (long)errors[index],
+                    attempted > 1 ? "yes" : "no");
+        }
+    }
     *dos_error_out = last_error;
-    return result == -3 ? -3 : 0;
+    return result;
 }
 
 int main(void)
 {
-    LONG arguments[3] = { 0, 0, 0 };
+    LONG arguments[6] = { 0, 0, 0, 0, 0, 0 };
     struct RDArgs *read_args;
     const char *command;
     const char *mode_text;
@@ -150,7 +166,9 @@ int main(void)
     char type_text_copy[DEFICONS_MAX_TYPE_NAME];
     DeficonsListMode mode = DEFICONS_LIST_TREE;
     int is_info_command = 0;
+    int is_clone_command = 0;
     int uses_icon_resolver = 0;
+    IconCloneMode clone_mode = ICON_CLONE_DRYRUN;
     unsigned char *database = NULL;
     size_t database_size = 0;
     LONG dos_error = 0;
@@ -164,12 +182,16 @@ int main(void)
     int type_lookup;
     int command_result;
     int exit_code = RETURN_ERROR;
+    int selected_clone_modes;
+    static IconCloneReport clone_report;
     IconResolver resolver;
     int resolver_initialized = 0;
     int icon_library_open = 0;
 
     memset(&resolver, 0, sizeof(resolver));
-    read_args = ReadArgs("COMMAND/A,MODE,TYPE/K", arguments, NULL);
+    read_args = ReadArgs(
+        "COMMAND/A,MODE,TYPE/K,DRYRUN/S,APPLY/S,SAVE/S",
+        arguments, NULL);
     if (read_args == NULL)
     {
         fprintf(stderr, "DefIconsCLI: invalid command-line arguments\n");
@@ -180,15 +202,41 @@ int main(void)
     command = (const char *)(ULONG)arguments[0];
     mode_text = (const char *)(ULONG)arguments[1];
     type_text = (const char *)(ULONG)arguments[2];
+    selected_clone_modes = (arguments[3] != 0) +
+                           (arguments[4] != 0) +
+                           (arguments[5] != 0);
     if (icon_resolver_name_equal(command, "INFO"))
     {
         is_info_command = 1;
-        if (mode_text != NULL || type_text == NULL)
+        if (mode_text != NULL || type_text == NULL ||
+            selected_clone_modes != 0)
         {
             fprintf(stderr, "DefIconsCLI: INFO requires TYPE=<name>\n");
             print_usage(stderr);
             FreeArgs(read_args);
             return RETURN_ERROR;
+        }
+        uses_icon_resolver = 1;
+    }
+    else if (icon_resolver_name_equal(command, "CLONEICON"))
+    {
+        is_clone_command = 1;
+        if (mode_text != NULL || type_text == NULL ||
+            selected_clone_modes > 1)
+        {
+            fprintf(stderr,
+                    "DefIconsCLI: CLONEICON requires TYPE=<name> and at most one mode\n");
+            print_usage(stderr);
+            FreeArgs(read_args);
+            return RETURN_ERROR;
+        }
+        if (arguments[4] != 0)
+        {
+            clone_mode = ICON_CLONE_APPLY;
+        }
+        else if (arguments[5] != 0)
+        {
+            clone_mode = ICON_CLONE_SAVE;
         }
         uses_icon_resolver = 1;
     }
@@ -199,7 +247,7 @@ int main(void)
         FreeArgs(read_args);
         return RETURN_ERROR;
     }
-    else if (type_text != NULL)
+    else if (type_text != NULL || selected_clone_modes != 0)
     {
         fprintf(stderr, "DefIconsCLI: LIST does not accept TYPE=<name>\n");
         print_usage(stderr);
@@ -314,7 +362,7 @@ int main(void)
         return RETURN_ERROR;
     }
 
-    if (is_info_command)
+    if (is_info_command || is_clone_command)
     {
         type_lookup = icon_resolver_find_type(types, type_count,
                                               type_text, &info_type_index);
@@ -368,6 +416,32 @@ int main(void)
                 command_result = command_info(&resolver, types, type_count,
                                               info_type_index, database_source);
             }
+            else if (is_clone_command)
+            {
+                IconCloneStatus clone_status = icon_clone_run(
+                    &resolver, types, type_count, info_type_index, clone_mode,
+                    icon_clone_amiga_file_ops(), NULL, &clone_report);
+
+                if (command_cloneicon(&clone_report, database_source) !=
+                    COMMAND_SUCCESS)
+                {
+                    fprintf(stderr,
+                            "DefIconsCLI: failed writing CLONEICON output\n");
+                    command_result = COMMAND_OUTPUT_ERROR;
+                }
+                else if (clone_status == ICON_CLONE_OUT_OF_MEMORY)
+                {
+                    command_result = COMMAND_OUT_OF_MEMORY;
+                }
+                else if (clone_status == ICON_CLONE_SUCCESS)
+                {
+                    command_result = COMMAND_SUCCESS;
+                }
+                else
+                {
+                    command_result = COMMAND_RESOLUTION_ERROR;
+                }
+            }
             else if (mode == DEFICONS_LIST_ICONS)
             {
                 command_result = command_list_icons(&resolver, types,
@@ -393,7 +467,11 @@ int main(void)
             }
             else if (command_result == COMMAND_RESOLUTION_ERROR)
             {
-                fprintf(stderr, "DefIconsCLI: one or more icon files could not be inspected reliably\n");
+                if (!is_clone_command)
+                {
+                    fprintf(stderr,
+                            "DefIconsCLI: one or more icon files could not be inspected reliably\n");
+                }
                 exit_code = RETURN_ERROR;
             }
             else

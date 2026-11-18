@@ -5,6 +5,7 @@
 #include <proto/dos.h>
 #include <proto/exec.h>
 #include <proto/icon.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <workbench/icon.h>
@@ -24,6 +25,14 @@ typedef struct IconProbeContext {
 } IconProbeContext;
 
 static IconProbeContext probe_context;
+
+static void report_probe_failure(const char *operation, const char *path,
+                                 long error_code, int fallback_attempted)
+{
+    fprintf(stderr,
+            "DefIconsCLI: DOS operation=%s path=%s error=%ld fallback-attempted=%s\n",
+            operation, path, error_code, fallback_attempted ? "yes" : "no");
+}
 
 static const char *primary_scope_root(IconScope scope)
 {
@@ -85,7 +94,8 @@ static int copy_with_trailing_slash(const char *source,
 static int inspect_root(const char *root,
                         char *physical_root,
                         size_t physical_root_size,
-                        long *error_code_out)
+                        long *error_code_out,
+                        const char **operation_out)
 {
     BPTR lock;
     char path[DEFICONS_ICON_PATH_MAX];
@@ -94,11 +104,13 @@ static int inspect_root(const char *root,
     if (lock == 0)
     {
         *error_code_out = (long)IoErr();
+        *operation_out = "Lock";
         return 0;
     }
     if (!NameFromLock(lock, (STRPTR)path, (LONG)sizeof(path)))
     {
         *error_code_out = (long)IoErr();
+        *operation_out = "NameFromLock";
         UnLock(lock);
         return 0;
     }
@@ -108,6 +120,7 @@ static int inspect_root(const char *root,
                                   physical_root_size))
     {
         *error_code_out = (long)ERROR_LINE_TOO_LONG;
+        *operation_out = "path construction";
         return 0;
     }
     *error_code_out = 0;
@@ -122,6 +135,8 @@ static int prepare_scope(IconProbeContext *context, IconScope scope)
     char physical_root[DEFICONS_ICON_PATH_MAX];
     long primary_error = 0;
     long fallback_error = 0;
+    const char *primary_operation = NULL;
+    const char *fallback_operation = NULL;
     int physical_scope;
     size_t scope_index = (size_t)scope;
 
@@ -133,7 +148,8 @@ static int prepare_scope(IconProbeContext *context, IconScope scope)
     context->source_scope[scope_index] = scope;
 
     if (inspect_root(primary_scope_root(scope), physical_root,
-                     sizeof(physical_root), &primary_error))
+                     sizeof(physical_root), &primary_error,
+                     &primary_operation))
     {
         physical_scope = icon_resolver_path_matches_scope(
             physical_root, scope);
@@ -152,9 +168,18 @@ static int prepare_scope(IconProbeContext *context, IconScope scope)
         }
     }
 
-    if (!inspect_root(persistent_root, physical_root,
-                      sizeof(physical_root), &fallback_error))
+    context->scope_fallback[scope_index] = 1;
+    if (primary_operation != NULL)
     {
+        report_probe_failure(primary_operation, primary_scope_root(scope),
+                             primary_error, 1);
+    }
+    if (!inspect_root(persistent_root, physical_root,
+                      sizeof(physical_root), &fallback_error,
+                      &fallback_operation))
+    {
+        report_probe_failure(fallback_operation, persistent_root,
+                             fallback_error, 1);
         context->scope_error[scope_index] =
             fallback_error != 0 ? fallback_error : primary_error;
         if (context->scope_error[scope_index] == 0)
@@ -297,6 +322,7 @@ IconProbeStatus icon_resolver_probe_amiga(const char *icon_path_without_info,
     if (!prepare_scope(context, requested_scope))
     {
         *source_scope_out = context->source_scope[requested_scope];
+        *used_fallback_out = context->scope_fallback[requested_scope];
         *error_code_out = context->scope_error[requested_scope];
         return ICON_PROBE_ERROR;
     }
@@ -322,6 +348,8 @@ IconProbeStatus icon_resolver_probe_amiga(const char *icon_path_without_info,
         {
             return ICON_PROBE_MISSING;
         }
+        report_probe_failure("Open", file_path, (long)error_code,
+                             *used_fallback_out);
         return ICON_PROBE_ERROR;
     }
     Close(file);
@@ -330,12 +358,16 @@ IconProbeStatus icon_resolver_probe_amiga(const char *icon_path_without_info,
     if (file_lock == 0)
     {
         *error_code_out = (long)IoErr();
+        report_probe_failure("Lock", file_path, *error_code_out,
+                             *used_fallback_out);
         return ICON_PROBE_ERROR;
     }
     if (!NameFromLock(file_lock, (STRPTR)physical_path,
                       (LONG)sizeof(physical_path)))
     {
         *error_code_out = (long)IoErr();
+        report_probe_failure("NameFromLock", file_path, *error_code_out,
+                             *used_fallback_out);
         UnLock(file_lock);
         return ICON_PROBE_ERROR;
     }
@@ -380,6 +412,8 @@ IconProbeStatus icon_resolver_probe_amiga(const char *icon_path_without_info,
     if (disk_object == NULL)
     {
         *error_code_out = (long)IoErr();
+        report_probe_failure("GetDiskObject", icon_load_path, *error_code_out,
+                             *used_fallback_out);
         return ICON_PROBE_ERROR;
     }
 

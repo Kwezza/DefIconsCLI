@@ -1,14 +1,15 @@
 # DefIconsCLI
 
-DefIconsCLI is a standalone, read-only AmigaShell utility for inspecting the
-type hierarchy in `ENV:deficons.prefs` and the default icons associated with
-those types. If the active database is unavailable, it tries
+DefIconsCLI is a standalone AmigaShell utility for inspecting the type
+hierarchy in `ENV:deficons.prefs` and the default icons associated with those
+types. Version 0.3.0 also safely clones an inherited `.info` file to create a
+dedicated default icon. If the active database is unavailable, it tries
 `ENVARC:deficons.prefs` and then `SYS:Prefs/Env-Archive/deficons.prefs`.
 It does not depend on iTidy2 at build or runtime.
 
 ## Status
 
-Version 0.2.1 implements:
+Version 0.3.0 implements:
 
 - `LIST`, `LIST FLAT`, and `LIST VERBOSE` for the DefIcons hierarchy.
 - Archive-first `LIST ICONS` for persistent icon ownership and resolution.
@@ -16,12 +17,15 @@ Version 0.2.1 implements:
 - `INFO TYPE=<name>` for hierarchy information, icon resolution, icon type,
   Default Tool, logical and physical paths, and active-versus-persistent
   association comparison.
+- `CLONEICON TYPE=<name> [DRYRUN|APPLY|SAVE]` to create a dedicated icon
+  from the nearest usable ancestor or the documented generic fallback.
 - Bounded parsing and resolution that uses the parsed parent indexes, not a
   hard-coded file-type hierarchy.
 
-The application does not write DefIcons preferences, icons, Default Tools,
-Workbench settings, or the running DefIcons process. Icon inspection uses
-`icon.library` read operations only.
+CLONEICON copies the source `.info` file as opaque bytes; it does not edit or
+reconstruct artwork or metadata. It never overwrites an existing destination.
+It does not write DefIcons preferences, Workbench settings, or the running
+DefIcons process. Icon inspection uses `icon.library` read operations only.
 
 ## Requirements and build
 
@@ -36,12 +40,13 @@ The Makefile targets 68000 for classic 68k compatibility. From this directory:
 make
 make test
 make test-sample SAMPLE=C:\Amiga\Workbench\Prefs\Env-Archive\deficons.prefs
+make test-amiga-clone
 make clean
 ```
 
 The Amiga executable is written to `build/DefIconsCLI`. Host tests cover the
-parser and the path-resolution algorithm. `make clean` removes generated
-objects and test binaries but preserves the Amiga smoke-test script.
+parser, resolver, and clone planning/copy outcomes. `make clean` removes
+generated objects and test binaries but preserves the Amiga smoke-test script.
 
 ## Commands
 
@@ -52,6 +57,7 @@ DefIconsCLI LIST VERBOSE
 DefIconsCLI LIST ICONS
 DefIconsCLI LIST INHERITED
 DefIconsCLI INFO TYPE=<name>
+DefIconsCLI CLONEICON TYPE=<name> [DRYRUN|APPLY|SAVE]
 ```
 
 `LIST` prints the indented hierarchy; `FLAT` prints one type name per line;
@@ -96,6 +102,64 @@ Workbench icon.
 Type names are matched using ASCII case-insensitive comparison, consistent
 with the command names. If a database contains names that collide under that
 comparison, lookup fails as ambiguous rather than selecting one.
+
+### CLONEICON safety and modes
+
+```text
+DefIconsCLI CLONEICON TYPE=<name> DRYRUN
+DefIconsCLI CLONEICON TYPE=<name> APPLY
+DefIconsCLI CLONEICON TYPE=<name> SAVE
+```
+
+With no mode, `DRYRUN` is used. It previews the `SAVE` plan: both the active
+`ENV:Sys/def_<type>.info` and persistent
+`ENVARC:Sys/def_<type>.info` destinations are checked, and no icon file is
+written. Explicit `APPLY` writes only to `ENV:Sys`; it is intended for the
+current session and may not survive restart. Explicit `SAVE` creates and
+verifies the persistent icon first, then creates and verifies the active copy.
+An incomplete second stage is reported as partial success and returns an
+error code. `APPLY` and `SAVE` cannot be combined.
+
+The requested name must be a parsed DefIcons type. The command refuses if
+that type already has a direct icon in either scope. For an inherited type,
+it selects the nearest usable ancestor from the parsed hierarchy; if none
+exists, it uses the CLI's existing generic fallback policy (`def_project.info`,
+then `def_tool.info`). The new file is always named
+`def_<requested-type>.info`, never after the ancestor. The selected source is
+read and validated with `icon.library`, then copied directly as a binary file.
+Default Tool, ToolTypes, both icon images, GlowIcon/ColorIcon or NewIcons
+payloads, stack size, icon type, and all other file contents are preserved
+byte-for-byte.
+
+Filesystem metadata such as protection bits, comments, and timestamps is not
+preserved; the destination receives the filesystem's normal creation
+attributes. A bounded binary copy is staged in a uniquely created temporary
+directory beside each destination, compared byte-for-byte with the source,
+renamed to the final name, and verified again. Classic AmigaDOS does not
+provide an exclusive-create flag for `Open(MODE_NEWFILE)`, so the temporary
+directory reserves a private namespace first. The final same-volume `Rename`
+is relied on to refuse an existing destination; this was confirmed on the
+emulator's RAM filesystem. A concurrent external writer cannot be made fully
+transactional on all filesystems. If a path is inaccessible, an existing
+destination is found (including active-only icons), or `ENV:` and `ENVARC:`
+resolve to the same target, the command refuses to write. APPLY also requires
+both destinations to resolve, so that an aliased persistent target cannot be
+modified through the active path.
+
+Database reads, icon-root resolution and clone-backend DOS access failures
+report operation, path, numeric error and fallback attempts where available.
+Normal missing icon candidates are not reported as errors.
+
+Type names containing AmigaDOS path separators (`/`, `\`, or `:`) or pattern
+characters (`*`, `?`, or `#`) are refused for cloning so a database name
+cannot redirect a destination outside the default icon directory.
+
+On AmigaOS 3.2-style external-hardlink setups, checking a candidate through
+`ENV:` may materialise that one archived icon in RAM. The command does not
+change assigns or bulk-copy the archive. `LIST ICONS` remains archive-first
+and does not probe `ENV:`. Existing links involving `def_RAM.info` are
+protected by the same destination and alias checks; no overwrite mode is
+provided.
 
 ## ENV: and ENVARC: behavior
 
@@ -163,6 +227,11 @@ walking the active copy unnecessarily.
   access or format error, unreliable icon inspection, or output error.
 - `20` (`RETURN_FAIL`): insufficient memory.
 
+For `CLONEICON`, `0` means DRYRUN preflight, APPLY, or SAVE completed;
+`10` means an existing destination, invalid/missing source, path/I/O error,
+or partial SAVE; `20` means insufficient memory. A partial SAVE is never
+reported as success.
+
 Diagnostics go to standard error; normal output goes to standard output.
 
 ## Tests and Amiga integration
@@ -170,7 +239,11 @@ Diagnostics go to standard error; normal output goes to standard output.
 Run the host tests with `make test`. They use synthetic hierarchy and icon
 fixtures and cover direct, inherited, nearest-ancestor, fallback, missing,
 error, case-insensitive lookup, cache, parent-cycle behavior, archive-first
-listing, distinct logical/physical paths, and metadata comparison semantics.
+listing, distinct logical/physical paths, metadata comparison semantics,
+clone dry-run, APPLY/SAVE byte preservation, existing destinations, aliases,
+path-construction and copy allocation failures, and partial SAVE reporting.
+`make test-amiga-clone` only builds the Amiga-side disposable copy harness;
+run `build/test_icon_clone_amiga` on an Amiga to execute it.
 
 The expanded Amiga smoke-test script is saved as
 `build/DefIconsCLI_test.script`. Run it from the Amiga build directory:
@@ -179,11 +252,11 @@ The expanded Amiga smoke-test script is saved as
 Execute DefIconsCLI_test.script >RAM:DefIconsCLI-test-output.txt *><
 ```
 
-The v0.2.1 binary is cross-built for a 68000 target. See
+The v0.3.0 binary is cross-built for a 68000 target. See
 `docs/PROJECT_STATUS.md` for the current host and Amiga test records,
-including the observed `ENV:Sys` before/after probe, smoke-test return codes,
-and any remaining limitations. Emulator checks did not change assignments,
-icons, preferences, or Default Tools.
+including ENV/ENVARC copy-semantics probes, smoke-test return codes, and
+remaining limitations. APPLY/SAVE integration tests must use disposable
+storage only.
 
 See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for the recorded test
 results and remaining integration limitations.

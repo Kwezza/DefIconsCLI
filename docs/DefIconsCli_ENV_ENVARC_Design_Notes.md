@@ -20,6 +20,12 @@ Use the **logical assigns** `ENV:` and `ENVARC:` rather than hardcoding a volume
 
 > **Important qualification:** The OS 3.2 FAQ documents retrieval on demand, but does not itself specify every cache-invalidation, directory-enumeration, or live Workbench icon-refresh edge case. The recommended dual-write strategy is therefore a conservative application design choice, and the test plan below calls out behaviour that should be verified on the target OS build.
 
+> **DefIconsCLI v0.3.0 scope:** `CLONEICON` only creates a new dedicated icon
+> when neither the active nor persistent destination exists. It never replaces
+> or backs up an existing icon. Its DRYRUN previews both scopes; APPLY writes
+> only ENV; SAVE stages and verifies ENVARC first, then ENV. These clone
+> semantics are stricter than the general replacement design options below.
+
 ## 1. Evidence from the actual Startup-Sequence
 
 The uploaded file contains these commands, in this order:
@@ -129,17 +135,23 @@ A useful user-facing status model is:
 
 **Apply / Use (temporary)**
 
-- Write the new `def_*.info` into `ENV:Sys/`.
+- Write the new `def_*.info` into `ENV:Sys/` for the current session.
 - Leave `ENVARC:Sys/` unchanged.
 - Warn that the modification may be lost when the machine restarts.
 
 **Save (persistent)**
 
 - Ensure `ENVARC:` is available and writable.
-- Back up an existing archived icon before replacing it.
+- For a replacement-oriented future feature, back up an existing archived
+  icon before replacing it.
 - Write and verify the new icon to `ENVARC:Sys/`.
 - Update `ENV:Sys/` with the same file for the current session.
 - Report both results independently. A successful archive write and a failed active update must not be described as complete success.
+
+For the v0.3.0 **CLONEICON** command, an existing active or archived target is
+instead a hard refusal; there is no backup, replacement, FORCE, or OVERWRITE
+option. The replacement guidance here describes a future icon-editing
+operation and must not be applied to CLONEICON.
 
 Conceptual CLI example (use a real icon source and test command semantics on the target system):
 

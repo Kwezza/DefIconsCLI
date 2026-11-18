@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#define DEFICONS_CLI_VERSION "0.2.1"
+#define DEFICONS_CLI_VERSION "0.3.0"
 
 static const char *default_tool_text(const char *default_tool)
 {
@@ -346,4 +346,161 @@ int command_info(IconResolver *resolver,
         return COMMAND_RESOLUTION_ERROR;
     }
     return COMMAND_SUCCESS;
+}
+
+static int print_clone_error(const IconCloneReport *report)
+{
+    const char *destination = NULL;
+
+    if (report->active_state == ICON_CLONE_TARGET_PRESENT)
+    {
+        destination = report->active_destination;
+    }
+    else if (report->persistent_state == ICON_CLONE_TARGET_PRESENT)
+    {
+        destination = report->persistent_destination;
+    }
+    if (report->status == ICON_CLONE_SUCCESS)
+    {
+        return 1;
+    }
+
+    if (destination != NULL)
+    {
+        return fprintf(stderr,
+                       "DefIconsCLI: %s.\nDestination: %s\nNo changes made.\n",
+                       icon_clone_reason_name(report->reason),
+                       destination) >= 0;
+    }
+    if (report->error_code != 0)
+    {
+        return fprintf(stderr,
+                       "DefIconsCLI: %s (DOS error %ld).\n",
+                       icon_clone_reason_name(report->reason),
+                       report->error_code) >= 0;
+    }
+    if (report->active_error != 0 || report->persistent_error != 0)
+    {
+        long error_code = report->active_error != 0
+            ? report->active_error
+            : report->persistent_error;
+        return fprintf(stderr,
+                       "DefIconsCLI: %s (DOS error %ld).\n",
+                       icon_clone_reason_name(report->reason),
+                       error_code) >= 0;
+    }
+    if (report->status == ICON_CLONE_REFUSED ||
+        (report->active_state != ICON_CLONE_TARGET_CREATED &&
+         report->persistent_state != ICON_CLONE_TARGET_CREATED))
+    {
+        return fprintf(stderr, "DefIconsCLI: %s.\nNo changes made.\n",
+                       icon_clone_reason_name(report->reason)) >= 0;
+    }
+    return fprintf(stderr, "DefIconsCLI: %s.\n",
+                   icon_clone_reason_name(report->reason)) >= 0;
+}
+
+int command_cloneicon(const IconCloneReport *report,
+                      const char *database_source)
+{
+    if (report == NULL ||
+        printf("DefIconsCLI %s\n\n"
+               "Database:        %s\n"
+               "Operation:       CLONEICON\n"
+               "Type:            %s\n"
+               "Mode:            %s\n"
+               "Status:          %s\n\n"
+               "Source type:     %s\n"
+               "Source icon:     %s\n"
+               "Source status:   %s\n"
+               "Source scope:    %s%s%s\n"
+               "Active target:   %s (%s)\n"
+               "Persistent target: %s (%s)\n",
+               DEFICONS_CLI_VERSION, database_source,
+               report != NULL ? report->type_name : "(none)",
+               report != NULL ? icon_clone_mode_name(report->mode) : "(none)",
+               report != NULL
+                   ? icon_clone_status_name(report->status) : "(none)",
+               report != NULL && report->source_type[0] != '\0'
+                   ? report->source_type : "(none)",
+               report != NULL && report->source_path[0] != '\0'
+                   ? report->source_path : "(none)",
+               report != NULL && report->source_validated
+                   ? "VALID" : "NOT VALIDATED",
+               report != NULL
+                   ? icon_scope_name(report->source_scope) : "(none)",
+               report != NULL && report->source_used_fallback
+                   ? " (persistent fallback)" : "",
+               report != NULL && report->source_is_generic_fallback
+                   ? " (generic fallback)" : "",
+               report != NULL ? report->active_destination : "(none)",
+               report != NULL
+                   ? icon_clone_target_state_name(report->active_state)
+                   : "(none)",
+               report != NULL ? report->persistent_destination : "(none)",
+               report != NULL
+                   ? icon_clone_target_state_name(report->persistent_state)
+                   : "(none)") < 0 ||
+        fflush(stdout) != 0 || ferror(stdout))
+    {
+        return COMMAND_OUTPUT_ERROR;
+    }
+
+    if (report->status == ICON_CLONE_SUCCESS)
+    {
+        if (report->mode == ICON_CLONE_DRYRUN)
+        {
+            if (printf("Action:          Would create a dedicated icon\n"
+                       "No changes made.\n") < 0)
+            {
+                return COMMAND_OUTPUT_ERROR;
+            }
+        }
+        else if (report->mode == ICON_CLONE_APPLY)
+        {
+            if (printf("Action:          Created for this session only\n"
+                       "The active icon may be lost after a restart.\n") < 0)
+            {
+                return COMMAND_OUTPUT_ERROR;
+            }
+        }
+        else if (printf("Action:          Saved and activated\n") < 0)
+        {
+            return COMMAND_OUTPUT_ERROR;
+        }
+    }
+    else if (report->status == ICON_CLONE_PARTIAL)
+    {
+        if (report->persistent_state == ICON_CLONE_TARGET_CREATED)
+        {
+            if (printf("Action:          Persistent copy committed; active update did not complete\n"
+                       "The archived icon remains in place.\n") < 0)
+            {
+                return COMMAND_OUTPUT_ERROR;
+            }
+        }
+        else
+        {
+            if (printf("Action:          Active copy committed but the operation did not complete cleanly\n") < 0)
+            {
+                return COMMAND_OUTPUT_ERROR;
+            }
+        }
+        if (fflush(stdout) != 0 || ferror(stdout))
+        {
+            return COMMAND_OUTPUT_ERROR;
+        }
+    }
+    else if (printf("Action:          Refused or failed; no existing icon was overwritten\n") < 0)
+    {
+        return COMMAND_OUTPUT_ERROR;
+    }
+
+    if (fflush(stdout) != 0 || ferror(stdout))
+    {
+        return COMMAND_OUTPUT_ERROR;
+    }
+    return print_clone_error(report)
+        ? COMMAND_SUCCESS
+        : COMMAND_OUTPUT_ERROR;
 }

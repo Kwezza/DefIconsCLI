@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.0
+
+- Add `CLONEICON TYPE=<name> [DRYRUN|APPLY|SAVE]`, defaulting to a read-only
+  DRYRUN.
+- Resolve the nearest usable parsed ancestor or the existing generic fallback
+  and create a dedicated icon named for the requested type.
+- Add guarded binary-copy staging, full byte verification, alias checks, and
+  refusal of any existing active or persistent destination.
+- Preserve the entire `.info` file contents without icon reconstruction;
+  document that filesystem metadata is not copied.
+- Report APPLY/SAVE stages independently and return an error for partial SAVE.
+- Add host tests for clone planning, exact bytes, inherited/fallback sources,
+  existing destinations, aliases, and partial operations.
+- Extend the Amiga smoke script with a real inherited-type DRYRUN and
+  conflicting-mode validation.
+
 ## 0.2.1
 
 - Make `ENVARC:Sys` the primary persistent icon inventory; `LIST ICONS` no

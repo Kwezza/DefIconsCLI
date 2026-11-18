@@ -1,19 +1,20 @@
 # DefIconsCLI project status
 
-Status date: 18 November 2026  
-Version: 0.2.1  
-Milestone: archive-first icon inventory and ENV/ENVARC reporting
+Status date: 18 November 2026
+Version: 0.3.0
+
+Milestone: safe default icon cloning
 
 ## Overview
 
-DefIconsCLI is an independent AmigaShell application under the iTidy2
-repository. It reads a DefIcons database snapshot, preferring
+DefIconsCLI is a standalone AmigaShell application in its own repository,
+independent of iTidy2. It reads a DefIcons database snapshot, preferring
 `ENV:deficons.prefs`, then `ENVARC:deficons.prefs`, then
 `SYS:Prefs/Env-Archive/deficons.prefs`, and reports its ordered type
-hierarchy. Version 0.2.1 makes `ENVARC:Sys` the primary inventory for saved
-default icons. `LIST ICONS` and `LIST INHERITED` do not probe `ENV:`; a
-specific active inspection is available through `INFO TYPE=<name>`. It has
-no dependency on iTidy2 source files or the iTidy2 executable.
+hierarchy. Version 0.3.0 keeps `ENVARC:Sys` as the primary persistent icon
+inventory and adds `CLONEICON` for creating a dedicated icon from an
+inherited source. `LIST ICONS` and `LIST INHERITED` do not probe `ENV:`; a
+specific active inspection is available through `INFO TYPE=<name>`.
 
 On the examined AmigaOS 3.2-style setup, startup links `RAM:ENV` externally
 to `ENVARC:` and assigns `ENV:` to `RAM:ENV`; saved files can be retrieved on
@@ -21,9 +22,10 @@ demand rather than bulk-copied at boot. The separate soft link for
 `RAM:Disk.info` is unrelated. Older eager-copy configurations remain
 supported. DefIconsCLI neither changes assignments nor copies the archive.
 
-The application remains read-only. It does not change DefIcons preferences,
-icons, Default Tools, Workbench settings, or the running DefIcons process.
-The parser's existing hunk and action validation has not been weakened.
+Only explicit `CLONEICON ... APPLY` or `CLONEICON ... SAVE` writes an icon;
+the default mode is a read-only DRYRUN. No command changes DefIcons
+preferences, Workbench settings, or the running DefIcons process. The parser's
+existing hunk and action validation has not been weakened.
 
 ## Implemented commands
 
@@ -36,12 +38,45 @@ The parser's existing hunk and action validation has not been weakened.
 - `LIST INHERITED`: persistent-scope types without a verified direct saved
   icon, including inherited/fallback/missing/error details and a count.
 - `INFO TYPE=<name>`: hierarchy information and active/persistent results.
+- `CLONEICON TYPE=<name> [DRYRUN|APPLY|SAVE]`: clone the nearest usable
+  ancestor icon, or the documented generic fallback, to
+  `def_<requested-type>.info`. Omitted mode means DRYRUN.
 
 Command names, list modes, and type names use ASCII case-insensitive matching.
 Case-only ambiguous type names are rejected. Normal output goes to stdout and
 diagnostics to stderr. Return codes remain 0 for success, 5 for an empty
 parsed tree, 10 for invalid arguments or errors, and 20 for allocation
 failure.
+
+`CLONEICON` returns 0 for successful DRYRUN/APPLY/SAVE, 10 for invalid type,
+existing destination, inaccessible path, invalid or missing source, I/O
+failure, or partial SAVE, and 20 for insufficient memory.
+
+## CLONEICON safety contract
+
+- The destination type is resolved from the parsed database and must not
+  already have a direct icon in either active or persistent storage.
+- The source is selected from the nearest ancestor; the existing
+  `def_project.info`/`def_tool.info` fallback policy is used only when no
+  ancestor source is available. The destination uses the requested type name.
+- DRYRUN previews the SAVE destinations and performs no file writes.
+  APPLY reads the active source scope and writes only the active target.
+  SAVE reads the persistent source scope, creates the persistent target first,
+  then activates it in ENV. Both destination paths must be accessible and
+  distinct; inaccessible or aliased paths are refused.
+- The source icon is validated with `icon.library`, but copying uses raw DOS
+  bytes. All `.info` file contents, including artwork, Default Tool, ToolTypes,
+  and embedded formats, are preserved. Protection bits, comments, and
+  timestamps are not preserved.
+- A unique temporary directory is created beside each target. Writes are
+  bounded and checked, temporary bytes and committed bytes are compared
+  against the source, and the final same-volume rename refuses existing
+  destinations on the tested RAM filesystem. AmigaDOS has no exclusive
+  `MODE_NEWFILE` primitive; creating the private temporary directory and
+  relying on non-overwriting Rename is the guarded strategy. Filesystem-wide
+  atomicity against concurrent external writers is not guaranteed.
+- A completed persistent stage is retained if active activation fails and is
+  reported as partial; it is not silently rolled back.
 
 ## Resolution rules and guarantees
 
@@ -95,8 +130,8 @@ archive-first commands simply avoid unnecessary active probes.
 
 ## Design and source
 
-- `src/main.c`: AmigaDOS arguments, read-only database access, command
-  dispatch, and errors.
+- `src/main.c`: AmigaDOS arguments, database access, command dispatch, and
+  return-code mapping.
 - `src/deficons_parser.c`, `src/deficons_parser.h`: bounded parser returning
   an ordered type array with parent indexes and structured errors.
 - `src/deficons_types.h`: type names, parents, generations, child flags, and
@@ -105,9 +140,15 @@ archive-first commands simply avoid unnecessary active probes.
   caching, fallback policy, and result classifications.
 - `src/icon_resolver_amiga.c`, `src/icon_resolver_amiga.h`: DOS path
   provenance and `icon.library` metadata adapter.
+- `src/icon_clone.c`, `src/icon_clone.h`: clone preflight, source selection,
+  scope policy, alias refusal, and per-stage reporting.
+- `src/icon_clone_amiga.c`, `src/icon_clone_amiga.h`: staged byte-copy
+  backend using DOS file operations and same-volume rename.
 - `src/commands.c`, `src/commands.h`: output formatting.
 - `tests/test_parser.c`: host parser fixtures.
 - `tests/test_icon_resolver.c`: host resolver fixtures.
+- `tests/test_icon_clone.c`: host clone-state and failure-injection fixtures.
+- `tests/test_icon_clone_amiga.c`: disposable Amiga copy-backend harness.
 
 The parser adapts the hierarchy and known action layout handled by
 iTidy2's `src/deficons/deficons_parser.c`, but uses no iTidy2 allocator,
@@ -131,20 +172,88 @@ From `DefIconsCLI/`:
 ```text
 make
 make test
+make test-amiga-clone
 make test-sample SAMPLE=C:\Amiga\Workbench\Prefs\Env-Archive\deficons.prefs
 make clean
 ```
 
-`make test` passes the parser and resolver/command fixtures: direct and
-inherited icons, nearest ancestor, fallback, missing and malformed icons,
-scope differences, logical/physical paths, association comparison, archive-
-first `LIST ICONS`, type-name case matching, candidate caching, and
-parent-cycle protection. The archived database sample is still expected to
+`make test` passes the parser, resolver/command, and clone fixtures. Clone
+cases cover dry-run without writes, APPLY, SAVE with byte equality, nearest
+and deep ancestor selection, generic fallback, existing active and persistent
+destinations, inaccessible paths, missing/invalid sources, destination
+aliases, allocation failures, and partial SAVE after a simulated second-stage
+failure. The byte fixture includes Default Tool and ToolTypes markers to
+detect any content change. The archived database sample is still expected to
 parse as 124 types.
 
-The v0.2.1 VBCC cross-build succeeded on the Windows host for a 68000 target.
+The v0.3.0 VBCC cross-build succeeded on the Windows host for a 68000 target.
+`make test-amiga-clone` separately builds the disposable Amiga backend harness.
 
 ## Amiga integration test record
+
+### v0.3.0 clone backend and command tests
+
+- The 68000 executable and `test_icon_clone_amiga` harness were cross-built
+  with VBCC (`+aos68k`, `-cpu=68000`) without warnings.
+- After the Amiga restart restored the assigns, the production command
+  `CLONEICON TYPE=zip DRYRUN` returned 0. It selected `archive` from the
+  persistent scope, reported both `ENV:Sys/def_zip.info` and
+  `ENVARC:Sys/def_zip.info` as absent, and made no changes.
+- The Amigent harness returned 0. It copied
+  `SYS:Prefs/Env-Archive/Sys/def_archive.info` into its disposable
+  `RAM:DefIconsCLICloneTest/` directory, verified the full contents against
+  the source, then attempted the same destination again. The existing
+  destination remained unchanged, and the test directory was confirmed
+  removed afterward.
+- The updated Amiga smoke script returned 0. All 13 command/return-code
+  checks passed, including inherited-type DRYRUN and conflicting-mode
+  rejection; no `FAIL:` lines were present.
+- No APPLY or SAVE was run against `ENV:Sys` or `ENVARC:Sys`. Actual writes
+  through the live assignments, including external-hardlink materialisation
+  behavior, remain unverified. The implementation and smoke script did not
+  change assignments, but separate Amigent commands did, as recorded below.
+
+### Assignment-loss investigation
+
+The preserved Amigent execution history records the following sequence on
+18 November, in UTC:
+
+- 15:29:59: the v0.2.1 smoke script ran from the build directory, read
+  `ENV:deficons.prefs`, and reported persistent icon results.
+- 15:30:02: `Assign ENV:` returned 0 with no output.
+- 15:30:07: `Assign ENVARC:` returned 0 with no output.
+- 15:30:41: `MakeDir ENVARC:DefIconsCLI-CloneProbe-20261118` failed with
+  "device (or volume) is not mounted". It did not create the directory.
+- 15:30:44: `List ENV:` failed with the same device error.
+- 15:30:52: `Assign` showed both assignments missing, while RAM Disk and
+  Workbench were mounted. Subsequent listings of their physical `Sys`
+  directories succeeded.
+
+An `Assign` command with only a name cancels that assignment; the two
+commands above are the likely direct cause of this recorded loss, not
+read-only queries. Use `Assign` or `Assign <name>: EXISTS` to inspect
+assignments. Amigent executed the supplied commands; there is no evidence
+that its execution mechanism independently removed them. The initial v0.2.0
+loss and any failure after the later 13-test run are not explained by this
+record. Amigent status reported a further restart before the current
+investigation; the present assign list and root listings show both available,
+but cannot establish the state before that restart.
+
+The smoke script sets shell-local `TESTRC` and `FAILAT` but contains no
+`Assign`, directory-change, or write-mode clone command. Its `INFO` commands
+can materialise archived icons in the active RAM environment. The disposable
+backend harness creates and removes files under its dedicated RAM directory.
+The host clone tests verify that rejected preflights do not invoke the copy
+backend; they cannot prove that ENV handler lookups have no side effects or
+that aliases through all filesystem link types are detected.
+
+APPLY now canonicalizes both destinations before writing, as SAVE already
+did. Host fixtures cover aliased and unresolved destinations without invoking
+the copy backend. Database, resolver-root and clone-backend failures now
+include DOS operation, path, error code and fallback context where available;
+this is not yet a complete diagnostic audit of every failure branch.
+A read-only Amiga probe against a nonexistent RAM directory verified the
+clone backend's `Lock` diagnostic without creating an icon.
 
 ### Initial v0.2.0 smoke run
 
@@ -277,8 +386,12 @@ explicit test.
 - Parser compatibility remains tested against the archived sample and one
   Amiga database only; the accepted `HUNK_CODE` variation is not confirmed
   against a live database.
-- Rules are not retained, interpreted, or evaluated. No icon or preference
-  writing is implemented.
+- Rules are not retained, interpreted, or evaluated. Icon writing is limited
+  to creating a new dedicated `.info` file through CLONEICON; overwrite,
+  icon editing, and preference writing are not implemented.
+- Production APPLY/SAVE integration against logical ENV/ENVARC paths remains
+  unverified. The disposable Amiga harness verifies the copy backend and
+  non-overwriting rename only. Milestone 0.3 remains open.
 
 See [README.md](../README.md) for usage and [CHANGELOG.md](../CHANGELOG.md)
 for release history.

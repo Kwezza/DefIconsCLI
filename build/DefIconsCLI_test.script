@@ -1,4 +1,4 @@
-; Read-only DefIconsCLI v0.2.1 smoke tests.
+; Read-only DefIconsCLI v0.3.0 smoke tests, including CLONEICON DRYRUN.
 ; Run from this directory so the adjacent DefIconsCLI executable is found.
 ; Capture output with:
 ; Execute DefIconsCLI_test.script >RAM:DefIconsCLI-test-output.txt *><
@@ -117,6 +117,26 @@ IF $TESTRC EQ 10
     ECHO "PASS: invalid command returned 10"
 ELSE
     ECHO "FAIL: invalid command returned $TESTRC (expected 10)"
+ENDIF
+
+ECHO ""
+ECHO "TEST 12: CLONEICON inherited zip DRYRUN (expected return code 0)"
+DefIconsCLI CLONEICON TYPE=zip DRYRUN
+SET TESTRC $RC
+IF $TESTRC EQ 0
+    ECHO "PASS: CLONEICON TYPE=zip DRYRUN returned 0"
+ELSE
+    ECHO "FAIL: CLONEICON TYPE=zip DRYRUN returned $TESTRC (expected 0)"
+ENDIF
+ECHO ""
+
+ECHO "TEST 13: conflicting CLONEICON modes (expected return code 10)"
+DefIconsCLI CLONEICON TYPE=zip APPLY SAVE
+SET TESTRC $RC
+IF $TESTRC EQ 10
+    ECHO "PASS: conflicting CLONEICON modes returned 10"
+ELSE
+    ECHO "FAIL: conflicting CLONEICON modes returned $TESTRC (expected 10)"
 ENDIF
 
 ECHO ""
