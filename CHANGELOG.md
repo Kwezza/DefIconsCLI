@@ -1,0 +1,42 @@
+# Changelog
+
+## 0.2.1
+
+- Make `ENVARC:Sys` the primary persistent icon inventory; `LIST ICONS` no
+  longer probes every active icon through `ENV:`.
+- Define `LIST INHERITED` by persistent ownership, not active materialisation.
+- Report logical and physical paths separately and label active state as
+  uninspected in archive-first listings.
+- Compare active/persistent icon associations by selected source type,
+  resolution status, Workbench icon type, and Default Tool, ignoring storage
+  path and scope; do not claim file-content equivalence.
+- Preserve `INFO` as an explicit active inspection, documenting potential
+  on-demand RAM materialisation.
+- Fix `INFO TYPE=<name>` argument lifetime when invoked from an AmigaDOS
+  script.
+- Add host regression coverage for archive-first listing, association
+  comparison, and logical/physical path reporting.
+- Validate the rebuilt 68000 binary on the AmigaOS 3.2 emulator.
+
+## 0.2.0
+
+- Add read-only `INFO TYPE=<name>` hierarchy and icon inspection.
+- Add scope-separated active (`ENV:Sys`) and persistent (`ENVARC:Sys`)
+  resolution through the parsed parent hierarchy.
+- Read icon type and Default Tool with `icon.library`; distinguish own,
+  inherited, fallback, missing, and error results.
+- Add `LIST ICONS` and `LIST INHERITED`, with cached per-scope icon probes.
+- Add host-side resolver fixtures and expand the Amiga smoke-test script.
+- Fall back to the saved database and icon directory when `ENV:` or `ENVARC:`
+  is unavailable, and label persistent fallback results explicitly.
+- Verify all 11 Amiga smoke tests using the saved snapshot when the active
+  environment assign was unavailable.
+- Document that filesystem results do not prove Workbench's cached icon.
+- Preserve the v0.1.0 listing commands and parser validation.
+
+## 0.1.0
+
+- Add a standalone, read-only `LIST` command with tree, flat, and verbose
+  output.
+- Add bounded DefIcons hunk parsing and host-side fixture tests.
+- Document supported input framing and current compatibility limits.

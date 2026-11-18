@@ -1,0 +1,39 @@
+#ifndef DEFICONS_COMMANDS_H
+#define DEFICONS_COMMANDS_H
+
+#include <stddef.h>
+#include "deficons_types.h"
+#include "icon_resolver.h"
+
+typedef enum DeficonsListMode {
+    DEFICONS_LIST_TREE = 0,
+    DEFICONS_LIST_FLAT,
+    DEFICONS_LIST_VERBOSE,
+    DEFICONS_LIST_ICONS,
+    DEFICONS_LIST_INHERITED
+} DeficonsListMode;
+
+#define COMMAND_OUTPUT_ERROR 0
+#define COMMAND_SUCCESS 1
+#define COMMAND_RESOLUTION_ERROR 2
+#define COMMAND_OUT_OF_MEMORY -1
+
+int command_list(const DeficonType *types,
+                 size_t count,
+                 DeficonsListMode mode,
+                 const char *database_source);
+int command_list_icons(IconResolver *resolver,
+                       const DeficonType *types,
+                       size_t count,
+                       const char *database_source);
+int command_list_inherited(IconResolver *resolver,
+                           const DeficonType *types,
+                           size_t count,
+                           const char *database_source);
+int command_info(IconResolver *resolver,
+                 const DeficonType *types,
+                 size_t count,
+                 size_t type_index,
+                 const char *database_source);
+
+#endif

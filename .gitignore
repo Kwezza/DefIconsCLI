@@ -1,0 +1,3 @@
+/build/*
+!/build/DefIconsCLI_test.script
+/tests/test_parser.exe

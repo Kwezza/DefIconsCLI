@@ -1,0 +1,123 @@
+; Read-only DefIconsCLI v0.2.1 smoke tests.
+; Run from this directory so the adjacent DefIconsCLI executable is found.
+; Capture output with:
+; Execute DefIconsCLI_test.script >RAM:DefIconsCLI-test-output.txt *><
+
+FAILAT 21
+
+ECHO ""
+ECHO "DefIconsCLI Amiga smoke test (read-only)"
+ECHO "Database request: ENV:deficons.prefs (ENVARC: and SYS: fallbacks enabled)"
+ECHO ""
+
+ECHO "TEST 1: LIST (tree output; expected return code 0)"
+DefIconsCLI LIST
+SET TESTRC $RC
+IF $TESTRC EQ 0
+    ECHO "PASS: LIST returned 0"
+ELSE
+    ECHO "FAIL: LIST returned $TESTRC (expected 0)"
+ENDIF
+ECHO ""
+
+ECHO "TEST 2: LIST FLAT (expected return code 0)"
+DefIconsCLI LIST FLAT
+SET TESTRC $RC
+IF $TESTRC EQ 0
+    ECHO "PASS: LIST FLAT returned 0"
+ELSE
+    ECHO "FAIL: LIST FLAT returned $TESTRC (expected 0)"
+ENDIF
+ECHO ""
+
+ECHO "TEST 3: LIST VERBOSE (expected return code 0)"
+DefIconsCLI LIST VERBOSE
+SET TESTRC $RC
+IF $TESTRC EQ 0
+    ECHO "PASS: LIST VERBOSE returned 0"
+ELSE
+    ECHO "FAIL: LIST VERBOSE returned $TESTRC (expected 0)"
+ENDIF
+ECHO ""
+
+ECHO "TEST 4: LIST ICONS (expected return code 0)"
+DefIconsCLI LIST ICONS
+SET TESTRC $RC
+IF $TESTRC EQ 0
+    ECHO "PASS: LIST ICONS returned 0"
+ELSE
+    ECHO "FAIL: LIST ICONS returned $TESTRC (expected 0)"
+ENDIF
+ECHO ""
+
+ECHO "TEST 5: LIST INHERITED (expected return code 0)"
+DefIconsCLI LIST INHERITED
+SET TESTRC $RC
+IF $TESTRC EQ 0
+    ECHO "PASS: LIST INHERITED returned 0"
+ELSE
+    ECHO "FAIL: LIST INHERITED returned $TESTRC (expected 0)"
+ENDIF
+ECHO ""
+
+ECHO "TEST 6: INFO own type lharc (expected return code 0)"
+DefIconsCLI INFO TYPE=lharc
+SET TESTRC $RC
+IF $TESTRC EQ 0
+    ECHO "PASS: INFO TYPE=lharc returned 0"
+ELSE
+    ECHO "FAIL: INFO TYPE=lharc returned $TESTRC (expected 0)"
+ENDIF
+ECHO ""
+
+ECHO "TEST 7: INFO inherited/deep type bbasic (expected return code 0)"
+DefIconsCLI INFO TYPE=bbasic
+SET TESTRC $RC
+IF $TESTRC EQ 0
+    ECHO "PASS: INFO TYPE=bbasic returned 0"
+ELSE
+    ECHO "FAIL: INFO TYPE=bbasic returned $TESTRC (expected 0)"
+ENDIF
+ECHO ""
+
+ECHO "TEST 8: INFO active/persistent association for mod (expected return code 0)"
+DefIconsCLI INFO TYPE=mod
+SET TESTRC $RC
+IF $TESTRC EQ 0
+    ECHO "PASS: INFO TYPE=mod returned 0"
+ELSE
+    ECHO "FAIL: INFO TYPE=mod returned $TESTRC (expected 0)"
+ENDIF
+ECHO ""
+
+ECHO "TEST 9: unknown type (expected return code 10)"
+DefIconsCLI INFO TYPE=not_a_real_type
+SET TESTRC $RC
+IF $TESTRC EQ 10
+    ECHO "PASS: unknown type returned 10"
+ELSE
+    ECHO "FAIL: unknown type returned $TESTRC (expected 10)"
+ENDIF
+ECHO ""
+
+ECHO "TEST 10: invalid LIST mode (expected return code 10)"
+DefIconsCLI LIST NOT_A_MODE
+SET TESTRC $RC
+IF $TESTRC EQ 10
+    ECHO "PASS: invalid mode returned 10"
+ELSE
+    ECHO "FAIL: invalid mode returned $TESTRC (expected 10)"
+ENDIF
+ECHO ""
+
+ECHO "TEST 11: invalid command (expected return code 10)"
+DefIconsCLI NOT_A_COMMAND
+SET TESTRC $RC
+IF $TESTRC EQ 10
+    ECHO "PASS: invalid command returned 10"
+ELSE
+    ECHO "FAIL: invalid command returned $TESTRC (expected 10)"
+ENDIF
+
+ECHO ""
+ECHO "Smoke tests complete. Check for FAIL lines and command diagnostics."
