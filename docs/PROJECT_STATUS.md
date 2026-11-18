@@ -3,6 +3,10 @@
 Status date: 18 November 2026
 Version: 0.3.0
 
+Historical emulator results below are labeled as such. The prior WinUAE
+target at `192.168.0.86` is obsolete; current real-hardware tests use
+`192.168.11.195`.
+
 Milestone: safe default icon cloning
 
 ## Overview
@@ -16,11 +20,12 @@ inventory and adds `CLONEICON` for creating a dedicated icon from an
 inherited source. `LIST ICONS` and `LIST INHERITED` do not probe `ENV:`; a
 specific active inspection is available through `INFO TYPE=<name>`.
 
-On the examined AmigaOS 3.2-style setup, startup links `RAM:ENV` externally
-to `ENVARC:` and assigns `ENV:` to `RAM:ENV`; saved files can be retrieved on
-demand rather than bulk-copied at boot. The separate soft link for
-`RAM:Disk.info` is unrelated. Older eager-copy configurations remain
-supported. DefIconsCLI neither changes assignments nor copies the archive.
+An earlier examined AmigaOS 3.2-style startup configuration linked `RAM:ENV`
+externally to `ENVARC:` and assigned `ENV:` to `RAM:ENV`; that historical
+observation is not assumed to describe the current hardware target. The
+real-hardware assignments and observed active paths are recorded below.
+Older eager-copy configurations remain supported. DefIconsCLI neither
+changes assignments nor bulk-copies the archive.
 
 Only explicit `CLONEICON ... APPLY` or `CLONEICON ... SAVE` writes an icon;
 the default mode is a read-only DRYRUN. No command changes DefIcons
@@ -187,11 +192,16 @@ detect any content change. The archived database sample is still expected to
 parse as 124 types.
 
 The v0.3.0 VBCC cross-build succeeded on the Windows host for a 68000 target.
-`make test-amiga-clone` separately builds the disposable Amiga backend harness.
+`make test-amiga-clone` builds the Amiga clone-engine harness; running that
+binary on real hardware is a separate integration step.
 
 ## Amiga integration test record
 
-### v0.3.0 clone backend and command tests
+### Historical emulator v0.3.0 clone tests
+
+The following results are retained from the earlier emulator test run and are
+not evidence for the current real hardware. They were obtained on the prior
+WinUAE target at `192.168.0.86`, which must no longer be used.
 
 - The 68000 executable and `test_icon_clone_amiga` harness were cross-built
   with VBCC (`+aos68k`, `-cpu=68000`) without warnings.
@@ -199,19 +209,14 @@ The v0.3.0 VBCC cross-build succeeded on the Windows host for a 68000 target.
   `CLONEICON TYPE=zip DRYRUN` returned 0. It selected `archive` from the
   persistent scope, reported both `ENV:Sys/def_zip.info` and
   `ENVARC:Sys/def_zip.info` as absent, and made no changes.
-- The Amigent harness returned 0. It copied
-  `SYS:Prefs/Env-Archive/Sys/def_archive.info` into its disposable
-  `RAM:DefIconsCLICloneTest/` directory, verified the full contents against
-  the source, then attempted the same destination again. The existing
-  destination remained unchanged, and the test directory was confirmed
-  removed afterward.
+- The earlier Amigent harness copied
+  `SYS:Prefs/Env-Archive/Sys/def_archive.info` into the historical disposable
+  `RAM:DefIconsCLICloneTest/` path, verified the contents and refused a second
+  copy. This path/result is superseded by the isolated-root harness below.
 - The updated Amiga smoke script returned 0. All 13 command/return-code
   checks passed, including inherited-type DRYRUN and conflicting-mode
   rejection; no `FAIL:` lines were present.
-- No APPLY or SAVE was run against `ENV:Sys` or `ENVARC:Sys`. Actual writes
-  through the live assignments, including external-hardlink materialisation
-  behavior, remain unverified. The implementation and smoke script did not
-  change assignments, but separate Amigent commands did, as recorded below.
+- No APPLY or SAVE was run against the emulator's `ENV:Sys` or `ENVARC:Sys`.
 
 ### Assignment-loss investigation
 
@@ -255,7 +260,73 @@ this is not yet a complete diagnostic audit of every failure branch.
 A read-only Amiga probe against a nonexistent RAM directory verified the
 clone backend's `Lock` diagnostic without creating an icon.
 
-### Initial v0.2.0 smoke run
+### Real hardware v0.2.1 baseline and v0.3.0 validation
+
+**Machine:** Amigent target `192.168.11.195`; AmigaOS 3.2, Kickstart 47.111,
+Workbench 47.5, 68040 with 68882, and `icon.library` 47.5. `ENV:` exists and
+maps to `RAM Disk:ENV`; `ENVARC:` exists and maps to
+`Workbench:Prefs/Env-Archive`. Both were checked using safe `Assign <name>:
+EXISTS` queries. Bare `Assign` was used only to list assignments. The active
+database `ENV:deficons.prefs` was readable; no parser compatibility defect
+was found. `ENVARC:Sys` contains the persistent type icons. Before explicit
+active inspection, `ENV:Sys` contained no DefIcons type icons.
+
+The untouched v0.2.1 parent revision was built with VBCC (`+aos68k`,
+`-cpu=68000`) before implementation testing. Its 26,032-byte executable was
+uploaded with Amigent's direct file-transfer tool, downloaded back, and
+verified byte-for-byte by matching SHA-256
+`F8894FF8667D86D571557C775E264A30D7A6BCF31C6EFAB4008DA79F822E3CDB`.
+All required baseline commands returned 0 against `ENV:deficons.prefs`:
+`LIST`, `LIST FLAT`, `LIST VERBOSE`, `LIST ICONS`, `LIST INHERITED`, and
+`INFO TYPE=lharc`. The actual inventory was 124 recognized types, 27 direct
+persistent icons (`OWN`), 97 inherited icons, and zero fallback, missing, or
+error results. `LIST ICONS` reported `ACTIVE=NOT INSPECTED` and did not add
+entries to `ENV:Sys`. A separate v0.3.0 hardware probe listed `ENV:Sys`
+immediately before and after standalone `LIST ICONS`; it returned 0 and the
+directory was unchanged, confirming archive-first listing does not
+materialise additional icons on this machine.
+
+`INFO TYPE=lharc` returned 0 and found parent `archive` at generation 3.
+Both active and persistent resolution loaded icon type 4 with Default Tool
+`Workbench:Utilities/Voodoo-X/Voodoo-X`. The explicit active read resolved to
+`RAM Disk:ENV/sys/def_archive.info`; the persistent file was
+`Workbench:Prefs/Env-Archive/Sys/def_archive.info`. The active access
+materialised `def_archive.info` in the RAM environment. This validates the
+read path on this machine but does not establish that its ENV/ENVARC relation
+is the same external hardlink described by the earlier Startup-Sequence.
+
+The production v0.3.0 executable (37,148 bytes; SHA-256
+`5965A0949AC7A8DC4EAAB77EEFF372F89B8FF7FF8752BE65C5C5F7FF2DD05DDE`) and
+the final Amiga harness (27,320 bytes; SHA-256
+`AB60EA25CA46FD61673EFC0310B95049BD8203A0F2D7945C37F713706397734B`) were
+uploaded to the disposable `RAM:DefIconsCLITest/` staging directory. Both
+were downloaded again and hash-verified. The current 13-command read-only
+smoke script returned 0; all 13 return-code assertions passed with no FAIL
+assertions. `CLONEICON TYPE=zip DRYRUN` independently returned 0, selected
+valid persistent source `archive`, showed both live destinations absent, and
+reported “Would create” / “No changes made.”
+
+The real-hardware harness returned 0 using only its separate
+`RAM:DefIconsCLITest/CloneRoots/Active/Sys` and
+`RAM:DefIconsCLITest/CloneRoots/Persistent/Sys` test roots. It passed
+DRYRUN-without-writes, APPLY-to-active-only, SAVE-to-both-roots, refusal of
+an existing destination without changing it, exact source/destination byte
+equality, and `GetDiskObject` comparisons of Default Tool and ToolTypes.
+The harness refused pre-existing test roots; the tested roots were absent
+before the run and its created files/directories were removed afterward.
+
+Deployment used Amigent's direct upload/download tools; no PC drive, SSH,
+FTP, credentials, or new network service was used. The smoke log was captured
+in RAM and downloaded for review. The script was normalized to LF line
+endings after the first `Execute` attempt rejected CRLF with an unknown
+command; the LF version passed all 13 checks. `INFO TYPE=bbasic` and
+`INFO TYPE=mod` during that suite materialised `def_ascii.info` and
+`def_music.info` through the active environment; those access-created entries
+were left untouched. The production executable was never run with APPLY or
+SAVE against installed `ENV:Sys` or `ENVARC:Sys`, and no installed icon
+contents were overwritten.
+
+### Historical WinUAE v0.2.0 smoke run
 
 The initial smoke run was performed before the user's subsequent Amiga reset.
 At that time the Amigent status response reported:
@@ -280,7 +351,7 @@ No commands wrote icons, preferences, environment files, Default Tools, or
 Workbench settings. Those ACTIVE results came from the persistent directory
 and did not establish the live Workbench configuration.
 
-### Post-reset ENV: and ENVARC: listing
+### Historical WinUAE post-reset ENV: and ENVARC: listing
 
 After the user reset the Amiga, Amigent reconnected successfully. Status
 reported AmigaOS 3.2, Kickstart 47.111, Workbench 47.5, and CPU 68030. Both
@@ -314,7 +385,7 @@ RAM Disk path for ACTIVE icon lookup. Its comparison line reported
 Tool matched; that comparison result was not investigated in this test. The
 full smoke suite was subsequently rerun as part of v0.2.1 verification.
 
-### v0.2.1 archive-first integration
+### Historical WinUAE v0.2.1 archive-first integration
 
 The Amigent status response reported AmigaOS 3.2, Kickstart 47.111,
 Workbench 47.5, and CPU 68030. `Version LIBS:icon.library` returned 0 and
@@ -375,12 +446,11 @@ explicit test.
   Workbench icon type, and Default Tool. It does not compare icon bytes,
   ToolTypes, stack size, or image data, so it is not a content-equivalence
   test.
-- The emulator observation supports on-demand materialisation for this
-  configuration, but the RAM-handler's full external-hardlink behavior and
-  other startup configurations were not exhaustively tested. The local DOS
-  AutoDocs describe generic `MakeLink`; the supplied ENV/ENVARC design note
-  and focused emulator probe provide the relevant external-hardlink evidence
-  for this setup.
+- The historical emulator observation and current hardware probe both show
+  active-path materialisation on access, but the current machine's exact
+  external-hardlink configuration, cache invalidation, and other startup
+  arrangements were not exhaustively tested. No live ENV/ENVARC write was
+  used to infer those semantics.
 - The generic fallback policy is intentionally explicit but not verified as
   the operating system's universal fallback behavior.
 - Parser compatibility remains tested against the archived sample and one
@@ -389,9 +459,12 @@ explicit test.
 - Rules are not retained, interpreted, or evaluated. Icon writing is limited
   to creating a new dedicated `.info` file through CLONEICON; overwrite,
   icon editing, and preference writing are not implemented.
-- Production APPLY/SAVE integration against logical ENV/ENVARC paths remains
-  unverified. The disposable Amiga harness verifies the copy backend and
-  non-overwriting rename only. Milestone 0.3 remains open.
+- Production APPLY/SAVE through the live logical ENV/ENVARC assignments was
+  intentionally not attempted. The real-hardware disposable-root harness
+  verifies the clone planner, backend, both stages, byte identity, metadata,
+  and existing-file protection, but does not prove live-assignment aliasing,
+  persistent-write semantics, or Workbench refresh behavior. Continue to
+  keep production APPLY/SAVE tests on disposable roots.
 
 See [README.md](../README.md) for usage and [CHANGELOG.md](../CHANGELOG.md)
 for release history.

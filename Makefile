@@ -59,7 +59,7 @@ $(BUILD_DIR)/icon_clone_amiga.o: src/icon_clone_amiga.c src/icon_clone_amiga.h s
 $(BUILD_DIR)/test_icon_clone_amiga.o: tests/test_icon_clone_amiga.c src/icon_clone_amiga.h src/icon_clone.h src/icon_resolver.h | $(BUILD_DIR)
 	$(CC) $(AMIGA_CFLAGS) -c $< -o $@
 
-$(BUILD_DIR)/test_icon_clone_amiga: $(BUILD_DIR)/test_icon_clone_amiga.o $(BUILD_DIR)/icon_clone_amiga.o
+$(BUILD_DIR)/test_icon_clone_amiga: $(BUILD_DIR)/test_icon_clone_amiga.o $(BUILD_DIR)/icon_clone_amiga.o $(BUILD_DIR)/icon_clone.o $(BUILD_DIR)/icon_resolver.o $(BUILD_DIR)/icon_resolver_amiga.o
 	$(CC) $(AMIGA_LDFLAGS) -o $@ $^
 
 test-amiga-clone: $(BUILD_DIR)/test_icon_clone_amiga

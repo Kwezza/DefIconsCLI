@@ -13,8 +13,15 @@
 - Report APPLY/SAVE stages independently and return an error for partial SAVE.
 - Add host tests for clone planning, exact bytes, inherited/fallback sources,
   existing destinations, aliases, and partial operations.
+- Add an internal roots-aware clone entry point for the Amiga harness while
+  keeping production CLI destinations fixed to `ENV:Sys` and `ENVARC:Sys`.
+- Exercise DRYRUN, APPLY, SAVE, exact bytes, icon.library metadata, and
+  existing-destination refusal against disposable roots on real 68040 AmigaOS
+  3.2 hardware.
 - Extend the Amiga smoke script with a real inherited-type DRYRUN and
   conflicting-mode validation.
+- Record the v0.2.1 hardware compatibility baseline and direct Amigent
+  file-transfer workflow for the current real-Amiga target.
 
 ## 0.2.1
 
@@ -32,7 +39,8 @@
   script.
 - Add host regression coverage for archive-first listing, association
   comparison, and logical/physical path reporting.
-- Validate the rebuilt 68000 binary on the AmigaOS 3.2 emulator.
+- Validate the rebuilt 68000 binary on the AmigaOS 3.2 emulator (historical;
+  separate from the real-hardware record in `docs/PROJECT_STATUS.md`).
 
 ## 0.2.0
 

@@ -139,8 +139,9 @@ renamed to the final name, and verified again. Classic AmigaDOS does not
 provide an exclusive-create flag for `Open(MODE_NEWFILE)`, so the temporary
 directory reserves a private namespace first. The final same-volume `Rename`
 is relied on to refuse an existing destination; this was confirmed on the
-emulator's RAM filesystem. A concurrent external writer cannot be made fully
-transactional on all filesystems. If a path is inaccessible, an existing
+emulator and on the tested real Amiga RAM filesystem. A concurrent external
+writer cannot be made fully transactional on all filesystems. If a path is
+inaccessible, an existing
 destination is found (including active-only icons), or `ENV:` and `ENVARC:`
 resolve to the same target, the command refuses to write. APPLY also requires
 both destinations to resolve, so that an aliased persistent target cannot be
@@ -162,6 +163,16 @@ protected by the same destination and alias checks; no overwrite mode is
 provided.
 
 ## ENV: and ENVARC: behavior
+
+The external-hardlink layout described below is specific to the earlier
+startup configuration documented in
+`docs/DefIconsCli_ENV_ENVARC_Design_Notes.md`; it is not assumed for every
+Amiga. On the real 68040 target tested for v0.3.0, `ENV:` mapped to
+`RAM Disk:ENV` and `ENVARC:` to `Workbench:Prefs/Env-Archive`. An explicit
+`INFO` request resolved the accessed active icon under `RAM Disk:ENV/sys`.
+That read did not prove that the machine uses the same external-hardlink
+setup or establish live write semantics. See `docs/PROJECT_STATUS.md` for
+the hardware record.
 
 On the AmigaOS 3.2-style startup configuration documented in
 `docs/DefIconsCli_ENV_ENVARC_Design_Notes.md`, `RAM:ENV` can be an external
@@ -242,8 +253,11 @@ error, case-insensitive lookup, cache, parent-cycle behavior, archive-first
 listing, distinct logical/physical paths, metadata comparison semantics,
 clone dry-run, APPLY/SAVE byte preservation, existing destinations, aliases,
 path-construction and copy allocation failures, and partial SAVE reporting.
-`make test-amiga-clone` only builds the Amiga-side disposable copy harness;
-run `build/test_icon_clone_amiga` on an Amiga to execute it.
+The host clone fixture includes Default Tool and ToolTypes markers. The
+`make test-amiga-clone` target builds a 68000 harness that runs the clone
+planner and DOS backend against disposable roots under
+`RAM:DefIconsCLITest/CloneRoots/`; it refuses to reuse that directory and
+removes only the files and directories it creates.
 
 The expanded Amiga smoke-test script is saved as
 `build/DefIconsCLI_test.script`. Run it from the Amiga build directory:
@@ -252,11 +266,21 @@ The expanded Amiga smoke-test script is saved as
 Execute DefIconsCLI_test.script >RAM:DefIconsCLI-test-output.txt *><
 ```
 
+For real-Amiga testing, first confirm the chosen RAM staging directory and the
+harness's `CloneRoots` directory are absent. Transfer the executable, harness,
+and LF-terminated smoke script with Amigent's file-upload tool; download the
+transferred binaries with its file-download tool and compare SHA-256 hashes
+before execution. Run the smoke script from its staging directory, then run
+`test_icon_clone_amiga` only when its isolated `CloneRoots` path is absent.
+Capture the smoke output in the staging directory and retrieve it with the
+download tool. The recorded run used `RAM:DefIconsCLITest/`; it did not use a
+shared PC drive, SSH, or FTP.
+
 The v0.3.0 binary is cross-built for a 68000 target. See
-`docs/PROJECT_STATUS.md` for the current host and Amiga test records,
-including ENV/ENVARC copy-semantics probes, smoke-test return codes, and
-remaining limitations. APPLY/SAVE integration tests must use disposable
-storage only.
+`docs/PROJECT_STATUS.md` for the v0.2.1 real-hardware baseline, v0.3.0 host
+and Amiga results, ENV/ENVARC observations, and remaining limitations.
+Never run production APPLY or SAVE against installed `ENV:Sys` or
+`ENVARC:Sys` icons during integration tests.
 
 See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for the recorded test
 results and remaining integration limitations.

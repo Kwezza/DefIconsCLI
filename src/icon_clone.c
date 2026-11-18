@@ -133,14 +133,16 @@ static IconCloneStatus inspect_destination(
         ? ICON_CLONE_OUT_OF_MEMORY : ICON_CLONE_ERROR;
 }
 
-IconCloneStatus icon_clone_run(IconResolver *resolver,
-                               const DeficonType *types,
-                               size_t type_count,
-                               size_t type_index,
-                               IconCloneMode mode,
-                               const IconCloneFileOps *file_ops,
-                               void *file_context,
-                               IconCloneReport *report_out)
+IconCloneStatus icon_clone_run_with_roots(
+    IconResolver *resolver,
+    const DeficonType *types,
+    size_t type_count,
+    size_t type_index,
+    IconCloneMode mode,
+    const IconCloneRoots *roots,
+    const IconCloneFileOps *file_ops,
+    void *file_context,
+    IconCloneReport *report_out)
 {
     IconCloneReport *report;
     IconCloneWork *work = NULL;
@@ -162,7 +164,9 @@ IconCloneStatus icon_clone_run(IconResolver *resolver,
     report->status = ICON_CLONE_ERROR;
     report->mode = mode;
 
-    if (resolver == NULL || types == NULL || file_ops == NULL ||
+    if (resolver == NULL || types == NULL || roots == NULL ||
+        roots->active == NULL || roots->persistent == NULL ||
+        file_ops == NULL ||
         file_ops->inspect == NULL ||
         file_ops->canonicalize_target == NULL ||
         file_ops->copy_verified == NULL ||
@@ -178,10 +182,10 @@ IconCloneStatus icon_clone_run(IconResolver *resolver,
 
     if (!copy_text(report->type_name, sizeof(report->type_name),
                    types[type_index].type_name) ||
-        !build_destination("ENV:Sys", types[type_index].type_name,
+        !build_destination(roots->active, types[type_index].type_name,
                            report->active_destination,
                            sizeof(report->active_destination)) ||
-        !build_destination("ENVARC:Sys", types[type_index].type_name,
+        !build_destination(roots->persistent, types[type_index].type_name,
                            report->persistent_destination,
                            sizeof(report->persistent_destination)))
     {
@@ -405,6 +409,25 @@ cleanup:
     clone_status = report->status;
     free(work);
     return clone_status;
+}
+
+IconCloneStatus icon_clone_run(IconResolver *resolver,
+                               const DeficonType *types,
+                               size_t type_count,
+                               size_t type_index,
+                               IconCloneMode mode,
+                               const IconCloneFileOps *file_ops,
+                               void *file_context,
+                               IconCloneReport *report_out)
+{
+    static const IconCloneRoots production_roots = {
+        "ENV:Sys",
+        "ENVARC:Sys"
+    };
+
+    return icon_clone_run_with_roots(
+        resolver, types, type_count, type_index, mode, &production_roots,
+        file_ops, file_context, report_out);
 }
 
 const char *icon_clone_mode_name(IconCloneMode mode)

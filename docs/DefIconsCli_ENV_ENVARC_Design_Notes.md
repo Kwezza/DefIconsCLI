@@ -5,6 +5,17 @@
 **Applies to:** Classic AmigaOS, particularly the AmigaOS 3.2-style startup configuration examined here  
 **Source reviewed:** Uploaded `Startup-Sequence`, version `Startup-Sequence_HardDrive 47.25 (10.2.2025)`
 
+**Scope note:** The Startup-Sequence evidence below describes the earlier
+configuration from which this note was written. It must not be assumed to
+describe every test machine. On the real 68040 target checked on 18 November
+2026, `ENV:` resolved to `RAM Disk:ENV` and `ENVARC:` to
+`Workbench:Prefs/Env-Archive`; an explicit `INFO` read resolved an accessed
+active icon under `RAM Disk:ENV/sys` and its saved counterpart under
+`Workbench:Prefs/Env-Archive/Sys`. That observation is consistent with
+on-demand active materialisation, but did not prove that the real machine
+uses the same external-hardlink arrangement as the reviewed Startup-Sequence.
+No writes through the live assignments were used to test their relationship.
+
 ## Executive summary
 
 The apparent difference between `ENV:Sys/` and `ENVARC:Sys/` is **expected** on the examined Amiga. Its startup script enables an AmigaOS 3.2 RAM-handler feature called an **external hardlink**, making archived environment files available **on demand** rather than copying the entire archive to RAM during boot.

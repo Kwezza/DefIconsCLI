@@ -75,6 +75,11 @@ typedef struct IconCloneFileOps {
                                          void *context);
 } IconCloneFileOps;
 
+typedef struct IconCloneRoots {
+    const char *active;
+    const char *persistent;
+} IconCloneRoots;
+
 typedef struct IconCloneReport {
     IconCloneStatus status;
     IconCloneReason reason;
@@ -103,6 +108,17 @@ IconCloneStatus icon_clone_run(IconResolver *resolver,
                                const IconCloneFileOps *file_ops,
                                void *file_context,
                                IconCloneReport *report_out);
+
+IconCloneStatus icon_clone_run_with_roots(
+    IconResolver *resolver,
+    const DeficonType *types,
+    size_t type_count,
+    size_t type_index,
+    IconCloneMode mode,
+    const IconCloneRoots *roots,
+    const IconCloneFileOps *file_ops,
+    void *file_context,
+    IconCloneReport *report_out);
 
 const char *icon_clone_mode_name(IconCloneMode mode);
 const char *icon_clone_status_name(IconCloneStatus status);
