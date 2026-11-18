@@ -1,0 +1,59 @@
+FailAt 21
+Echo FILE=alpha.info
+RAM:DefIconsCLI-Formats-20261118/test_icon_formats_amiga RAM:DefIconsCLI-Formats-20261118/Originals/alpha.info RAM:DefIconsCLI-Formats-20261118/Sweep-001
+Echo FILE=alpha/Games.info
+RAM:DefIconsCLI-Formats-20261118/test_icon_formats_amiga RAM:DefIconsCLI-Formats-20261118/Originals/alpha/Games.info RAM:DefIconsCLI-Formats-20261118/Sweep-002
+Echo FILE=alpha/System.info
+RAM:DefIconsCLI-Formats-20261118/test_icon_formats_amiga RAM:DefIconsCLI-Formats-20261118/Originals/alpha/System.info RAM:DefIconsCLI-Formats-20261118/Sweep-003
+Echo FILE=AQUARIUMBACKGROUND.HAM.info
+RAM:DefIconsCLI-Formats-20261118/test_icon_formats_amiga RAM:DefIconsCLI-Formats-20261118/Originals/AQUARIUMBACKGROUND.HAM.info RAM:DefIconsCLI-Formats-20261118/Sweep-004
+Echo FILE=ColorIcons.info
+RAM:DefIconsCLI-Formats-20261118/test_icon_formats_amiga RAM:DefIconsCLI-Formats-20261118/Originals/ColorIcons.info RAM:DefIconsCLI-Formats-20261118/Sweep-005
+Echo FILE=ColorIcons/AmigaMail.info
+RAM:DefIconsCLI-Formats-20261118/test_icon_formats_amiga RAM:DefIconsCLI-Formats-20261118/Originals/ColorIcons/AmigaMail.info RAM:DefIconsCLI-Formats-20261118/Sweep-006
+Echo FILE=ColorIcons/disk.info
+RAM:DefIconsCLI-Formats-20261118/test_icon_formats_amiga RAM:DefIconsCLI-Formats-20261118/Originals/ColorIcons/disk.info RAM:DefIconsCLI-Formats-20261118/Sweep-007
+Echo FILE=ColorIcons/screen.info
+RAM:DefIconsCLI-Formats-20261118/test_icon_formats_amiga RAM:DefIconsCLI-Formats-20261118/Originals/ColorIcons/screen.info RAM:DefIconsCLI-Formats-20261118/Sweep-008
+Echo FILE=ColorIcons/screen2.info
+RAM:DefIconsCLI-Formats-20261118/test_icon_formats_amiga RAM:DefIconsCLI-Formats-20261118/Originals/ColorIcons/screen2.info RAM:DefIconsCLI-Formats-20261118/Sweep-009
+Echo FILE=ColorIcons/System_drawer.info
+RAM:DefIconsCLI-Formats-20261118/test_icon_formats_amiga RAM:DefIconsCLI-Formats-20261118/Originals/ColorIcons/System_drawer.info RAM:DefIconsCLI-Formats-20261118/Sweep-010
+Echo FILE=MUI.info
+RAM:DefIconsCLI-Formats-20261118/test_icon_formats_amiga RAM:DefIconsCLI-Formats-20261118/Originals/MUI.info RAM:DefIconsCLI-Formats-20261118/Sweep-011
+Echo FILE=MUI/Disk.info
+RAM:DefIconsCLI-Formats-20261118/test_icon_formats_amiga RAM:DefIconsCLI-Formats-20261118/Originals/MUI/Disk.info RAM:DefIconsCLI-Formats-20261118/Sweep-012
+Echo FILE=MUI/drawer.info
+RAM:DefIconsCLI-Formats-20261118/test_icon_formats_amiga RAM:DefIconsCLI-Formats-20261118/Originals/MUI/drawer.info RAM:DefIconsCLI-Formats-20261118/Sweep-013
+Echo FILE=MUI/HD.info
+RAM:DefIconsCLI-Formats-20261118/test_icon_formats_amiga RAM:DefIconsCLI-Formats-20261118/Originals/MUI/HD.info RAM:DefIconsCLI-Formats-20261118/Sweep-014
+Echo FILE=Newicons.info
+RAM:DefIconsCLI-Formats-20261118/test_icon_formats_amiga RAM:DefIconsCLI-Formats-20261118/Originals/Newicons.info RAM:DefIconsCLI-Formats-20261118/Sweep-015
+Echo FILE=Newicons/0016.info
+RAM:DefIconsCLI-Formats-20261118/test_icon_formats_amiga RAM:DefIconsCLI-Formats-20261118/Originals/Newicons/0016.info RAM:DefIconsCLI-Formats-20261118/Sweep-016
+Echo FILE=Newicons/Apps.info
+RAM:DefIconsCLI-Formats-20261118/test_icon_formats_amiga RAM:DefIconsCLI-Formats-20261118/Originals/Newicons/Apps.info RAM:DefIconsCLI-Formats-20261118/Sweep-017
+Echo FILE=OS1.3.info
+RAM:DefIconsCLI-Formats-20261118/test_icon_formats_amiga RAM:DefIconsCLI-Formats-20261118/Originals/OS1.3.info RAM:DefIconsCLI-Formats-20261118/Sweep-018
+Echo FILE=OS1.3/Disk.info
+RAM:DefIconsCLI-Formats-20261118/test_icon_formats_amiga RAM:DefIconsCLI-Formats-20261118/Originals/OS1.3/Disk.info RAM:DefIconsCLI-Formats-20261118/Sweep-019
+Echo FILE=OS1.3/Prefs.info
+RAM:DefIconsCLI-Formats-20261118/test_icon_formats_amiga RAM:DefIconsCLI-Formats-20261118/Originals/OS1.3/Prefs.info RAM:DefIconsCLI-Formats-20261118/Sweep-020
+Echo FILE=OS3.info
+RAM:DefIconsCLI-Formats-20261118/test_icon_formats_amiga RAM:DefIconsCLI-Formats-20261118/Originals/OS3.info RAM:DefIconsCLI-Formats-20261118/Sweep-021
+Echo FILE=OS3/Blue.info
+RAM:DefIconsCLI-Formats-20261118/test_icon_formats_amiga RAM:DefIconsCLI-Formats-20261118/Originals/OS3/Blue.info RAM:DefIconsCLI-Formats-20261118/Sweep-022
+Echo FILE=OS3/Disk.info
+RAM:DefIconsCLI-Formats-20261118/test_icon_formats_amiga RAM:DefIconsCLI-Formats-20261118/Originals/OS3/Disk.info RAM:DefIconsCLI-Formats-20261118/Sweep-023
+Echo FILE=OS3/green.info
+RAM:DefIconsCLI-Formats-20261118/test_icon_formats_amiga RAM:DefIconsCLI-Formats-20261118/Originals/OS3/green.info RAM:DefIconsCLI-Formats-20261118/Sweep-024
+Echo FILE=OS3/Orange.info
+RAM:DefIconsCLI-Formats-20261118/test_icon_formats_amiga RAM:DefIconsCLI-Formats-20261118/Originals/OS3/Orange.info RAM:DefIconsCLI-Formats-20261118/Sweep-025
+Echo FILE=OS4.info
+RAM:DefIconsCLI-Formats-20261118/test_icon_formats_amiga RAM:DefIconsCLI-Formats-20261118/Originals/OS4.info RAM:DefIconsCLI-Formats-20261118/Sweep-026
+Echo FILE=OS4/Aladdin4D.info
+RAM:DefIconsCLI-Formats-20261118/test_icon_formats_amiga RAM:DefIconsCLI-Formats-20261118/Originals/OS4/Aladdin4D.info RAM:DefIconsCLI-Formats-20261118/Sweep-027
+Echo FILE=OS4/drawer.info
+RAM:DefIconsCLI-Formats-20261118/test_icon_formats_amiga RAM:DefIconsCLI-Formats-20261118/Originals/OS4/drawer.info RAM:DefIconsCLI-Formats-20261118/Sweep-028
+Echo FILE=OS4/install.info
+RAM:DefIconsCLI-Formats-20261118/test_icon_formats_amiga RAM:DefIconsCLI-Formats-20261118/Originals/OS4/install.info RAM:DefIconsCLI-Formats-20261118/Sweep-029

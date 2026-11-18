@@ -27,7 +27,7 @@ AMIGA_OBJECTS = \
 	$(BUILD_DIR)/icon_mutation.o \
 	$(BUILD_DIR)/icon_clone_amiga.o
 
-.PHONY: all clean test test-sample test-amiga-clone
+.PHONY: all clean test test-sample test-amiga-clone test-amiga-icon-formats
 
 all: $(TARGET)
 
@@ -69,6 +69,11 @@ $(BUILD_DIR)/test_icon_clone_amiga: $(BUILD_DIR)/test_icon_clone_amiga.o $(BUILD
 
 test-amiga-clone: $(BUILD_DIR)/test_icon_clone_amiga
 
+$(BUILD_DIR)/test_icon_formats_amiga: $(BUILD_DIR)/test_icon_clone_amiga.o $(BUILD_DIR)/icon_clone_amiga.o $(BUILD_DIR)/icon_clone.o $(BUILD_DIR)/icon_mutation.o $(BUILD_DIR)/icon_resolver.o $(BUILD_DIR)/icon_resolver_amiga.o
+	$(CC) $(AMIGA_LDFLAGS) -o $@ $^
+
+test-amiga-icon-formats: $(BUILD_DIR)/test_icon_formats_amiga
+
 $(HOST_TEST): tests/test_parser.c src/deficons_parser.c src/deficons_parser.h src/deficons_types.h
 	$(HOST_CC) $(HOST_CFLAGS) -o $@ tests/test_parser.c src/deficons_parser.c
 
@@ -94,6 +99,7 @@ test-sample: $(HOST_TEST)
 clean:
 	@if exist "build\DefIconsCLI" del /Q "build\DefIconsCLI"
 	@if exist "build\test_icon_clone_amiga" del /Q "build\test_icon_clone_amiga"
+	@if exist "build\test_icon_formats_amiga" del /Q "build\test_icon_formats_amiga"
 	@if exist "build\*.o" del /Q "build\*.o"
 	@if exist "tests\test_parser.exe" del /Q "tests\test_parser.exe"
 	@if exist "tests\test_icon_resolver.exe" del /Q "tests\test_icon_resolver.exe"

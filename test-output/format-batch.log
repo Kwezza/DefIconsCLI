@@ -1,0 +1,514 @@
+ICON_LIBRARY_VERSION=47
+LOADABILITY=PASS ICON_TYPE=2 STACK=4096 TOOL_TYPES=TOOLTYPE[0]=»»»» Icon by Martin Huttenloher ««««
+1 DEFAULT_TOOL=<unset>
+SETTOOL_STATUS=SUCCESS ERROR=0 ACTIVE_ERROR=0 SOURCE=RAM:DefIconsCLI-Formats-20261118/Originals/alpha.info DEST=RAM:DefIconsCLI-Formats-20261118/Sweep-001/Active/Sys/def_toolprobe.info EFFECTIVE=source TOOL=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_COMPARE SEMANTICS=1 TYPE=1 STACK_EQUAL=1 STACK_VALUES=4096/4096 GFLAGS=6/6 ACTIVATION=1/1 GTYPE=1/1 POSITION=245,59/245,59 SIZE=57,21/57,21 DEFAULT_TOOL=0 TOOL_TYPES=1 NORMAL=1 SELECTED=1
+SETTOOL_DEFAULT_TOOL SOURCE=<unset> RESULT=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_CHECK TOOL_MATCH=1 SEMANTICS_MATCH=1
+PASS SETTOOL changes Default Tool and preserves exposed metadata
+PASS SETICON refuses existing destination without REPLACE
+PASS SETICON PRESERVETOOL replacement verifies backup and artwork metadata
+PASS SETICON USESOURCE retains source Default Tool and ToolTypes
+PASS SETICON SAVE writes valid metadata independently to both roots
+SETTOOL_RESTORE=NOT_APPLICABLE original Default Tool is unset
+PASS CLONEICON output is byte-identical and loads with matching metadata
+PASS original source remains byte-for-byte unchanged
+SETTOOL=PASS SETICON=PASS CLONEICON=PASS
+ICON_LIBRARY_VERSION=47
+LOADABILITY=PASS ICON_TYPE=2 STACK=4096 TOOL_TYPES=TOOLTYPE[0]=(Icon ©2015 Ken Lester)
+1 DEFAULT_TOOL=<unset>
+SETTOOL_STATUS=SUCCESS ERROR=0 ACTIVE_ERROR=0 SOURCE=RAM:DefIconsCLI-Formats-20261118/Originals/alpha/Games.info DEST=RAM:DefIconsCLI-Formats-20261118/Sweep-002/Active/Sys/def_toolprobe.info EFFECTIVE=source TOOL=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_COMPARE SEMANTICS=1 TYPE=1 STACK_EQUAL=1 STACK_VALUES=4096/4096 GFLAGS=6/6 ACTIVATION=1/1 GTYPE=1/1 POSITION=195,53/195,53 SIZE=48,14/48,14 DEFAULT_TOOL=0 TOOL_TYPES=1 NORMAL=1 SELECTED=1
+SETTOOL_DEFAULT_TOOL SOURCE=<unset> RESULT=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_CHECK TOOL_MATCH=1 SEMANTICS_MATCH=1
+PASS SETTOOL changes Default Tool and preserves exposed metadata
+PASS SETICON refuses existing destination without REPLACE
+PASS SETICON PRESERVETOOL replacement verifies backup and artwork metadata
+PASS SETICON USESOURCE retains source Default Tool and ToolTypes
+PASS SETICON SAVE writes valid metadata independently to both roots
+SETTOOL_RESTORE=NOT_APPLICABLE original Default Tool is unset
+PASS CLONEICON output is byte-identical and loads with matching metadata
+PASS original source remains byte-for-byte unchanged
+SETTOOL=PASS SETICON=PASS CLONEICON=PASS
+ICON_LIBRARY_VERSION=47
+LOADABILITY=PASS ICON_TYPE=2 STACK=4096 TOOL_TYPES=TOOLTYPE[0]=(Icon ©2015 Ken Lester)
+1 DEFAULT_TOOL=<unset>
+SETTOOL_STATUS=SUCCESS ERROR=0 ACTIVE_ERROR=0 SOURCE=RAM:DefIconsCLI-Formats-20261118/Originals/alpha/System.info DEST=RAM:DefIconsCLI-Formats-20261118/Sweep-003/Active/Sys/def_toolprobe.info EFFECTIVE=source TOOL=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_COMPARE SEMANTICS=1 TYPE=1 STACK_EQUAL=1 STACK_VALUES=4096/4096 GFLAGS=6/6 ACTIVATION=1/1 GTYPE=1/1 POSITION=50,45/50,45 SIZE=48,14/48,14 DEFAULT_TOOL=0 TOOL_TYPES=1 NORMAL=1 SELECTED=1
+SETTOOL_DEFAULT_TOOL SOURCE=<unset> RESULT=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_CHECK TOOL_MATCH=1 SEMANTICS_MATCH=1
+PASS SETTOOL changes Default Tool and preserves exposed metadata
+PASS SETICON refuses existing destination without REPLACE
+PASS SETICON PRESERVETOOL replacement verifies backup and artwork metadata
+PASS SETICON USESOURCE retains source Default Tool and ToolTypes
+PASS SETICON SAVE writes valid metadata independently to both roots
+SETTOOL_RESTORE=NOT_APPLICABLE original Default Tool is unset
+PASS CLONEICON output is byte-identical and loads with matching metadata
+PASS original source remains byte-for-byte unchanged
+SETTOOL=PASS SETICON=PASS CLONEICON=PASS
+ICON_LIBRARY_VERSION=47
+LOADABILITY=PASS ICON_TYPE=4 STACK=4096 TOOL_TYPES=TOOLTYPE[0]=FileType=ILBM
+TOOLTYPE[1]=IconColours=16
+2 DEFAULT_TOOL=DPaintV:DPaint
+SETTOOL_STATUS=SUCCESS ERROR=0 ACTIVE_ERROR=0 SOURCE=RAM:DefIconsCLI-Formats-20261118/Originals/AQUARIUMBACKGROUND.HAM.info DEST=RAM:DefIconsCLI-Formats-20261118/Sweep-004/Active/Sys/def_toolprobe.info EFFECTIVE=source TOOL=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_COMPARE SEMANTICS=1 TYPE=1 STACK_EQUAL=1 STACK_VALUES=4096/4096 GFLAGS=5/5 ACTIVATION=1/1 GTYPE=1/1 POSITION=0,0/0,0 SIZE=64,40/64,40 DEFAULT_TOOL=0 TOOL_TYPES=1 NORMAL=1 SELECTED=1
+SETTOOL_DEFAULT_TOOL SOURCE=DPaintV:DPaint RESULT=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_CHECK TOOL_MATCH=1 SEMANTICS_MATCH=1
+PASS SETTOOL changes Default Tool and preserves exposed metadata
+PASS SETICON refuses existing destination without REPLACE
+PASS SETICON PRESERVETOOL replacement verifies backup and artwork metadata
+PASS SETICON USESOURCE retains source Default Tool and ToolTypes
+PASS SETICON SAVE writes valid metadata independently to both roots
+PASS SETTOOL SAVE restores original Default Tool in both roots
+PASS CLONEICON output is byte-identical and loads with matching metadata
+PASS original source remains byte-for-byte unchanged
+SETTOOL=PASS SETICON=PASS CLONEICON=PASS
+ICON_LIBRARY_VERSION=47
+LOADABILITY=PASS ICON_TYPE=2 STACK=4096 TOOL_TYPES=TOOLTYPE[0]=»»»» Icon by Martin Huttenloher ««««
+1 DEFAULT_TOOL=<unset>
+SETTOOL_STATUS=SUCCESS ERROR=0 ACTIVE_ERROR=0 SOURCE=RAM:DefIconsCLI-Formats-20261118/Originals/ColorIcons.info DEST=RAM:DefIconsCLI-Formats-20261118/Sweep-005/Active/Sys/def_toolprobe.info EFFECTIVE=source TOOL=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_COMPARE SEMANTICS=1 TYPE=1 STACK_EQUAL=1 STACK_VALUES=4096/4096 GFLAGS=6/6 ACTIVATION=1/1 GTYPE=1/1 POSITION=245,18/245,18 SIZE=57,21/57,21 DEFAULT_TOOL=0 TOOL_TYPES=1 NORMAL=1 SELECTED=1
+SETTOOL_DEFAULT_TOOL SOURCE=<unset> RESULT=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_CHECK TOOL_MATCH=1 SEMANTICS_MATCH=1
+PASS SETTOOL changes Default Tool and preserves exposed metadata
+PASS SETICON refuses existing destination without REPLACE
+PASS SETICON PRESERVETOOL replacement verifies backup and artwork metadata
+PASS SETICON USESOURCE retains source Default Tool and ToolTypes
+PASS SETICON SAVE writes valid metadata independently to both roots
+SETTOOL_RESTORE=NOT_APPLICABLE original Default Tool is unset
+PASS CLONEICON output is byte-identical and loads with matching metadata
+PASS original source remains byte-for-byte unchanged
+SETTOOL=PASS SETICON=PASS CLONEICON=PASS
+ICON_LIBRARY_VERSION=47
+LOADABILITY=PASS ICON_TYPE=3 STACK=4096 TOOL_TYPES=0 DEFAULT_TOOL=<unset>
+SETTOOL_STATUS=SUCCESS ERROR=0 ACTIVE_ERROR=0 SOURCE=RAM:DefIconsCLI-Formats-20261118/Originals/ColorIcons/AmigaMail.info DEST=RAM:DefIconsCLI-Formats-20261118/Sweep-006/Active/Sys/def_toolprobe.info EFFECTIVE=source TOOL=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_COMPARE SEMANTICS=1 TYPE=1 STACK_EQUAL=1 STACK_VALUES=4096/4096 GFLAGS=4/4 ACTIVATION=1/1 GTYPE=1/1 POSITION=97,61/97,61 SIZE=48,20/48,20 DEFAULT_TOOL=0 TOOL_TYPES=1 NORMAL=1 SELECTED=1
+SETTOOL_DEFAULT_TOOL SOURCE=<unset> RESULT=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_CHECK TOOL_MATCH=1 SEMANTICS_MATCH=1
+PASS SETTOOL changes Default Tool and preserves exposed metadata
+PASS SETICON refuses existing destination without REPLACE
+PASS SETICON PRESERVETOOL replacement verifies backup and artwork metadata
+PASS SETICON USESOURCE retains source Default Tool and ToolTypes
+PASS SETICON SAVE writes valid metadata independently to both roots
+SETTOOL_RESTORE=NOT_APPLICABLE original Default Tool is unset
+PASS CLONEICON output is byte-identical and loads with matching metadata
+PASS original source remains byte-for-byte unchanged
+SETTOOL=PASS SETICON=PASS CLONEICON=PASS
+ICON_LIBRARY_VERSION=47
+LOADABILITY=PASS ICON_TYPE=2 STACK=4096 TOOL_TYPES=0 DEFAULT_TOOL=<unset>
+SETTOOL_STATUS=SUCCESS ERROR=0 ACTIVE_ERROR=0 SOURCE=RAM:DefIconsCLI-Formats-20261118/Originals/ColorIcons/disk.info DEST=RAM:DefIconsCLI-Formats-20261118/Sweep-007/Active/Sys/def_toolprobe.info EFFECTIVE=source TOOL=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_COMPARE SEMANTICS=1 TYPE=1 STACK_EQUAL=1 STACK_VALUES=4096/4096 GFLAGS=6/6 ACTIVATION=1/1 GTYPE=1/1 POSITION=121,93/121,93 SIZE=46,46/46,46 DEFAULT_TOOL=0 TOOL_TYPES=1 NORMAL=1 SELECTED=1
+SETTOOL_DEFAULT_TOOL SOURCE=<unset> RESULT=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_CHECK TOOL_MATCH=1 SEMANTICS_MATCH=1
+PASS SETTOOL changes Default Tool and preserves exposed metadata
+PASS SETICON refuses existing destination without REPLACE
+PASS SETICON PRESERVETOOL replacement verifies backup and artwork metadata
+PASS SETICON USESOURCE retains source Default Tool and ToolTypes
+PASS SETICON SAVE writes valid metadata independently to both roots
+SETTOOL_RESTORE=NOT_APPLICABLE original Default Tool is unset
+PASS CLONEICON output is byte-identical and loads with matching metadata
+PASS original source remains byte-for-byte unchanged
+SETTOOL=PASS SETICON=PASS CLONEICON=PASS
+bad number
+FILE alpha.info
+FILE alpha/Games.info
+FILE alpha/System.info
+FILE AQUARIUMBACKGROUND.HAM.info
+FILE ColorIcons.info
+FILE ColorIcons/AmigaMail.info
+FILE ColorIcons/disk.info
+FILE CICON_LIBRARY_VERSION=47
+LOADABILITY=PASS ICON_TYPE=2 STACK=4096 TOOL_TYPES=TOOLTYPE[0]=
+1 DEFAULT_TOOL=<unset>
+SETTOOL_STATUS=SUCCESS ERROR=0 ACTIVE_ERROR=0 SOURCE=RAM:DefIconsCLI-Formats-20261118/Originals/ColorIcons/screen.info DEST=RAM:DefIconsCLI-Formats-20261118/Sweep-008/Active/Sys/def_toolprobe.info EFFECTIVE=source TOOL=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_COMPARE SEMANTICS=1 TYPE=1 STACK_EQUAL=1 STACK_VALUES=4096/4096 GFLAGS=4/4 ACTIVATION=1/1 GTYPE=1/1 POSITION=0,0/0,0 SIZE=48,20/48,20 DEFAULT_TOOL=0 TOOL_TYPES=1 NORMAL=1 SELECTED=1
+SETTOOL_DEFAULT_TOOL SOURCE=<unset> RESULT=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_CHECK TOOL_MATCH=1 SEMANTICS_MATCH=1
+PASS SETTOOL changes Default Tool and preserves exposed metadata
+PASS SETICON refuses existing destination without REPLACE
+PASS SETICON PRESERVETOOL replacement verifies backup and artwork metadata
+PASS SETICON USESOURCE retains source Default Tool and ToolTypes
+PASS SETICON SAVE writes valid metadata independently to both roots
+SETTOOL_RESTORE=NOT_APPLICABLE original Default Tool is unset
+PASS CLONEICON output is byte-identical and loads with matching metadata
+PASS original source remains byte-for-byte unchanged
+SETTOOL=PASS SETICON=PASS CLONEICON=PASS
+ICON_LIBRARY_VERSION=47
+LOADABILITY=PASS ICON_TYPE=2 STACK=4096 TOOL_TYPES=TOOLTYPE[0]=
+1 DEFAULT_TOOL=<unset>
+SETTOOL_STATUS=SUCCESS ERROR=0 ACTIVE_ERROR=0 SOURCE=RAM:DefIconsCLI-Formats-20261118/Originals/ColorIcons/screen2.info DEST=RAM:DefIconsCLI-Formats-20261118/Sweep-009/Active/Sys/def_toolprobe.info EFFECTIVE=source TOOL=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_COMPARE SEMANTICS=1 TYPE=1 STACK_EQUAL=1 STACK_VALUES=4096/4096 GFLAGS=6/6 ACTIVATION=1/1 GTYPE=1/1 POSITION=0,0/0,0 SIZE=44,44/44,44 DEFAULT_TOOL=0 TOOL_TYPES=1 NORMAL=1 SELECTED=1
+SETTOOL_DEFAULT_TOOL SOURCE=<unset> RESULT=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_CHECK TOOL_MATCH=1 SEMANTICS_MATCH=1
+PASS SETTOOL changes Default Tool and preserves exposed metadata
+PASS SETICON refuses existing destination without REPLACE
+PASS SETICON PRESERVETOOL replacement verifies backup and artwork metadata
+PASS SETICON USESOURCE retains source Default Tool and ToolTypes
+PASS SETICON SAVE writes valid metadata independently to both roots
+SETTOOL_RESTORE=NOT_APPLICABLE original Default Tool is unset
+PASS CLONEICON output is byte-identical and loads with matching metadata
+PASS original source remains byte-for-byte unchanged
+SETTOOL=PASS SETICON=PASS CLONEICON=PASS
+ICON_LIBRARY_VERSION=47
+LOADABILITY=PASS ICON_TYPE=2 STACK=4096 TOOL_TYPES=TOOLTYPE[0]=
+1 DEFAULT_TOOL=<unset>
+SETTOOL_STATUS=SUCCESS ERROR=0 ACTIVE_ERROR=0 SOURCE=RAM:DefIconsCLI-Formats-20261118/Originals/ColorIcons/System_drawer.info DEST=RAM:DefIconsCLI-Formats-20261118/Sweep-010/Active/Sys/def_toolprobe.info EFFECTIVE=source TOOL=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_COMPARE SEMANTICS=1 TYPE=1 STACK_EQUAL=1 STACK_VALUES=4096/4096 GFLAGS=6/6 ACTIVATION=1/1 GTYPE=1/1 POSITION=0,0/0,0 SIZE=48,14/48,14 DEFAULT_TOOL=0 TOOL_TYPES=1 NORMAL=1 SELECTED=1
+SETTOOL_DEFAULT_TOOL SOURCE=<unset> RESULT=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_CHECK TOOL_MATCH=1 SEMANTICS_MATCH=1
+PASS SETTOOL changes Default Tool and preserves exposed metadata
+PASS SETICON refuses existing destination without REPLACE
+PASS SETICON PRESERVETOOL replacement verifies backup and artwork metadata
+PASS SETICON USESOURCE retains source Default Tool and ToolTypes
+PASS SETICON SAVE writes valid metadata independently to both roots
+SETTOOL_RESTORE=NOT_APPLICABLE original Default Tool is unset
+PASS CLONEICON output is byte-identical and loads with matching metadata
+PASS original source remains byte-for-byte unchanged
+SETTOOL=PASS SETICON=PASS CLONEICON=PASS
+ICON_LIBRARY_VERSION=47
+LOADABILITY=PASS ICON_TYPE=2 STACK=4096 TOOL_TYPES=TOOLTYPE[0]=»»»» Icon by Martin Huttenloher ««««
+1 DEFAULT_TOOL=<unset>
+SETTOOL_STATUS=SUCCESS ERROR=0 ACTIVE_ERROR=0 SOURCE=RAM:DefIconsCLI-Formats-20261118/Originals/MUI.info DEST=RAM:DefIconsCLI-Formats-20261118/Sweep-011/Active/Sys/def_toolprobe.info EFFECTIVE=source TOOL=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_COMPARE SEMANTICS=1 TYPE=1 STACK_EQUAL=1 STACK_VALUES=4096/4096 GFLAGS=6/6 ACTIVATION=1/1 GTYPE=1/1 POSITION=167,100/167,100 SIZE=57,21/57,21 DEFAULT_TOOL=0 TOOL_TYPES=1 NORMAL=1 SELECTED=1
+SETTOOL_DEFAULT_TOOL SOURCE=<unset> RESULT=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_CHECK TOOL_MATCH=1 SEMANTICS_MATCH=1
+PASS SETTOOL changes Default Tool and preserves exposed metadata
+PASS SETICON refuses existing destination without REPLACE
+PASS SETICON PRESERVETOOL replacement verifies backup and artwork metadata
+PASS SETICON USESOURCE retains source Default Tool and ToolTypes
+PASS SETICON SAVE writes valid metadata independently to both roots
+SETTOOL_RESTORE=NOT_APPLICABLE original Default Tool is unset
+PASS CLONEICON output is byte-identical and loads with matching metadata
+PASS original source remains byte-for-byte unchanged
+SETTOOL=PASS SETICON=PASS CLONEICON=PASS
+ICON_LIBRARY_VERSION=47
+LOADABILITY=PASS ICON_TYPE=3 STACK=4096 TOOL_TYPES=0 DEFAULT_TOOL=<unset>
+SETTOOL_STATUS=SUCCESS ERROR=0 ACTIVE_ERROR=0 SOURCE=RAM:DefIconsCLI-Formats-20261118/Originals/MUI/Disk.info DEST=RAM:DefIconsCLI-Formats-20261118/Sweep-012/Active/Sys/def_toolprobe.info EFFECTIVE=source TOOL=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_COMPARE SEMANTICS=1 TYPE=1 STACK_EQUAL=1 STACK_VALUES=4096/4096 GFLAGS=6/6 ACTIVATION=1/1 GTYPE=1/1 POSITION=136,15/136,15 SIZE=44,23/44,23 DEFAULT_TOOL=0 TOOL_TYPES=1 NORMAL=1 SELECTED=1
+SETTOOL_DEFAULT_TOOL SOURCE=<unset> RESULT=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_CHECK TOOL_MATCH=1 SEMANTICS_MATCH=1
+PASS SETTOOL changes Default Tool and preserves exposed metadata
+PASS SETICON refuses existing destination without REPLACE
+PASS SETICON PRESERVETOOL replacement verifies backup and artwork metadata
+PASS SETICON USESOURCE retains source Default Tool and ToolTypes
+PASS SETICON SAVE writes valid metadata independently to both roots
+SETTOOL_RESTORE=NOT_APPLICABLE original Default Tool is unset
+PASS CLONEICON output is byte-identical and loads with matching metadata
+PASS original source remains byte-for-byte unchanged
+SETTOOL=PASS SETICON=PASS CLONEICON=PASS
+ICON_LIBRARY_VERSION=47
+LOADABILITY=PASS ICON_TYPE=2 STACK=4096 TOOL_TYPES=0 DEFAULT_TOOL=<unset>
+SETTOOL_STATUS=SUCCESS ERROR=0 ACTIVE_ERROR=0 SOURCE=RAM:DefIconsCLI-Formats-20261118/Originals/MUI/drawer.info DEST=RAM:DefIconsCLI-Formats-20261118/Sweep-013/Active/Sys/def_toolprobe.info EFFECTIVE=source TOOL=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_COMPARE SEMANTICS=1 TYPE=1 STACK_EQUAL=1 STACK_VALUES=4096/4096 GFLAGS=6/6 ACTIVATION=1/1 GTYPE=1/1 POSITION=89,102/89,102 SIZE=56,15/56,15 DEFAULT_TOOL=0 TOOL_TYPES=1 NORMAL=1 SELECTED=1
+SETTOOL_DEFAULT_TOOL SOURCE=<unset> RESULT=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_CHECK TOOL_MATCH=1 SEMANTICS_MATCH=1
+PASS SETTOOL changes Default Tool and preserves exposed metadata
+PASS SETICON refuses existing destination without REPLACE
+PASS SETICON PRESERVETOOL replacement verifies backup and artwork metadata
+PASS SETICON USESOURCE retains source Default Tool and ToolTypes
+PASS SETICON SAVE writes valid metadata independently to both roots
+SETTOOL_RESTORE=NOT_APPLICABLE original Default Tool is unset
+PASS CLONEICON output is byte-identical and loads with matching metadata
+PASS original source remains byte-for-byte unchanged
+SETTOOL=PASS SETICON=PASS CLONEICON=PASS
+ICON_LIBRARY_VERSION=47
+LOADABILITY=PASS ICON_TYPE=3 STACK=4096 TOOL_TYPES=0 DEFAULT_TOOL=<unset>
+SETTOOL_STATUS=SUCCESS ERROR=0 ACTIVE_ERROR=0 SOURCE=RAM:DefIconsCLI-Formats-20261118/Originals/MUI/HD.info DEST=RAM:DefIconsCLI-Formats-20261118/Sweep-014/Active/Sys/def_toolprobe.info EFFECTIVE=source TOOL=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_COMPARE SEMANTICS=1 TYPE=1 STACK_EQUAL=1 STACK_VALUES=4096/4096 GFLAGS=6/6 ACTIVATION=1/1 GTYPE=1/1 POSITION=7,15/7,15 SIZE=55,23/55,23 DEFAULT_TOOL=0 TOOL_TYPES=1 NORMAL=1 SELECTED=1
+SETTOOL_DEFAULT_TOOL SOURCE=<unset> RESULT=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_CHECK TOOL_MATCH=1 SEMANTICS_MATCH=1
+PASS SETTOOL changes Default Tool and preserves exposed metadata
+PASS SETICON refuses existing destination without REPLACE
+PASS SETICON PRESERVETOOL replacement verifies backup and artwork metadata
+PASS SETICON USESOURCE retains source Default Tool and ToolTypes
+PASS SETICON SAVE writes valid metadata independently to both roots
+SETTOOL_RESTORE=NOT_APPLICABLE original Default Tool is unset
+PASS CLONEICON output is byte-identical and loads with matching metadata
+PASS original source remains byte-for-byte unchanged
+SETTOOL=PASS SETICON=PASS CLONEICON=PASS
+ICON_LIBRARY_VERSION=47
+LOADABILITY=PASS ICON_TYPE=2 STACK=4096 TOOL_TYPES=TOOLTYPE[0]=»»»» Icon by Martin Huttenloher ««««
+1 DEFAULT_TOOL=<unset>
+SETTOOL_STATUS=SUCCESS ERROR=0 ACTIVE_ERROR=0 SOURCE=RAM:DefIconsCLI-Formats-20261118/Originals/Newicons.info DEST=RAM:DefIconsCLI-Formats-20261118/Sweep-015/Active/Sys/def_toolprobe.info EFFECTIVE=source TOOL=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_COMPARE SEMANTICS=1 TYPE=1 STACK_EQUAL=1 STACK_VALUES=4096/4096 GFLAGS=6/6 ACTIVATION=1/1 GTYPE=1/1 POSITION=167,59/167,59 SIZE=57,21/57,21 DEFAULT_TOOL=0 TOOL_TYPES=1 NORMAL=1 SELECTED=1
+SETTOOL_DEFAULT_TOOL SOURCE=<unset> RESULT=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_CHECK TOOL_MATCH=1 SEMANTICS_MATCH=1
+PASS SETTOOL changes Default Tool and preserves exposed metadata
+PASS SETICON refuses existing destination without REPLACE
+PASS SETICON PRESERVETOOL replacement verifies backup and artwork metadata
+PASS SETICON USESOURCE retains source Default Tool and ToolTypes
+PASS SETICON SAVE writes valid metadata independently to both roots
+SETTOOL_RESTORE=NOT_APPLICABLE original Default Tool is unset
+PASS CLONEICON output is byte-identical and loads with matching metadata
+PASS original source remains byte-for-byte unchanged
+SETTOOL=PASS SETICON=PASS CLONEICON=PASS
+olorIcons/screen.info
+FILE ColorIcons/screen2.info
+FILE ColorIcons/System_drawer.info
+FILE MUI.info
+FILE MUI/Disk.info
+FILE MUI/drawer.info
+FILE MUI/HD.info
+FILE Newicons.info
+FILE NewiconICON_LIBRARY_VERSION=47
+LOADABILITY=PASS ICON_TYPE=4 STACK=8192 TOOL_TYPES=TOOLTYPE[0]= 
+TOOLTYPE[1]=*** DON'T EDIT THE FOLLOWING LINES!! ***
+TOOLTYPE[2]=IM1=BKK!Aj¶R¡Ò!ÐÐÐÀW¬À®[ÑS9l³1(dJ¦J§S9m(dB5J¦JÈ[®iº'#65Z¾ªG2A0h·SÑ&¤I¦:mF·@Ñ&JTÆ­C-IÄ²YÀÄe;¬«3W.@ÆjCÄ²VfN1F©UhËS9l³1(dÒ
+TOOLTYPE[3]=IM1=×]M4§«cU§«Àä\-5§«oU§«Àä]M4§«cU§«Àä\-5§«oU§«Àä]M4§«cU§«Àä\-5§«oU§ª?ä]M4§«cU§©?\ã\-5§«oU§&jcÁâ]M4§«cU§©0cÁâ\-5§«oU§&¬KÁAÞ>Ò]H
+TOOLTYPE[4]=IM1=$0b(A$0¾MUÌ±bÛ>ÉO\Ñ>£«¼IÇ«¬KN5³°\(@Ø'bÉO+È¦§j¼HV§»¼eX¨*b/a$0b(Ô'¯G³ÎÈ¯§«kIÇ«¡¼N5£«J5"£jI@@ÔbÉO*IE4£j(A$0¼MU§jºE4£jI@@Ó'¯Gµ]
+TOOLTYPE[5]=IM1=ÌÀ"(A$0ÎÆA&jºM4£jIE4$0Ó#µÍ/hÊ?"(A$0Íoa§«KE4¡0b(H$0Ô/\'¯Ñ?"(A$0£"^$0b(H!Ñb(A$ÿê*%@£*AD4`â%4£aL5"¡M%¡¡*!ß(E§J¶%P¥*aT>c¹]%Ü"bM
+TOOLTYPE[6]=IM1=L2§HE%@¥+AÅ>cXW%Ñ`Ù4£k%PjªA45"¡]'¡¿-²µ<bØ%4£aH5"HE%Pb(AÅ>cXZ'@Å(×%R¡J%@§)AL4"`H&ÁÅ.a¹=#0Ö!LÄnAµ<b¡J%0b(A@=#¡Z'@Å,`Õ!L®hY'0Ã
+TOOLTYPE[7]=IM1=$0£(A$2b(Y'0Ã.Aµ0Ö¤«[@Å.a¼@bHE$¡b*²µ<chY&@Ö"Z¼M#¡Z¯ÁË(A$8bHK%@¥*ah×"Z¼LÆmÈÇÏÌ¼JMRjªKIU4£jhØ)¸LÀ_WÈ§Ë»jIR§J¶MU6££ÚA+À¾ÎÆ¯«¼J
+TOOLTYPE[8]=IM1=MEjªK5U¨4`Û$1À]W§«»jIU§J¶MYDßb2i§«¼JIE§­£j@â"8´,Qf8´(ÿÿÿä
+TOOLTYPE[9]=IM2=BKK!Aj¶R¡Ò!ÐÐÐÀW¬À®[ÑS9l³1(dJ¦J§S9m(dB5J¦JÈ[®iº'#65Z¾ªG2A0h·SÑ&¤I¦:mF·@Ñ&JTÆ­C-IÄ²YÀÄe;¬«3W.@ÆjCÄ²VfN1F©UhËS9l³1(dÒ
+TOOLTYPE[10]=IM2=Ú#ÑP&è&Ñ±,Q`8#å!`8´+À^8±,äP&7¯Â$5È°ÑPâ,!e³(@b(b*Í!`à#ÑQXa$0ÈÑA$KÁ&à±,N0AÄ`²©\$1O`8Þ8#+d(\Ä`È'<Ä`e^à³Â"/!Á0²©\Ä`e^8Þ8³Â#±\Ä`
+TOOLTYPE[11]=IM2='XY¸<$KÁß&7(0É/!$0c¸<$KÂ`Ý!f7(>3¸<Á>Y¸<$KÁß&7(0£o<Á>Y¸<$KÂ`Þ&7(>3¸<Á>Y¸<$KÁÞ!f7(>W°<Á>Y¸<$KÂ`Þ&7(0È¸<ÄÏY¸<$KÁÞ!f7(>W°<Á>Y¸<
+TOOLTYPE[12]=IM2=$KÂ`8#Ü&7(0È¸<ÄÏY¸<$KÂf8±ÑPÙ!f7(>W°<Á>Y¸<$KÀ]È°,Ñ&ØP&7(0È¸<ÄÏY¸&$Kd0b*ÌÂ`8Ö,!eÈ(>W°<Á>Y¸!$18ÌÀ\AO^Ñ±Ô#ÑQXbL0È¸<ÄÏY±[Á0±µ0aÈ
+TOOLTYPE[13]=IM2=\AO`8Ó&Ñ³Â0©²Ä]Ê¸!ÄnX(A%h@D$1Èe^Ñ±Ñ!`8­D0`²'^Y¸?Än#¸<$0i!$bX^5É#ÑP&7)Ñ¡b!Á0b(A$0c¸<Á0b,3bY¸É¨±Ñ!e³$5b*('^Y¸?ÄnY¸0Ã."(AnY¸É¨
+TOOLTYPE[14]=IM2=±,QXaL5bhAÄmÊ¸!ÄnYµ<chX(A$0b(B°ÑQXa$±£(A'nXo?Än#¸0Ä^W³ÌO]È¯²*ÍQXkL5bjIE4£hA$0c¸<ÄmÊ¯ÌÀ]È¯²*ÍQXa$±¯(A$0b(A$0É([Ä^W¯ÌÀ]È©A*ÍQ
+TOOLTYPE[15]=IM2=­@l(A\3"(A$0b)a'nW·ÌÀPb(A\0e^Ñ³Â",²&Pb(A$0bPF$0b(A]'b(A$1O`8#+dTÄn)±A02(@´(,T£:C@T0b(ÍKÁ&Ñ±,N1¡n")!0ah8±b@Tfhº,T&b?*Í!`Ñ#ÑQ
+TOOLTYPE[16]=IM2=­G¯A02(9#,*Â0`º-1£8´ÐÂO`8Ó&Ñ³Â$ÌÁb&@´,*Ìd8´DTf?Ð(KÁ&Õ8#+¿0o_Ð©´"°+d`´/ÐÐÉb¯Í!`Ö±,Q]³(A"(¨´+d(A$A$5È´ÑPØ,!f7¯Ìd5ÉÑ,N0b*ÌÀ^8Ñ,
+TOOLTYPE[17]=IM2=±Ú,!f8³ÌÁ&8#+À]É´,Ñ&Ý!`8#,!`Ñ±,QfÑ#ÑPá±ÑPÒ#ÑPÑ8Ú
+18 DEFAULT_TOOL=sys:Utilities/MultiView
+SETTOOL_STATUS=SUCCESS ERROR=0 ACTIVE_ERROR=0 SOURCE=RAM:DefIconsCLI-Formats-20261118/Originals/Newicons/0016.info DEST=RAM:DefIconsCLI-Formats-20261118/Sweep-016/Active/Sys/def_toolprobe.info EFFECTIVE=source TOOL=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_COMPARE SEMANTICS=1 TYPE=1 STACK_EQUAL=1 STACK_VALUES=8192/8192 GFLAGS=4/4 ACTIVATION=1/1 GTYPE=1/1 POSITION=0,0/0,0 SIZE=48,20/48,20 DEFAULT_TOOL=0 TOOL_TYPES=1 NORMAL=1 SELECTED=1
+SETTOOL_DEFAULT_TOOL SOURCE=sys:Utilities/MultiView RESULT=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_CHECK TOOL_MATCH=1 SEMANTICS_MATCH=1
+PASS SETTOOL changes Default Tool and preserves exposed metadata
+PASS SETICON refuses existing destination without REPLACE
+PASS SETICON PRESERVETOOL replacement verifies backup and artwork metadata
+PASS SETICON USESOURCE retains source Default Tool and ToolTypes
+PASS SETICON SAVE writes valid metadata independently to both roots
+PASS SETTOOL SAVE restores original Default Tool in both roots
+PASS CLONEICON output is byte-identical and loads with matching metadata
+PASS original source remains byte-for-byte unchanged
+SETTOOL=PASS SETICON=PASS CLONEICON=PASS
+ICON_LIBRARY_VERSION=47
+LOADABILITY=PASS ICON_TYPE=2 STACK=4096 TOOL_TYPES=TOOLTYPE[0]= 
+TOOLTYPE[1]=*** DON'T EDIT THE FOLLOWING LINES!! ***
+TOOLTYPE[2]=IM1=BEI!)£»5(dB0·S9ªl·RR¦¦,·S8ÓÐÐÐÁÔ
+TOOLTYPE[3]=IM1=çVÝ#WÎ`Û;_ÐÐPÙ!¬ÐÐÐÐ½Ø-°ÐÐÐÐÐÌ×¾ÐÐÐÐÐÐÐÏ0Ô&ÀÐÐÐÐÐÐÐ£\ÔVÐÐÐÐÐÐÐÎ3W`Ò#WÐÐÐÐÐÐÐº;VÉÓROÐÐÐÐÐÏi¬VÀÓ&DkÐÐÐÐÅm¬V¾ÁÓµi2ÐÐÐD¾¬V¾¯Ó,i
+TOOLTYPE[4]=IM1=Di7Ïi¬V¾¨VÉÓRDi2Dm¬V¾7ÇÀÓ&Di2Dm¬Vº_V¾PÓµi2Di¬VkÌVº^Ó,i2Di;VÐ¬VkÌ±Ò!i2Di3V¾¬T°¬\Ó92Di2V¾¬EÎ¬W`Ò#2Di2F¾«O¾¬VÉÓRDi2D¾£Ï¾¬VÀÓ&D
+TOOLTYPE[5]=IM1=Di2FkÌV¾¨VÉÓRDi2D°¬V¾7ÇÀÓ&Di2D®¬Vº_V¾ÇÓµi2Di¬VkÌV¾Åm`Ñ,i2Di;VÐ¬VÀTi3Ñ!i2Di3V¾¬VÌLi2PÑ92Di2V¾¬W«¾¬3PÒVDi2F¾¬]§¾ª;Ô-i2D¾¬¾V¾i
+TOOLTYPE[6]=IM1=½ÔVi¬2FÀU¬VF±Ó#TiV¿µÌM¬RVÔ#Di2M¬«¾¬3PÕTi2DkV¾ª;×¾2Di2¾i©Ø;Di2Dm`Ù&º2D½Û!«F±ÝVÜ
+TOOLTYPE[7]=IM2=BEI!*£»5(dB0·S9ªl·RR¦¦,·S=J¦JÓ/ÐÐÏÑ
+TOOLTYPE[8]=IM2=ë'[®¿ÈßÈ9l·S[­ÝÄ<@ÁS9m¿ÁÛÄ<@ÁS9l·É[`ÙÄ9l·S9l·S\A¿Ø'<@ÁS9l·S;³1'(Ö'9³/';m·Ä9mÁB;`ÕÈYl·È[®¿È9±¿C9­Ô.Écl·W;m·ÄYn&Ä9m±ÔÃ4<·SYl·
+TOOLTYPE[9]=IM2=9m·S;l·WÔ#hdÄ9m·S9l¿X9­·SXÔ<dBYlµC9lµHa­·S;`Ó!µB3l·W9l·Éam¶#9­Ô.B1)·SYl·Wam¶(9m±ÔÃ1(dÄ;®¿ÈYmÂ#9lnÔ'1(dB[dB1(®ÁS9hj¡ÔY(dB1=³
+TOOLTYPE[10]=IM2=(dNÄ9ld¦J`Ñ"X!µB1(dÆ[®¿G9hj¦J¦J1;`.B1(dBY9g'9)J¦J¦B39­ÑÃ1(dBZ®¿È3¦J¦J¥BS9m±'1(dB1<l´c¦J¦JdFS9l¿ÑY(dB1=NÈ[i»¦Hd·S9l·Á#hdB1(n
+TOOLTYPE[11]=IM2=38ÁÆJdFS9l·S;`.B1(dB3®¿ÆHd·S9l¶#9­ÑÃ1(dB15J¦Hl·S9le(9m±'1(dB1)¿¦Jl·S9h¢#9l¿ÑY(dB1(b7Zh·S9*0S9l¿Ñ#hdB1(d1(­fS9³&S9m¿Ò!¿B1(dA
+TOOLTYPE[12]=IM2=(dDS9l·S9®±Ô'Y(dB(dBC9l·S;­ÕÈB5JB3dB29l·S[`Ô.ÅB5J¦I=N11l·WXÕ.dB1(¦J¦J¦Y,·È×ÅB1(dB¦J¦Kh¿ÁØ[¢(dB1*¦[®JÚ!¿dB1(g[­Ý'Z1(d[`ß=¹gX
+TOOLTYPE[13]=IM2=â.Áà
+14 DEFAULT_TOOL=<unset>
+SETTOOL_STATUS=SUCCESS ERROR=0 ACTIVE_ERROR=0 SOURCE=RAM:DefIconsCLI-Formats-20261118/Originals/Newicons/Apps.info DEST=RAM:DefIconsCLI-Formats-20261118/Sweep-017/Active/Sys/def_toolprobe.info EFFECTIVE=source TOOL=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_COMPARE SEMANTICS=1 TYPE=1 STACK_EQUAL=1 STACK_VALUES=4096/4096 GFLAGS=6/6 ACTIVATION=1/1 GTYPE=1/1 POSITION=23,68/23,68 SIZE=48,14/48,14 DEFAULT_TOOL=0 TOOL_TYPES=1 NORMAL=1 SELECTED=1
+SETTOOL_DEFAULT_TOOL SOURCE=<unset> RESULT=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_CHECK TOOL_MATCH=1 SEMANTICS_MATCH=1
+PASS SETTOOL changes Default Tool and preserves exposed metadata
+PASS SETICON refuses existing destination without REPLACE
+PASS SETICON PRESERVETOOL replacement verifies backup and artwork metadata
+PASS SETICON USESOURCE retains source Default Tool and ToolTypes
+PASS SETICON SAVE writes valid metadata independently to both roots
+SETTOOL_RESTORE=NOT_APPLICABLE original Default Tool is unset
+PASS CLONEICON output is byte-identical and loads with matching metadata
+PASS original source remains byte-for-byte unchanged
+SETTOOL=PASS SETICON=PASS CLONEICON=PASS
+ICON_LIBRARY_VERSION=47
+LOADABILITY=PASS ICON_TYPE=2 STACK=4096 TOOL_TYPES=TOOLTYPE[0]=»»»» Icon by Martin Huttenloher ««««
+1 DEFAULT_TOOL=<unset>
+SETTOOL_STATUS=SUCCESS ERROR=0 ACTIVE_ERROR=0 SOURCE=RAM:DefIconsCLI-Formats-20261118/Originals/OS1.3.info DEST=RAM:DefIconsCLI-Formats-20261118/Sweep-018/Active/Sys/def_toolprobe.info EFFECTIVE=source TOOL=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_COMPARE SEMANTICS=1 TYPE=1 STACK_EQUAL=1 STACK_VALUES=4096/4096 GFLAGS=6/6 ACTIVATION=1/1 GTYPE=1/1 POSITION=167,18/167,18 SIZE=57,21/57,21 DEFAULT_TOOL=0 TOOL_TYPES=1 NORMAL=1 SELECTED=1
+SETTOOL_DEFAULT_TOOL SOURCE=<unset> RESULT=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_CHECK TOOL_MATCH=1 SEMANTICS_MATCH=1
+PASS SETTOOL changes Default Tool and preserves exposed metadata
+PASS SETICON refuses existing destination without REPLACE
+PASS SETICON PRESERVETOOL replacement verifies backup and artwork metadata
+PASS SETICON USESOURCE retains source Default Tool and ToolTypes
+PASS SETICON SAVE writes valid metadata independently to both roots
+SETTOOL_RESTORE=NOT_APPLICABLE original Default Tool is unset
+PASS CLONEICON output is byte-identical and loads with matching metadata
+PASS original source remains byte-for-byte unchanged
+SETTOOL=PASS SETICON=PASS CLONEICON=PASS
+ICON_LIBRARY_VERSION=47
+LOADABILITY=PASS ICON_TYPE=1 STACK=0 TOOL_TYPES=0 DEFAULT_TOOL=SYS:System/DiskCopy
+SETTOOL_STATUS=SUCCESS ERROR=0 ACTIVE_ERROR=0 SOURCE=RAM:DefIconsCLI-Formats-20261118/Originals/OS1.3/Disk.info DEST=RAM:DefIconsCLI-Formats-20261118/Sweep-019/Active/Sys/def_toolprobe.info EFFECTIVE=source TOOL=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_COMPARE SEMANTICS=1 TYPE=1 STACK_EQUAL=0 STACK_VALUES=0/4096 GFLAGS=5/5 ACTIVATION=3/1 GTYPE=1/1 POSITION=550,38/550,38 SIZE=35,16/35,16 DEFAULT_TOOL=0 TOOL_TYPES=1 NORMAL=1 SELECTED=1
+SETTOOL_DEFAULT_TOOL SOURCE=SYS:System/DiskCopy RESULT=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_CHECK TOOL_MATCH=1 SEMANTICS_MATCH=1
+PASS SETTOOL changes Default Tool and preserves exposed metadata
+PASS SETICON refuses existing destination without REPLACE
+PASS SETICON PRESERVETOOL replacement verifies backup and artwork metadata
+PASS SETICON USESOURCE retains source Default Tool and ToolTypes
+PASS SETICON SAVE writes valid metadata independently to both roots
+PASS SETTOOL SAVE restores original Default Tool in both roots
+PASS CLONEICON output is byte-identical and loads with matching metadata
+PASS original source remains byte-for-byte unchanged
+SETTOOL=PASS SETICON=PASS CLONEICON=PASS
+ICON_LIBRARY_VERSION=47
+LOADABILITY=PASS ICON_TYPE=2 STACK=4096 TOOL_TYPES=0 DEFAULT_TOOL=<unset>
+SETTOOL_STATUS=SUCCESS ERROR=0 ACTIVE_ERROR=0 SOURCE=RAM:DefIconsCLI-Formats-20261118/Originals/OS1.3/Prefs.info DEST=RAM:DefIconsCLI-Formats-20261118/Sweep-020/Active/Sys/def_toolprobe.info EFFECTIVE=source TOOL=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_COMPARE SEMANTICS=1 TYPE=1 STACK_EQUAL=1 STACK_VALUES=4096/4096 GFLAGS=6/6 ACTIVATION=1/1 GTYPE=1/1 POSITION=125,41/125,41 SIZE=73,18/73,18 DEFAULT_TOOL=0 TOOL_TYPES=1 NORMAL=1 SELECTED=1
+SETTOOL_DEFAULT_TOOL SOURCE=<unset> RESULT=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_CHECK TOOL_MATCH=1 SEMANTICS_MATCH=1
+PASS SETTOOL changes Default Tool and preserves exposed metadata
+PASS SETICON refuses existing destination without REPLACE
+PASS SETICON PRESERVETOOL replacement verifies backup and artwork metadata
+PASS SETICON USESOURCE retains source Default Tool and ToolTypes
+PASS SETICON SAVE writes valid metadata independently to both roots
+SETTOOL_RESTORE=NOT_APPLICABLE original Default Tool is unset
+PASS CLONEICON output is byte-identical and loads with matching metadata
+PASS original source remains byte-for-byte unchanged
+SETTOOL=PASS SETICON=PASS CLONEICON=PASS
+ICON_LIBRARY_VERSION=47
+LOADABILITY=PASS ICON_TYPE=2 STACK=4096 TOOL_TYPES=TOOLTYPE[0]=»»»» Icon by Martin Huttenloher ««««
+1 DEFAULT_TOOL=<unset>
+SETTOOL_STATUS=SUCCESS ERROR=0 ACTIVE_ERROR=0 SOURCE=RAM:DefIconsCLI-Formats-20261118/Originals/OS3.info DEST=RAM:DefIconsCLI-Formats-20261118/Sweep-021/Active/Sys/def_toolprobe.info EFFECTIVE=source TOOL=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_COMPARE SEMANTICS=1 TYPE=1 STACK_EQUAL=1 STACK_VALUES=4096/4096 GFLAGS=6/6 ACTIVATION=1/1 GTYPE=1/1 POSITION=89,82/89,82 SIZE=57,21/57,21 DEFAULT_TOOL=0 TOOL_TYPES=1 NORMAL=1 SELECTED=1
+SETTOOL_DEFAULT_TOOL SOURCE=<unset> RESULT=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_CHECK TOOL_MATCH=1 SEMANTICS_MATCH=1
+PASS SETTOOL changes Default Tool and preserves exposed metadata
+PASS SETICON refuses existing destination without REPLACE
+PASS SETICON PRESERVETOOL replacement verifies backup and artwork metadata
+PASS SETICON USESOURCE retains source Default Tool and ToolTypes
+PASS SETICON SAVE writes valid metadata independently to both roots
+SETTOOL_RESTORE=NOT_APPLICABLE original Default Tool is unset
+PASS CLONEICON output is byte-identical and loads with matching metadata
+PASS original source remains byte-for-byte unchanged
+SETTOOL=PASS SETICON=PASS CLONEICON=PASS
+ICON_LIBRARY_VERSION=47
+LOADABILITY=PASS ICON_TYPE=2 STACK=4096 TOOL_TYPES=TOOLTYPE[0]=
+1 DEFAULT_TOOL=<unset>
+SETTOOL_STATUS=SUCCESS ERROR=0 ACTIVE_ERROR=0 SOURCE=RAM:DefIconsCLI-Formats-20261118/Originals/OS3/Blue.info DEST=RAM:DefIconsCLI-Formats-20261118/Sweep-022/Active/Sys/def_toolprobe.info EFFECTIVE=source TOOL=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_COMPARE SEMANTICS=1 TYPE=1 STACK_EQUAL=1 STACK_VALUES=4096/4096 GFLAGS=6/6 ACTIVATION=1/1 GTYPE=1/1 POSITION=0,0/0,0 SIZE=48,14/48,14 DEFAULT_TOOL=0 TOOL_TYPES=1 NORMAL=1 SELECTED=1
+SETTOOL_DEFAULT_TOOL SOURCE=<unset> RESULT=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_CHECK TOOL_MATCH=1 SEMANTICS_MATCH=1
+PASS SETTOOL changes Default Tool and preserves exposed metadata
+PASS SETICON refuses existing destination without REPLACE
+PASS SETICON PRESERVETOOL replacement verifies backup and artwork metadata
+PASS SETICON USESOURCE retains source Default Tool and ToolTypes
+PASS SETICON SAVE writes valid metadata independently to both roots
+SETTOOL_RESTORE=NOT_APPLICABLE original Default Tool is unset
+PASS CLONEICON output is byte-identical and loads with matching metadata
+PASS original source remains byte-for-byte unchanged
+SETTOOL=PASS SETICON=PASS CLONEICON=PASS
+ICON_LIBRARY_VERSION=47
+LOADABILITY=PASS ICON_TYPE=1 STACK=0 TOOL_TYPES=0 DEFAULT_TOOL=SYS:System/DiskCopy
+SETTOOL_STATUS=SUCCESS ERROR=0 ACTIVE_ERROR=0 SOURCE=RAM:DefIconsCLI-Formats-20261118/Originals/OS3/Disk.info DEST=RAM:DefIconsCLI-Formats-20261118/Sweep-023/Active/Sys/def_toolprobe.info EFFECTIVE=source TOOL=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_COMPARE SEMANTICS=1 TYPE=1 STACK_EQUAL=0 STACK_VALUES=0/4096 GFLAGS=4/4 ACTIVATION=1/1 GTYPE=1/1 POSITION=104,54/104,54 SIZE=36,17/36,17 DEFAULT_TOOL=0 TOOL_TYPES=1 NORMAL=1 SELECTED=1
+SETTOOL_DEFAULT_TOOL SOURCE=SYS:System/DiskCopy RESULT=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_CHECK TOOL_MATCH=1 SEMANTICS_MATCH=1
+PASS SETTOOL changes Default Tool and preserves exposed metadata
+PASS SETICON refuses existing destination without REPLACE
+PASS SETICON PRESERVETOOL replacement verifies backup and artwork metadata
+PASS SETICON USESOURCE retains source Default Tool and ToolTypes
+PASS SETICON SAVE writes valid metadata independently to both roots
+PASS SETTOOL SAVE restores original Default Tool in both roots
+PASS CLONEICON output is byte-identical and loads with matching metadata
+PASS original source remains byte-for-byte unchanged
+SETTOOL=PASS SETICON=PASS CLONEICON=PASS
+ICON_LIBRARY_VERSION=47
+LOADABILITY=PASS ICON_TYPE=2 STACK=4096 TOOL_TYPES=TOOLTYPE[0]=
+1 DEFAULT_TOOL=<unset>
+SETTOOL_STATUS=SUCCESS ERROR=0 ACTIVE_ERROR=0 SOURCE=RAM:DefIconsCLI-Formats-20261118/Originals/OS3/green.info DEST=RAM:DefIconsCLI-Formats-20261118/Sweep-024/Active/Sys/def_toolprobe.info EFFECTIVE=source TOOL=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_COMPARE SEMANTICS=1 TYPE=1 STACK_EQUAL=1 STACK_VALUES=4096/4096 GFLAGS=6/6 ACTIVATION=1/1 GTYPE=1/1 POSITION=250,74/250,74 SIZE=46,46/46,46 DEFAULT_TOOL=0 TOOL_TYPES=1 NORMAL=1 SELECTED=1
+SETTOOL_DEFAULT_TOOL SOURCE=<unset> RESULT=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_CHECK TOOL_MATCH=1 SEMANTICS_MATCH=1
+PASS SETTOOL changes Default Tool and preserves exposed metadata
+PASS SETICON refuses existing destination without REPLACE
+PASS SETICON PRESERVETOOL replacement verifies backup and artwork metadata
+PASS SETICON USESOURCE retains source Default Tool and ToolTypes
+PASS SETICON SAVE writes valid metadata independently to both roots
+SETTOOL_RESTORE=NOT_APPLICABLE original Default Tool is unset
+PASS CLONEICON output is byte-identical and loads with matching metadata
+PASS original source remains byte-for-byte unchanged
+SETTOOL=PASS SETICON=PASS CLONEICON=PASS
+s/0016.info
+FILE Newicons/Apps.info
+FILE OS1.3.info
+FILE OS1.3/Disk.info
+FILE OS1.3/Prefs.info
+FILE OS3.info
+FILE OS3/Blue.info
+FILE OS3/Disk.info
+FILE OS3/green.info
+FILE OS3/Orange.infoICON_LIBRARY_VERSION=47
+LOADABILITY=PASS ICON_TYPE=2 STACK=4096 TOOL_TYPES=TOOLTYPE[0]=
+1 DEFAULT_TOOL=<unset>
+SETTOOL_STATUS=SUCCESS ERROR=0 ACTIVE_ERROR=0 SOURCE=RAM:DefIconsCLI-Formats-20261118/Originals/OS3/Orange.info DEST=RAM:DefIconsCLI-Formats-20261118/Sweep-025/Active/Sys/def_toolprobe.info EFFECTIVE=source TOOL=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_COMPARE SEMANTICS=1 TYPE=1 STACK_EQUAL=1 STACK_VALUES=4096/4096 GFLAGS=6/6 ACTIVATION=1/1 GTYPE=1/1 POSITION=0,0/0,0 SIZE=44,44/44,44 DEFAULT_TOOL=0 TOOL_TYPES=1 NORMAL=1 SELECTED=1
+SETTOOL_DEFAULT_TOOL SOURCE=<unset> RESULT=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_CHECK TOOL_MATCH=1 SEMANTICS_MATCH=1
+PASS SETTOOL changes Default Tool and preserves exposed metadata
+PASS SETICON refuses existing destination without REPLACE
+PASS SETICON PRESERVETOOL replacement verifies backup and artwork metadata
+PASS SETICON USESOURCE retains source Default Tool and ToolTypes
+PASS SETICON SAVE writes valid metadata independently to both roots
+SETTOOL_RESTORE=NOT_APPLICABLE original Default Tool is unset
+PASS CLONEICON output is byte-identical and loads with matching metadata
+PASS original source remains byte-for-byte unchanged
+SETTOOL=PASS SETICON=PASS CLONEICON=PASS
+ICON_LIBRARY_VERSION=47
+LOADABILITY=PASS ICON_TYPE=2 STACK=4096 TOOL_TYPES=TOOLTYPE[0]=»»»» Icon by Martin Huttenloher ««««
+1 DEFAULT_TOOL=<unset>
+SETTOOL_STATUS=SUCCESS ERROR=0 ACTIVE_ERROR=0 SOURCE=RAM:DefIconsCLI-Formats-20261118/Originals/OS4.info DEST=RAM:DefIconsCLI-Formats-20261118/Sweep-026/Active/Sys/def_toolprobe.info EFFECTIVE=source TOOL=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_COMPARE SEMANTICS=1 TYPE=1 STACK_EQUAL=1 STACK_VALUES=4096/4096 GFLAGS=6/6 ACTIVATION=1/1 GTYPE=1/1 POSITION=11,82/11,82 SIZE=57,21/57,21 DEFAULT_TOOL=0 TOOL_TYPES=1 NORMAL=1 SELECTED=1
+SETTOOL_DEFAULT_TOOL SOURCE=<unset> RESULT=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_CHECK TOOL_MATCH=1 SEMANTICS_MATCH=1
+PASS SETTOOL changes Default Tool and preserves exposed metadata
+PASS SETICON refuses existing destination without REPLACE
+PASS SETICON PRESERVETOOL replacement verifies backup and artwork metadata
+PASS SETICON USESOURCE retains source Default Tool and ToolTypes
+PASS SETICON SAVE writes valid metadata independently to both roots
+SETTOOL_RESTORE=NOT_APPLICABLE original Default Tool is unset
+PASS CLONEICON output is byte-identical and loads with matching metadata
+PASS original source remains byte-for-byte unchanged
+SETTOOL=PASS SETICON=PASS CLONEICON=PASS
+ICON_LIBRARY_VERSION=47
+LOADABILITY=PASS ICON_TYPE=2 STACK=65536 TOOL_TYPES=0 DEFAULT_TOOL=<unset>
+SETTOOL_STATUS=SUCCESS ERROR=0 ACTIVE_ERROR=0 SOURCE=RAM:DefIconsCLI-Formats-20261118/Originals/OS4/Aladdin4D.info DEST=RAM:DefIconsCLI-Formats-20261118/Sweep-027/Active/Sys/def_toolprobe.info EFFECTIVE=source TOOL=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_COMPARE SEMANTICS=1 TYPE=1 STACK_EQUAL=1 STACK_VALUES=65536/65536 GFLAGS=6/6 ACTIVATION=1/1 GTYPE=1/1 POSITION=0,0/0,0 SIZE=64,65/64,65 DEFAULT_TOOL=0 TOOL_TYPES=1 NORMAL=1 SELECTED=1
+SETTOOL_DEFAULT_TOOL SOURCE=<unset> RESULT=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_CHECK TOOL_MATCH=1 SEMANTICS_MATCH=1
+PASS SETTOOL changes Default Tool and preserves exposed metadata
+PASS SETICON refuses existing destination without REPLACE
+PASS SETICON PRESERVETOOL replacement verifies backup and artwork metadata
+PASS SETICON USESOURCE retains source Default Tool and ToolTypes
+PASS SETICON SAVE writes valid metadata independently to both roots
+SETTOOL_RESTORE=NOT_APPLICABLE original Default Tool is unset
+PASS CLONEICON output is byte-identical and loads with matching metadata
+PASS original source remains byte-for-byte unchanged
+SETTOOL=PASS SETICON=PASS CLONEICON=PASS
+ICON_LIBRARY_VERSION=47
+LOADABILITY=PASS ICON_TYPE=2 STACK=32768 TOOL_TYPES=0 DEFAULT_TOOL=SYS:Utilities/MultiView
+SETTOOL_STATUS=SUCCESS ERROR=0 ACTIVE_ERROR=0 SOURCE=RAM:DefIconsCLI-Formats-20261118/Originals/OS4/drawer.info DEST=RAM:DefIconsCLI-Formats-20261118/Sweep-028/Active/Sys/def_toolprobe.info EFFECTIVE=source TOOL=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_COMPARE SEMANTICS=1 TYPE=1 STACK_EQUAL=1 STACK_VALUES=32768/32768 GFLAGS=6/6 ACTIVATION=1/1 GTYPE=1/1 POSITION=20,27/20,27 SIZE=48,14/48,14 DEFAULT_TOOL=0 TOOL_TYPES=1 NORMAL=1 SELECTED=1
+SETTOOL_DEFAULT_TOOL SOURCE=SYS:Utilities/MultiView RESULT=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_CHECK TOOL_MATCH=1 SEMANTICS_MATCH=1
+PASS SETTOOL changes Default Tool and preserves exposed metadata
+PASS SETICON refuses existing destination without REPLACE
+PASS SETICON PRESERVETOOL replacement verifies backup and artwork metadata
+PASS SETICON USESOURCE retains source Default Tool and ToolTypes
+PASS SETICON SAVE writes valid metadata independently to both roots
+PASS SETTOOL SAVE restores original Default Tool in both roots
+PASS CLONEICON output is byte-identical and loads with matching metadata
+PASS original source remains byte-for-byte unchanged
+SETTOOL=PASS SETICON=PASS CLONEICON=PASS
+ICON_LIBRARY_VERSION=47
+LOADABILITY=PASS ICON_TYPE=4 STACK=32768 TOOL_TYPES=0 DEFAULT_TOOL=Installer
+SETTOOL_STATUS=SUCCESS ERROR=0 ACTIVE_ERROR=0 SOURCE=RAM:DefIconsCLI-Formats-20261118/Originals/OS4/install.info DEST=RAM:DefIconsCLI-Formats-20261118/Sweep-029/Active/Sys/def_toolprobe.info EFFECTIVE=source TOOL=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_COMPARE SEMANTICS=1 TYPE=1 STACK_EQUAL=1 STACK_VALUES=32768/32768 GFLAGS=4/4 ACTIVATION=1/1 GTYPE=1/1 POSITION=126,230/126,230 SIZE=48,20/48,20 DEFAULT_TOOL=0 TOOL_TYPES=1 NORMAL=1 SELECTED=1
+SETTOOL_DEFAULT_TOOL SOURCE=Installer RESULT=RAM:DefIconsCLI-Formats-20261118/DummyPlayer
+SETTOOL_CHECK TOOL_MATCH=1 SEMANTICS_MATCH=1
+PASS SETTOOL changes Default Tool and preserves exposed metadata
+PASS SETICON refuses existing destination without REPLACE
+PASS SETICON PRESERVETOOL replacement verifies backup and artwork metadata
+PASS SETICON USESOURCE retains source Default Tool and ToolTypes
+PASS SETICON SAVE writes valid metadata independently to both roots
+PASS SETTOOL SAVE restores original Default Tool in both roots
+PASS CLONEICON output is byte-identical and loads with matching metadata
+PASS original source remains byte-for-byte unchanged
+SETTOOL=PASS SETICON=PASS CLONEICON=PASS
+
+FILE OS4.info
+FILE OS4/Aladdin4D.info
+FILE OS4/drawer.info
+FILE OS4/install.info

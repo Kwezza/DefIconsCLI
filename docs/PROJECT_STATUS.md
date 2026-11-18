@@ -226,6 +226,7 @@ From `DefIconsCLI/`:
 make
 make test
 make test-amiga-clone
+make test-amiga-icon-formats
 make test-sample SAMPLE=C:\Amiga\Workbench\Prefs\Env-Archive\deficons.prefs
 make clean
 ```
@@ -537,6 +538,32 @@ The scratch namespace investigation did not modify startup files, DefIcons
 preferences, installed default icons, Default Tools, or network services.
 Only the Amiga's documented direct upload/download transfer was used; no
 shared PC drive, SSH, or FTP was involved.
+
+### v0.4.0 real-Amiga icon-format collection sweep
+
+The local `TestsIcons/test-icons` collection contained 29 `.info` files. Their
+original size and SHA-256 values were recorded, then all 29 were uploaded to
+the Amiga and downloaded again; every round-trip size and hash matched. The
+clean run used a separate case root for each icon under
+`RAM:DefIconsCLI-Formats-20261118/Sweep2-001` through `Sweep2-029`. No system
+assignments or installed icons were modified.
+
+All 29 icons loaded through `icon.library` 47.5. The reported Workbench types
+were 2 disk icons, 21 drawers, 3 tools, and 3 project icons. Every case passed
+SETTOOL APPLY and metadata checks, SETICON refusal without `REPLACE`,
+`PRESERVETOOL` replacement and backup checks, `USESOURCE` Default Tool and
+ToolTypes checks, and SETICON SAVE to both disposable roots. SETTOOL SAVE
+restored the original Default Tool where one was set. All 29 CLONEICON outputs
+were byte-identical to their source and loaded with matching metadata; every
+original source remained byte-for-byte unchanged. The clean log contains 29
+passing aggregate results and no failure lines.
+
+The per-icon results, icon types, Default Tools, and ToolTypes counts are in
+`test-output/icon-format-manifest.json`; the authoritative clean-run output is
+`test-output/format-batch-clean.log`. `detectedFormat` remains `UNKNOWN` in
+the manifest because this sweep checked DiskObject loadability and metadata,
+not the underlying icon image encoding. These disposable-root tests do not
+exercise production APPLY/SAVE through the live ENV/ENVARC roots.
 
 ## Limitations and next steps
 

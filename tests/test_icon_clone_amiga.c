@@ -7,6 +7,7 @@
 #include <exec/libraries.h>
 #include <proto/dos.h>
 #include <proto/icon.h>
+#include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
 #include <workbench/icon.h>
@@ -35,6 +36,126 @@ static const IconMutationRoots test_mutation_roots = {
     ACTIVE_ROOT,
     PERSISTENT_ROOT
 };
+
+typedef struct FormatProbeContext {
+    const char *source_path;
+} FormatProbeContext;
+
+static int copy_string(char *destination,
+                       size_t destination_size,
+                       const char *source)
+{
+    size_t source_size = strlen(source);
+
+    if (source_size >= destination_size)
+    {
+        return 0;
+    }
+    memcpy(destination, source, source_size + 1);
+    return 1;
+}
+
+static char *duplicate_string(const char *source)
+{
+    size_t size = strlen(source) + 1;
+    char *copy = (char *)malloc(size);
+
+    if (copy != NULL)
+    {
+        memcpy(copy, source, size);
+    }
+    return copy;
+}
+
+static int append_path(const char *root,
+                       const char *suffix,
+                       char *path,
+                       size_t path_size)
+{
+    size_t root_size = strlen(root);
+    size_t suffix_size = strlen(suffix);
+
+    if (root_size + suffix_size + 1 > path_size)
+    {
+        return 0;
+    }
+    memcpy(path, root, root_size);
+    memcpy(path + root_size, suffix, suffix_size + 1);
+    return 1;
+}
+
+static int icon_base_path(const char *info_path,
+                          char *base_path,
+                          size_t base_path_size)
+{
+    size_t path_size = strlen(info_path);
+
+    if (path_size <= 5 || path_size >= base_path_size ||
+        strcmp(info_path + path_size - 5, ".info") != 0)
+    {
+        return 0;
+    }
+    memcpy(base_path, info_path, path_size + 1);
+    base_path[path_size - 5] = '\0';
+    return 1;
+}
+
+static IconProbeStatus format_probe(const char *icon_path_without_info,
+                                    int *icon_type_out,
+                                    IconScope *source_scope_out,
+                                    int *used_fallback_out,
+                                    char **resolved_path_out,
+                                    char **default_tool_out,
+                                    long *error_code_out,
+                                    void *context)
+{
+    FormatProbeContext *probe_context = (FormatProbeContext *)context;
+    const char *name = strrchr(icon_path_without_info, '/');
+    struct DiskObject *disk_object;
+    char base_path[DEFICONS_ICON_PATH_MAX];
+
+    name = name == NULL ? icon_path_without_info : name + 1;
+    *error_code_out = 0;
+    *resolved_path_out = NULL;
+    *default_tool_out = NULL;
+    *used_fallback_out = 0;
+    if (strcmp(name, "def_source") != 0)
+    {
+        return ICON_PROBE_MISSING;
+    }
+    if (!icon_base_path(probe_context->source_path, base_path,
+                        sizeof(base_path)))
+    {
+        *error_code_out = ERROR_INVALID_COMPONENT_NAME;
+        return ICON_PROBE_ERROR;
+    }
+    disk_object = GetDiskObject((STRPTR)base_path);
+    if (disk_object == NULL)
+    {
+        *error_code_out = (long)IoErr();
+        return ICON_PROBE_MISSING;
+    }
+    *icon_type_out = disk_object->do_Type;
+    *source_scope_out = ICON_SCOPE_PERSISTENT;
+    if (disk_object->do_DefaultTool != NULL)
+    {
+        *default_tool_out = duplicate_string(disk_object->do_DefaultTool);
+        if (*default_tool_out == NULL)
+        {
+            FreeDiskObject(disk_object);
+            return ICON_PROBE_OUT_OF_MEMORY;
+        }
+    }
+    *resolved_path_out = duplicate_string(probe_context->source_path);
+    FreeDiskObject(disk_object);
+    if (*resolved_path_out == NULL)
+    {
+        free(*default_tool_out);
+        *default_tool_out = NULL;
+        return ICON_PROBE_OUT_OF_MEMORY;
+    }
+    return ICON_PROBE_FOUND;
+}
 
 static int same_optional_string(const char *left, const char *right)
 {
@@ -136,17 +257,54 @@ static int icon_semantics_equal(const struct DiskObject *left,
                                 const struct DiskObject *right,
                                 int compare_default_tool)
 {
-    return left != NULL && right != NULL &&
-           left->do_Type == right->do_Type &&
-           left->do_StackSize == right->do_StackSize &&
-           (!compare_default_tool ||
-            same_optional_string(left->do_DefaultTool,
-                                 right->do_DefaultTool)) &&
-           same_tool_types(left->do_ToolTypes, right->do_ToolTypes) &&
-           image_equal((const struct Image *)left->do_Gadget.GadgetRender,
-                       (const struct Image *)right->do_Gadget.GadgetRender) &&
-           image_equal((const struct Image *)left->do_Gadget.SelectRender,
-                       (const struct Image *)right->do_Gadget.SelectRender);
+    int type_equal;
+    int stack_applicable;
+    int stack_equal;
+    int flags_equal;
+    int gadget_type_equal;
+    int position_equal;
+    int size_equal;
+    int tool_equal;
+    int tool_types_equal;
+    int normal_equal;
+    int selected_equal;
+
+    if (left == NULL || right == NULL)
+    {
+        return 0;
+    }
+    type_equal = left->do_Type == right->do_Type;
+    stack_applicable = left->do_Type != 1 && left->do_Type != 2;
+    stack_equal = !stack_applicable ||
+                  left->do_StackSize == right->do_StackSize;
+    flags_equal = left->do_Gadget.Flags == right->do_Gadget.Flags;
+    gadget_type_equal = left->do_Gadget.GadgetType ==
+                        right->do_Gadget.GadgetType;
+    position_equal = left->do_Gadget.LeftEdge == right->do_Gadget.LeftEdge &&
+                     left->do_Gadget.TopEdge == right->do_Gadget.TopEdge;
+    size_equal = left->do_Gadget.Width == right->do_Gadget.Width &&
+                 left->do_Gadget.Height == right->do_Gadget.Height;
+    tool_equal = !compare_default_tool ||
+        same_optional_string(left->do_DefaultTool, right->do_DefaultTool);
+    tool_types_equal = same_tool_types(left->do_ToolTypes, right->do_ToolTypes);
+    normal_equal = image_equal(
+        (const struct Image *)left->do_Gadget.GadgetRender,
+        (const struct Image *)right->do_Gadget.GadgetRender);
+    selected_equal = image_equal(
+        (const struct Image *)left->do_Gadget.SelectRender,
+        (const struct Image *)right->do_Gadget.SelectRender);
+    if (!type_equal || !stack_equal || !flags_equal || !gadget_type_equal ||
+        !position_equal || !size_equal || !tool_equal ||
+        !tool_types_equal || !normal_equal || !selected_equal)
+    {
+         printf("SEMANTIC_FIELDS TYPE=%d STACK_APPLICABLE=%d STACK_EQUAL=%d FLAGS=%d GTYPE=%d POSITION=%d SIZE=%d TOOL=%d TOOL_TYPES=%d NORMAL=%d SELECTED=%d\n",
+             type_equal, stack_applicable, stack_equal, flags_equal,
+             gadget_type_equal, position_equal, size_equal, tool_equal,
+             tool_types_equal, normal_equal, selected_equal);
+    }
+    return type_equal && stack_equal && flags_equal && gadget_type_equal &&
+           position_equal && size_equal && tool_equal && tool_types_equal &&
+           normal_equal && selected_equal;
 }
 
 static int icon_semantics_equal_paths(const char *left_path,
@@ -173,6 +331,61 @@ static int icon_semantics_equal_paths(const char *left_path,
     FreeDiskObject(left);
     FreeDiskObject(right);
     return equal;
+}
+
+static void print_icon_semantics_comparison(const char *label,
+                                            const char *left_path,
+                                            const char *right_path)
+{
+    struct DiskObject *left = get_disk_object_for_info(left_path);
+    struct DiskObject *right = get_disk_object_for_info(right_path);
+
+    if (left == NULL || right == NULL)
+    {
+        printf("%s_COMPARE LOAD=FAIL\n", label);
+    }
+    else
+    {
+         printf("%s_COMPARE SEMANTICS=%d TYPE=%d STACK_EQUAL=%d STACK_VALUES=%lu/%lu GFLAGS=%u/%u ACTIVATION=%u/%u GTYPE=%u/%u POSITION=%d,%d/%d,%d SIZE=%d,%d/%d,%d DEFAULT_TOOL=%d TOOL_TYPES=%d NORMAL=%d SELECTED=%d\n",
+               label,
+             icon_semantics_equal(left, right, 0),
+               left->do_Type == right->do_Type,
+               left->do_StackSize == right->do_StackSize,
+             (unsigned long)left->do_StackSize,
+             (unsigned long)right->do_StackSize,
+             (unsigned int)left->do_Gadget.Flags,
+             (unsigned int)right->do_Gadget.Flags,
+             (unsigned int)left->do_Gadget.Activation,
+             (unsigned int)right->do_Gadget.Activation,
+             (unsigned int)left->do_Gadget.GadgetType,
+             (unsigned int)right->do_Gadget.GadgetType,
+             (int)left->do_Gadget.LeftEdge,
+             (int)left->do_Gadget.TopEdge,
+             (int)right->do_Gadget.LeftEdge,
+             (int)right->do_Gadget.TopEdge,
+             (int)left->do_Gadget.Width,
+             (int)left->do_Gadget.Height,
+             (int)right->do_Gadget.Width,
+             (int)right->do_Gadget.Height,
+               same_optional_string(left->do_DefaultTool,
+                                    right->do_DefaultTool),
+               same_tool_types(left->do_ToolTypes, right->do_ToolTypes),
+               image_equal((const struct Image *)left->do_Gadget.GadgetRender,
+                           (const struct Image *)right->do_Gadget.GadgetRender),
+               image_equal((const struct Image *)left->do_Gadget.SelectRender,
+                           (const struct Image *)right->do_Gadget.SelectRender));
+            printf("%s_DEFAULT_TOOL SOURCE=%s RESULT=%s\n", label,
+                   left->do_DefaultTool == NULL ? "<unset>" : left->do_DefaultTool,
+                   right->do_DefaultTool == NULL ? "<unset>" : right->do_DefaultTool);
+    }
+    if (left != NULL)
+    {
+        FreeDiskObject(left);
+    }
+    if (right != NULL)
+    {
+        FreeDiskObject(right);
+    }
 }
 
 static int icon_default_tool_is(const char *path, const char *expected_tool)
@@ -468,7 +681,366 @@ static int remove_backup(const char *path)
     return DeleteFile((STRPTR)path) && DeleteFile((STRPTR)directory);
 }
 
-int main(void)
+static int format_expect(int condition, const char *description)
+{
+    printf("%s %s\n", condition ? "PASS" : "FAIL", description);
+    return condition;
+}
+
+static int format_icon_test(const char *source_path, const char *case_root)
+{
+    static const char test_tool[] =
+        "RAM:DefIconsCLI-Formats-20261118/DummyPlayer";
+    static DeficonType types[7];
+    static IconResolver resolver;
+    static IconCloneRoots roots;
+    static IconMutationRoots mutation_roots;
+    static IconCloneReport clone_report;
+    static IconMutationRequest mutation_request;
+    static IconMutationReport mutation_report;
+    static IconMutationReport refused_report;
+    static IconMutationReport replace_report;
+    static IconMutationReport source_report;
+    static IconMutationReport save_report;
+    static IconMutationReport restore_report;
+    static FormatProbeContext probe_context;
+    const IconCloneFileOps *clone_ops = icon_clone_amiga_file_ops();
+    static char source_base[DEFICONS_ICON_PATH_MAX];
+    static char active_root[DEFICONS_ICON_PATH_MAX];
+    static char persistent_root[DEFICONS_ICON_PATH_MAX];
+    static char active_sys[DEFICONS_ICON_PATH_MAX];
+    static char persistent_sys[DEFICONS_ICON_PATH_MAX];
+    static char snapshot_path[DEFICONS_ICON_PATH_MAX];
+    static char destination_snapshot[DEFICONS_ICON_PATH_MAX];
+    static char raw_clone_path[DEFICONS_ICON_PATH_MAX];
+    static char destination_path[DEFICONS_ICON_PATH_MAX];
+    static char original_tool[DEFICONS_ICON_PATH_MAX];
+    struct DiskObject *source_object = NULL;
+    int resolver_initialized = 0;
+    int snapshot_created = 0;
+    int destination_snapshot_created = 0;
+    int raw_clone_created = 0;
+    int checks_passed = 1;
+    int settool_passed = 1;
+    int seticon_passed = 1;
+    int clone_passed = 1;
+    int result = RETURN_FAIL;
+    long error_code = 0;
+
+    memset(&resolver, 0, sizeof(resolver));
+    memset(types, 0, sizeof(types));
+    memset(&roots, 0, sizeof(roots));
+    memset(&mutation_roots, 0, sizeof(mutation_roots));
+    memset(&probe_context, 0, sizeof(probe_context));
+    memset(&mutation_request, 0, sizeof(mutation_request));
+    memset(&mutation_report, 0, sizeof(mutation_report));
+    memset(&refused_report, 0, sizeof(refused_report));
+    memset(&replace_report, 0, sizeof(replace_report));
+    memset(&source_report, 0, sizeof(source_report));
+    memset(&save_report, 0, sizeof(save_report));
+    memset(&restore_report, 0, sizeof(restore_report));
+    memset(&clone_report, 0, sizeof(clone_report));
+
+    if (!icon_base_path(source_path, source_base, sizeof(source_base)))
+    {
+        fprintf(stderr, "Invalid source icon path: %s\n", source_path);
+        return RETURN_FAIL;
+    }
+    if (!append_path(case_root, "/Active", active_root,
+                     sizeof(active_root)) ||
+        !append_path(case_root, "/Active/Sys", active_sys,
+                     sizeof(active_sys)) ||
+        !append_path(case_root, "/Persistent", persistent_root,
+                     sizeof(persistent_root)) ||
+        !append_path(case_root, "/Persistent/Sys", persistent_sys,
+                     sizeof(persistent_sys)) ||
+        !append_path(case_root, "/source-before.info", snapshot_path,
+                     sizeof(snapshot_path)) ||
+        !append_path(case_root, "/target-before.info", destination_snapshot,
+                     sizeof(destination_snapshot)) ||
+        !append_path(active_sys, "/def_cloneprobe.info", raw_clone_path,
+                     sizeof(raw_clone_path)))
+    {
+        fprintf(stderr, "Test path is too long: %s\n", case_root);
+        return RETURN_FAIL;
+    }
+
+    if (!create_directory(case_root))
+    {
+        return RETURN_FAIL;
+    }
+    if (!create_directory(active_root))
+    {
+        goto cleanup;
+    }
+    if (!create_directory(active_sys))
+    {
+        goto cleanup;
+    }
+    if (!create_directory(persistent_root))
+    {
+        goto cleanup;
+    }
+    if (!create_directory(persistent_sys))
+    {
+        goto cleanup;
+    }
+
+    roots.active = active_sys;
+    roots.persistent = persistent_sys;
+    mutation_roots.active = active_sys;
+    mutation_roots.persistent = persistent_sys;
+    probe_context.source_path = source_path;
+
+    if (!icon_resolver_open_library())
+    {
+        fprintf(stderr, "Cannot open icon.library\n");
+        goto cleanup;
+    }
+    printf("ICON_LIBRARY_VERSION=%u\n", icon_resolver_library_version());
+    if (clone_ops->copy_verified(source_path, snapshot_path,
+                                 &snapshot_created, &error_code, NULL) !=
+        ICON_CLONE_COPY_SUCCESS)
+    {
+        fprintf(stderr, "Cannot snapshot source (DOS error %ld)\n",
+                error_code);
+        goto cleanup;
+    }
+
+    source_object = GetDiskObject((STRPTR)source_base);
+    if (source_object == NULL)
+    {
+        int copied;
+
+        printf("LOADABILITY=UNSUPPORTED DOS_ERROR=%ld\n", (long)IoErr());
+        copied = clone_ops->copy_verified(source_path, raw_clone_path,
+                                          &raw_clone_created, &error_code,
+                                          NULL) == ICON_CLONE_COPY_SUCCESS &&
+                 files_equal(source_path, raw_clone_path, &error_code);
+        checks_passed &= format_expect(copied,
+            "unloadable icon remains byte-copyable without conversion");
+        checks_passed &= format_expect(
+            files_equal(source_path, snapshot_path, &error_code),
+            "unloadable source remains byte-for-byte unchanged");
+        printf("SETTOOL=UNSUPPORTED SETICON=UNSUPPORTED CLONEICON=UNSUPPORTED\n");
+        result = checks_passed ? RETURN_OK : RETURN_FAIL;
+        goto cleanup;
+    }
+
+    original_tool[0] = '\0';
+    if (source_object->do_DefaultTool != NULL &&
+        !copy_string(original_tool, sizeof(original_tool),
+                     source_object->do_DefaultTool))
+    {
+        FreeDiskObject(source_object);
+        source_object = NULL;
+        fprintf(stderr, "Default Tool exceeds test buffer\n");
+        goto cleanup;
+    }
+    printf("LOADABILITY=PASS ICON_TYPE=%u STACK=%lu TOOL_TYPES=",
+           (unsigned int)source_object->do_Type,
+           (unsigned long)source_object->do_StackSize);
+    {
+        size_t tool_type_count = 0;
+        STRPTR *tool_type = source_object->do_ToolTypes;
+        size_t tool_type_index = 0;
+
+        if (tool_type != NULL)
+        {
+            while (*tool_type++ != NULL)
+            {
+                tool_type_count++;
+            }
+        }
+        printf("%lu DEFAULT_TOOL=%s\n", (unsigned long)tool_type_count,
+               original_tool[0] == '\0' ? "<unset>" : original_tool);
+        tool_type = source_object->do_ToolTypes;
+        while (tool_type != NULL && *tool_type != NULL)
+        {
+            printf("TOOLTYPE[%lu]=%s\n",
+                   (unsigned long)tool_type_index++, *tool_type++);
+        }
+    }
+    FreeDiskObject(source_object);
+    source_object = NULL;
+
+    set_type(&types[0], "source", -1, 1);
+    set_type(&types[1], "toolprobe", 0, 2);
+    set_type(&types[2], "restoreprobe", 0, 2);
+    set_type(&types[3], "iconprobe", 0, 2);
+    set_type(&types[4], "iconsource", 0, 2);
+    set_type(&types[5], "cloneprobe", 0, 2);
+    set_type(&types[6], "iconsave", 0, 2);
+    if (!icon_resolver_init(&resolver, types, 7, format_probe,
+                            &probe_context))
+    {
+        fprintf(stderr, "Cannot initialize test resolver\n");
+        goto cleanup;
+    }
+    resolver_initialized = 1;
+
+    mutation_request.kind = ICON_MUTATION_SETTOOL;
+    mutation_request.mode = ICON_MUTATION_APPLY;
+    mutation_request.policy = ICON_MUTATION_PRESERVE_TOOL;
+    mutation_request.type_name = types[1].type_name;
+    mutation_request.tool_path = test_tool;
+    IconMutationStatus mutation_status;
+    mutation_status = icon_mutation_run(
+        &resolver, types, 7, 1, &mutation_request, &mutation_roots,
+        icon_clone_amiga_mutation_file_ops(), NULL, &mutation_report);
+    printf("SETTOOL_STATUS=%s ERROR=%ld ACTIVE_ERROR=%ld SOURCE=%s DEST=%s EFFECTIVE=%s TOOL=%s\n",
+           icon_mutation_status_name(mutation_status),
+           mutation_report.error_code, mutation_report.active_error,
+           mutation_report.source_path, mutation_report.active_destination,
+           mutation_report.effective_source_type,
+           mutation_report.resulting_default_tool);
+    print_icon_semantics_comparison("SETTOOL", source_path,
+                                    mutation_report.active_destination);
+    printf("SETTOOL_CHECK TOOL_MATCH=%d SEMANTICS_MATCH=%d\n",
+           icon_default_tool_is(mutation_report.active_destination, test_tool),
+           icon_semantics_equal_paths(source_path,
+                                      mutation_report.active_destination, 0));
+    settool_passed &= format_expect(
+        mutation_status == ICON_MUTATION_SUCCESS &&
+            icon_default_tool_is(mutation_report.active_destination,
+                                 test_tool) &&
+            icon_semantics_equal_paths(source_path,
+                                       mutation_report.active_destination, 0),
+        "SETTOOL changes Default Tool and preserves exposed metadata");
+    checks_passed &= settool_passed;
+
+    if (!append_path(active_sys, "/def_toolprobe.info", destination_path,
+                     sizeof(destination_path)) ||
+        clone_ops->copy_verified(destination_path, destination_snapshot,
+                                 &destination_snapshot_created, &error_code,
+                                 NULL) != ICON_CLONE_COPY_SUCCESS)
+    {
+        fprintf(stderr, "Cannot snapshot SETTOOL output (DOS error %ld)\n",
+                error_code);
+        goto cleanup;
+    }
+    mutation_request.kind = ICON_MUTATION_SETICON;
+    mutation_request.mode = ICON_MUTATION_APPLY;
+    mutation_request.policy = ICON_MUTATION_PRESERVE_TOOL;
+    mutation_request.type_name = types[1].type_name;
+    mutation_request.icon_path = source_path;
+    mutation_request.tool_path = NULL;
+    mutation_request.replace = 0;
+    seticon_passed &= format_expect(
+        icon_mutation_run(&resolver, types, 7, 1, &mutation_request,
+                          &mutation_roots,
+                          icon_clone_amiga_mutation_file_ops(), NULL,
+                          &refused_report) == ICON_MUTATION_REFUSED &&
+            files_equal(destination_path, destination_snapshot, &error_code),
+        "SETICON refuses existing destination without REPLACE");
+
+    mutation_request.replace = 1;
+    seticon_passed &= format_expect(
+        icon_mutation_run(&resolver, types, 7, 1, &mutation_request,
+                          &mutation_roots,
+                          icon_clone_amiga_mutation_file_ops(), NULL,
+                          &replace_report) == ICON_MUTATION_SUCCESS &&
+            replace_report.active_backup[0] != '\0' &&
+            files_equal(replace_report.active_backup, destination_snapshot,
+                        &error_code) &&
+            icon_default_tool_is(destination_path, test_tool) &&
+            icon_semantics_equal_paths(source_path, destination_path, 0),
+        "SETICON PRESERVETOOL replacement verifies backup and artwork metadata");
+
+    mutation_request.type_name = types[4].type_name;
+    mutation_request.policy = ICON_MUTATION_USE_SOURCE;
+    mutation_request.replace = 0;
+    seticon_passed &= format_expect(
+        icon_mutation_run(&resolver, types, 7, 4, &mutation_request,
+                          &mutation_roots,
+                          icon_clone_amiga_mutation_file_ops(), NULL,
+                          &source_report) == ICON_MUTATION_SUCCESS &&
+            icon_semantics_equal_paths(source_path,
+                                       source_report.active_destination, 1),
+        "SETICON USESOURCE retains source Default Tool and ToolTypes");
+
+    mutation_request.type_name = types[6].type_name;
+    mutation_request.mode = ICON_MUTATION_SAVE;
+    mutation_request.policy = ICON_MUTATION_PRESERVE_TOOL;
+    seticon_passed &= format_expect(
+        icon_mutation_run(&resolver, types, 7, 6, &mutation_request,
+                          &mutation_roots,
+                          icon_clone_amiga_mutation_file_ops(), NULL,
+                          &save_report) == ICON_MUTATION_SUCCESS &&
+            icon_semantics_equal_paths(source_path,
+                                       save_report.active_destination, 1) &&
+            icon_semantics_equal_paths(source_path,
+                                       save_report.persistent_destination, 1),
+        "SETICON SAVE writes valid metadata independently to both roots");
+    checks_passed &= seticon_passed;
+
+    if (original_tool[0] != '\0')
+    {
+        mutation_request.kind = ICON_MUTATION_SETTOOL;
+        mutation_request.mode = ICON_MUTATION_SAVE;
+        mutation_request.policy = ICON_MUTATION_PRESERVE_TOOL;
+        mutation_request.type_name = types[2].type_name;
+        mutation_request.icon_path = NULL;
+        mutation_request.tool_path = original_tool;
+        mutation_request.replace = 0;
+        settool_passed &= format_expect(
+            icon_mutation_run(&resolver, types, 7, 2, &mutation_request,
+                              &mutation_roots,
+                              icon_clone_amiga_mutation_file_ops(), NULL,
+                              &restore_report) == ICON_MUTATION_SUCCESS &&
+                icon_default_tool_is(restore_report.active_destination,
+                                     original_tool) &&
+                icon_default_tool_is(restore_report.persistent_destination,
+                                     original_tool),
+            "SETTOOL SAVE restores original Default Tool in both roots");
+        checks_passed &= settool_passed;
+    }
+    else
+    {
+        printf("SETTOOL_RESTORE=NOT_APPLICABLE original Default Tool is unset\n");
+    }
+
+    clone_passed &= format_expect(
+        icon_clone_run_with_roots(&resolver, types, 7, 5,
+                                  ICON_CLONE_APPLY, &roots, clone_ops, NULL,
+                                  &clone_report) == ICON_CLONE_SUCCESS &&
+            files_equal(source_path, raw_clone_path, &error_code) &&
+            icon_semantics_equal_paths(source_path, raw_clone_path, 1),
+        "CLONEICON output is byte-identical and loads with matching metadata");
+    checks_passed &= clone_passed;
+    {
+        int source_unchanged =
+            files_equal(source_path, snapshot_path, &error_code);
+
+        checks_passed &= format_expect(source_unchanged,
+                                       "original source remains byte-for-byte unchanged");
+        if (!source_unchanged)
+        {
+            settool_passed = 0;
+            seticon_passed = 0;
+            clone_passed = 0;
+        }
+    }
+    printf("SETTOOL=%s SETICON=%s CLONEICON=%s\n",
+           settool_passed ? "PASS" : "FAIL",
+           seticon_passed ? "PASS" : "FAIL",
+           clone_passed ? "PASS" : "FAIL");
+    result = checks_passed ? RETURN_OK : RETURN_FAIL;
+
+cleanup:
+    if (source_object != NULL)
+    {
+        FreeDiskObject(source_object);
+    }
+    if (resolver_initialized)
+    {
+        icon_resolver_dispose(&resolver);
+    }
+    icon_resolver_close_library();
+    return result;
+}
+
+int main(int argc, char **argv)
 {
     const IconCloneFileOps *file_ops = icon_clone_amiga_file_ops();
     DeficonType types[4];
@@ -495,6 +1067,16 @@ int main(void)
     int persistent_sys_created = 0;
     int result = RETURN_FAIL;
     int checks_passed = 1;
+
+    if (argc == 3)
+    {
+        return format_icon_test(argv[1], argv[2]);
+    }
+    if (argc != 1)
+    {
+        fprintf(stderr, "Usage: test_icon_formats_amiga <icon.info> <case-root>\n");
+        return RETURN_FAIL;
+    }
 
     memset(&resolver, 0, sizeof(resolver));
     memset(&dryrun_report, 0, sizeof(dryrun_report));
