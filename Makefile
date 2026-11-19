@@ -14,7 +14,11 @@ HOST_CLONE_TEST = tests/test_icon_clone.exe
 HOST_MUTATION_TEST = tests/test_icon_mutation.exe
 HOST_SERIALIZER_TEST = tests/test_serializer.exe
 HOST_JSON_TEST = tests/test_json.exe
+HOST_JSON_IMPORT_TEST = tests/test_json_import.exe
+HOST_MERGE_TEST = tests/test_merge.exe
 HOST_JSON_EXPORTER = build/deficons_export_json.exe
+HOST_JSON_VALIDATOR = build/deficons_validate_json.exe
+HOST_MERGE_UTILITY = build/deficons_merge_json.exe
 
 AMIGA_CFLAGS = +aos68k -c99 -cpu=$(CPU) -O2 -size -Isrc
 AMIGA_LDFLAGS = +aos68k -cpu=$(CPU) -O2 -size -final -lamiga -lauto
@@ -31,7 +35,7 @@ AMIGA_OBJECTS = \
 	$(BUILD_DIR)/icon_mutation.o \
 	$(BUILD_DIR)/icon_clone_amiga.o
 
-.PHONY: all clean test test-json test-sample test-amiga-clone test-amiga-icon-formats test-amiga-serializer test-amiga-json
+.PHONY: all clean test test-json test-json-import test-merge test-sample test-amiga-clone test-amiga-icon-formats test-amiga-serializer test-amiga-json test-amiga-json-import test-amiga-merge
 
 all: $(TARGET)
 
@@ -57,6 +61,12 @@ $(BUILD_DIR)/deficons_serializer.o: src/deficons_serializer.c src/deficons_seria
 	$(CC) $(AMIGA_CFLAGS) -c $< -o $@
 
 $(BUILD_DIR)/deficons_json.o: src/deficons_json.c src/deficons_json.h src/deficons_parser.h src/deficons_types.h | $(BUILD_DIR)
+	$(CC) $(AMIGA_CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/deficons_json_import.o: src/deficons_json_import.c src/deficons_json_import.h src/deficons_types.h | $(BUILD_DIR)
+	$(CC) $(AMIGA_CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/deficons_merge.o: src/deficons_merge.c src/deficons_merge.h src/deficons_serializer.h src/deficons_json_import.h src/deficons_parser.h src/icon_resolver.h | $(BUILD_DIR)
 	$(CC) $(AMIGA_CFLAGS) -c $< -o $@
 
 $(BUILD_DIR)/commands.o: src/commands.c src/commands.h src/deficons_types.h src/icon_resolver.h src/icon_clone.h src/icon_mutation.h | $(BUILD_DIR)
@@ -88,6 +98,10 @@ test-amiga-serializer: $(BUILD_DIR)/deficons_serializer.o
 
 test-amiga-json: $(BUILD_DIR)/deficons_json.o
 
+test-amiga-json-import: $(BUILD_DIR)/deficons_json_import.o
+
+test-amiga-merge: $(BUILD_DIR)/deficons_merge.o
+
 $(HOST_TEST): tests/test_parser.c src/deficons_parser.c src/deficons_parser.h src/deficons_types.h
 	$(HOST_CC) $(HOST_CFLAGS) -o $@ tests/test_parser.c src/deficons_parser.c
 
@@ -109,12 +123,32 @@ $(HOST_JSON_TEST): tests/test_json.c src/deficons_json.c src/deficons_json.h src
 $(HOST_JSON_EXPORTER): src/deficons_export_json.c src/deficons_json.c src/deficons_json.h src/deficons_parser.c src/deficons_parser.h src/icon_resolver.c src/icon_resolver.h src/deficons_types.h | $(BUILD_DIR)
 	$(HOST_CC) $(HOST_CFLAGS) -o $@ src/deficons_export_json.c src/deficons_json.c src/deficons_parser.c src/icon_resolver.c
 
+$(HOST_JSON_IMPORT_TEST): tests/test_json_import.c src/deficons_json_import.c src/deficons_json_import.h src/deficons_json.c src/deficons_json.h src/deficons_parser.c src/deficons_parser.h src/deficons_types.h
+	$(HOST_CC) $(HOST_CFLAGS) -o $@ tests/test_json_import.c src/deficons_json_import.c src/deficons_json.c src/deficons_parser.c
+
+$(HOST_MERGE_TEST): tests/test_merge.c src/deficons_merge.c src/deficons_merge.h src/deficons_json_import.c src/deficons_json_import.h src/deficons_serializer.c src/deficons_serializer.h src/deficons_parser.c src/deficons_parser.h src/icon_resolver.c src/icon_resolver.h
+	$(HOST_CC) $(HOST_CFLAGS) -o $@ tests/test_merge.c src/deficons_merge.c src/deficons_json_import.c src/deficons_serializer.c src/deficons_parser.c src/icon_resolver.c
+
+$(HOST_JSON_VALIDATOR): src/deficons_validate_json.c src/deficons_json_import.c src/deficons_json_import.h src/deficons_types.h | $(BUILD_DIR)
+	$(HOST_CC) $(HOST_CFLAGS) -o $@ src/deficons_validate_json.c src/deficons_json_import.c
+
+$(HOST_MERGE_UTILITY): src/deficons_merge_json.c src/deficons_merge.c src/deficons_merge.h src/deficons_json_import.c src/deficons_json_import.h src/deficons_serializer.c src/deficons_serializer.h src/deficons_parser.c src/deficons_parser.h src/icon_resolver.c src/icon_resolver.h | $(BUILD_DIR)
+	$(HOST_CC) $(HOST_CFLAGS) -o $@ src/deficons_merge_json.c src/deficons_merge.c src/deficons_json_import.c src/deficons_serializer.c src/deficons_parser.c src/icon_resolver.c
+
 test-json: $(HOST_JSON_TEST) $(HOST_JSON_EXPORTER)
 	$(HOST_JSON_TEST) tests\DefIconsSetting
 	$(HOST_JSON_EXPORTER) tests\DefIconsSetting test-output\deficons.json --overwrite
 	python tests\test_json.py $(HOST_JSON_EXPORTER) tests\DefIconsSetting
 
-test: $(HOST_TEST) $(HOST_RESOLVER_TEST) $(HOST_CLONE_TEST) $(HOST_MUTATION_TEST) $(HOST_SERIALIZER_TEST) $(HOST_JSON_TEST) $(HOST_JSON_EXPORTER)
+test-json-import: $(HOST_JSON_IMPORT_TEST) $(HOST_JSON_VALIDATOR) $(HOST_JSON_EXPORTER)
+	$(HOST_JSON_IMPORT_TEST) tests\fixtures\flac.json tests\DefIconsSetting
+	python tests\test_json_import.py $(HOST_JSON_VALIDATOR) $(HOST_JSON_EXPORTER) tests\DefIconsSetting
+
+test-merge: $(HOST_MERGE_TEST) $(HOST_MERGE_UTILITY) $(HOST_JSON_EXPORTER)
+	$(HOST_MERGE_TEST) tests\DefIconsSetting tests\fixtures\flac.json
+	python tests\test_merge.py $(HOST_MERGE_UTILITY) $(HOST_JSON_EXPORTER) tests\DefIconsSetting tests\fixtures\flac.json
+
+test: $(HOST_TEST) $(HOST_RESOLVER_TEST) $(HOST_CLONE_TEST) $(HOST_MUTATION_TEST) $(HOST_SERIALIZER_TEST) $(HOST_JSON_TEST) $(HOST_JSON_IMPORT_TEST) $(HOST_MERGE_TEST) $(HOST_JSON_EXPORTER) $(HOST_JSON_VALIDATOR) $(HOST_MERGE_UTILITY)
 	$(HOST_TEST)
 	$(HOST_RESOLVER_TEST)
 	$(HOST_CLONE_TEST)
@@ -123,6 +157,10 @@ test: $(HOST_TEST) $(HOST_RESOLVER_TEST) $(HOST_CLONE_TEST) $(HOST_MUTATION_TEST
 	$(HOST_JSON_TEST) tests\DefIconsSetting
 	$(HOST_JSON_EXPORTER) tests\DefIconsSetting test-output\deficons.json --overwrite
 	python tests\test_json.py $(HOST_JSON_EXPORTER) tests\DefIconsSetting
+	$(HOST_JSON_IMPORT_TEST) tests\fixtures\flac.json tests\DefIconsSetting
+	python tests\test_json_import.py $(HOST_JSON_VALIDATOR) $(HOST_JSON_EXPORTER) tests\DefIconsSetting
+	$(HOST_MERGE_TEST) tests\DefIconsSetting tests\fixtures\flac.json
+	python tests\test_merge.py $(HOST_MERGE_UTILITY) $(HOST_JSON_EXPORTER) tests\DefIconsSetting tests\fixtures\flac.json
 
 test-sample: $(HOST_TEST)
 	@if "$(SAMPLE)"=="" (echo Set SAMPLE to an archived deficons.prefs path.& exit /b 1)
@@ -139,4 +177,8 @@ clean:
 	@if exist "tests\test_icon_mutation.exe" del /Q "tests\test_icon_mutation.exe"
 	@if exist "tests\test_serializer.exe" del /Q "tests\test_serializer.exe"
 	@if exist "tests\test_json.exe" del /Q "tests\test_json.exe"
+	@if exist "tests\test_json_import.exe" del /Q "tests\test_json_import.exe"
+	@if exist "tests\test_merge.exe" del /Q "tests\test_merge.exe"
 	@if exist "build\deficons_export_json.exe" del /Q "build\deficons_export_json.exe"
+	@if exist "build\deficons_validate_json.exe" del /Q "build\deficons_validate_json.exe"
+	@if exist "build\deficons_merge_json.exe" del /Q "build\deficons_merge_json.exe"

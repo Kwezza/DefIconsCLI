@@ -15,6 +15,8 @@ Version 0.4.0 implements:
 - `EXPORT JSON` for a deterministic, read-only JSON representation of the
   complete database or one portable type definition, with optional
   `DATABASE=<path>` input selection.
+- Experimental host-side validation and offline LAST-child database merging
+  of portable `DefIconsType` JSON, without production preference writes.
 - Archive-first `LIST ICONS` for persistent icon ownership and resolution.
 - `LIST INHERITED` for types without a direct persistent icon.
 - `INFO TYPE=<name>` for hierarchy information, icon resolution, icon type,
@@ -47,8 +49,12 @@ The Makefile targets 68000 for classic 68k compatibility. From this directory:
 make
 make test
 make test-json
+make test-json-import
+make test-merge
 make test-amiga-serializer
 make test-amiga-json
+make test-amiga-json-import
+make test-amiga-merge
 make test-sample SAMPLE=C:\Amiga\Workbench\Prefs\Env-Archive\deficons.prefs
 make test-amiga-clone
 make clean
@@ -73,6 +79,36 @@ failures, and CLI failure behavior. The exporter is part of the production
 Amiga executable. JSON export has no import, rule-editing, or database-writing
 functionality; see
 `docs/DEFICONS_JSON_EXPORT_DESIGN.md`.
+
+The separate host validator accepts the portable schema and never writes a
+preferences database:
+
+```text
+build\deficons_validate_json.exe tests\fixtures\flac.json
+build\deficons_validate_json.exe --show-hex tests\fixtures\flac.json
+```
+
+`make test-json-import` checks exact record reconstruction for the FLAC
+reference and all 124 archived types, plus strict malformed-input rejection.
+The reusable importer is experimental and is not linked into the production
+Amiga executable; see `docs/DEFICONS_JSON_IMPORT_DESIGN.md`.
+
+The separate merge utility validates an existing database and imported type,
+then inserts the type as the parent's final child into a new preferences file:
+
+```text
+build\deficons_merge_json.exe INPUT_DATABASE TYPE_JSON OUTPUT_DATABASE
+build\deficons_merge_json.exe INPUT_DATABASE TYPE_JSON OUTPUT_DATABASE --overwrite
+build\deficons_merge_json.exe tests\DefIconsSetting tests\fixtures\flac.json test-output\deficons-with-flac.prefs
+```
+
+It refuses input aliases, existing output without `--overwrite`, and `ENV:`
+or `ENVARC:` destinations. Writes are staged in a temporary output and renamed
+only after serialization and revalidation. `make test-merge` proves that the
+archived 124-type database becomes a valid 125-type database while all
+existing records, relationships, and recognition rules remain unchanged.
+The merge module and command are experimental, host-side, and not linked into
+the production executable; see `docs/DEFICONS_MERGE_DESIGN.md`.
 `make clean` removes generated objects and test binaries but preserves the
 Amiga smoke-test script.
 

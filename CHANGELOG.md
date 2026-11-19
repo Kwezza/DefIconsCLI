@@ -17,6 +17,10 @@
 - Investigate current real-Amiga ENV/ENVARC behavior with unique scratch files;
   archive reads did not materialize in ENV and the two scopes behaved
   independently. No production icon or preference was changed.
+- Add an experimental host-side `DefIconsType` JSON validator that strictly
+  reconstructs individual binary type records in memory without merging or
+  writing preferences, including exact-record regression coverage for all 124
+  archived types and malformed-input tests.
 
 ## 0.3.0
 

@@ -1,3 +1,4 @@
 /build/*
 !/build/DefIconsCLI_test.script
 /tests/test_parser.exe
+/tests/test_json_import.exe
