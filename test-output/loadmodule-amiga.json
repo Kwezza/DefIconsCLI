@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "format": "DefIconsType",
+  "type": {
+    "name": "loadmodule",
+    "parent": "tool",
+    "rules": [
+      {
+        "opcode": 2,
+        "action": "SEARCH",
+        "rawOperandsHex": "0203E9",
+        "length": 2,
+        "bytesHex": "03E9"
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "rawOperandsHex": "00060170",
+        "offset": 6,
+        "length": 1,
+        "bytesHex": "70"
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "rawOperandsHex": "0008024E75",
+        "offset": 8,
+        "length": 2,
+        "bytesHex": "4E75"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 6,
+        "action": "PROTECTION",
+        "rawOperandsHex": "0000000200000002",
+        "mask": 2,
+        "value": 2
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "rawOperandsHex": ""
+      }
+    ]
+  }
+}

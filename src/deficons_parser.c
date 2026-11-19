@@ -240,11 +240,13 @@ static int type_name_exists(const DeficonType *types,
 static DeficonsParseStatus parse_payload(const unsigned char *data,
                                          size_t data_size,
                                          DeficonType **types_out,
+                                         DeficonsRawRecord **records_out,
                                          size_t *count_out,
                                          DeficonsParseError *error)
 {
     ParseCursor cursor;
     DeficonType *types = NULL;
+    DeficonsRawRecord *records = NULL;
     size_t count = 0;
     size_t capacity = 0;
     int parent_for_next = -1;
@@ -258,6 +260,7 @@ static DeficonsParseStatus parse_payload(const unsigned char *data,
     {
         char name[DEFICONS_MAX_TYPE_NAME];
         DeficonType *new_types;
+        DeficonsRawRecord *new_records;
         DeficonsParseStatus status;
         size_t name_offset = cursor.position;
 
@@ -272,6 +275,7 @@ static DeficonsParseStatus parse_payload(const unsigned char *data,
         if (status != DEFICONS_PARSE_OK)
         {
             free(types);
+            free(records);
             return status;
         }
 
@@ -280,6 +284,7 @@ static DeficonsParseStatus parse_payload(const unsigned char *data,
             set_error(error, DEFICONS_PARSE_LIMIT_EXCEEDED,
                       name_offset, DEFICONS_MAX_TYPES);
             free(types);
+            free(records);
             return DEFICONS_PARSE_LIMIT_EXCEEDED;
         }
 
@@ -288,6 +293,7 @@ static DeficonsParseStatus parse_payload(const unsigned char *data,
             set_error(error, DEFICONS_PARSE_MALFORMED,
                       name_offset, 0);
             free(types);
+            free(records);
             return DEFICONS_PARSE_MALFORMED;
         }
 
@@ -305,12 +311,25 @@ static DeficonsParseStatus parse_payload(const unsigned char *data,
                 set_error(error, DEFICONS_PARSE_OUT_OF_MEMORY,
                           cursor.position, 0);
                 free(types);
+                free(records);
                 return DEFICONS_PARSE_OUT_OF_MEMORY;
             }
             types = new_types;
+            new_records = (DeficonsRawRecord *)realloc(
+                records, new_capacity * sizeof(DeficonsRawRecord));
+            if (new_records == NULL)
+            {
+                set_error(error, DEFICONS_PARSE_OUT_OF_MEMORY,
+                          cursor.position, 0);
+                free(types);
+                free(records);
+                return DEFICONS_PARSE_OUT_OF_MEMORY;
+            }
+            records = new_records;
             capacity = new_capacity;
         }
 
+        records[count].payload_offset = name_offset;
         strcpy(types[count].type_name, name);
         types[count].parent_index = parent_for_next;
         types[count].generation = parent_for_next < 0
@@ -322,14 +341,18 @@ static DeficonsParseStatus parse_payload(const unsigned char *data,
         if (status != DEFICONS_PARSE_OK)
         {
             free(types);
+            free(records);
             return status;
         }
+
+        records[count].record_size = cursor.position - name_offset;
 
         if (cursor.position >= cursor.size)
         {
             set_error(error, DEFICONS_PARSE_TRUNCATED,
                       cursor.position, 0);
             free(types);
+            free(records);
             return DEFICONS_PARSE_TRUNCATED;
         }
 
@@ -338,32 +361,65 @@ static DeficonsParseStatus parse_payload(const unsigned char *data,
             set_error(error, DEFICONS_PARSE_LIMIT_EXCEEDED,
                       name_offset, DEFICONS_MAX_GENERATION);
             free(types);
+            free(records);
             return DEFICONS_PARSE_LIMIT_EXCEEDED;
         }
 
+        {
+            size_t transition_offset = cursor.position;
+
+            while (cursor.position < cursor.size &&
+                   cursor.data[cursor.position] != 0)
+            {
+                if (cursor.data[cursor.position] == TYPE_DOWN_LEVEL)
+                {
+                    if (cursor.position != transition_offset)
+                    {
+                        set_error(error, DEFICONS_PARSE_MALFORMED,
+                                  cursor.position, TYPE_DOWN_LEVEL);
+                        free(types);
+                        free(records);
+                        return DEFICONS_PARSE_MALFORMED;
+                    }
+                    cursor.position++;
+                    parent_for_next = (int)count;
+                }
+                else if (cursor.data[cursor.position] == TYPE_UP_LEVEL)
+                {
+                    cursor.position++;
+                    if (parent_for_next < 0)
+                    {
+                        set_error(error, DEFICONS_PARSE_MALFORMED,
+                                  cursor.position - 1, TYPE_UP_LEVEL);
+                        free(types);
+                        free(records);
+                        return DEFICONS_PARSE_MALFORMED;
+                    }
+                    parent_for_next = types[parent_for_next].parent_index;
+                }
+                else
+                {
+                    break;
+                }
+            }
+            records[count].transition_size =
+                cursor.position - transition_offset;
+        }
+
+        if (cursor.position >= cursor.size)
+        {
+            set_error(error, DEFICONS_PARSE_TRUNCATED,
+                      cursor.position, 0);
+            free(types);
+            free(records);
+            return DEFICONS_PARSE_TRUNCATED;
+        }
         if (cursor.data[cursor.position] == 0)
         {
             cursor.position++;
             count++;
             ended = 1;
             break;
-        }
-        else if (cursor.data[cursor.position] == TYPE_DOWN_LEVEL)
-        {
-            cursor.position++;
-            parent_for_next = (int)count;
-        }
-        else if (cursor.data[cursor.position] == TYPE_UP_LEVEL)
-        {
-            cursor.position++;
-            if (parent_for_next < 0)
-            {
-                set_error(error, DEFICONS_PARSE_MALFORMED,
-                          cursor.position - 1, TYPE_UP_LEVEL);
-                free(types);
-                return DEFICONS_PARSE_MALFORMED;
-            }
-            parent_for_next = types[parent_for_next].parent_index;
         }
 
         count++;
@@ -373,6 +429,7 @@ static DeficonsParseStatus parse_payload(const unsigned char *data,
     {
         set_error(error, DEFICONS_PARSE_TRUNCATED, cursor.position, 0);
         free(types);
+        free(records);
         return DEFICONS_PARSE_TRUNCATED;
     }
 
@@ -383,6 +440,7 @@ static DeficonsParseStatus parse_payload(const unsigned char *data,
             set_error(error, DEFICONS_PARSE_MALFORMED,
                       cursor.position, cursor.data[cursor.position]);
             free(types);
+            free(records);
             return DEFICONS_PARSE_MALFORMED;
         }
         cursor.position++;
@@ -400,6 +458,7 @@ static DeficonsParseStatus parse_payload(const unsigned char *data,
                     set_error(error, DEFICONS_PARSE_MALFORMED,
                               index, (unsigned long)parent);
                     free(types);
+                    free(records);
                     return DEFICONS_PARSE_MALFORMED;
                 }
                 types[parent].has_children = 1;
@@ -408,6 +467,7 @@ static DeficonsParseStatus parse_payload(const unsigned char *data,
     }
 
     *types_out = types;
+    *records_out = records;
     *count_out = count;
     return DEFICONS_PARSE_OK;
 }
@@ -418,11 +478,7 @@ DeficonsParseStatus deficons_parse(const unsigned char *data,
                                    size_t *count_out,
                                    DeficonsParseError *error_out)
 {
-    ParseCursor cursor;
-    unsigned long value;
-    unsigned long hunk_size_words;
-    size_t payload_offset;
-    size_t payload_size;
+    DeficonsDatabase *database = NULL;
     DeficonsParseStatus status;
 
     if (types_out != NULL)
@@ -433,9 +489,49 @@ DeficonsParseStatus deficons_parse(const unsigned char *data,
     {
         *count_out = 0;
     }
+    if (types_out == NULL || count_out == NULL)
+    {
+        set_error(error_out, DEFICONS_PARSE_INVALID_ARGUMENT, 0, 0);
+        return DEFICONS_PARSE_INVALID_ARGUMENT;
+    }
+
+    status = deficons_parse_database(data, data_size, &database, error_out);
+    if (status != DEFICONS_PARSE_OK)
+    {
+        return status;
+    }
+
+    *types_out = database->types;
+    *count_out = database->type_count;
+    database->types = NULL;
+    deficons_free_database(database);
+    return DEFICONS_PARSE_OK;
+}
+
+DeficonsParseStatus deficons_parse_database(
+    const unsigned char *data,
+    size_t data_size,
+    DeficonsDatabase **database_out,
+    DeficonsParseError *error_out)
+{
+    ParseCursor cursor;
+    unsigned long value;
+    unsigned long hunk_size_words;
+    size_t payload_offset;
+    size_t payload_size;
+    size_t hunk_size_field_offset = 0;
+    size_t hunk_data_size_field_offset = 0;
+    unsigned long hunk_kind = 0;
+    DeficonsDatabase *database = NULL;
+    DeficonsParseStatus status;
+
+    if (database_out != NULL)
+    {
+        *database_out = NULL;
+    }
     set_error(error_out, DEFICONS_PARSE_OK, 0, 0);
 
-    if (data == NULL || types_out == NULL || count_out == NULL)
+    if (data == NULL || database_out == NULL)
     {
         set_error(error_out, DEFICONS_PARSE_INVALID_ARGUMENT, 0, 0);
         return DEFICONS_PARSE_INVALID_ARGUMENT;
@@ -528,6 +624,7 @@ DeficonsParseStatus deficons_parse(const unsigned char *data,
         set_error(error_out, DEFICONS_PARSE_TRUNCATED, cursor.position, 0);
         return DEFICONS_PARSE_TRUNCATED;
     }
+    hunk_size_field_offset = cursor.position - 4;
     if ((hunk_size_words & 0xc0000000UL) != 0)
     {
         set_error(error_out, DEFICONS_PARSE_UNSUPPORTED_FORMAT,
@@ -552,12 +649,14 @@ DeficonsParseStatus deficons_parse(const unsigned char *data,
                   cursor.position - 4, value);
         return DEFICONS_PARSE_UNSUPPORTED_FORMAT;
     }
+    hunk_kind = value;
 
     if (!read_u32(&cursor, &value))
     {
         set_error(error_out, DEFICONS_PARSE_TRUNCATED, cursor.position, 0);
         return DEFICONS_PARSE_TRUNCATED;
     }
+    hunk_data_size_field_offset = cursor.position - 4;
     if (value != hunk_size_words)
     {
         set_error(error_out, DEFICONS_PARSE_INVALID_HEADER,
@@ -591,18 +690,59 @@ DeficonsParseStatus deficons_parse(const unsigned char *data,
         return DEFICONS_PARSE_INVALID_HEADER;
     }
 
+    database = (DeficonsDatabase *)calloc(1, sizeof(DeficonsDatabase));
+    if (database == NULL)
+    {
+        set_error(error_out, DEFICONS_PARSE_OUT_OF_MEMORY,
+                  cursor.position, 0);
+        return DEFICONS_PARSE_OUT_OF_MEMORY;
+    }
+
     status = parse_payload(data + payload_offset, payload_size,
-                           types_out, count_out, error_out);
+                           &database->types, &database->records,
+                           &database->type_count, error_out);
     if (status != DEFICONS_PARSE_OK && error_out != NULL)
     {
         error_out->offset += payload_offset;
+        deficons_free_database(database);
+        return status;
     }
-    return status;
+
+    database->raw_data = (unsigned char *)malloc(data_size);
+    if (database->raw_data == NULL)
+    {
+        set_error(error_out, DEFICONS_PARSE_OUT_OF_MEMORY, 0, 0);
+        deficons_free_database(database);
+        return DEFICONS_PARSE_OUT_OF_MEMORY;
+    }
+
+    memcpy(database->raw_data, data, data_size);
+    database->raw_size = data_size;
+    database->payload_offset = payload_offset;
+    database->payload_size = payload_size;
+    database->hunk_size_field_offset = hunk_size_field_offset;
+    database->hunk_data_size_field_offset = hunk_data_size_field_offset;
+    database->hunk_kind = hunk_kind;
+    database->validation_cookie = DEFICONS_DATABASE_COOKIE;
+    *database_out = database;
+    return DEFICONS_PARSE_OK;
 }
 
 void deficons_free_types(DeficonType *types)
 {
     free(types);
+}
+
+void deficons_free_database(DeficonsDatabase *database)
+{
+    if (database != NULL)
+    {
+        free(database->types);
+        free(database->records);
+        free(database->raw_data);
+        database->validation_cookie = 0;
+        free(database);
+    }
 }
 
 const char *deficons_parse_status_message(DeficonsParseStatus status)

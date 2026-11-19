@@ -12,6 +12,9 @@ It does not depend on iTidy2 at build or runtime.
 Version 0.4.0 implements:
 
 - `LIST`, `LIST FLAT`, and `LIST VERBOSE` for the DefIcons hierarchy.
+- `EXPORT JSON` for a deterministic, read-only JSON representation of the
+  complete database or one portable type definition, with optional
+  `DATABASE=<path>` input selection.
 - Archive-first `LIST ICONS` for persistent icon ownership and resolution.
 - `LIST INHERITED` for types without a direct persistent icon.
 - `INFO TYPE=<name>` for hierarchy information, icon resolution, icon type,
@@ -43,18 +46,43 @@ The Makefile targets 68000 for classic 68k compatibility. From this directory:
 ```text
 make
 make test
+make test-json
+make test-amiga-serializer
+make test-amiga-json
 make test-sample SAMPLE=C:\Amiga\Workbench\Prefs\Env-Archive\deficons.prefs
 make test-amiga-clone
 make clean
 ```
 
 The Amiga executable is written to `build/DefIconsCLI`. Host tests cover the
-parser, resolver, and clone planning/copy outcomes. `make clean` removes
-generated objects and test binaries but preserves the Amiga smoke-test script.
+parser, resolver, clone planning/copy outcomes, and an experimental byte-identical
+DefIcons serializer round trip. `make test-amiga-serializer` cross-compiles the
+experimental module for 68000 without linking it into the production command.
+The production executable includes the same JSON exporter used by the
+Windows host utility:
+
+```text
+build\deficons_export_json.exe tests\DefIconsSetting test-output\deficons.json
+build\deficons_export_json.exe tests\DefIconsSetting test-output\mp3.json TYPE=mp3
+```
+
+Existing output requires an explicit `--overwrite` option. `make test-json`
+validates both schemas, all 124 sample types, representative targeted types,
+recognition operands, hierarchy, determinism, serializer equivalence, lookup
+failures, and CLI failure behavior. The exporter is part of the production
+Amiga executable. JSON export has no import, rule-editing, or database-writing
+functionality; see
+`docs/DEFICONS_JSON_EXPORT_DESIGN.md`.
+`make clean` removes generated objects and test binaries but preserves the
+Amiga smoke-test script.
 
 ## Commands
 
 ```text
+DefIconsCLI EXPORT JSON
+DefIconsCLI EXPORT JSON TYPE=<name>
+DefIconsCLI EXPORT JSON DATABASE=<path>
+DefIconsCLI EXPORT JSON TYPE=<name> DATABASE=<path>
 DefIconsCLI LIST
 DefIconsCLI LIST FLAT
 DefIconsCLI LIST VERBOSE
@@ -65,6 +93,34 @@ DefIconsCLI CLONEICON TYPE=<name> [DRYRUN|APPLY|SAVE]
 DefIconsCLI SETICON TYPE=<name> ICON=<path> [DRYRUN|APPLY|SAVE] [REPLACE] [USESOURCE]
 DefIconsCLI SETTOOL TYPE=<name> TOOL=<path> [DRYRUN|APPLY|SAVE] [REPLACE]
 ```
+
+`EXPORT JSON` writes to standard output with no banner or status text. Without
+`TYPE`, it retains the complete `DefIcons` schema exactly as before. With
+`TYPE`, it emits one portable `DefIconsType` definition containing the exact
+name, required parent name, and complete ordered recognition action sequence.
+The latter excludes source offsets, indexes, hierarchy transition bytes, icon
+associations, and database metadata. Raw operand bytes and the explicit final
+`END` action are retained.
+
+Type lookup is ASCII case-insensitive; case-only collisions fail as ambiguous.
+Parents and children are references or context, not recursively exported.
+A macroclass exports only its own rules. Unknown types are reported on stderr
+before any JSON is written.
+
+The normal input selection is `ENV:deficons.prefs`, then
+`ENVARC:deficons.prefs`, then
+`SYS:Prefs/Env-Archive/deficons.prefs`. `DATABASE` is accepted only by this
+command and performs one read-only lookup without fallback.
+
+```text
+DefIconsCLI EXPORT JSON >RAM:DefIcons.json
+DefIconsCLI EXPORT JSON TYPE=mp3 >RAM:mp3.json
+DefIconsCLI EXPORT JSON DATABASE=RAM:DefIconsSetting >RAM:DefIcons.json
+DefIconsCLI EXPORT JSON TYPE=mp3 DATABASE=RAM:DefIconsSetting >RAM:mp3.json
+```
+
+On AmigaOS shells, `>` redirects the normal output stream; use the shell's
+`*>` operator as well when a separate diagnostic file is required.
 
 `LIST` prints the indented hierarchy; `FLAT` prints one type name per line;
 `VERBOSE` includes parent, one-based generation, and child status. These three
@@ -312,6 +368,10 @@ missing sources, failed backups, write/verification errors, rollback errors,
 and partial SAVE return 10. Insufficient memory returns 20. A missing
 SETTOOL executable is reported as a warning and does not prevent success.
 
+`EXPORT JSON` returns 0 after a complete flush, 5 for a valid empty database,
+10 for invalid arguments, input/parse/output errors, and 20 for insufficient
+memory.
+
 Diagnostics go to standard error; normal output goes to standard output.
 
 ## Tests and Amiga integration
@@ -355,6 +415,28 @@ production binary is never run with APPLY or SAVE against installed
 record and known fixture limitations.
 Never run production APPLY or SAVE against installed `ENV:Sys` or
 `ENVARC:Sys` icons during integration tests.
+
+On 19 November 2026, the 68000-target production binary's `EXPORT JSON`
+command was tested at `192.168.0.86` on AmigaOS 3.2, Kickstart 47.111,
+Workbench 47.5, a 68030, and a 68882. The same 2,752-byte fixture produced
+107,733-byte PC and Amiga documents with identical SHA-256
+`78090458fa1c866a94d0183e2938681cdbdd098cd061042c65e853ac73d7bb30` and
+complete byte equality. Both documents were valid schema version 1 JSON with
+all 124 types. The explicit fixture upload, executable upload, controlled
+export, and separate live `ENV:deficons.prefs` export all succeeded without
+modifying ENV, ENVARC, or installed preferences.
+
+The same target subsequently verified `TYPE=` exports from the same fixture.
+PC and Amiga outputs were byte-identical and valid JSON for MP3 (632 bytes,
+SHA-256 `B8CF9FDFA534981D73A4B6389B6115E94621913B658BB260E4505A62DA18F570`),
+GIF (697 bytes, `0472B5879BD58A14E26724489E45544917C42F30D8D23AB829F9D49F38A143DF`),
+LOADMODULE (969 bytes,
+`06D2AB3E9AD63F6F70005A68612FD08B3A0E532A9F7FDE83C08532C68526B014`), and
+PREFS (1,333 bytes,
+`05A40A1B3A2349408C1DB7873313CD45DA8F047CA099CDCD8653B9835DE6AD0C`).
+Case-insensitive `TYPE=Mp3` matched MP3 identically. Unknown and invalid
+commands returned 10 with zero-byte stdout, and a live `TYPE=mp3` export from
+the selected `ENV:` database also succeeded.
 
 See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for the recorded test
 results and remaining integration limitations.

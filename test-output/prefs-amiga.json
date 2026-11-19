@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "format": "DefIconsType",
+  "type": {
+    "name": "prefs",
+    "parent": "project",
+    "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "rawOperandsHex": "00080450524546",
+        "offset": 8,
+        "length": 4,
+        "bytesHex": "50524546"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 4,
+        "action": "FILESIZE",
+        "rawOperandsHex": "FFFFFFE8",
+        "value": 4294967272
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "rawOperandsHex": "00000109",
+        "offset": 0,
+        "length": 1,
+        "bytesHex": "09"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "rawOperandsHex": "233F282E7C297072656628737C2900",
+        "pattern": "#?(.|)pref(s|)"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "rawOperandsHex": "233F282E7C2928636F6E6669677C6366672900",
+        "pattern": "#?(.|)(config|cfg)"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "rawOperandsHex": ""
+      }
+    ]
+  }
+}
