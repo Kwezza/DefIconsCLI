@@ -2,11 +2,11 @@
 
 ## Status and scope
 
-The merge engine is experimental and host-side. It inserts one validated
-portable `DefIconsType` as the last child of an existing named parent. It is
-not linked into the production Amiga executable and does not provide an
-`IMPORT`, `ADDTYPE`, replacement, deletion, activation, icon-association, or
-production preference-write command.
+The merge engine inserts one validated portable `DefIconsType` as the last
+child of an existing named parent. It is linked into the production 68000
+executable as `IMPORT JSON`, which writes a separate offline output database.
+It does not provide ADDTYPE, replacement, deletion, activation, icon
+association, or installed-preference editing.
 
 The Windows utility is intentionally limited to an explicitly named input,
 JSON definition, and output database:
@@ -14,6 +14,13 @@ JSON definition, and output database:
 ```text
 build\deficons_merge_json.exe INPUT_DATABASE TYPE_JSON OUTPUT_DATABASE
 build\deficons_merge_json.exe INPUT_DATABASE TYPE_JSON OUTPUT_DATABASE --overwrite
+```
+
+The production command is intentionally stricter and has no overwrite option:
+
+```text
+DefIconsCLI IMPORT JSON FILE=TYPE_JSON OUTPUT=NEW_DATABASE
+DefIconsCLI IMPORT JSON FILE=TYPE_JSON DATABASE=INPUT_DATABASE OUTPUT=NEW_DATABASE
 ```
 
 ## Merge architecture
@@ -146,11 +153,12 @@ removed on failure. The utility writes no icon files.
 - Full original and merged JSON comparison and an actual generated summary.
 
 The existing suite continues to prove the no-merge serializer remains a
-byte-identical 2,752-byte round trip. The merge module is also cross-compiled
-for VBCC 68000 with `make test-amiga-merge`, but is not linked into the
-production executable.
+byte-identical 2,752-byte round trip. The importer, merger and serializer are
+cross-compiled for VBCC 68000 and linked into the production executable.
+`tests/test_import_args.c` covers required, empty, forbidden and repeated
+IMPORT JSON arguments.
 
-## Real-Amiga parser validation
+## Real-Amiga production validation
 
 On 19 November 2026 the 2,776-byte output was uploaded to the fresh directory
 `RAM:DefIconsMergeTest/` on the Amiga at `192.168.0.86`. It was downloaded and
@@ -161,13 +169,32 @@ code 0.
 The PC and Amiga merged JSON documents were both 108,732 bytes with SHA-256:
 
 ```text
-31242449fa84b503be161248e6385d7fb2d9fbe68b61cba1a664ede62aa960
+31242449fa84b503be161248e6385d7fb2d9fbefb68b61cba1a664ede62aa960
 ```
 
-They were byte-for-byte identical. The preferences file remains at
-`RAM:DefIconsMergeTest/deficons-with-flac.prefs`. Manual Default Icons
-Preferences validation has not been claimed; that graphical check remains for
-the user.
+They were byte-for-byte identical. The 2026 production integration additionally
+ran on `192.168.0.86` in `RAM:DefIconsImportTest20261119/`:
+
+- The 68000 executable performed the complete `IMPORT JSON` operation with
+  return code 0.
+- Explicit `DATABASE` and normal `ENV:` selection each produced 2,776 bytes
+  with SHA-256
+  `18c37e02d0a0523259c5bed2edb8a329fe02e687843f6ea3bb2b9ca1a94b3359`.
+- Both were byte-identical to the Windows reference.
+- The source database remained 2,752 bytes with its original SHA-256, and the
+  JSON fixture remained 644 bytes with its original SHA-256.
+- Re-importing FLAC failed with a duplicate-type diagnostic and created no
+  output. Existing output and source/JSON aliases were refused. A physical
+  `ENV:` assignment alias was refused.
+
+The production parser exported the explicit result as 108,732 JSON bytes. The
+Amiga JSON was byte-identical to the host reference with SHA-256
+`31242449fa84b503be161248e6385d7fb2d9fbefb68b61cba1a664ede62aa960`.
+The acceptance text's abbreviated expected value omits two hexadecimal digits.
+
+The final generated preferences file remains at
+`RAM:DefIconsImportTest20261119/merged-final.prefs`. Manual Default Icons
+Preferences validation is not automated or claimed.
 
 ## Limitations and future work
 
@@ -176,7 +203,8 @@ before/after, replacement, deletion, and parent creation are unsupported.
 Root insertion and a JSON schema for insertion position are not implemented.
 The engine does not resolve icon artwork or install default icon files.
 
-Future production AmigaShell integration would require a separate command
-design, transactional backup/rollback policy, editor compatibility evidence,
-and explicit authorization for preference and icon writes. The experimental
-host utility intentionally remains offline.
+Production output commit uses a private sibling directory and same-volume
+rename into an absent destination. Classic AmigaDOS does not provide an
+exclusive `Open(MODE_NEWFILE)` primitive for the final name, and concurrent
+filesystem-wide atomicity is not guaranteed. Activation and installed
+preferences editing remain intentionally unsupported.

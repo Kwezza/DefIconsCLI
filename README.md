@@ -3,7 +3,8 @@
 DefIconsCLI is a standalone AmigaShell utility for inspecting the type
 hierarchy in `ENV:deficons.prefs` and the default icons associated with those
 types. Version 0.4.0 adds safe `SETICON` and `SETTOOL` management for
-recognized types, alongside inherited `.info` cloning. If the active database is unavailable, it tries
+recognized types, alongside inherited `.info` cloning and offline
+`IMPORT JSON` merging. If the active database is unavailable, it tries
 `ENVARC:deficons.prefs` and then `SYS:Prefs/Env-Archive/deficons.prefs`.
 It does not depend on iTidy2 at build or runtime.
 
@@ -15,8 +16,8 @@ Version 0.4.0 implements:
 - `EXPORT JSON` for a deterministic, read-only JSON representation of the
   complete database or one portable type definition, with optional
   `DATABASE=<path>` input selection.
-- Experimental host-side validation and offline LAST-child database merging
-  of portable `DefIconsType` JSON, without production preference writes.
+- `IMPORT JSON` for strict validation and offline LAST-child merging of one
+  portable `DefIconsType` into a separate, newly created preferences file.
 - Archive-first `LIST ICONS` for persistent icon ownership and resolution.
 - `LIST INHERITED` for types without a direct persistent icon.
 - `INFO TYPE=<name>` for hierarchy information, icon resolution, icon type,
@@ -33,8 +34,10 @@ Version 0.4.0 implements:
 
 `CLONEICON` copies the source `.info` file as opaque bytes and never overwrites
 an existing destination. `SETICON` and `SETTOOL` use icon.library DiskObjects
-and staged replacement; they never edit pixels or generate artwork. No
-command writes DefIcons recognition rules or Workbench settings.
+and staged replacement; they never edit pixels or generate artwork.
+`IMPORT JSON` writes only the explicitly named output database. It does not
+install or activate that database and never overwrites an existing output.
+No command installs recognition rules or changes Workbench settings.
 
 ## Requirements and build
 
@@ -61,11 +64,10 @@ make clean
 ```
 
 The Amiga executable is written to `build/DefIconsCLI`. Host tests cover the
-parser, resolver, clone planning/copy outcomes, and an experimental byte-identical
-DefIcons serializer round trip. `make test-amiga-serializer` cross-compiles the
-experimental module for 68000 without linking it into the production command.
-The production executable includes the same JSON exporter used by the
-Windows host utility:
+parser, resolver, clone planning/copy outcomes, the byte-identical DefIcons
+serializer round trip, strict JSON import, merge semantics, and import command
+arguments. The production executable includes the same serializer, JSON
+importer, merge engine and JSON exporter used by the host utilities:
 
 ```text
 build\deficons_export_json.exe tests\DefIconsSetting test-output\deficons.json
@@ -90,8 +92,8 @@ build\deficons_validate_json.exe --show-hex tests\fixtures\flac.json
 
 `make test-json-import` checks exact record reconstruction for the FLAC
 reference and all 124 archived types, plus strict malformed-input rejection.
-The reusable importer is experimental and is not linked into the production
-Amiga executable; see `docs/DEFICONS_JSON_IMPORT_DESIGN.md`.
+The reusable importer is linked into the production Amiga executable; see
+`docs/DEFICONS_JSON_IMPORT_DESIGN.md`.
 
 The separate merge utility validates an existing database and imported type,
 then inserts the type as the parent's final child into a new preferences file:
@@ -107,8 +109,8 @@ or `ENVARC:` destinations. Writes are staged in a temporary output and renamed
 only after serialization and revalidation. `make test-merge` proves that the
 archived 124-type database becomes a valid 125-type database while all
 existing records, relationships, and recognition rules remain unchanged.
-The merge module and command are experimental, host-side, and not linked into
-the production executable; see `docs/DEFICONS_MERGE_DESIGN.md`.
+The portable merge module is used by both the host utility and the production
+`IMPORT JSON` command; see `docs/DEFICONS_MERGE_DESIGN.md`.
 `make clean` removes generated objects and test binaries but preserves the
 Amiga smoke-test script.
 
@@ -119,6 +121,8 @@ DefIconsCLI EXPORT JSON
 DefIconsCLI EXPORT JSON TYPE=<name>
 DefIconsCLI EXPORT JSON DATABASE=<path>
 DefIconsCLI EXPORT JSON TYPE=<name> DATABASE=<path>
+DefIconsCLI IMPORT JSON FILE=<json-file> OUTPUT=<prefs-file>
+DefIconsCLI IMPORT JSON FILE=<json-file> DATABASE=<source-prefs-file> OUTPUT=<prefs-file>
 DefIconsCLI LIST
 DefIconsCLI LIST FLAT
 DefIconsCLI LIST VERBOSE
@@ -129,6 +133,36 @@ DefIconsCLI CLONEICON TYPE=<name> [DRYRUN|APPLY|SAVE]
 DefIconsCLI SETICON TYPE=<name> ICON=<path> [DRYRUN|APPLY|SAVE] [REPLACE] [USESOURCE]
 DefIconsCLI SETTOOL TYPE=<name> TOOL=<path> [DRYRUN|APPLY|SAVE] [REPLACE]
 ```
+
+`IMPORT JSON` validates one `DefIconsType`, reads and validates a source
+database, resolves its parent, and inserts the type as the parent's last
+direct child. Without `DATABASE`, source selection is the same
+ENV/ENVARC/SYS search used by `EXPORT JSON`. The selected source is reported
+on standard error; normal JSON-export output remains uncontaminated.
+
+The merge preserves every existing record, regenerates hierarchy transitions,
+serializes and reparses the complete output, then creates the requested file
+through a private temporary directory in the destination drawer. The
+destination must not already exist. Paths into `ENV:`, `ENVARC:`, their
+assigned physical roots, and known installed `deficons.prefs` locations are
+rejected. Input/output aliases are also rejected. Temporary data is removed
+on failure. The final same-volume `Rename` is relied on to refuse a concurrent
+existing destination; filesystem-wide atomicity is not promised.
+
+The command produces no installed-preferences change, does not activate the
+result, and implements no APPLY, SAVE, replacement, deletion, or alternate
+placement. It is an offline database generator:
+
+```text
+DefIconsCLI IMPORT JSON FILE=RAM:flac.json OUTPUT=RAM:merged-deficons.prefs
+DefIconsCLI IMPORT JSON FILE=RAM:flac.json DATABASE=RAM:DefIconsSetting OUTPUT=RAM:merged-deficons.prefs
+```
+
+On 19 November 2026, the 68000 production executable merged the checked FLAC
+fixture into `tests\DefIconsSetting` on real Amiga hardware. Both the explicit
+database and normal default selection produced 2,776 bytes with SHA-256
+`18c37e02d0a0523259c5bed2edb8a329fe02e687843f6ea3bb2b9ca1a94b3359`.
+The original 2,752-byte database and 644-byte JSON fixture remained unchanged.
 
 `EXPORT JSON` writes to standard output with no banner or status text. Without
 `TYPE`, it retains the complete `DefIcons` schema exactly as before. With

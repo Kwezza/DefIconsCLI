@@ -2,16 +2,17 @@
 
 ## Status and scope
 
-The `DefIconsType` importer is experimental, host-side and read-only. It
-validates one portable type definition exported by DefIconsCLI and reconstructs
-that type's binary record in memory. It does not merge types, resolve parent
-placement, edit a database, write `ENV:` or `ENVARC:`, install preferences, or
-add an `IMPORT`, `ADDTYPE`, or `DELTYPE` command to the Amiga executable.
+The `DefIconsType` importer validates one portable type definition exported by
+DefIconsCLI and reconstructs that type's binary record in memory. It is used
+by the production 68000 `IMPORT JSON` command. Import remains offline:
+the command merges into a separate explicitly named file and does not write
+`ENV:` or `ENVARC:`, install preferences, activate recognition rules, or
+provide ADDTYPE/DELTYPE/APPLY/SAVE behavior.
 
 The portable module is `src/deficons_json_import.c`. It uses only C library
 facilities, fixed integer arithmetic and bounded allocations. The
-implementation is suitable for the same VBCC 68000-compatible source policy as
-the existing parser and JSON exporter, but is not linked into the production
+implementation follows the same VBCC 68000-compatible source policy as the
+existing parser and JSON exporter and is linked into the production
 Amiga executable.
 
 ## Architecture and ownership
@@ -170,13 +171,26 @@ The temporary integration-test files are created under the operating system
 temporary directory and removed after each test run. No preferences output is
 generated.
 
-## Compatibility concerns and future merge work
+## Production use
+
+`DefIconsCLI IMPORT JSON FILE=<json> [DATABASE=<prefs>]
+OUTPUT=<new-prefs>` reads and validates JSON before loading the destination
+database. The JSON input buffer is released after record reconstruction.
+`deficons_merge_insert_type` then validates the database, resolves the parent,
+checks duplicate and ambiguous names, inserts LAST, serializes and reparses
+the result. The Amiga adapter writes only to a private temporary file before
+renaming into an absent requested output.
+
+The strict importer limits remain unchanged: 64 KiB JSON, 16 KiB reconstructed
+record, 256 actions, 4,096 operand bytes per action, and eight JSON nesting
+levels. Peak production memory for the real 2,776-byte fixture is dominated by
+these bounds and database representations, not by the JSON document model.
+
+## Compatibility concerns and remaining limitations
 
 Version 1 does not encode a database insertion position, icon association,
 ancestor contents, hierarchy transitions or conflict policy. The importer
-therefore validates an isolated type only. A destination merge must separately
-load and validate its database, resolve the named parent, detect duplicate
-names, calculate an insertion point and hierarchy transitions, recalculate
-hunk sizes, serialize a separate database, reparse it, and verify all original
-records. `FILESIZE` semantics and the full DefIcons evaluator's Boolean
-semantics remain outside the claim of this structural importer.
+therefore validates an isolated type only. Production merge supplies the
+separate destination validation and LAST-child policy. `FILESIZE` semantics
+and the full DefIcons evaluator's Boolean semantics remain outside the claim
+of this structural importer.

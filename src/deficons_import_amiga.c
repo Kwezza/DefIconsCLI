@@ -1,0 +1,808 @@
+#include "deficons_import_amiga.h"
+
+#include "deficons_json_import.h"
+#include "deficons_merge.h"
+#include "deficons_serializer.h"
+
+#include <dos/dos.h>
+#include <exec/types.h>
+#include <proto/dos.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define DATABASE_ACTIVE_PATH "ENV:deficons.prefs"
+#define DATABASE_PERSISTENT_PATH "ENVARC:deficons.prefs"
+#define DATABASE_DEFAULT_PATH "SYS:Prefs/Env-Archive/deficons.prefs"
+#define IMPORT_TEMP_ATTEMPTS 32
+#define IMPORT_PATH_MAX 512
+#define IMPORT_WRITE_CHUNK 0x7fffffffL
+
+typedef struct ImportInput {
+    unsigned char *data;
+    size_t size;
+} ImportInput;
+
+static BPTR diagnostic_output(void)
+{
+    BPTR output = ErrorOutput();
+    return output != 0 ? output : Output();
+}
+
+static int ascii_upper(char value)
+{
+    return value >= 'a' && value <= 'z'
+        ? value - 'a' + 'A'
+        : (int)(unsigned char)value;
+}
+
+static int name_equal(const char *left, const char *right)
+{
+    while (*left != '\0' && *right != '\0')
+    {
+        if (ascii_upper(*left) != ascii_upper(*right))
+        {
+            return 0;
+        }
+        left++;
+        right++;
+    }
+    return *left == *right;
+}
+
+static int starts_with(const char *text, const char *prefix)
+{
+    while (*prefix != '\0')
+    {
+        if (ascii_upper(*text) != ascii_upper(*prefix))
+        {
+            return 0;
+        }
+        text++;
+        prefix++;
+    }
+    return 1;
+}
+
+static int is_missing_error(LONG error)
+{
+    return error == ERROR_OBJECT_NOT_FOUND ||
+           error == ERROR_DIR_NOT_FOUND;
+}
+
+static int read_input(const char *path,
+                      size_t maximum_size,
+                      const char *description,
+                      ImportInput *result_out,
+                      LONG *dos_error_out)
+{
+    BPTR file;
+    size_t capacity = maximum_size + 1;
+    unsigned char *data;
+    size_t size = 0;
+
+    result_out->data = NULL;
+    result_out->size = 0;
+    *dos_error_out = 0;
+    file = Open((STRPTR)path, MODE_OLDFILE);
+    if (file == 0)
+    {
+        *dos_error_out = IoErr();
+        FPrintf(diagnostic_output(),
+                "DefIconsCLI: cannot open %s %s (DOS error %ld)\n",
+                description, path, (long)*dos_error_out);
+        return 0;
+    }
+    data = (unsigned char *)malloc(capacity);
+    if (data == NULL)
+    {
+        Close(file);
+        FPrintf(diagnostic_output(),
+                "DefIconsCLI: insufficient memory to read %s %s\n",
+                description, path);
+        return -1;
+    }
+    for (;;)
+    {
+        LONG count = Read(file, data + size,
+                          (LONG)(capacity - size));
+        if (count < 0)
+        {
+            *dos_error_out = IoErr();
+            FPrintf(diagnostic_output(),
+                    "DefIconsCLI: read failed for %s %s (DOS error %ld)\n",
+                    description, path, (long)*dos_error_out);
+            goto failure;
+        }
+        if (count == 0)
+        {
+            break;
+        }
+        size += (size_t)count;
+        if (size > maximum_size)
+        {
+            FPrintf(diagnostic_output(),
+                    "DefIconsCLI: %s %s exceeds the %lu-byte limit\n",
+                    description, path, (unsigned long)maximum_size);
+            goto failure;
+        }
+    }
+    if (!Close(file))
+    {
+        *dos_error_out = IoErr();
+        FPrintf(diagnostic_output(),
+                "DefIconsCLI: close failed for %s %s (DOS error %ld)\n",
+                description, path, (long)*dos_error_out);
+        free(data);
+        return 0;
+    }
+    result_out->data = data;
+    result_out->size = size;
+    return 1;
+
+failure:
+    Close(file);
+    free(data);
+    return 0;
+}
+
+static int split_path(const char *path,
+                      char *parent,
+                      size_t parent_size,
+                      const char **name_out)
+{
+    const char *separator = NULL;
+    const char *position;
+    size_t length;
+
+    for (position = path; *position != '\0'; position++)
+    {
+        if (*position == ':' || *position == '/')
+        {
+            separator = position;
+        }
+    }
+    if (separator == NULL)
+    {
+        if (parent_size < 2)
+        {
+            return 0;
+        }
+        parent[0] = '.';
+        parent[1] = '\0';
+        if (name_out != NULL)
+        {
+            *name_out = path;
+        }
+        return path[0] != '\0';
+    }
+    length = (size_t)(separator - path + 1);
+    if (length >= parent_size || separator[1] == '\0')
+    {
+        return 0;
+    }
+    memcpy(parent, path, length);
+    parent[length] = '\0';
+    if (name_out != NULL)
+    {
+        *name_out = separator + 1;
+    }
+    return 1;
+}
+
+static int append_component(const char *parent,
+                            const char *component,
+                            char *path,
+                            size_t path_size)
+{
+    size_t parent_size = strlen(parent);
+    size_t component_size = strlen(component);
+    int slash_needed;
+
+    slash_needed = parent_size != 0 &&
+                   parent[parent_size - 1] != ':' &&
+                   parent[parent_size - 1] != '/';
+    if (parent_size + (slash_needed ? 1 : 0) +
+            component_size + 1 > path_size)
+    {
+        return 0;
+    }
+    memcpy(path, parent, parent_size);
+    if (slash_needed)
+    {
+        path[parent_size++] = '/';
+    }
+    memcpy(path + parent_size, component, component_size + 1);
+    return 1;
+}
+
+static int same_lock_paths(const char *left, const char *right)
+{
+    BPTR left_lock = Lock((STRPTR)left, ACCESS_READ);
+    BPTR right_lock;
+    LONG relation;
+
+    if (left_lock == 0)
+    {
+        return 0;
+    }
+    right_lock = Lock((STRPTR)right, ACCESS_READ);
+    if (right_lock == 0)
+    {
+        UnLock(left_lock);
+        return 0;
+    }
+    relation = SameLock(left_lock, right_lock);
+    UnLock(right_lock);
+    UnLock(left_lock);
+    return relation == LOCK_SAME;
+}
+
+static int check_output_path(const char *output,
+                             const char *json,
+                             const char *database,
+                             LONG *dos_error_out)
+{
+    static const char *protected_paths[] = {
+        DATABASE_ACTIVE_PATH,
+        DATABASE_PERSISTENT_PATH,
+        DATABASE_DEFAULT_PATH
+    };
+    char output_parent[IMPORT_PATH_MAX];
+    char protected_parent[IMPORT_PATH_MAX];
+    const char *output_name;
+    const char *protected_name;
+    BPTR output_lock;
+    BPTR parent_lock;
+    size_t index;
+
+    *dos_error_out = 0;
+    if (starts_with(output, "ENV:") ||
+        starts_with(output, "ENVARC:"))
+    {
+        FPrintf(diagnostic_output(),
+                "DefIconsCLI: output path is protected: %s\n", output);
+        return 0;
+    }
+    if (output[0] == '\0' ||
+        !split_path(output, output_parent, sizeof(output_parent),
+                    &output_name))
+    {
+        FPrintf(diagnostic_output(),
+                "DefIconsCLI: invalid output path: %s\n", output);
+        return 0;
+    }
+    output_lock = Lock((STRPTR)output, ACCESS_READ);
+    if (output_lock != 0)
+    {
+        BPTR json_lock = Lock((STRPTR)json, ACCESS_READ);
+        BPTR database_lock = Lock((STRPTR)database, ACCESS_READ);
+        int json_alias = 0;
+        int database_alias = 0;
+
+        if (json_lock != 0)
+        {
+            json_alias = SameLock(output_lock, json_lock) == LOCK_SAME;
+            UnLock(json_lock);
+        }
+        if (database_lock != 0)
+        {
+            database_alias =
+                SameLock(output_lock, database_lock) == LOCK_SAME;
+            UnLock(database_lock);
+        }
+        UnLock(output_lock);
+        if (database_alias)
+        {
+            FPrintf(diagnostic_output(),
+                    "DefIconsCLI: output aliases the source database\n");
+        }
+        else if (json_alias)
+        {
+            FPrintf(diagnostic_output(),
+                    "DefIconsCLI: output aliases the JSON definition\n");
+        }
+        else
+        {
+            FPrintf(diagnostic_output(),
+                    "DefIconsCLI: output file already exists: %s\n",
+                    output);
+        }
+        return 0;
+    }
+    *dos_error_out = IoErr();
+    if (!is_missing_error(*dos_error_out))
+    {
+        FPrintf(diagnostic_output(),
+                "DefIconsCLI: cannot inspect output %s (DOS error %ld)\n",
+                output, (long)*dos_error_out);
+        return 0;
+    }
+    parent_lock = Lock((STRPTR)output_parent, ACCESS_READ);
+    if (parent_lock == 0)
+    {
+        *dos_error_out = IoErr();
+        FPrintf(diagnostic_output(),
+                "DefIconsCLI: cannot access output directory %s "
+                "(DOS error %ld)\n",
+                output_parent, (long)*dos_error_out);
+        return 0;
+    }
+    UnLock(parent_lock);
+    for (index = 0;
+         index < sizeof(protected_paths) / sizeof(protected_paths[0]);
+         index++)
+    {
+        if (split_path(protected_paths[index], protected_parent,
+                       sizeof(protected_parent), &protected_name) &&
+            same_lock_paths(output_parent, protected_parent) &&
+            (index < 2 || name_equal(output_name, protected_name)))
+        {
+            FPrintf(diagnostic_output(),
+                    "DefIconsCLI: output path is protected: %s\n",
+                    output);
+            return 0;
+        }
+    }
+    return 1;
+}
+
+static int read_database(const char *explicit_path,
+                         ImportInput *input_out,
+                         const char **selected_path_out)
+{
+    static const char *default_paths[] = {
+        DATABASE_ACTIVE_PATH,
+        DATABASE_PERSISTENT_PATH,
+        DATABASE_DEFAULT_PATH
+    };
+    LONG dos_error;
+    size_t index;
+
+    if (explicit_path != NULL)
+    {
+        *selected_path_out = explicit_path;
+        return read_input(explicit_path, DEFICONS_MAX_DATABASE_SIZE,
+                          "DefIcons database", input_out, &dos_error);
+    }
+    for (index = 0;
+         index < sizeof(default_paths) / sizeof(default_paths[0]);
+         index++)
+    {
+        int result = read_input(default_paths[index],
+                                DEFICONS_MAX_DATABASE_SIZE,
+                                "DefIcons database",
+                                input_out, &dos_error);
+        if (result == 1)
+        {
+            *selected_path_out = default_paths[index];
+            return 1;
+        }
+        if (result < 0)
+        {
+            return result;
+        }
+        if (!is_missing_error(dos_error))
+        {
+            return 0;
+        }
+    }
+    FPrintf(diagnostic_output(),
+            "DefIconsCLI: no DefIcons database found in ENV:, ENVARC:, "
+            "or %s\n", DATABASE_DEFAULT_PATH);
+    return 0;
+}
+
+static int create_temp_directory(const char *parent,
+                                 char *directory,
+                                 size_t directory_size,
+                                 LONG *dos_error_out)
+{
+    struct DateStamp stamp;
+    unsigned long attempt;
+
+    DateStamp(&stamp);
+    for (attempt = 0; attempt < IMPORT_TEMP_ATTEMPTS; attempt++)
+    {
+        char component[32];
+        BPTR lock;
+        int length = sprintf(component, "DIM%04lx%06lx%04lx%02lx",
+                             (unsigned long)stamp.ds_Days,
+                             (unsigned long)stamp.ds_Minute,
+                             (unsigned long)stamp.ds_Tick,
+                             attempt);
+        if (length < 0 || (size_t)length >= sizeof(component) ||
+            !append_component(parent, component, directory,
+                              directory_size))
+        {
+            *dos_error_out = ERROR_LINE_TOO_LONG;
+            return 0;
+        }
+        lock = CreateDir((STRPTR)directory);
+        if (lock != 0)
+        {
+            UnLock(lock);
+            return 1;
+        }
+        *dos_error_out = IoErr();
+        lock = Lock((STRPTR)directory, ACCESS_READ);
+        if (lock == 0)
+        {
+            return 0;
+        }
+        UnLock(lock);
+    }
+    *dos_error_out = ERROR_OBJECT_EXISTS;
+    return 0;
+}
+
+static int write_all(BPTR file,
+                     const unsigned char *data,
+                     size_t size,
+                     LONG *dos_error_out)
+{
+    size_t written = 0;
+    while (written < size)
+    {
+        size_t remaining = size - written;
+        LONG requested = remaining > (size_t)IMPORT_WRITE_CHUNK
+            ? IMPORT_WRITE_CHUNK : (LONG)remaining;
+        LONG count = Write(file, (APTR)(data + written), requested);
+        if (count <= 0)
+        {
+            *dos_error_out = IoErr();
+            if (*dos_error_out == 0)
+            {
+                *dos_error_out = ERROR_DISK_FULL;
+            }
+            return 0;
+        }
+        written += (size_t)count;
+    }
+    return 1;
+}
+
+static int output_bytes_equal(const char *path,
+                              const unsigned char *data,
+                              size_t size,
+                              LONG *dos_error_out)
+{
+    unsigned char buffer[512];
+    BPTR file = Open((STRPTR)path, MODE_OLDFILE);
+    size_t offset = 0;
+
+    *dos_error_out = 0;
+    if (file == 0)
+    {
+        *dos_error_out = IoErr();
+        return 0;
+    }
+    while (offset < size)
+    {
+        size_t remaining = size - offset;
+        LONG count = Read(file, buffer,
+                          remaining > sizeof(buffer)
+                              ? (LONG)sizeof(buffer)
+                              : (LONG)remaining);
+        if (count <= 0 ||
+            (size_t)count > remaining ||
+            memcmp(buffer, data + offset, (size_t)count) != 0)
+        {
+            *dos_error_out = count < 0 ? IoErr()
+                                      : ERROR_OBJECT_WRONG_TYPE;
+            Close(file);
+            return 0;
+        }
+        offset += (size_t)count;
+    }
+    {
+        LONG extra = Read(file, buffer, 1);
+        if (extra != 0)
+        {
+            *dos_error_out = extra < 0
+                ? IoErr() : ERROR_OBJECT_WRONG_TYPE;
+            Close(file);
+            return 0;
+        }
+    }
+    if (!Close(file))
+    {
+        *dos_error_out = IoErr();
+        return 0;
+    }
+    return 1;
+}
+
+static int write_output(const char *output,
+                        const unsigned char *data,
+                        size_t size,
+                        LONG *dos_error_out)
+{
+    char parent[IMPORT_PATH_MAX];
+    char directory[IMPORT_PATH_MAX];
+    char temporary[IMPORT_PATH_MAX];
+    BPTR file = 0;
+    int directory_created = 0;
+    int temporary_created = 0;
+    int committed = 0;
+    int result = 0;
+
+    *dos_error_out = 0;
+    if (!split_path(output, parent, sizeof(parent), NULL) ||
+        !create_temp_directory(parent, directory, sizeof(directory),
+                               dos_error_out))
+    {
+        FPrintf(diagnostic_output(),
+                "DefIconsCLI: cannot create private output directory\n");
+        return 0;
+    }
+    directory_created = 1;
+    if (!append_component(directory, "merged.prefs", temporary,
+                          sizeof(temporary)))
+    {
+        *dos_error_out = ERROR_LINE_TOO_LONG;
+        goto cleanup;
+    }
+    file = Open((STRPTR)temporary, MODE_NEWFILE);
+    if (file == 0)
+    {
+        *dos_error_out = IoErr();
+        FPrintf(diagnostic_output(),
+                "DefIconsCLI: cannot create temporary output (DOS error %ld)\n",
+                (long)*dos_error_out);
+        goto cleanup;
+    }
+    temporary_created = 1;
+    if (!write_all(file, data, size, dos_error_out) || !Flush(file))
+    {
+        if (*dos_error_out == 0)
+        {
+            *dos_error_out = IoErr();
+        }
+        FPrintf(diagnostic_output(),
+                "DefIconsCLI: failed writing merged preferences "
+                "(DOS error %ld)\n", (long)*dos_error_out);
+        goto cleanup;
+    }
+    if (!Close(file))
+    {
+        file = 0;
+        *dos_error_out = IoErr();
+        FPrintf(diagnostic_output(),
+                "DefIconsCLI: failed closing merged preferences "
+                "(DOS error %ld)\n", (long)*dos_error_out);
+        goto cleanup;
+    }
+    file = 0;
+    if (!output_bytes_equal(temporary, data, size, dos_error_out))
+    {
+        FPrintf(diagnostic_output(),
+                "DefIconsCLI: temporary merged preferences failed verification "
+                "(DOS error %ld)\n", (long)*dos_error_out);
+        goto cleanup;
+    }
+    if (!Rename((STRPTR)temporary, (STRPTR)output))
+    {
+        *dos_error_out = IoErr();
+        FPrintf(diagnostic_output(),
+                "DefIconsCLI: cannot install merged output %s "
+                "(DOS error %ld)\n", output, (long)*dos_error_out);
+        goto cleanup;
+    }
+    temporary_created = 0;
+    committed = 1;
+    if (!output_bytes_equal(output, data, size, dos_error_out))
+    {
+        FPrintf(diagnostic_output(),
+                "DefIconsCLI: committed merged preferences failed verification "
+                "(DOS error %ld)\n", (long)*dos_error_out);
+        goto cleanup;
+    }
+    result = 1;
+
+cleanup:
+    if (file != 0)
+    {
+        Close(file);
+    }
+    if (temporary_created)
+    {
+        DeleteFile((STRPTR)temporary);
+    }
+    if (directory_created)
+    {
+        if (!DeleteFile((STRPTR)directory))
+        {
+            LONG cleanup_error = IoErr();
+            FPrintf(diagnostic_output(),
+                    "DefIconsCLI: cannot remove temporary directory %s "
+                    "(DOS error %ld)\n", directory,
+                    (long)cleanup_error);
+            result = 0;
+        }
+    }
+    if (committed && !result)
+    {
+        if (!DeleteFile((STRPTR)output))
+        {
+            FPrintf(diagnostic_output(),
+                    "DefIconsCLI: failed removing invalid output %s "
+                    "(DOS error %ld)\n", output, (long)IoErr());
+        }
+    }
+    return result;
+}
+
+DeficonsImportAmigaStatus deficons_import_amiga_run(
+    const char *json_path,
+    const char *database_path,
+    const char *output_path)
+{
+    ImportInput json_input = { NULL, 0 };
+    ImportInput database_input = { NULL, 0 };
+    DeficonsJsonImportType imported;
+    DeficonsJsonImportError import_error;
+    DeficonsDatabase *destination = NULL;
+    DeficonsDatabase *verified = NULL;
+    DeficonsParseError parse_error;
+    DeficonsJsonImportStatus import_status;
+    DeficonsParseStatus parse_status;
+    DeficonsMergeError merge_error;
+    DeficonsMergeResult merge_result;
+    DeficonsSerializeError serialize_error;
+    DeficonsSerializeStatus serialize_status;
+    unsigned char *serialized = NULL;
+    size_t serialized_size = 0;
+    const char *selected_database = NULL;
+    LONG dos_error = 0;
+    int read_result;
+    DeficonsImportAmigaStatus result = DEFICONS_IMPORT_AMIGA_ERROR;
+
+    memset(&imported, 0, sizeof(imported));
+    memset(&merge_result, 0, sizeof(merge_result));
+    read_result = read_input(json_path,
+                             DEFICONS_JSON_IMPORT_MAX_FILE_SIZE,
+                             "JSON definition", &json_input, &dos_error);
+    if (read_result < 0)
+    {
+        result = DEFICONS_IMPORT_AMIGA_OUT_OF_MEMORY;
+        goto cleanup;
+    }
+    if (read_result == 0)
+    {
+        goto cleanup;
+    }
+    import_status = deficons_json_import_type(
+        json_input.data, json_input.size, &imported, &import_error);
+    if (import_status != DEFICONS_JSON_IMPORT_OK)
+    {
+        FPrintf(diagnostic_output(),
+                "DefIconsCLI: invalid JSON at %s: %s (byte %lu)\n",
+                import_error.field,
+                deficons_json_import_status_message(import_status),
+                (unsigned long)import_error.offset);
+        if (import_status == DEFICONS_JSON_IMPORT_OUT_OF_MEMORY)
+        {
+            result = DEFICONS_IMPORT_AMIGA_OUT_OF_MEMORY;
+        }
+        goto cleanup;
+    }
+    free(json_input.data);
+    json_input.data = NULL;
+
+    read_result = read_database(database_path, &database_input,
+                                &selected_database);
+    if (read_result < 0)
+    {
+        result = DEFICONS_IMPORT_AMIGA_OUT_OF_MEMORY;
+        goto cleanup;
+    }
+    if (read_result == 0)
+    {
+        goto cleanup;
+    }
+    FPrintf(diagnostic_output(), "DefIconsCLI: using database %s\n",
+            selected_database);
+    parse_status = deficons_parse_database(
+        database_input.data, database_input.size,
+        &destination, &parse_error);
+    if (parse_status != DEFICONS_PARSE_OK)
+    {
+        FPrintf(diagnostic_output(),
+                "DefIconsCLI: invalid DefIcons database %s: %s at byte %lu\n",
+                selected_database,
+                deficons_parse_status_message(parse_status),
+                (unsigned long)parse_error.offset);
+        if (parse_status == DEFICONS_PARSE_OUT_OF_MEMORY)
+        {
+            result = DEFICONS_IMPORT_AMIGA_OUT_OF_MEMORY;
+        }
+        goto cleanup;
+    }
+    free(database_input.data);
+    database_input.data = NULL;
+
+    if (!check_output_path(output_path, json_path, selected_database,
+                           &dos_error))
+    {
+        goto cleanup;
+    }
+    if (deficons_merge_insert_type(
+            destination, &imported, DEFICONS_MERGE_LAST_CHILD,
+            &merge_result, &merge_error) != DEFICONS_MERGE_OK)
+    {
+        FPrintf(diagnostic_output(), "DefIconsCLI: cannot merge type '%s': %s\n",
+                imported.type_name,
+                deficons_merge_status_message(merge_error.status));
+        if (merge_error.status == DEFICONS_MERGE_OUT_OF_MEMORY)
+        {
+            result = DEFICONS_IMPORT_AMIGA_OUT_OF_MEMORY;
+        }
+        goto cleanup;
+    }
+    serialize_status = deficons_serialize_size(
+        merge_result.database, &serialized_size, &serialize_error);
+    if (serialize_status != DEFICONS_SERIALIZE_OK)
+    {
+        FPrintf(diagnostic_output(),
+                "DefIconsCLI: cannot size merged database: %s\n",
+                deficons_serialize_status_message(serialize_status));
+        goto cleanup;
+    }
+    serialized = (unsigned char *)malloc(serialized_size);
+    if (serialized == NULL)
+    {
+        FPrintf(diagnostic_output(),
+                "DefIconsCLI: insufficient memory for serialized output\n");
+        result = DEFICONS_IMPORT_AMIGA_OUT_OF_MEMORY;
+        goto cleanup;
+    }
+    serialize_status = deficons_serialize(
+        merge_result.database, serialized, serialized_size,
+        &serialized_size, &serialize_error);
+    if (serialize_status != DEFICONS_SERIALIZE_OK)
+    {
+        FPrintf(diagnostic_output(),
+                "DefIconsCLI: merged database serialization failed: %s\n",
+                deficons_serialize_status_message(serialize_status));
+        goto cleanup;
+    }
+    parse_status = deficons_parse_database(
+        serialized, serialized_size, &verified, &parse_error);
+    if (parse_status != DEFICONS_PARSE_OK ||
+        verified->type_count != merge_result.database->type_count)
+    {
+        FPrintf(diagnostic_output(),
+                "DefIconsCLI: generated database failed final validation\n");
+        if (parse_status == DEFICONS_PARSE_OUT_OF_MEMORY)
+        {
+            result = DEFICONS_IMPORT_AMIGA_OUT_OF_MEMORY;
+        }
+        goto cleanup;
+    }
+    if (!write_output(output_path, serialized, serialized_size, &dos_error))
+    {
+        goto cleanup;
+    }
+
+    FPrintf(Output(),
+            "Inserted: %s\n"
+            "Parent: %s\n"
+            "Placement: LAST\n"
+            "Source database: %s\n"
+            "Output: %s\n"
+            "Type count: %lu\n",
+            imported.type_name, imported.parent_name, selected_database,
+            output_path, (unsigned long)merge_result.database->type_count);
+    result = DEFICONS_IMPORT_AMIGA_OK;
+
+cleanup:
+    deficons_free_database(verified);
+    free(serialized);
+    deficons_merge_result_free(&merge_result);
+    deficons_free_database(destination);
+    deficons_json_import_free(&imported);
+    free(database_input.data);
+    free(json_input.data);
+    return result;
+}
