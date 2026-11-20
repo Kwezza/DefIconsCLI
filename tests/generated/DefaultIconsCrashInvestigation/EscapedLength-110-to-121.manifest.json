@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "file": "EscapedLength-110-to-121.prefs",
+  "baseFixture": "tests/fixtures/DefIconsVersions/OS3.2/deficons.prefs",
+  "placement": "twelve consecutive first children of project",
+  "operandEncoding": "ACT_MATCH at offset 8; every operand is exactly 40 raw bytes",
+  "commonPrefix": "21 NUL bytes (84 display characters)",
+  "purpose": "identify the exact failing escaped-length boundary using one-character steps",
+  "types": [
+    {"name": "escape110", "rawLength": 40, "escapedLength": 110, "nulBytes": 21, "quoteBytes": 7},
+    {"name": "escape111", "rawLength": 40, "escapedLength": 111, "nulBytes": 21, "quoteBytes": 8},
+    {"name": "escape112", "rawLength": 40, "escapedLength": 112, "nulBytes": 21, "quoteBytes": 9},
+    {"name": "escape113", "rawLength": 40, "escapedLength": 113, "nulBytes": 21, "quoteBytes": 10},
+    {"name": "escape114", "rawLength": 40, "escapedLength": 114, "nulBytes": 21, "quoteBytes": 11},
+    {"name": "escape115", "rawLength": 40, "escapedLength": 115, "nulBytes": 21, "quoteBytes": 12},
+    {"name": "escape116", "rawLength": 40, "escapedLength": 116, "nulBytes": 21, "quoteBytes": 13},
+    {"name": "escape117", "rawLength": 40, "escapedLength": 117, "nulBytes": 21, "quoteBytes": 14},
+    {"name": "escape118", "rawLength": 40, "escapedLength": 118, "nulBytes": 21, "quoteBytes": 15},
+    {"name": "escape119", "rawLength": 40, "escapedLength": 119, "nulBytes": 21, "quoteBytes": 16},
+    {"name": "escape120", "rawLength": 40, "escapedLength": 120, "nulBytes": 21, "quoteBytes": 17},
+    {"name": "escape121", "rawLength": 40, "escapedLength": 121, "nulBytes": 21, "quoteBytes": 18}
+  ],
+  "manualStatus": {
+    "escape120": "crashes instantly in AmigaOS 3.2 preferences editor",
+    "escape110AndBelow": "reported stable"
+  }
+}

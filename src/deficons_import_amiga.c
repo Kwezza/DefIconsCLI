@@ -1,5 +1,6 @@
 #include "deficons_import_amiga.h"
 
+#include "deficons_compatibility.h"
 #include "deficons_json_import.h"
 #include "deficons_merge.h"
 #include "deficons_serializer.h"
@@ -275,7 +276,8 @@ static int check_output_path(const char *output,
     output_lock = Lock((STRPTR)output, ACCESS_READ);
     if (output_lock != 0)
     {
-        BPTR json_lock = Lock((STRPTR)json, ACCESS_READ);
+        BPTR json_lock = json != NULL
+            ? Lock((STRPTR)json, ACCESS_READ) : 0;
         BPTR database_lock = Lock((STRPTR)database, ACCESS_READ);
         int json_alias = 0;
         int database_alias = 0;
@@ -537,7 +539,7 @@ static int write_output(const char *output,
         return 0;
     }
     directory_created = 1;
-    if (!append_component(directory, "merged.prefs", temporary,
+    if (!append_component(directory, "staged.prefs", temporary,
                           sizeof(temporary)))
     {
         *dos_error_out = ERROR_LINE_TOO_LONG;
@@ -560,7 +562,7 @@ static int write_output(const char *output,
             *dos_error_out = IoErr();
         }
         FPrintf(diagnostic_output(),
-                "DefIconsCLI: failed writing merged preferences "
+                "DefIconsCLI: failed writing staged preferences "
                 "(DOS error %ld)\n", (long)*dos_error_out);
         goto cleanup;
     }
@@ -577,7 +579,7 @@ static int write_output(const char *output,
     if (!output_bytes_equal(temporary, data, size, dos_error_out))
     {
         FPrintf(diagnostic_output(),
-                "DefIconsCLI: temporary merged preferences failed verification "
+                "DefIconsCLI: temporary preferences failed verification "
                 "(DOS error %ld)\n", (long)*dos_error_out);
         goto cleanup;
     }
@@ -594,7 +596,7 @@ static int write_output(const char *output,
     if (!output_bytes_equal(output, data, size, dos_error_out))
     {
         FPrintf(diagnostic_output(),
-                "DefIconsCLI: committed merged preferences failed verification "
+                "DefIconsCLI: committed preferences failed verification "
                 "(DOS error %ld)\n", (long)*dos_error_out);
         goto cleanup;
     }
@@ -633,10 +635,64 @@ cleanup:
     return result;
 }
 
+static void report_compatibility_violation(
+    const DeficonsCompatibilityReport *report,
+    void *context)
+{
+    const char *description = (const char *)context;
+
+    FPrintf(diagnostic_output(),
+            "DefIconsCLI: compatibility violation in %s: type '%s', "
+            "opcode %lu at byte %lu expands to %lu characters "
+            "(limit %lu)\n",
+            description,
+            report->type_name,
+            (unsigned long)report->opcode,
+            (unsigned long)report->absolute_offset,
+            (unsigned long)report->escaped_length,
+            DEFICONS_EDITOR_COMPAT_MAX_ESCAPED_LENGTH);
+}
+
+static const char *previous_sibling_name(
+    const DeficonsDatabase *database,
+    size_t index)
+{
+    int parent = database->types[index].parent_index;
+    while (index != 0)
+    {
+        index--;
+        if (database->types[index].parent_index == parent)
+        {
+            return database->types[index].type_name;
+        }
+    }
+    return NULL;
+}
+
+static const char *next_sibling_name(
+    const DeficonsDatabase *database,
+    size_t index)
+{
+    int parent = database->types[index].parent_index;
+    size_t cursor;
+
+    for (cursor = index + 1; cursor < database->type_count; cursor++)
+    {
+        if (database->types[cursor].parent_index == parent)
+        {
+            return database->types[cursor].type_name;
+        }
+    }
+    return NULL;
+}
+
 DeficonsImportAmigaStatus deficons_import_amiga_run(
     const char *json_path,
     const char *database_path,
-    const char *output_path)
+    const char *output_path,
+    DeficonsMergePosition position,
+    const char *reference_type,
+    int replace)
 {
     ImportInput json_input = { NULL, 0 };
     ImportInput database_input = { NULL, 0 };
@@ -647,19 +703,25 @@ DeficonsImportAmigaStatus deficons_import_amiga_run(
     DeficonsParseError parse_error;
     DeficonsJsonImportStatus import_status;
     DeficonsParseStatus parse_status;
+    DeficonsCompatibilityStatus compatibility_status;
+    DeficonsCompatibilityReport compatibility;
     DeficonsMergeError merge_error;
     DeficonsMergeResult merge_result;
+    DeficonsReplaceResult replace_result;
+    DeficonsDatabase *generated = NULL;
     DeficonsSerializeError serialize_error;
     DeficonsSerializeStatus serialize_status;
     unsigned char *serialized = NULL;
     size_t serialized_size = 0;
     const char *selected_database = NULL;
+    size_t violation_count = 0;
     LONG dos_error = 0;
     int read_result;
     DeficonsImportAmigaStatus result = DEFICONS_IMPORT_AMIGA_ERROR;
 
     memset(&imported, 0, sizeof(imported));
     memset(&merge_result, 0, sizeof(merge_result));
+    memset(&replace_result, 0, sizeof(replace_result));
     read_result = read_input(json_path,
                              DEFICONS_JSON_IMPORT_MAX_FILE_SIZE,
                              "JSON definition", &json_input, &dos_error);
@@ -687,6 +749,21 @@ DeficonsImportAmigaStatus deficons_import_amiga_run(
         }
         goto cleanup;
     }
+    compatibility_status = deficons_compatibility_check_record_all(
+        imported.record, imported.record_size,
+        imported.type_name, report_compatibility_violation, json_path,
+        &violation_count, &compatibility);
+    if (compatibility_status ==
+            DEFICONS_COMPATIBILITY_UNSAFE_EDITOR_RULE)
+    {
+        FPrintf(diagnostic_output(),
+                "DefIconsCLI: cannot import type '%s': %lu "
+                "incompatible operand%s\n",
+                imported.type_name,
+                (unsigned long)violation_count,
+                violation_count == 1 ? "" : "s");
+        goto cleanup;
+    }
     free(json_input.data);
     json_input.data = NULL;
 
@@ -703,6 +780,24 @@ DeficonsImportAmigaStatus deficons_import_amiga_run(
     }
     FPrintf(diagnostic_output(), "DefIconsCLI: using database %s\n",
             selected_database);
+    if (!replace)
+    {
+        compatibility_status = deficons_compatibility_check_raw_all(
+            database_input.data, database_input.size,
+            report_compatibility_violation, selected_database,
+            &violation_count, &compatibility);
+        if (compatibility_status ==
+                DEFICONS_COMPATIBILITY_UNSAFE_EDITOR_RULE)
+        {
+            FPrintf(diagnostic_output(),
+                    "DefIconsCLI: cannot edit database %s: %lu "
+                    "incompatible operand%s\n",
+                    selected_database,
+                    (unsigned long)violation_count,
+                    violation_count == 1 ? "" : "s");
+            goto cleanup;
+        }
+    }
     parse_status = deficons_parse_database(
         database_input.data, database_input.size,
         &destination, &parse_error);
@@ -727,21 +822,77 @@ DeficonsImportAmigaStatus deficons_import_amiga_run(
     {
         goto cleanup;
     }
-    if (deficons_merge_insert_type(
-            destination, &imported, DEFICONS_MERGE_LAST_CHILD,
-            &merge_result, &merge_error) != DEFICONS_MERGE_OK)
+    if (replace)
     {
-        FPrintf(diagnostic_output(), "DefIconsCLI: cannot merge type '%s': %s\n",
-                imported.type_name,
-                deficons_merge_status_message(merge_error.status));
-        if (merge_error.status == DEFICONS_MERGE_OUT_OF_MEMORY)
+        if (deficons_merge_replace_type(
+                destination, &imported, &replace_result,
+                &merge_error) != DEFICONS_MERGE_OK)
         {
-            result = DEFICONS_IMPORT_AMIGA_OUT_OF_MEMORY;
+            if (merge_error.status ==
+                    DEFICONS_MERGE_PARENT_MISMATCH)
+            {
+                int parent = destination->types[
+                    replace_result.replaced_index].parent_index;
+                FPrintf(diagnostic_output(),
+                        "ERROR: Cannot replace type \"%s\".\n\n"
+                        "Existing parent: %s\n"
+                        "Imported parent: %s\n\n"
+                        "REPLACE cannot change the parent of an existing "
+                        "type.\nNo output created.\n",
+                        imported.type_name,
+                        parent < 0 ? "(root)" :
+                            destination->types[parent].type_name,
+                        imported.has_parent
+                            ? imported.parent_name : "(root)");
+            }
+            FPrintf(diagnostic_output(),
+                    "DefIconsCLI: cannot replace type '%s': %s\n",
+                    imported.type_name,
+                    deficons_merge_status_message(merge_error.status));
+            if (merge_error.status == DEFICONS_MERGE_OUT_OF_MEMORY)
+            {
+                result = DEFICONS_IMPORT_AMIGA_OUT_OF_MEMORY;
+            }
+            goto cleanup;
         }
-        goto cleanup;
+        generated = replace_result.database;
+    }
+    else
+    {
+        if (deficons_merge_insert_type(
+                destination, &imported, position, reference_type,
+                &merge_result, &merge_error) != DEFICONS_MERGE_OK)
+        {
+            if (merge_error.status ==
+                    DEFICONS_MERGE_REFERENCE_NOT_SIBLING &&
+                reference_type != NULL)
+            {
+                FPrintf(diagnostic_output(),
+                        "ERROR: Cannot insert \"%s\" %s \"%s\".\n\n"
+                        "Imported parent: %s\n"
+                        "The reference type must be an immediate sibling.\n"
+                        "No output created.\n",
+                        imported.type_name,
+                        position == DEFICONS_MERGE_BEFORE_TYPE
+                            ? "BEFORE" : "AFTER",
+                        reference_type, imported.parent_name);
+            }
+            FPrintf(diagnostic_output(),
+                    "DefIconsCLI: cannot merge type '%s': %s "
+                    "(escaped characters %lu)\n",
+                    imported.type_name,
+                    deficons_merge_status_message(merge_error.status),
+                    (unsigned long)merge_error.detail);
+            if (merge_error.status == DEFICONS_MERGE_OUT_OF_MEMORY)
+            {
+                result = DEFICONS_IMPORT_AMIGA_OUT_OF_MEMORY;
+            }
+            goto cleanup;
+        }
+        generated = merge_result.database;
     }
     serialize_status = deficons_serialize_size(
-        merge_result.database, &serialized_size, &serialize_error);
+        generated, &serialized_size, &serialize_error);
     if (serialize_status != DEFICONS_SERIALIZE_OK)
     {
         FPrintf(diagnostic_output(),
@@ -758,7 +909,7 @@ DeficonsImportAmigaStatus deficons_import_amiga_run(
         goto cleanup;
     }
     serialize_status = deficons_serialize(
-        merge_result.database, serialized, serialized_size,
+        generated, serialized, serialized_size,
         &serialized_size, &serialize_error);
     if (serialize_status != DEFICONS_SERIALIZE_OK)
     {
@@ -770,7 +921,7 @@ DeficonsImportAmigaStatus deficons_import_amiga_run(
     parse_status = deficons_parse_database(
         serialized, serialized_size, &verified, &parse_error);
     if (parse_status != DEFICONS_PARSE_OK ||
-        verified->type_count != merge_result.database->type_count)
+        verified->type_count != generated->type_count)
     {
         FPrintf(diagnostic_output(),
                 "DefIconsCLI: generated database failed final validation\n");
@@ -785,24 +936,279 @@ DeficonsImportAmigaStatus deficons_import_amiga_run(
         goto cleanup;
     }
 
+    if (replace)
+    {
+        const char *previous = previous_sibling_name(
+            generated, replace_result.replaced_index);
+        const char *next = next_sibling_name(
+            generated, replace_result.replaced_index);
+        int parent = generated->types[
+            replace_result.replaced_index].parent_index;
+        FPrintf(Output(),
+                "DefIconsCLI - IMPORT JSON\n\n"
+                "Database: %s\n"
+                "Imported type: %s\n"
+                "Operation: REPLACE\n\n"
+                "Existing type: %s\n"
+                "Existing parent: %s\n"
+                "Previous sibling: %s\n"
+                "Next sibling: %s\n"
+                "Immediate children: %lu\n"
+                "Descendants: %lu\n\n"
+                "Original types: %lu\n"
+                "Resulting types: %lu\n\n"
+                "Original recognition record: %lu bytes\n"
+                "Replacement recognition record: %lu bytes\n"
+                "%s"
+                "Unrelated records preserved: %lu\n"
+                "Hierarchy validation: PASSED\n"
+                "Position validation: PASSED\n"
+                "Output verification: PASSED\n\n"
+                "Output: %s\n"
+                "Original database unchanged.\n"
+                "Installed preferences unchanged.\n"
+                "Default icons unchanged.\n",
+                selected_database, imported.type_name,
+                generated->types[replace_result.replaced_index].type_name,
+                parent < 0 ? "(root)" :
+                    generated->types[parent].type_name,
+                previous != NULL ? previous : "(none)",
+                next != NULL ? next : "(none)",
+                (unsigned long)replace_result.immediate_child_count,
+                (unsigned long)replace_result.descendant_count,
+                (unsigned long)replace_result.original_type_count,
+                (unsigned long)generated->type_count,
+                (unsigned long)replace_result.original_record_size,
+                (unsigned long)replace_result.replacement_record_size,
+                replace_result.identical_record
+                    ? "Recognition definition: unchanged\n" : "",
+                (unsigned long)(generated->type_count - 1),
+                output_path);
+        if (replace_result.name_spelling_preserved)
+        {
+            FPrintf(Output(), "Existing type-name spelling retained: %s\n",
+                    generated->types[
+                        replace_result.replaced_index].type_name);
+        }
+    }
+    else
+    {
     FPrintf(Output(),
-            "Inserted: %s\n"
-            "Parent: %s\n"
-            "Placement: LAST\n"
-            "Source database: %s\n"
+            "DefIconsCLI - IMPORT JSON\n\n"
+            "Database: %s\n"
+            "Imported type: %s\n"
+            "Parent: %s\n\n"
+            "Insertion mode: %s\n",
+            selected_database, imported.type_name, imported.parent_name,
+            position == DEFICONS_MERGE_FIRST_CHILD ? "FIRST" :
+            position == DEFICONS_MERGE_BEFORE_TYPE ? "BEFORE" :
+            position == DEFICONS_MERGE_AFTER_TYPE ? "AFTER" : "LAST");
+    if (reference_type != NULL)
+    {
+        const char *resolved_reference =
+            position == DEFICONS_MERGE_BEFORE_TYPE
+                ? next_sibling_name(
+                    merge_result.database, merge_result.inserted_index)
+                : previous_sibling_name(
+                    merge_result.database, merge_result.inserted_index);
+        FPrintf(Output(), "Reference type: %s\n",
+                resolved_reference != NULL
+                    ? resolved_reference : reference_type);
+    }
+    {
+        const char *previous = previous_sibling_name(
+            merge_result.database, merge_result.inserted_index);
+        const char *next = next_sibling_name(
+            merge_result.database, merge_result.inserted_index);
+        FPrintf(Output(), "\nPrevious sibling: %s\n"
+                        "Next sibling: %s\n",
+                previous != NULL ? previous : "(none)",
+                next != NULL ? next : "(none)");
+    }
+    FPrintf(Output(),
+            "\nOriginal types: %lu\n"
+            "Resulting types: %lu\n"
+            "Recognition records preserved: %lu\n"
+            "Hierarchy validation: PASSED\n"
+            "Position validation: PASSED\n"
+            "Output verification: PASSED\n\n"
             "Output: %s\n"
-            "Type count: %lu\n",
-            imported.type_name, imported.parent_name, selected_database,
-            output_path, (unsigned long)merge_result.database->type_count);
+            "Original database unchanged.\n"
+            "Installed preferences unchanged.\n",
+            (unsigned long)merge_result.original_type_count,
+            (unsigned long)merge_result.database->type_count,
+            (unsigned long)merge_result.original_type_count,
+            output_path);
+    }
     result = DEFICONS_IMPORT_AMIGA_OK;
 
 cleanup:
     deficons_free_database(verified);
     free(serialized);
     deficons_merge_result_free(&merge_result);
+    deficons_replace_result_free(&replace_result);
     deficons_free_database(destination);
     deficons_json_import_free(&imported);
     free(database_input.data);
     free(json_input.data);
+    return result;
+}
+
+DeficonsImportAmigaStatus deficons_delete_amiga_run(
+    const char *type_name,
+    const char *database_path,
+    const char *output_path)
+{
+    ImportInput database_input = { NULL, 0 };
+    DeficonsDatabase *source = NULL;
+    DeficonsDatabase *verified = NULL;
+    DeficonsDeleteResult delete_result;
+    DeficonsMergeError delete_error;
+    DeficonsParseError parse_error;
+    DeficonsSerializeError serialize_error;
+    DeficonsParseStatus parse_status;
+    DeficonsSerializeStatus serialize_status;
+    unsigned char *serialized = NULL;
+    size_t serialized_size = 0;
+    const char *selected_database = NULL;
+    LONG dos_error = 0;
+    int read_result;
+    DeficonsImportAmigaStatus result = DEFICONS_IMPORT_AMIGA_ERROR;
+
+    memset(&delete_result, 0, sizeof(delete_result));
+    read_result = read_database(database_path, &database_input,
+                                &selected_database);
+    if (read_result < 0)
+    {
+        result = DEFICONS_IMPORT_AMIGA_OUT_OF_MEMORY;
+        goto cleanup;
+    }
+    if (read_result == 0)
+    {
+        goto cleanup;
+    }
+    FPrintf(diagnostic_output(), "DefIconsCLI: using database %s\n",
+            selected_database);
+    parse_status = deficons_parse_database(
+        database_input.data, database_input.size, &source, &parse_error);
+    if (parse_status != DEFICONS_PARSE_OK)
+    {
+        FPrintf(diagnostic_output(),
+                "DefIconsCLI: invalid DefIcons database %s: %s at byte %lu\n",
+                selected_database,
+                deficons_parse_status_message(parse_status),
+                (unsigned long)parse_error.offset);
+        if (parse_status == DEFICONS_PARSE_OUT_OF_MEMORY)
+        {
+            result = DEFICONS_IMPORT_AMIGA_OUT_OF_MEMORY;
+        }
+        goto cleanup;
+    }
+    free(database_input.data);
+    database_input.data = NULL;
+
+    if (!check_output_path(output_path, NULL, selected_database,
+                           &dos_error))
+    {
+        goto cleanup;
+    }
+    if (deficons_merge_delete_leaf(
+            source, type_name, &delete_result, &delete_error) !=
+        DEFICONS_MERGE_OK)
+    {
+        if (delete_error.status == DEFICONS_MERGE_TYPE_HAS_CHILDREN)
+        {
+            FPrintf(diagnostic_output(),
+                    "ERROR: Cannot delete type \"%s\".\n"
+                    "The type has child definitions.\n"
+                    "Only leaf-entry deletion is supported.\n"
+                    "No output created.\n",
+                    type_name);
+        }
+        else
+        {
+            FPrintf(diagnostic_output(),
+                    "DefIconsCLI: cannot delete type '%s': %s\n",
+                    type_name,
+                    deficons_merge_status_message(delete_error.status));
+        }
+        if (delete_error.status == DEFICONS_MERGE_OUT_OF_MEMORY)
+        {
+            result = DEFICONS_IMPORT_AMIGA_OUT_OF_MEMORY;
+        }
+        goto cleanup;
+    }
+    serialize_status = deficons_serialize_size(
+        delete_result.database, &serialized_size, &serialize_error);
+    if (serialize_status != DEFICONS_SERIALIZE_OK)
+    {
+        FPrintf(diagnostic_output(),
+                "DefIconsCLI: cannot size deleted database: %s\n",
+                deficons_serialize_status_message(serialize_status));
+        goto cleanup;
+    }
+    serialized = (unsigned char *)malloc(serialized_size);
+    if (serialized == NULL)
+    {
+        FPrintf(diagnostic_output(),
+                "DefIconsCLI: insufficient memory for serialized output\n");
+        result = DEFICONS_IMPORT_AMIGA_OUT_OF_MEMORY;
+        goto cleanup;
+    }
+    serialize_status = deficons_serialize(
+        delete_result.database, serialized, serialized_size,
+        &serialized_size, &serialize_error);
+    if (serialize_status != DEFICONS_SERIALIZE_OK)
+    {
+        FPrintf(diagnostic_output(),
+                "DefIconsCLI: deleted database serialization failed: %s\n",
+                deficons_serialize_status_message(serialize_status));
+        goto cleanup;
+    }
+    parse_status = deficons_parse_database(
+        serialized, serialized_size, &verified, &parse_error);
+    if (parse_status == DEFICONS_PARSE_OUT_OF_MEMORY)
+    {
+        result = DEFICONS_IMPORT_AMIGA_OUT_OF_MEMORY;
+    }
+    if (parse_status != DEFICONS_PARSE_OK ||
+        verified->type_count != delete_result.database->type_count)
+    {
+        FPrintf(diagnostic_output(),
+                "DefIconsCLI: generated database failed final validation\n");
+        goto cleanup;
+    }
+    if (!write_output(output_path, serialized, serialized_size, &dos_error))
+    {
+        goto cleanup;
+    }
+
+    FPrintf(Output(),
+            "DefIconsCLI - DELETE\n\n"
+            "Database: %s\n"
+            "Type: %s\n"
+            "Children: 0\n\n"
+            "Original types: %lu\n"
+            "Remaining types: %lu\n"
+            "Recognition records preserved: %lu\n"
+            "Hierarchy validation: PASSED\n"
+            "Output verification: PASSED\n\n"
+            "Output: %s\n"
+            "Original database unchanged.\n"
+            "Installed preferences unchanged.\n"
+            "Default icons unchanged.\n",
+            selected_database, source->types[delete_result.deleted_index].type_name,
+            (unsigned long)delete_result.original_type_count,
+            (unsigned long)delete_result.database->type_count,
+            (unsigned long)delete_result.database->type_count,
+            output_path);
+    result = DEFICONS_IMPORT_AMIGA_OK;
+
+cleanup:
+    free(serialized);
+    deficons_free_database(verified);
+    deficons_delete_result_free(&delete_result);
+    deficons_free_database(source);
+    free(database_input.data);
     return result;
 }

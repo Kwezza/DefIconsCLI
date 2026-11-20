@@ -2,6 +2,7 @@
 #include "deficons_import_args.h"
 #include "deficons_import_amiga.h"
 #include "deficons_json.h"
+#include "deficons_merge.h"
 #include "deficons_parser.h"
 #include "icon_clone.h"
 #include "icon_clone_amiga.h"
@@ -32,7 +33,10 @@ static void print_usage(BPTR stream)
             "Usage:\n"
             "  DefIconsCLI EXPORT JSON [TYPE=<name>] [DATABASE=<path>]\n"
             "  DefIconsCLI IMPORT JSON FILE=<json-file> "
-            "[DATABASE=<prefs-file>] OUTPUT=<prefs-file>\n"
+            "[DATABASE=<prefs-file>] [REPLACE|FIRST|LAST|BEFORE=<type>|AFTER=<type>] "
+            "OUTPUT=<prefs-file>\n"
+            "  DefIconsCLI DELETE TYPE=<name> "
+            "[DATABASE=<source-prefs-file>] OUTPUT=<new-prefs-file>\n"
             "  DefIconsCLI LIST [FLAT|VERBOSE|ICONS|INHERITED]\n"
             "  DefIconsCLI INFO TYPE=<name>\n"
             "  DefIconsCLI CLONEICON TYPE=<name> [DRYRUN|APPLY|SAVE]\n"
@@ -41,6 +45,7 @@ static void print_usage(BPTR stream)
             "  EXPORT JSON      Export the full database or one portable type as JSON\n"
             "                   TYPE selects one definition; DATABASE selects the input\n"
             "  IMPORT JSON      Merge one portable type into a separate output database\n"
+            "  DELETE           Remove one leaf type from a separate output database\n"
             "  LIST             Display the DefIcons type hierarchy\n"
             "  LIST FLAT        Print one type name per line\n"
             "  LIST VERBOSE     Include parent, generation, and child status\n"
@@ -143,7 +148,6 @@ static int read_database_path(const char *database_path,
             goto cleanup;
         }
     }
-
     *data_out = data;
     *size_out = size;
     data = NULL;
@@ -212,7 +216,10 @@ static int read_database(unsigned char **data_out,
 
 int main(void)
 {
-    LONG arguments[13] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+    LONG arguments[17] = {
+        0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0
+    };
     struct RDArgs *read_args;
     const char *command;
     const char *mode_text;
@@ -222,6 +229,7 @@ int main(void)
     const char *database_path_text;
     const char *json_path_text;
     const char *output_path_text;
+    const char *reference_type_text = NULL;
     const char *raw_command_line;
     char type_text_copy[DEFICONS_MAX_TYPE_NAME];
     char icon_path_copy[DEFICONS_ICON_PATH_MAX];
@@ -229,12 +237,14 @@ int main(void)
     char database_path_copy[DEFICONS_ICON_PATH_MAX];
     char json_path_copy[DEFICONS_ICON_PATH_MAX];
     char output_path_copy[DEFICONS_ICON_PATH_MAX];
+    char reference_type_copy[DEFICONS_MAX_TYPE_NAME];
     DeficonsListMode mode = DEFICONS_LIST_TREE;
     int is_info_command = 0;
     int is_clone_command = 0;
     int is_mutation_command = 0;
     int is_export_command = 0;
     int is_import_command = 0;
+    int is_delete_command = 0;
     int uses_icon_resolver = 0;
     IconCloneMode clone_mode = ICON_CLONE_DRYRUN;
     IconMutationMode mutation_mode = ICON_MUTATION_DRYRUN;
@@ -255,14 +265,18 @@ int main(void)
     DeficonsJsonError json_error;
     DeficonsJsonStatus json_status;
     DeficonsImportArgsStatus import_args_status;
+    DeficonsDeleteArgsStatus delete_args_status;
     DeficonsImportAmigaStatus import_status;
     DeficonsImportArgs import_arguments;
+    DeficonsDeleteArgs delete_arguments;
+    DeficonsMergePosition import_position = DEFICONS_MERGE_LAST_CHILD;
     size_t info_type_index = 0;
     int type_lookup;
     int command_result;
     int exit_code = RETURN_ERROR;
     int selected_clone_modes;
     int selected_mutation_flags;
+    int selected_position_args;
     int mutation_replace = 0;
     int mutation_usesource = 0;
     static IconCloneReport clone_report;
@@ -279,7 +293,9 @@ int main(void)
     memset(&resolver, 0, sizeof(resolver));
     raw_command_line = (const char *)GetArgStr();
     read_args = ReadArgs(
-        "COMMAND/A,MODE,TYPE/K,ICON/K,TOOL/K,DRYRUN/S,APPLY/S,SAVE/S,REPLACE/S,USESOURCE/S,DATABASE/K,FILE/K,OUTPUT/K",
+        "COMMAND/A,MODE,TYPE/K,ICON/K,TOOL/K,DRYRUN/S,APPLY/S,SAVE/S,"
+        "REPLACE/S,USESOURCE/S,DATABASE/K,FILE/K,OUTPUT/K,"
+        "FIRST/S,LAST/S,BEFORE/K,AFTER/K",
         arguments, NULL);
     if (read_args == NULL)
     {
@@ -300,6 +316,10 @@ int main(void)
                            (arguments[6] != 0) +
                            (arguments[7] != 0);
     selected_mutation_flags = selected_clone_modes;
+    selected_position_args = (arguments[13] != 0) +
+                             (arguments[14] != 0) +
+                             (arguments[15] != 0) +
+                             (arguments[16] != 0);
     if (icon_resolver_name_equal(command, "EXPORT"))
     {
         is_export_command = 1;
@@ -308,7 +328,8 @@ int main(void)
             icon_path_text != NULL ||
             tool_path_text != NULL || json_path_text != NULL ||
             output_path_text != NULL || selected_clone_modes != 0 ||
-            arguments[8] != 0 || arguments[9] != 0)
+            arguments[8] != 0 || arguments[9] != 0 ||
+            selected_position_args != 0)
         {
             FPrintf(diagnostic_output(),
                     "DefIconsCLI: EXPORT requires JSON and accepts only TYPE=<name> and DATABASE=<path>\n");
@@ -324,11 +345,16 @@ int main(void)
         import_arguments.file = json_path_text;
         import_arguments.output = output_path_text;
         import_arguments.database = database_path_text;
+        import_arguments.first = arguments[13] != 0;
+        import_arguments.last = arguments[14] != 0;
+        import_arguments.before = (const char *)(ULONG)arguments[15];
+        import_arguments.after = (const char *)(ULONG)arguments[16];
         import_arguments.type = type_text;
         import_arguments.icon = icon_path_text;
         import_arguments.tool = tool_path_text;
+        import_arguments.replace = arguments[8] != 0;
         import_arguments.forbidden_switches =
-            selected_clone_modes != 0 || arguments[8] != 0 ||
+            selected_clone_modes != 0 ||
             arguments[9] != 0;
         import_arguments.raw_command_line = raw_command_line;
         import_args_status =
@@ -342,6 +368,50 @@ int main(void)
             FreeArgs(read_args);
             return RETURN_ERROR;
         }
+        if (import_arguments.first)
+        {
+            import_position = DEFICONS_MERGE_FIRST_CHILD;
+        }
+        else if (import_arguments.before != NULL)
+        {
+            import_position = DEFICONS_MERGE_BEFORE_TYPE;
+            reference_type_text = import_arguments.before;
+        }
+        else if (import_arguments.after != NULL)
+        {
+            import_position = DEFICONS_MERGE_AFTER_TYPE;
+            reference_type_text = import_arguments.after;
+        }
+    }
+    else if (icon_resolver_name_equal(command, "DELETE"))
+    {
+        is_delete_command = 1;
+        delete_arguments.type = type_text;
+        delete_arguments.output = output_path_text;
+        delete_arguments.database = database_path_text;
+        delete_arguments.mode = mode_text;
+        delete_arguments.file = json_path_text;
+        delete_arguments.icon = icon_path_text;
+        delete_arguments.tool = tool_path_text;
+        delete_arguments.first = arguments[13] != 0;
+        delete_arguments.last = arguments[14] != 0;
+        delete_arguments.before = (const char *)(ULONG)arguments[15];
+        delete_arguments.after = (const char *)(ULONG)arguments[16];
+        delete_arguments.forbidden_switches =
+            selected_clone_modes != 0 || arguments[8] != 0 ||
+            arguments[9] != 0;
+        delete_arguments.raw_command_line = raw_command_line;
+        delete_args_status =
+            deficons_delete_validate_args(&delete_arguments);
+        if (delete_args_status != DEFICONS_DELETE_ARGS_OK)
+        {
+            FPrintf(diagnostic_output(), "DefIconsCLI: %s\n",
+                    deficons_delete_args_status_message(
+                        delete_args_status));
+            print_usage(diagnostic_output());
+            FreeArgs(read_args);
+            return RETURN_ERROR;
+        }
     }
     else if (icon_resolver_name_equal(command, "INFO"))
     {
@@ -350,7 +420,8 @@ int main(void)
             selected_clone_modes != 0 || icon_path_text != NULL ||
             tool_path_text != NULL || arguments[8] != 0 ||
             arguments[9] != 0 || database_path_text != NULL ||
-            json_path_text != NULL || output_path_text != NULL)
+            json_path_text != NULL || output_path_text != NULL ||
+            selected_position_args != 0)
         {
             FPrintf(diagnostic_output(), "DefIconsCLI: INFO requires TYPE=<name>\n");
             print_usage(diagnostic_output());
@@ -366,7 +437,8 @@ int main(void)
             selected_clone_modes > 1 || icon_path_text != NULL ||
             tool_path_text != NULL || arguments[8] != 0 ||
             arguments[9] != 0 || database_path_text != NULL ||
-            json_path_text != NULL || output_path_text != NULL)
+            json_path_text != NULL || output_path_text != NULL ||
+            selected_position_args != 0)
         {
             FPrintf(diagnostic_output(),
                     "DefIconsCLI: CLONEICON requires TYPE=<name> and at most one mode\n");
@@ -399,6 +471,7 @@ int main(void)
             (mutation_kind == ICON_MUTATION_SETTOOL &&
              (tool_path_text == NULL || icon_path_text != NULL ||
               mutation_usesource)) ||
+            selected_position_args != 0 ||
             database_path_text != NULL || json_path_text != NULL ||
             output_path_text != NULL)
         {
@@ -433,6 +506,7 @@ int main(void)
     else if (type_text != NULL || selected_clone_modes != 0 ||
              icon_path_text != NULL || tool_path_text != NULL ||
              arguments[8] != 0 || arguments[9] != 0 ||
+             selected_position_args != 0 ||
              database_path_text != NULL || json_path_text != NULL ||
              output_path_text != NULL)
     {
@@ -549,12 +623,37 @@ int main(void)
         memcpy(output_path_copy, output_path_text, path_length + 1);
         output_path_text = output_path_copy;
     }
+    if (reference_type_text != NULL)
+    {
+        size_t reference_length = strlen(reference_type_text);
+        if (reference_length >= sizeof(reference_type_copy))
+        {
+            FPrintf(diagnostic_output(),
+                    "DefIconsCLI: position reference exceeds %u characters\n",
+                    (unsigned int)(sizeof(reference_type_copy) - 1));
+            return RETURN_ERROR;
+        }
+        memcpy(reference_type_copy, reference_type_text,
+               reference_length + 1);
+        reference_type_text = reference_type_copy;
+    }
     FreeArgs(read_args);
 
     if (is_import_command)
     {
         import_status = deficons_import_amiga_run(
-            json_path_text, database_path_text, output_path_text);
+            json_path_text, database_path_text, output_path_text,
+            import_position, reference_type_text,
+            import_arguments.replace);
+        return import_status == DEFICONS_IMPORT_AMIGA_OK
+            ? RETURN_OK
+            : import_status == DEFICONS_IMPORT_AMIGA_OUT_OF_MEMORY
+                ? RETURN_FAIL : RETURN_ERROR;
+    }
+    if (is_delete_command)
+    {
+        import_status = deficons_delete_amiga_run(
+            type_text, database_path_text, output_path_text);
         return import_status == DEFICONS_IMPORT_AMIGA_OK
             ? RETURN_OK
             : import_status == DEFICONS_IMPORT_AMIGA_OUT_OF_MEMORY

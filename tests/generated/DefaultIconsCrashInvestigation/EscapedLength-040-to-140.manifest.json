@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "file": "EscapedLength-040-to-140.prefs",
+  "baseFixture": "tests/fixtures/DefIconsVersions/OS3.2/deficons.prefs",
+  "placement": "eleven consecutive first children of project",
+  "operandEncoding": "ACT_MATCH at offset 8; every operand is exactly 40 raw bytes",
+  "escapeConvention": "printable ASCII = 1, quote or backslash = 2, control byte = 4",
+  "types": [
+    {"name": "escape040", "rawLength": 40, "escapedLength": 40, "nulBytes": 0, "quoteBytes": 0},
+    {"name": "escape050", "rawLength": 40, "escapedLength": 50, "nulBytes": 3, "quoteBytes": 1},
+    {"name": "escape060", "rawLength": 40, "escapedLength": 60, "nulBytes": 6, "quoteBytes": 2},
+    {"name": "escape070", "rawLength": 40, "escapedLength": 70, "nulBytes": 9, "quoteBytes": 3},
+    {"name": "escape080", "rawLength": 40, "escapedLength": 80, "nulBytes": 12, "quoteBytes": 4},
+    {"name": "escape090", "rawLength": 40, "escapedLength": 90, "nulBytes": 15, "quoteBytes": 5},
+    {"name": "escape100", "rawLength": 40, "escapedLength": 100, "nulBytes": 18, "quoteBytes": 6},
+    {"name": "escape110", "rawLength": 40, "escapedLength": 110, "nulBytes": 21, "quoteBytes": 7},
+    {"name": "escape120", "rawLength": 40, "escapedLength": 120, "nulBytes": 24, "quoteBytes": 8},
+    {"name": "escape130", "rawLength": 40, "escapedLength": 130, "nulBytes": 27, "quoteBytes": 9},
+    {"name": "escape140", "rawLength": 40, "escapedLength": 140, "nulBytes": 30, "quoteBytes": 10}
+  ],
+  "validation": {
+    "typeCount": 135,
+    "duplicateNames": 0,
+    "unknownActions": 0,
+    "parserStatus": "success",
+    "serializerRoundTrip": "byte-identical"
+  }
+}

@@ -1,3 +1,4 @@
+#include "deficons_compatibility.h"
 #include "deficons_json_import.h"
 #include "deficons_merge.h"
 #include "deficons_parser.h"
@@ -20,7 +21,7 @@ static void usage(const char *program)
 {
     fprintf(stderr,
             "Usage: %s INPUT_DATABASE TYPE_JSON OUTPUT_DATABASE "
-            "[--overwrite]\n",
+            "[--overwrite] [REPLACE|FIRST|LAST|BEFORE=<type>|AFTER=<type>]\n",
             program);
 }
 
@@ -121,6 +122,12 @@ static int is_live_preferences_path(const char *path)
 {
     return starts_with_ignore_case(path, "ENV:") ||
            starts_with_ignore_case(path, "ENVARC:");
+}
+
+static int text_equal_ignore_case(const char *left, const char *right)
+{
+    return strlen(left) == strlen(right) &&
+           starts_with_ignore_case(left, right);
 }
 
 static int read_file(const char *path,
@@ -320,6 +327,22 @@ cleanup:
     return result;
 }
 
+static void report_compatibility_violation(
+    const DeficonsCompatibilityReport *report,
+    void *context)
+{
+    const char *description = (const char *)context;
+
+    fprintf(stderr,
+            "Compatibility violation in '%s': type '%s', opcode %u "
+            "at byte %lu has an escaped length of %lu characters "
+            "(limit %lu).\n",
+            description, report->type_name, report->opcode,
+            (unsigned long)report->absolute_offset,
+            (unsigned long)report->escaped_length,
+            DEFICONS_EDITOR_COMPAT_MAX_ESCAPED_LENGTH);
+}
+
 int main(int argc, char **argv)
 {
     FileRead database_input;
@@ -330,14 +353,23 @@ int main(int argc, char **argv)
     DeficonsParseError parse_error;
     DeficonsMergeError merge_error;
     DeficonsMergeResult merge_result;
+    DeficonsReplaceResult replace_result;
     DeficonsSerializeError serialize_error;
     DeficonsParseStatus parse_status;
     DeficonsJsonImportStatus import_status;
     DeficonsMergeStatus merge_status;
     DeficonsSerializeStatus serialize_status;
+    DeficonsCompatibilityStatus compatibility_status;
+    DeficonsCompatibilityReport compatibility;
     unsigned char *output_data = NULL;
     size_t output_size = 0;
+    size_t violation_count = 0;
     int overwrite = 0;
+    int position_count = 0;
+    int replace_count = 0;
+    int argument_index;
+    DeficonsMergePosition position = DEFICONS_MERGE_LAST_CHILD;
+    const char *reference_type = NULL;
     int result = 1;
 
     database_input.data = NULL;
@@ -346,20 +378,83 @@ int main(int argc, char **argv)
     json_input.size = 0;
     memset(&imported, 0, sizeof(imported));
     memset(&merge_result, 0, sizeof(merge_result));
+    memset(&replace_result, 0, sizeof(replace_result));
 
-    if (argc != 4 && argc != 5)
+    if (argc < 4)
     {
         usage(argv[0]);
         return 2;
     }
-    if (argc == 5)
+    for (argument_index = 4; argument_index < argc; argument_index++)
     {
-        if (strcmp(argv[4], "--overwrite") != 0)
+        const char *argument = argv[argument_index];
+
+        if (strcmp(argument, "--overwrite") == 0)
+        {
+            overwrite = 1;
+        }
+        else if (text_equal_ignore_case(argument, "REPLACE") ||
+                 text_equal_ignore_case(argument, "--replace"))
+        {
+            replace_count++;
+        }
+        else if (text_equal_ignore_case(argument, "FIRST") ||
+                 text_equal_ignore_case(argument, "--first"))
+        {
+            position = DEFICONS_MERGE_FIRST_CHILD;
+            position_count++;
+        }
+        else if (text_equal_ignore_case(argument, "LAST") ||
+                 text_equal_ignore_case(argument, "--last"))
+        {
+            position = DEFICONS_MERGE_LAST_CHILD;
+            position_count++;
+        }
+        else if (starts_with_ignore_case(argument, "BEFORE=") &&
+                 argument[7] != '\0')
+        {
+            position = DEFICONS_MERGE_BEFORE_TYPE;
+            reference_type = argument + 7;
+            position_count++;
+        }
+        else if (starts_with_ignore_case(argument, "--before=") &&
+                 argument[9] != '\0')
+        {
+            position = DEFICONS_MERGE_BEFORE_TYPE;
+            reference_type = argument + 9;
+            position_count++;
+        }
+        else if (starts_with_ignore_case(argument, "AFTER=") &&
+                 argument[6] != '\0')
+        {
+            position = DEFICONS_MERGE_AFTER_TYPE;
+            reference_type = argument + 6;
+            position_count++;
+        }
+        else if (starts_with_ignore_case(argument, "--after=") &&
+                 argument[8] != '\0')
+        {
+            position = DEFICONS_MERGE_AFTER_TYPE;
+            reference_type = argument + 8;
+            position_count++;
+        }
+        else
         {
             usage(argv[0]);
             return 2;
         }
-        overwrite = 1;
+    }
+    if (replace_count > 1)
+    {
+        fprintf(stderr, "REPLACE must not be repeated.\n");
+        return 2;
+    }
+    if (position_count > 1 ||
+        (replace_count != 0 && position_count != 0))
+    {
+        fprintf(stderr,
+                "REPLACE and insertion modes are mutually exclusive.\n");
+        return 2;
     }
     if (same_path(argv[1], argv[3]) ||
         same_path(argv[2], argv[3]))
@@ -387,6 +482,21 @@ int main(int argc, char **argv)
     {
         goto cleanup;
     }
+    if (replace_count == 0)
+    {
+        compatibility_status = deficons_compatibility_check_raw_all(
+            database_input.data, database_input.size,
+            report_compatibility_violation, argv[1],
+            &violation_count, &compatibility);
+        if (compatibility_status ==
+                DEFICONS_COMPATIBILITY_UNSAFE_EDITOR_RULE)
+        {
+            fprintf(stderr, "Cannot edit '%s': %lu incompatible operand%s.\n",
+                    argv[1], (unsigned long)violation_count,
+                    violation_count == 1 ? "" : "s");
+            goto cleanup;
+        }
+    }
     parse_status = deficons_parse_database(
         database_input.data, database_input.size,
         &destination, &parse_error);
@@ -409,19 +519,47 @@ int main(int argc, char **argv)
                 import_error.field);
         goto cleanup;
     }
-    merge_status = deficons_merge_insert_type(
-        destination, &imported, DEFICONS_MERGE_LAST_CHILD,
-        &merge_result, &merge_error);
+    compatibility_status = deficons_compatibility_check_record_all(
+        imported.record, imported.record_size,
+        imported.type_name, report_compatibility_violation, argv[2],
+        &violation_count, &compatibility);
+    if (compatibility_status ==
+            DEFICONS_COMPATIBILITY_UNSAFE_EDITOR_RULE)
+    {
+        fprintf(stderr, "Cannot import '%s': %lu incompatible operand%s.\n",
+                argv[2], (unsigned long)violation_count,
+                violation_count == 1 ? "" : "s");
+        goto cleanup;
+    }
+    merge_status = replace_count != 0
+        ? deficons_merge_replace_type(
+            destination, &imported, &replace_result, &merge_error)
+        : deficons_merge_insert_type(
+            destination, &imported, position, reference_type,
+            &merge_result, &merge_error);
     if (merge_status != DEFICONS_MERGE_OK)
     {
-        fprintf(stderr, "Cannot merge '%s': %s (detail %lu).\n",
+        if (merge_status == DEFICONS_MERGE_REFERENCE_NOT_SIBLING &&
+            reference_type != NULL)
+        {
+            fprintf(stderr,
+                    "Cannot insert '%s' %s '%s': imported parent '%s'; "
+                    "the reference must be an immediate sibling.\n",
+                    imported.type_name,
+                    position == DEFICONS_MERGE_BEFORE_TYPE
+                        ? "BEFORE" : "AFTER",
+                    reference_type, imported.parent_name);
+        }
+        fprintf(stderr, "Cannot %s '%s': %s (detail %lu).\n",
+                replace_count != 0 ? "replace" : "merge",
                 imported.type_name,
                 deficons_merge_status_message(merge_status),
                 merge_error.detail);
         goto cleanup;
     }
     serialize_status = deficons_serialize_size(
-        merge_result.database, &output_size, &serialize_error);
+        replace_count != 0 ? replace_result.database : merge_result.database,
+        &output_size, &serialize_error);
     if (serialize_status != DEFICONS_SERIALIZE_OK)
     {
         fprintf(stderr, "Cannot size merged database: %s.\n",
@@ -435,7 +573,8 @@ int main(int argc, char **argv)
         goto cleanup;
     }
     serialize_status = deficons_serialize(
-        merge_result.database, output_data, output_size, &output_size,
+        replace_count != 0 ? replace_result.database : merge_result.database,
+        output_data, output_size, &output_size,
         &serialize_error);
     if (serialize_status != DEFICONS_SERIALIZE_OK)
     {
@@ -447,17 +586,48 @@ int main(int argc, char **argv)
     {
         goto cleanup;
     }
-    printf("Inserted: %s\n", imported.type_name);
-    printf("Parent: %s\n", imported.parent_name);
-    printf("Placement: LAST (index %lu)\n",
-           (unsigned long)merge_result.inserted_index);
-    printf("Type count: %lu\n",
-           (unsigned long)merge_result.database->type_count);
+    if (replace_count != 0)
+    {
+        printf("Replaced: %s\n",
+               replace_result.database->types[
+                   replace_result.replaced_index].type_name);
+        printf("Parent: %s\n",
+               replace_result.database->types[
+                   replace_result.replaced_index].parent_index < 0
+                   ? "(root)"
+                   : replace_result.database->types[
+                       replace_result.database->types[
+                           replace_result.replaced_index].parent_index]
+                         .type_name);
+        printf("Type count: %lu\n",
+               (unsigned long)replace_result.database->type_count);
+        if (replace_result.identical_record)
+        {
+            printf("Recognition definition unchanged.\n");
+        }
+        if (replace_result.name_spelling_preserved)
+        {
+            printf("Existing type-name spelling retained.\n");
+        }
+    }
+    else
+    {
+        printf("Inserted: %s\n", imported.type_name);
+        printf("Parent: %s\n", imported.parent_name);
+        printf("Placement: %s (index %lu)\n",
+               position == DEFICONS_MERGE_FIRST_CHILD ? "FIRST" :
+               position == DEFICONS_MERGE_BEFORE_TYPE ? "BEFORE" :
+               position == DEFICONS_MERGE_AFTER_TYPE ? "AFTER" : "LAST",
+               (unsigned long)merge_result.inserted_index);
+        printf("Type count: %lu\n",
+               (unsigned long)merge_result.database->type_count);
+    }
     result = 0;
 
 cleanup:
     free(output_data);
     deficons_merge_result_free(&merge_result);
+    deficons_replace_result_free(&replace_result);
     deficons_json_import_free(&imported);
     deficons_free_database(destination);
     free(json_input.data);

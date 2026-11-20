@@ -10,7 +10,13 @@ typedef enum DeficonsImportArgsStatus {
     DEFICONS_IMPORT_ARGS_EMPTY_OUTPUT,
     DEFICONS_IMPORT_ARGS_EMPTY_DATABASE,
     DEFICONS_IMPORT_ARGS_UNKNOWN_ARGUMENTS,
-    DEFICONS_IMPORT_ARGS_DUPLICATE
+    DEFICONS_IMPORT_ARGS_DUPLICATE,
+    DEFICONS_IMPORT_ARGS_MISSING_BEFORE,
+    DEFICONS_IMPORT_ARGS_MISSING_AFTER,
+    DEFICONS_IMPORT_ARGS_CONFLICTING_POSITION,
+    DEFICONS_IMPORT_ARGS_POSITION_SWITCH_VALUE,
+    DEFICONS_IMPORT_ARGS_REPLACE_SWITCH_VALUE,
+    DEFICONS_IMPORT_ARGS_REPLACE_POSITION_CONFLICT
 } DeficonsImportArgsStatus;
 
 typedef struct DeficonsImportArgs {
@@ -18,6 +24,11 @@ typedef struct DeficonsImportArgs {
     const char *file;
     const char *output;
     const char *database;
+    int first;
+    int last;
+    const char *before;
+    const char *after;
+    int replace;
     const char *type;
     const char *icon;
     const char *tool;
@@ -25,9 +36,40 @@ typedef struct DeficonsImportArgs {
     const char *raw_command_line;
 } DeficonsImportArgs;
 
+typedef enum DeficonsDeleteArgsStatus {
+    DEFICONS_DELETE_ARGS_OK = 0,
+    DEFICONS_DELETE_ARGS_MISSING_TYPE,
+    DEFICONS_DELETE_ARGS_EMPTY_TYPE,
+    DEFICONS_DELETE_ARGS_MISSING_OUTPUT,
+    DEFICONS_DELETE_ARGS_EMPTY_OUTPUT,
+    DEFICONS_DELETE_ARGS_EMPTY_DATABASE,
+    DEFICONS_DELETE_ARGS_UNKNOWN_ARGUMENTS,
+    DEFICONS_DELETE_ARGS_DUPLICATE
+} DeficonsDeleteArgsStatus;
+
+typedef struct DeficonsDeleteArgs {
+    const char *type;
+    const char *output;
+    const char *database;
+    const char *mode;
+    const char *file;
+    const char *icon;
+    const char *tool;
+    int first;
+    int last;
+    const char *before;
+    const char *after;
+    int forbidden_switches;
+    const char *raw_command_line;
+} DeficonsDeleteArgs;
+
 DeficonsImportArgsStatus deficons_import_validate_args(
     const DeficonsImportArgs *arguments);
 const char *deficons_import_args_status_message(
     DeficonsImportArgsStatus status);
+DeficonsDeleteArgsStatus deficons_delete_validate_args(
+    const DeficonsDeleteArgs *arguments);
+const char *deficons_delete_args_status_message(
+    DeficonsDeleteArgsStatus status);
 
 #endif

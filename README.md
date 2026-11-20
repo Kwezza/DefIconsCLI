@@ -2,22 +2,31 @@
 
 DefIconsCLI is a standalone AmigaShell utility for inspecting the type
 hierarchy in `ENV:deficons.prefs` and the default icons associated with those
-types. Version 0.4.0 adds safe `SETICON` and `SETTOOL` management for
-recognized types, alongside inherited `.info` cloning and offline
-`IMPORT JSON` merging. If the active database is unavailable, it tries
+types. Version 0.6.0 adds offline recognition-definition `REPLACE` alongside positioned import, leaf-type `DELETE`, safe
+`SETICON` and `SETTOOL` management for recognized types, inherited `.info`
+cloning, and offline `IMPORT JSON` merging. If the active database is unavailable, it tries
 `ENVARC:deficons.prefs` and then `SYS:Prefs/Env-Archive/deficons.prefs`.
 It does not depend on iTidy2 at build or runtime.
 
 ## Status
 
-Version 0.4.0 implements:
+Version 0.6.0 implements:
 
 - `LIST`, `LIST FLAT`, and `LIST VERBOSE` for the DefIcons hierarchy.
 - `EXPORT JSON` for a deterministic, read-only JSON representation of the
   complete database or one portable type definition, with optional
   `DATABASE=<path>` input selection.
-- `IMPORT JSON` for strict validation and offline LAST-child merging of one
-  portable `DefIconsType` into a separate, newly created preferences file.
+- `IMPORT JSON` for strict validation and offline FIRST/LAST/BEFORE/AFTER
+  placement of one portable `DefIconsType` into a separate, newly created
+  preferences file.
+- `IMPORT JSON ... REPLACE` for replacing only an existing type's recognition
+  record while preserving its spelling, position, hierarchy, and descendants.
+- `DELETE TYPE=<name>` for offline removal of one leaf definition into a
+  separate, newly created preferences file.
+- A write-only AmigaOS 3.2 editor compatibility guard that rejects databases or
+  imported rules with recognition operands requiring more than 80 escaped
+  display characters. The parser and read-only commands retain their existing
+  format acceptance.
 - Archive-first `LIST ICONS` for persistent icon ownership and resolution.
 - `LIST INHERITED` for types without a direct persistent icon.
 - `INFO TYPE=<name>` for hierarchy information, icon resolution, icon type,
@@ -35,8 +44,8 @@ Version 0.4.0 implements:
 `CLONEICON` copies the source `.info` file as opaque bytes and never overwrites
 an existing destination. `SETICON` and `SETTOOL` use icon.library DiskObjects
 and staged replacement; they never edit pixels or generate artwork.
-`IMPORT JSON` writes only the explicitly named output database. It does not
-install or activate that database and never overwrites an existing output.
+`IMPORT JSON`, `REPLACE`, and `DELETE` write only an explicitly named output database.
+They do not install or activate it and never overwrite an existing output.
 No command installs recognition rules or changes Workbench settings.
 
 ## Requirements and build
@@ -96,11 +105,14 @@ The reusable importer is linked into the production Amiga executable; see
 `docs/DEFICONS_JSON_IMPORT_DESIGN.md`.
 
 The separate merge utility validates an existing database and imported type,
-then inserts the type as the parent's final child into a new preferences file:
+then inserts the type at the selected child position into a new preferences file:
 
 ```text
 build\deficons_merge_json.exe INPUT_DATABASE TYPE_JSON OUTPUT_DATABASE
 build\deficons_merge_json.exe INPUT_DATABASE TYPE_JSON OUTPUT_DATABASE --overwrite
+build\deficons_merge_json.exe INPUT_DATABASE TYPE_JSON OUTPUT_DATABASE BEFORE=wav
+build\deficons_merge_json.exe INPUT_DATABASE TYPE_JSON OUTPUT_DATABASE AFTER=wav
+build\deficons_merge_json.exe INPUT_DATABASE TYPE_JSON OUTPUT_DATABASE REPLACE
 build\deficons_merge_json.exe tests\DefIconsSetting tests\fixtures\flac.json test-output\deficons-with-flac.prefs
 ```
 
@@ -123,6 +135,14 @@ DefIconsCLI EXPORT JSON DATABASE=<path>
 DefIconsCLI EXPORT JSON TYPE=<name> DATABASE=<path>
 DefIconsCLI IMPORT JSON FILE=<json-file> OUTPUT=<prefs-file>
 DefIconsCLI IMPORT JSON FILE=<json-file> DATABASE=<source-prefs-file> OUTPUT=<prefs-file>
+DefIconsCLI IMPORT JSON FILE=<json-file> FIRST OUTPUT=<prefs-file>
+DefIconsCLI IMPORT JSON FILE=<json-file> LAST OUTPUT=<prefs-file>
+DefIconsCLI IMPORT JSON FILE=<json-file> BEFORE=<type> OUTPUT=<prefs-file>
+DefIconsCLI IMPORT JSON FILE=<json-file> AFTER=<type> OUTPUT=<prefs-file>
+DefIconsCLI IMPORT JSON FILE=<json-file> REPLACE OUTPUT=<prefs-file>
+DefIconsCLI IMPORT JSON FILE=<json-file> REPLACE DATABASE=<source-prefs-file> OUTPUT=<prefs-file>
+DefIconsCLI DELETE TYPE=<name> OUTPUT=<new-prefs-file>
+DefIconsCLI DELETE TYPE=<name> DATABASE=<source-prefs-file> OUTPUT=<new-prefs-file>
 DefIconsCLI LIST
 DefIconsCLI LIST FLAT
 DefIconsCLI LIST VERBOSE
@@ -135,10 +155,31 @@ DefIconsCLI SETTOOL TYPE=<name> TOOL=<path> [DRYRUN|APPLY|SAVE] [REPLACE]
 ```
 
 `IMPORT JSON` validates one `DefIconsType`, reads and validates a source
-database, resolves its parent, and inserts the type as the parent's last
-direct child. Without `DATABASE`, source selection is the same
+database, resolves its parent, and inserts the type at the selected direct-child
+position. FIRST and LAST select the parent's first or final child. BEFORE and
+AFTER require an unambiguous existing immediate sibling under that same parent;
+AFTER a sibling places the new type after the sibling's complete descendant
+subtree. Omitted positioning is LAST. Without `DATABASE`, source selection is the same
 ENV/ENVARC/SYS search used by `EXPORT JSON`. The selected source is reported
 on standard error; normal JSON-export output remains uncontaminated.
+
+With `REPLACE`, the imported name must resolve uniquely to an existing
+definition. The existing database remains authoritative for its exact spelling,
+parent, generation, order and descendants. Root definitions use `parent:
+null`. REPLACE is not an upsert: a missing target is rejected, parent mismatches
+cannot move a type, and positioning switches cannot be combined with it. Only
+the validated recognition action stream is substituted. Parent definitions can
+be replaced without deleting their descendants. An identical replacement
+preserves the known lossless fixture byte-for-byte but still creates the
+requested new output file.
+
+`DELETE` uses the same source-selection policy when `DATABASE` is omitted.
+It accepts only an existing leaf type; parent definitions, unknown or
+ambiguous names, and a deletion that would leave an empty database are
+rejected. It preserves all remaining raw recognition records, parent
+relationships, and relative ordering, then validates the serialized database
+before writing. It removes no default icon, Default Tool, ToolType, artwork,
+or other icon metadata, and does not require `icon.library`.
 
 The merge preserves every existing record, regenerates hierarchy transitions,
 serializes and reparses the complete output, then creates the requested file
@@ -149,13 +190,40 @@ rejected. Input/output aliases are also rejected. Temporary data is removed
 on failure. The final same-volume `Rename` is relied on to refuse a concurrent
 existing destination; filesystem-wide atomicity is not promised.
 
-The command produces no installed-preferences change, does not activate the
-result, and implements no APPLY, SAVE, replacement, deletion, or alternate
-placement. It is an offline database generator:
+Before ordinary insertion, `IMPORT JSON` and the host merge utility scan the selected
+source database and imported recognition record for an operand whose displayed
+representation requires more than 80 characters. Printable bytes count as one,
+quotes and backslashes as two, and control/non-ASCII bytes as four (`\xHH`).
+Either input is rejected with the type, opcode, byte offset, and measured
+escaped length. Every incompatible operand is reported before rejection.
+There is no override because the limit protects against a
+reproduced AmigaOS 3.2 DefaultIcons Advanced Settings crash pattern rather
+than expressing a binary-format limit.
+
+This check does not change parsing, `LIST`, `INFO`, or `EXPORT JSON`; unusual
+rules remain readable and exportable when structurally valid. The separate
+80-character policy is twice the 40-character maximum observed in the native
+OS3.2 fixture and is intentionally separate from raw operand-length limits.
+
+All offline database-writing commands reject existing outputs, source
+aliases, protected `ENV:`/`ENVARC:` destinations, and known installed
+preferences paths. They stage and verify bytes before and after the final
+rename. These commands do not change installed preferences, activate a
+database, or claim filesystem-wide atomicity. Deleting and reimporting a
+type may change its sibling position because `IMPORT JSON` inserts it as the
+last child; recognition precedence is therefore not guaranteed to remain
+unchanged unless the original position is restored with FIRST, LAST, BEFORE,
+or AFTER.
+
+`IMPORT JSON` produces no installed-preferences change, does not activate the
+result, and implements no APPLY, SAVE, or automatic replacement.
+It is an offline database generator:
 
 ```text
 DefIconsCLI IMPORT JSON FILE=RAM:flac.json OUTPUT=RAM:merged-deficons.prefs
 DefIconsCLI IMPORT JSON FILE=RAM:flac.json DATABASE=RAM:DefIconsSetting OUTPUT=RAM:merged-deficons.prefs
+DefIconsCLI IMPORT JSON FILE=RAM:flac.json DATABASE=RAM:DefIconsSetting BEFORE=wav OUTPUT=RAM:merged-deficons.prefs
+DefIconsCLI IMPORT JSON FILE=RAM:flac-corrected.json REPLACE DATABASE=RAM:with-flac.prefs OUTPUT=RAM:corrected-deficons.prefs
 ```
 
 On 19 November 2026, the 68000 production executable merged the checked FLAC
@@ -504,6 +572,18 @@ LOADMODULE (969 bytes,
 `06D2AB3E9AD63F6F70005A68612FD08B3A0E532A9F7FDE83C08532C68526B014`), and
 PREFS (1,333 bytes,
 `05A40A1B3A2349408C1DB7873313CD45DA8F047CA099CDCD8653B9835DE6AD0C`).
+
+The current Amigent 1.4.0 / WinUAE test environment, tool verification
+boundaries, safety rules, and recommended regression workflow are documented
+in [`docs/AMIGENT_1_4_TESTING_PLAN.md`](docs/AMIGENT_1_4_TESTING_PLAN.md).
+Amigent 1.4 release notes describe read-only system status, loaded-object
+inventory, task/stack summaries, AmigaDOS command execution, memory/disassembly,
+state comparison, jobs, screen capture/diff, and WinUAE GDB/checkpoints.
+Discover tools in each session; the testing plan distinguishes successful
+calls from release-note claims, user-reported manual checks, and actions not
+verified.
+For integration work, use only the configured WinUAE target and never the
+separately registered physical A600.
 Case-insensitive `TYPE=Mp3` matched MP3 identically. Unknown and invalid
 commands returned 10 with zero-byte stdout, and a live `TYPE=mp3` export from
 the selected `ENV:` database also succeeded.

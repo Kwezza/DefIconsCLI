@@ -1,0 +1,4646 @@
+{
+  "schemaVersion": 1,
+  "format": "DefIcons",
+  "database": {
+    "typeCount": 125,
+    "hunkType": "HUNK_DATA",
+    "sourceSize": 2812,
+    "payloadOffset": 32,
+    "payloadSize": 2776
+  },
+  "types": [
+    {
+      "name": "project",
+      "parent": null,
+      "parentIndex": null,
+      "index": 0,
+      "generation": 1,
+      "hasChildren": true,
+      "binaryOffset": 32,
+      "recordSize": 9,
+      "transitionSize": 1,
+      "rawRecordHex": "70726F6A6563740000",
+      "hierarchyTransitionHex": "01",
+      "rules": [
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 40,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "crashCprint",
+      "parent": "project",
+      "parentIndex": 0,
+      "index": 1,
+      "generation": 2,
+      "hasChildren": false,
+      "binaryOffset": 42,
+      "recordSize": 59,
+      "transitionSize": 0,
+      "rawRecordHex": "6372617368437072696E74000100002A5052454650524844435452592D5052494E5441424C452D303132333435363738392D414243444546414100",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 54,
+        "rawOperandsHex": "00002A5052454650524844435452592D5052494E5441424C452D303132333435363738392D4142434445464141",
+        "offset": 0,
+        "length": 42,
+        "bytesHex": "5052454650524844435452592D5052494E5441424C452D303132333435363738392D4142434445464141"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 100,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "sound",
+      "parent": "project",
+      "parentIndex": 0,
+      "index": 2,
+      "generation": 2,
+      "hasChildren": true,
+      "binaryOffset": 101,
+      "recordSize": 8,
+      "transitionSize": 1,
+      "rawRecordHex": "736F756E64001400",
+      "hierarchyTransitionHex": "01",
+      "rules": [
+      {
+        "opcode": 20,
+        "action": "MACROCLASS",
+        "binaryOffset": 107,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 108,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "8svx",
+      "parent": "sound",
+      "parentIndex": 2,
+      "index": 3,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 110,
+      "recordSize": 14,
+      "transitionSize": 0,
+      "rawRecordHex": "3873767800010018043853565800",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 115,
+        "rawOperandsHex": "00180438535658",
+        "offset": 24,
+        "length": 4,
+        "bytesHex": "38535658"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 123,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "mp3",
+      "parent": "sound",
+      "parentIndex": 2,
+      "index": 4,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 124,
+      "recordSize": 20,
+      "transitionSize": 0,
+      "rawRecordHex": "6D70330005233F2E6D7033000701000002FFFB00",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 128,
+        "rawOperandsHex": "233F2E6D703300",
+        "pattern": "#?.mp3"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 136,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 137,
+        "rawOperandsHex": "000002FFFB",
+        "offset": 0,
+        "length": 2,
+        "bytesHex": "FFFB"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 143,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "AIFF",
+      "parent": "sound",
+      "parentIndex": 2,
+      "index": 5,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 144,
+      "recordSize": 13,
+      "transitionSize": 0,
+      "rawRecordHex": "41494646000100180341494600",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 149,
+        "rawOperandsHex": "001803414946",
+        "offset": 24,
+        "length": 3,
+        "bytesHex": "414946"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 156,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "mp2",
+      "parent": "sound",
+      "parentIndex": 2,
+      "index": 6,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 157,
+      "recordSize": 11,
+      "transitionSize": 0,
+      "rawRecordHex": "6D70320001000002FFFD00",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 161,
+        "rawOperandsHex": "000002FFFD",
+        "offset": 0,
+        "length": 2,
+        "bytesHex": "FFFD"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 167,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "hsnd",
+      "parent": "sound",
+      "parentIndex": 2,
+      "index": 7,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 168,
+      "recordSize": 23,
+      "transitionSize": 0,
+      "rawRecordHex": "68736E640005233F2E68736E00070100000448534E4400",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 173,
+        "rawOperandsHex": "233F2E68736E00",
+        "pattern": "#?.hsn"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 181,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 182,
+        "rawOperandsHex": "00000448534E44",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "48534E44"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 190,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "realaudio",
+      "parent": "sound",
+      "parentIndex": 2,
+      "index": 8,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 191,
+      "recordSize": 18,
+      "transitionSize": 0,
+      "rawRecordHex": "7265616C617564696F0005233F2E72610000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 201,
+        "rawOperandsHex": "233F2E726100",
+        "pattern": "#?.ra"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 208,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "riff",
+      "parent": "sound",
+      "parentIndex": 2,
+      "index": 9,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 209,
+      "recordSize": 15,
+      "transitionSize": 0,
+      "rawRecordHex": "726966660014010000045249464600",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 20,
+        "action": "MACROCLASS",
+        "binaryOffset": 214,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 215,
+        "rawOperandsHex": "00000452494646",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "52494646"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 223,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "sunau",
+      "parent": "sound",
+      "parentIndex": 2,
+      "index": 10,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 224,
+      "recordSize": 23,
+      "transitionSize": 0,
+      "rawRecordHex": "73756E61750005233F2E61750007010000042E736E6400",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 230,
+        "rawOperandsHex": "233F2E617500",
+        "pattern": "#?.au"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 237,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 238,
+        "rawOperandsHex": "0000042E736E64",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "2E736E64"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 246,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "voc",
+      "parent": "sound",
+      "parentIndex": 2,
+      "index": 11,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 247,
+      "recordSize": 28,
+      "transitionSize": 0,
+      "rawRecordHex": "766F630001000013437265617469766520566F6963652046696C6500",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 251,
+        "rawOperandsHex": "000013437265617469766520566F6963652046696C65",
+        "offset": 0,
+        "length": 19,
+        "bytesHex": "437265617469766520566F6963652046696C65"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 274,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "wav",
+      "parent": "sound",
+      "parentIndex": 2,
+      "index": 12,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 275,
+      "recordSize": 13,
+      "transitionSize": 1,
+      "rawRecordHex": "77617600010008045741564500",
+      "hierarchyTransitionHex": "02",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 279,
+        "rawOperandsHex": "00080457415645",
+        "offset": 8,
+        "length": 4,
+        "bytesHex": "57415645"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 287,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "picture",
+      "parent": "project",
+      "parentIndex": 0,
+      "index": 13,
+      "generation": 2,
+      "hasChildren": true,
+      "binaryOffset": 289,
+      "recordSize": 10,
+      "transitionSize": 1,
+      "rawRecordHex": "70696374757265001400",
+      "hierarchyTransitionHex": "01",
+      "rules": [
+      {
+        "opcode": 20,
+        "action": "MACROCLASS",
+        "binaryOffset": 297,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 298,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "bmp",
+      "parent": "picture",
+      "parentIndex": 13,
+      "index": 14,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 300,
+      "recordSize": 19,
+      "transitionSize": 0,
+      "rawRecordHex": "626D700001000002424D010006040000000000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 304,
+        "rawOperandsHex": "000002424D",
+        "offset": 0,
+        "length": 2,
+        "bytesHex": "424D"
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 310,
+        "rawOperandsHex": "00060400000000",
+        "offset": 6,
+        "length": 4,
+        "bytesHex": "00000000"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 318,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "brush",
+      "parent": "picture",
+      "parentIndex": 13,
+      "index": 15,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 319,
+      "recordSize": 21,
+      "transitionSize": 0,
+      "rawRecordHex": "62727573680001000004464F524D02044752414200",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 325,
+        "rawOperandsHex": "000004464F524D",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "464F524D"
+      },
+      {
+        "opcode": 2,
+        "action": "SEARCH",
+        "binaryOffset": 333,
+        "rawOperandsHex": "0447524142",
+        "length": 4,
+        "bytesHex": "47524142"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 339,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "gif",
+      "parent": "picture",
+      "parentIndex": 13,
+      "index": 16,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 340,
+      "recordSize": 26,
+      "transitionSize": 0,
+      "rawRecordHex": "6769660001000006474946383761070100000647494638396100",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 344,
+        "rawOperandsHex": "000006474946383761",
+        "offset": 0,
+        "length": 6,
+        "bytesHex": "474946383761"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 354,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 355,
+        "rawOperandsHex": "000006474946383961",
+        "offset": 0,
+        "length": 6,
+        "bytesHex": "474946383961"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 365,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "ico",
+      "parent": "picture",
+      "parentIndex": 13,
+      "index": 17,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 366,
+      "recordSize": 13,
+      "transitionSize": 0,
+      "rawRecordHex": "69636F0005233F2E49434F0000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 370,
+        "rawOperandsHex": "233F2E49434F00",
+        "pattern": "#?.ICO"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 378,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "ilbm",
+      "parent": "picture",
+      "parentIndex": 13,
+      "index": 18,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 379,
+      "recordSize": 22,
+      "transitionSize": 0,
+      "rawRecordHex": "696C626D0001000004464F524D01000804494C424D00",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 384,
+        "rawOperandsHex": "000004464F524D",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "464F524D"
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 392,
+        "rawOperandsHex": "000804494C424D",
+        "offset": 8,
+        "length": 4,
+        "bytesHex": "494C424D"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 400,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "acbm",
+      "parent": "picture",
+      "parentIndex": 13,
+      "index": 19,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 401,
+      "recordSize": 22,
+      "transitionSize": 0,
+      "rawRecordHex": "6163626D0001000004464F524D010008044143424D00",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 406,
+        "rawOperandsHex": "000004464F524D",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "464F524D"
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 414,
+        "rawOperandsHex": "0008044143424D",
+        "offset": 8,
+        "length": 4,
+        "bytesHex": "4143424D"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 422,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "jpeg",
+      "parent": "picture",
+      "parentIndex": 13,
+      "index": 20,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 423,
+      "recordSize": 21,
+      "transitionSize": 0,
+      "rawRecordHex": "6A7065670001000002FFD807010006044A46494600",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 428,
+        "rawOperandsHex": "000002FFD8",
+        "offset": 0,
+        "length": 2,
+        "bytesHex": "FFD8"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 434,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 435,
+        "rawOperandsHex": "0006044A464946",
+        "offset": 6,
+        "length": 4,
+        "bytesHex": "4A464946"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 443,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "pcx",
+      "parent": "picture",
+      "parentIndex": 13,
+      "index": 21,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 444,
+      "recordSize": 12,
+      "transitionSize": 0,
+      "rawRecordHex": "70637800010000030A050100",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 448,
+        "rawOperandsHex": "0000030A0501",
+        "offset": 0,
+        "length": 3,
+        "bytesHex": "0A0501"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 455,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "PicView",
+      "parent": "picture",
+      "parentIndex": 13,
+      "index": 22,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 456,
+      "recordSize": 17,
+      "transitionSize": 0,
+      "rawRecordHex": "5069635669657700010010045056440300",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 464,
+        "rawOperandsHex": "00100450564403",
+        "offset": 16,
+        "length": 4,
+        "bytesHex": "50564403"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 472,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "png",
+      "parent": "picture",
+      "parentIndex": 13,
+      "index": 23,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 473,
+      "recordSize": 17,
+      "transitionSize": 0,
+      "rawRecordHex": "706E67000100000889504E470D0A1A0A00",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 477,
+        "rawOperandsHex": "00000889504E470D0A1A0A",
+        "offset": 0,
+        "length": 8,
+        "bytesHex": "89504E470D0A1A0A"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 489,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "reko",
+      "parent": "picture",
+      "parentIndex": 13,
+      "index": 24,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 490,
+      "recordSize": 14,
+      "transitionSize": 0,
+      "rawRecordHex": "72656B6F000100000452454B4F00",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 495,
+        "rawOperandsHex": "00000452454B4F",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "52454B4F"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 503,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "sunraster",
+      "parent": "picture",
+      "parentIndex": 13,
+      "index": 25,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 504,
+      "recordSize": 19,
+      "transitionSize": 0,
+      "rawRecordHex": "73756E726173746572000100000459A66A9500",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 514,
+        "rawOperandsHex": "00000459A66A95",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "59A66A95"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 522,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "targa",
+      "parent": "picture",
+      "parentIndex": 13,
+      "index": 26,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 523,
+      "recordSize": 15,
+      "transitionSize": 0,
+      "rawRecordHex": "74617267610001000C045000400000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 529,
+        "rawOperandsHex": "000C0450004000",
+        "offset": 12,
+        "length": 4,
+        "bytesHex": "50004000"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 537,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "tiff",
+      "parent": "picture",
+      "parentIndex": 13,
+      "index": 27,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 538,
+      "recordSize": 23,
+      "transitionSize": 1,
+      "rawRecordHex": "7469666600010000044D4D002A07010000044D4D2A0000",
+      "hierarchyTransitionHex": "02",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 543,
+        "rawOperandsHex": "0000044D4D002A",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "4D4D002A"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 551,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 552,
+        "rawOperandsHex": "0000044D4D2A00",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "4D4D2A00"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 560,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "diskarchive",
+      "parent": "project",
+      "parentIndex": 0,
+      "index": 28,
+      "generation": 2,
+      "hasChildren": true,
+      "binaryOffset": 562,
+      "recordSize": 14,
+      "transitionSize": 1,
+      "rawRecordHex": "6469736B61726368697665001400",
+      "hierarchyTransitionHex": "01",
+      "rules": [
+      {
+        "opcode": 20,
+        "action": "MACROCLASS",
+        "binaryOffset": 574,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 575,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "adz",
+      "parent": "diskarchive",
+      "parentIndex": 28,
+      "index": 29,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 577,
+      "recordSize": 13,
+      "transitionSize": 0,
+      "rawRecordHex": "61647A0005233F2E61647A0000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 581,
+        "rawOperandsHex": "233F2E61647A00",
+        "pattern": "#?.adz"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 589,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "dms",
+      "parent": "diskarchive",
+      "parentIndex": 28,
+      "index": 30,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 590,
+      "recordSize": 13,
+      "transitionSize": 0,
+      "rawRecordHex": "646D730001000004444D532100",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 594,
+        "rawOperandsHex": "000004444D5321",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "444D5321"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 602,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "lhwarp",
+      "parent": "diskarchive",
+      "parentIndex": 28,
+      "index": 31,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 603,
+      "recordSize": 16,
+      "transitionSize": 0,
+      "rawRecordHex": "6C687761727000010000040103090000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 610,
+        "rawOperandsHex": "00000401030900",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "01030900"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 618,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "warp",
+      "parent": "diskarchive",
+      "parentIndex": 28,
+      "index": 32,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 619,
+      "recordSize": 14,
+      "transitionSize": 0,
+      "rawRecordHex": "7761727000010000045761727000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 624,
+        "rawOperandsHex": "00000457617270",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "57617270"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 632,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "zoom",
+      "parent": "diskarchive",
+      "parentIndex": 28,
+      "index": 33,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 633,
+      "recordSize": 23,
+      "transitionSize": 0,
+      "rawRecordHex": "7A6F6F6D00010000045A4F4F4D07010000045A4F4D3500",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 638,
+        "rawOperandsHex": "0000045A4F4F4D",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "5A4F4F4D"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 646,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 647,
+        "rawOperandsHex": "0000045A4F4D35",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "5A4F4D35"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 655,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "adf",
+      "parent": "diskarchive",
+      "parentIndex": 28,
+      "index": 34,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 656,
+      "recordSize": 13,
+      "transitionSize": 0,
+      "rawRecordHex": "6164660005233F2E6164660000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 660,
+        "rawOperandsHex": "233F2E61646600",
+        "pattern": "#?.adf"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 668,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "hdf",
+      "parent": "diskarchive",
+      "parentIndex": 28,
+      "index": 35,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 669,
+      "recordSize": 13,
+      "transitionSize": 0,
+      "rawRecordHex": "6864660005233F2E6864660000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 673,
+        "rawOperandsHex": "233F2E68646600",
+        "pattern": "#?.hdf"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 681,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "iso",
+      "parent": "diskarchive",
+      "parentIndex": 28,
+      "index": 36,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 682,
+      "recordSize": 13,
+      "transitionSize": 1,
+      "rawRecordHex": "69736F0005233F2E69736F0000",
+      "hierarchyTransitionHex": "02",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 686,
+        "rawOperandsHex": "233F2E69736F00",
+        "pattern": "#?.iso"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 694,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "archive",
+      "parent": "project",
+      "parentIndex": 0,
+      "index": 37,
+      "generation": 2,
+      "hasChildren": true,
+      "binaryOffset": 696,
+      "recordSize": 10,
+      "transitionSize": 1,
+      "rawRecordHex": "61726368697665001400",
+      "hierarchyTransitionHex": "01",
+      "rules": [
+      {
+        "opcode": 20,
+        "action": "MACROCLASS",
+        "binaryOffset": 704,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 705,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "arj",
+      "parent": "archive",
+      "parentIndex": 37,
+      "index": 38,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 707,
+      "recordSize": 11,
+      "transitionSize": 0,
+      "rawRecordHex": "61726A000100000260EA00",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 711,
+        "rawOperandsHex": "00000260EA",
+        "offset": 0,
+        "length": 2,
+        "bytesHex": "60EA"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 717,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "gzip",
+      "parent": "archive",
+      "parentIndex": 37,
+      "index": 39,
+      "generation": 3,
+      "hasChildren": true,
+      "binaryOffset": 718,
+      "recordSize": 12,
+      "transitionSize": 1,
+      "rawRecordHex": "677A697000010000021F8B00",
+      "hierarchyTransitionHex": "01",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 723,
+        "rawOperandsHex": "0000021F8B",
+        "offset": 0,
+        "length": 2,
+        "bytesHex": "1F8B"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 729,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "arc",
+      "parent": "gzip",
+      "parentIndex": 39,
+      "index": 40,
+      "generation": 4,
+      "hasChildren": false,
+      "binaryOffset": 731,
+      "recordSize": 11,
+      "transitionSize": 1,
+      "rawRecordHex": "61726300010000021A0800",
+      "hierarchyTransitionHex": "02",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 735,
+        "rawOperandsHex": "0000021A08",
+        "offset": 0,
+        "length": 2,
+        "bytesHex": "1A08"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 741,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "lharc",
+      "parent": "archive",
+      "parentIndex": 37,
+      "index": 41,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 743,
+      "recordSize": 19,
+      "transitionSize": 0,
+      "rawRecordHex": "6C6861726300010002032D6C68010006012D00",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 749,
+        "rawOperandsHex": "0002032D6C68",
+        "offset": 2,
+        "length": 3,
+        "bytesHex": "2D6C68"
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 756,
+        "rawOperandsHex": "0006012D",
+        "offset": 6,
+        "length": 1,
+        "bytesHex": "2D"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 761,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "lzx",
+      "parent": "archive",
+      "parentIndex": 37,
+      "index": 42,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 762,
+      "recordSize": 12,
+      "transitionSize": 0,
+      "rawRecordHex": "6C7A7800010000034C5A5800",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 766,
+        "rawOperandsHex": "0000034C5A58",
+        "offset": 0,
+        "length": 3,
+        "bytesHex": "4C5A58"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 773,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "rar",
+      "parent": "archive",
+      "parentIndex": 37,
+      "index": 43,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 774,
+      "recordSize": 22,
+      "transitionSize": 0,
+      "rawRecordHex": "7261720001000004526172210705233F2E7261720000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 778,
+        "rawOperandsHex": "00000452617221",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "52617221"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 786,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 787,
+        "rawOperandsHex": "233F2E72617200",
+        "pattern": "#?.rar"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 795,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "tar",
+      "parent": "archive",
+      "parentIndex": 37,
+      "index": 44,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 796,
+      "recordSize": 26,
+      "transitionSize": 0,
+      "rawRecordHex": "7461720005233F2E746172000701015908416D69676154617200",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 800,
+        "rawOperandsHex": "233F2E74617200",
+        "pattern": "#?.tar"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 808,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 809,
+        "rawOperandsHex": "015908416D696761546172",
+        "offset": 345,
+        "length": 8,
+        "bytesHex": "416D696761546172"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 821,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "zip",
+      "parent": "archive",
+      "parentIndex": 37,
+      "index": 45,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 822,
+      "recordSize": 13,
+      "transitionSize": 0,
+      "rawRecordHex": "7A69700001000004504B030400",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 826,
+        "rawOperandsHex": "000004504B0304",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "504B0304"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 834,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "zoo",
+      "parent": "archive",
+      "parentIndex": 37,
+      "index": 46,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 835,
+      "recordSize": 13,
+      "transitionSize": 0,
+      "rawRecordHex": "7A6F6F00010000045A4F4F2000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 839,
+        "rawOperandsHex": "0000045A4F4F20",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "5A4F4F20"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 847,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "compress",
+      "parent": "archive",
+      "parentIndex": 37,
+      "index": 47,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 848,
+      "recordSize": 16,
+      "transitionSize": 0,
+      "rawRecordHex": "636F6D707265737300010000021F9D00",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 857,
+        "rawOperandsHex": "0000021F9D",
+        "offset": 0,
+        "length": 2,
+        "bytesHex": "1F9D"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 863,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "imploder",
+      "parent": "archive",
+      "parentIndex": 37,
+      "index": 48,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 864,
+      "recordSize": 18,
+      "transitionSize": 0,
+      "rawRecordHex": "696D706C6F6465720001000004494D502100",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 873,
+        "rawOperandsHex": "000004494D5021",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "494D5021"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 881,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "powerpacker",
+      "parent": "archive",
+      "parentIndex": 37,
+      "index": 49,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 882,
+      "recordSize": 66,
+      "transitionSize": 0,
+      "rawRecordHex": "706F7765727061636B657200010000045050323007010000045050333007010000045050343007010000045058323007010000045058333007010000045058343000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 894,
+        "rawOperandsHex": "00000450503230",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "50503230"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 902,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 903,
+        "rawOperandsHex": "00000450503330",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "50503330"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 911,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 912,
+        "rawOperandsHex": "00000450503430",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "50503430"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 920,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 921,
+        "rawOperandsHex": "00000450583230",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "50583230"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 929,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 930,
+        "rawOperandsHex": "00000450583330",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "50583330"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 938,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 939,
+        "rawOperandsHex": "00000450583430",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "50583430"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 947,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "rnc",
+      "parent": "archive",
+      "parentIndex": 37,
+      "index": 50,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 948,
+      "recordSize": 12,
+      "transitionSize": 0,
+      "rawRecordHex": "726E630001000003524E4300",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 952,
+        "rawOperandsHex": "000003524E43",
+        "offset": 0,
+        "length": 3,
+        "bytesHex": "524E43"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 959,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "uuencode",
+      "parent": "archive",
+      "parentIndex": 37,
+      "index": 51,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 960,
+      "recordSize": 47,
+      "transitionSize": 0,
+      "rawRecordHex": "7575656E636F64650002FA626567696E2002020A4D01003E020A4D0702FA626567696E2002020A4D01003F020A4D00",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 2,
+        "action": "SEARCH",
+        "binaryOffset": 969,
+        "rawOperandsHex": "FA626567696E20",
+        "length": -6,
+        "bytesHex": "626567696E20"
+      },
+      {
+        "opcode": 2,
+        "action": "SEARCH",
+        "binaryOffset": 977,
+        "rawOperandsHex": "020A4D",
+        "length": 2,
+        "bytesHex": "0A4D"
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 981,
+        "rawOperandsHex": "003E020A4D",
+        "offset": 62,
+        "length": 2,
+        "bytesHex": "0A4D"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 987,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 2,
+        "action": "SEARCH",
+        "binaryOffset": 988,
+        "rawOperandsHex": "FA626567696E20",
+        "length": -6,
+        "bytesHex": "626567696E20"
+      },
+      {
+        "opcode": 2,
+        "action": "SEARCH",
+        "binaryOffset": 996,
+        "rawOperandsHex": "020A4D",
+        "length": 2,
+        "bytesHex": "0A4D"
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 1000,
+        "rawOperandsHex": "003F020A4D",
+        "offset": 63,
+        "length": 2,
+        "bytesHex": "0A4D"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1006,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "xpacker",
+      "parent": "archive",
+      "parentIndex": 37,
+      "index": 52,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1007,
+      "recordSize": 17,
+      "transitionSize": 1,
+      "rawRecordHex": "787061636B6572000100000458504B4600",
+      "hierarchyTransitionHex": "02",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 1015,
+        "rawOperandsHex": "00000458504B46",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "58504B46"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1023,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "ascii",
+      "parent": "project",
+      "parentIndex": 0,
+      "index": 53,
+      "generation": 2,
+      "hasChildren": true,
+      "binaryOffset": 1025,
+      "recordSize": 9,
+      "transitionSize": 1,
+      "rawRecordHex": "617363696900081400",
+      "hierarchyTransitionHex": "01",
+      "rules": [
+      {
+        "opcode": 8,
+        "action": "ISASCII",
+        "binaryOffset": 1031,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 20,
+        "action": "MACROCLASS",
+        "binaryOffset": 1032,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1033,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "amigaguide",
+      "parent": "ascii",
+      "parentIndex": 53,
+      "index": 54,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1035,
+      "recordSize": 36,
+      "transitionSize": 0,
+      "rawRecordHex": "616D6967616775696465000805233F2E677569646500070803F740646174616261736500",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 8,
+        "action": "ISASCII",
+        "binaryOffset": 1046,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 1047,
+        "rawOperandsHex": "233F2E677569646500",
+        "pattern": "#?.guide"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 1057,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 8,
+        "action": "ISASCII",
+        "binaryOffset": 1058,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 3,
+        "action": "SEARCHSKIPSPACES",
+        "binaryOffset": 1059,
+        "rawOperandsHex": "F7406461746162617365",
+        "length": -9,
+        "bytesHex": "406461746162617365"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1070,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "asm",
+      "parent": "ascii",
+      "parentIndex": 53,
+      "index": 55,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1071,
+      "recordSize": 30,
+      "transitionSize": 0,
+      "rawRecordHex": "61736D0005233F2E28617C61736D7C6136387C7329282E62616B7C290000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 1075,
+        "rawOperandsHex": "233F2E28617C61736D7C6136387C7329282E62616B7C2900",
+        "pattern": "#?.(a|asm|a68|s)(.bak|)"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1100,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "basic",
+      "parent": "ascii",
+      "parentIndex": 53,
+      "index": 56,
+      "generation": 3,
+      "hasChildren": true,
+      "binaryOffset": 1101,
+      "recordSize": 8,
+      "transitionSize": 1,
+      "rawRecordHex": "6261736963001400",
+      "hierarchyTransitionHex": "01",
+      "rules": [
+      {
+        "opcode": 20,
+        "action": "MACROCLASS",
+        "binaryOffset": 1107,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1108,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "bbasic",
+      "parent": "basic",
+      "parentIndex": 56,
+      "index": 57,
+      "generation": 4,
+      "hasChildren": false,
+      "binaryOffset": 1110,
+      "recordSize": 29,
+      "transitionSize": 1,
+      "rawRecordHex": "6262617369630005233F2E286261737C67666129282E62616B7C290000",
+      "hierarchyTransitionHex": "02",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 1117,
+        "rawOperandsHex": "233F2E286261737C67666129282E62616B7C2900",
+        "pattern": "#?.(bas|gfa)(.bak|)"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1138,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "c",
+      "parent": "ascii",
+      "parentIndex": 53,
+      "index": 58,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1140,
+      "recordSize": 16,
+      "transitionSize": 0,
+      "rawRecordHex": "630005233F2E63282E62616B7C290000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 1142,
+        "rawOperandsHex": "233F2E63282E62616B7C2900",
+        "pattern": "#?.c(.bak|)"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1155,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "cpp",
+      "parent": "ascii",
+      "parentIndex": 53,
+      "index": 59,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1156,
+      "recordSize": 27,
+      "transitionSize": 0,
+      "rawRecordHex": "6370700005233F2E632870707C78787C6329282E62616B7C290000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 1160,
+        "rawOperandsHex": "233F2E632870707C78787C6329282E62616B7C2900",
+        "pattern": "#?.c(pp|xx|c)(.bak|)"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1182,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "e",
+      "parent": "ascii",
+      "parentIndex": 53,
+      "index": 60,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1183,
+      "recordSize": 16,
+      "transitionSize": 0,
+      "rawRecordHex": "650005233F2E65282E62616B7C290000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 1185,
+        "rawOperandsHex": "233F2E65282E62616B7C2900",
+        "pattern": "#?.e(.bak|)"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1198,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "h",
+      "parent": "ascii",
+      "parentIndex": 53,
+      "index": 61,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1199,
+      "recordSize": 21,
+      "transitionSize": 0,
+      "rawRecordHex": "680005233F2E682870707C29282E62616B7C290000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 1201,
+        "rawOperandsHex": "233F2E682870707C29282E62616B7C2900",
+        "pattern": "#?.h(pp|)(.bak|)"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1219,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "i",
+      "parent": "ascii",
+      "parentIndex": 53,
+      "index": 62,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1220,
+      "recordSize": 16,
+      "transitionSize": 0,
+      "rawRecordHex": "690005233F2E69282E62616B7C290000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 1222,
+        "rawOperandsHex": "233F2E69282E62616B7C2900",
+        "pattern": "#?.i(.bak|)"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1235,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "java",
+      "parent": "ascii",
+      "parentIndex": 53,
+      "index": 63,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1236,
+      "recordSize": 21,
+      "transitionSize": 0,
+      "rawRecordHex": "6A6176610005233F2E286A61767C6A617661290000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 1241,
+        "rawOperandsHex": "233F2E286A61767C6A6176612900",
+        "pattern": "#?.(jav|java)"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1256,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "m",
+      "parent": "ascii",
+      "parentIndex": 53,
+      "index": 64,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1257,
+      "recordSize": 16,
+      "transitionSize": 0,
+      "rawRecordHex": "6D0005233F2E6D282E62616B7C290000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 1259,
+        "rawOperandsHex": "233F2E6D282E62616B7C2900",
+        "pattern": "#?.m(.bak|)"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1272,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "make",
+      "parent": "ascii",
+      "parentIndex": 53,
+      "index": 65,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1273,
+      "recordSize": 20,
+      "transitionSize": 0,
+      "rawRecordHex": "6D616B650005233F6D616B6566696C65233F0000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 1278,
+        "rawOperandsHex": "233F6D616B6566696C65233F00",
+        "pattern": "#?makefile#?"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1292,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "p",
+      "parent": "ascii",
+      "parentIndex": 53,
+      "index": 66,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1293,
+      "recordSize": 21,
+      "transitionSize": 0,
+      "rawRecordHex": "700005233F2E702861737C29282E62616B7C290000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 1295,
+        "rawOperandsHex": "233F2E702861737C29282E62616B7C2900",
+        "pattern": "#?.p(as|)(.bak|)"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1313,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "prolog",
+      "parent": "ascii",
+      "parentIndex": 53,
+      "index": 67,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1314,
+      "recordSize": 22,
+      "transitionSize": 0,
+      "rawRecordHex": "70726F6C6F670005233F2E706C282E62616B7C290000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 1321,
+        "rawOperandsHex": "233F2E706C282E62616B7C2900",
+        "pattern": "#?.pl(.bak|)"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1335,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "rexx",
+      "parent": "ascii",
+      "parentIndex": 53,
+      "index": 68,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1336,
+      "recordSize": 15,
+      "transitionSize": 0,
+      "rawRecordHex": "726578780005233F2E726578780000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 1341,
+        "rawOperandsHex": "233F2E7265787800",
+        "pattern": "#?.rexx"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1350,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "script",
+      "parent": "ascii",
+      "parentIndex": 53,
+      "index": 69,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1351,
+      "recordSize": 17,
+      "transitionSize": 0,
+      "rawRecordHex": "7363726970740006000000400000004000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 6,
+        "action": "PROTECTION",
+        "binaryOffset": 1358,
+        "rawOperandsHex": "0000004000000040",
+        "mask": 64,
+        "value": 64
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1367,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "doc",
+      "parent": "ascii",
+      "parentIndex": 53,
+      "index": 70,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1368,
+      "recordSize": 30,
+      "transitionSize": 0,
+      "rawRecordHex": "646F630005233F282E646F637C2E746578747C726561646D65233F290000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 1372,
+        "rawOperandsHex": "233F282E646F637C2E746578747C726561646D65233F2900",
+        "pattern": "#?(.doc|.text|readme#?)"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1397,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "email",
+      "parent": "ascii",
+      "parentIndex": 53,
+      "index": 71,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1398,
+      "recordSize": 61,
+      "transitionSize": 0,
+      "rawRecordHex": "656D61696C0002FB46726F6D3A02FD546F3A0702F752656365697665643A0702F452657475726E2D506174683A02F344656C6976657265642D546F3A00",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 2,
+        "action": "SEARCH",
+        "binaryOffset": 1404,
+        "rawOperandsHex": "FB46726F6D3A",
+        "length": -5,
+        "bytesHex": "46726F6D3A"
+      },
+      {
+        "opcode": 2,
+        "action": "SEARCH",
+        "binaryOffset": 1411,
+        "rawOperandsHex": "FD546F3A",
+        "length": -3,
+        "bytesHex": "546F3A"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 1416,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 2,
+        "action": "SEARCH",
+        "binaryOffset": 1417,
+        "rawOperandsHex": "F752656365697665643A",
+        "length": -9,
+        "bytesHex": "52656365697665643A"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 1428,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 2,
+        "action": "SEARCH",
+        "binaryOffset": 1429,
+        "rawOperandsHex": "F452657475726E2D506174683A",
+        "length": -12,
+        "bytesHex": "52657475726E2D506174683A"
+      },
+      {
+        "opcode": 2,
+        "action": "SEARCH",
+        "binaryOffset": 1443,
+        "rawOperandsHex": "F344656C6976657265642D546F3A",
+        "length": -13,
+        "bytesHex": "44656C6976657265642D546F3A"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1458,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "fd",
+      "parent": "ascii",
+      "parentIndex": 53,
+      "index": 72,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1459,
+      "recordSize": 11,
+      "transitionSize": 0,
+      "rawRecordHex": "66640005233F2E66640000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 1462,
+        "rawOperandsHex": "233F2E666400",
+        "pattern": "#?.fd"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1469,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "html",
+      "parent": "ascii",
+      "parentIndex": 53,
+      "index": 73,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1470,
+      "recordSize": 18,
+      "transitionSize": 0,
+      "rawRecordHex": "68746D6C0005233F2E68746D287C6C290000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 1475,
+        "rawOperandsHex": "233F2E68746D287C6C2900",
+        "pattern": "#?.htm(|l)"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1487,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "install",
+      "parent": "ascii",
+      "parentIndex": 53,
+      "index": 74,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1488,
+      "recordSize": 37,
+      "transitionSize": 0,
+      "rawRecordHex": "696E7374616C6C0002FB28696620280702F628636F6D706C657465200702FB287365742000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 2,
+        "action": "SEARCH",
+        "binaryOffset": 1496,
+        "rawOperandsHex": "FB2869662028",
+        "length": -5,
+        "bytesHex": "2869662028"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 1503,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 2,
+        "action": "SEARCH",
+        "binaryOffset": 1504,
+        "rawOperandsHex": "F628636F6D706C65746520",
+        "length": -10,
+        "bytesHex": "28636F6D706C65746520"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 1516,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 2,
+        "action": "SEARCH",
+        "binaryOffset": 1517,
+        "rawOperandsHex": "FB2873657420",
+        "length": -5,
+        "bytesHex": "2873657420"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1524,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "mountlist",
+      "parent": "ascii",
+      "parentIndex": 53,
+      "index": 75,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1525,
+      "recordSize": 85,
+      "transitionSize": 0,
+      "rawRecordHex": "6D6F756E746C6973740002FA64657669636502013D02F82E6465766963650A0702F666696C6573797374656D02013D02F566696C6573797374656D0A0702F968616E646C657202013D02F72D68616E646C65720A00",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 2,
+        "action": "SEARCH",
+        "binaryOffset": 1535,
+        "rawOperandsHex": "FA646576696365",
+        "length": -6,
+        "bytesHex": "646576696365"
+      },
+      {
+        "opcode": 2,
+        "action": "SEARCH",
+        "binaryOffset": 1543,
+        "rawOperandsHex": "013D",
+        "length": 1,
+        "bytesHex": "3D"
+      },
+      {
+        "opcode": 2,
+        "action": "SEARCH",
+        "binaryOffset": 1546,
+        "rawOperandsHex": "F82E6465766963650A",
+        "length": -8,
+        "bytesHex": "2E6465766963650A"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 1556,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 2,
+        "action": "SEARCH",
+        "binaryOffset": 1557,
+        "rawOperandsHex": "F666696C6573797374656D",
+        "length": -10,
+        "bytesHex": "66696C6573797374656D"
+      },
+      {
+        "opcode": 2,
+        "action": "SEARCH",
+        "binaryOffset": 1569,
+        "rawOperandsHex": "013D",
+        "length": 1,
+        "bytesHex": "3D"
+      },
+      {
+        "opcode": 2,
+        "action": "SEARCH",
+        "binaryOffset": 1572,
+        "rawOperandsHex": "F566696C6573797374656D0A",
+        "length": -11,
+        "bytesHex": "66696C6573797374656D0A"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 1585,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 2,
+        "action": "SEARCH",
+        "binaryOffset": 1586,
+        "rawOperandsHex": "F968616E646C6572",
+        "length": -7,
+        "bytesHex": "68616E646C6572"
+      },
+      {
+        "opcode": 2,
+        "action": "SEARCH",
+        "binaryOffset": 1595,
+        "rawOperandsHex": "013D",
+        "length": 1,
+        "bytesHex": "3D"
+      },
+      {
+        "opcode": 2,
+        "action": "SEARCH",
+        "binaryOffset": 1598,
+        "rawOperandsHex": "F72D68616E646C65720A",
+        "length": -9,
+        "bytesHex": "2D68616E646C65720A"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1609,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "postscript",
+      "parent": "ascii",
+      "parentIndex": 53,
+      "index": 76,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1610,
+      "recordSize": 28,
+      "transitionSize": 0,
+      "rawRecordHex": "706F73747363726970740005233F2E70730007010000FC2521505300",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 1621,
+        "rawOperandsHex": "233F2E707300",
+        "pattern": "#?.ps"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 1628,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 1629,
+        "rawOperandsHex": "0000FC25215053",
+        "offset": 0,
+        "length": -4,
+        "bytesHex": "25215053"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1637,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "tex",
+      "parent": "ascii",
+      "parentIndex": 53,
+      "index": 77,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1638,
+      "recordSize": 26,
+      "transitionSize": 1,
+      "rawRecordHex": "7465780005233F2E287465787C73747929282E62616B7C290000",
+      "hierarchyTransitionHex": "02",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 1642,
+        "rawOperandsHex": "233F2E287465787C73747929282E62616B7C2900",
+        "pattern": "#?.(tex|sty)(.bak|)"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1663,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "font",
+      "parent": "project",
+      "parentIndex": 0,
+      "index": 78,
+      "generation": 2,
+      "hasChildren": true,
+      "binaryOffset": 1665,
+      "recordSize": 7,
+      "transitionSize": 1,
+      "rawRecordHex": "666F6E74001400",
+      "hierarchyTransitionHex": "01",
+      "rules": [
+      {
+        "opcode": 20,
+        "action": "MACROCLASS",
+        "binaryOffset": 1670,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1671,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "bitmapfont",
+      "parent": "font",
+      "parentIndex": 78,
+      "index": 79,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1673,
+      "recordSize": 25,
+      "transitionSize": 0,
+      "rawRecordHex": "6269746D6170666F6E7400010000020F0007010000020F0200",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 1684,
+        "rawOperandsHex": "0000020F00",
+        "offset": 0,
+        "length": 2,
+        "bytesHex": "0F00"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 1690,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 1691,
+        "rawOperandsHex": "0000020F02",
+        "offset": 0,
+        "length": 2,
+        "bytesHex": "0F02"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1697,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "outlinefont",
+      "parent": "font",
+      "parentIndex": 78,
+      "index": 80,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1698,
+      "recordSize": 43,
+      "transitionSize": 1,
+      "rawRecordHex": "6F75746C696E65666F6E7400010000020F0307010000048000100107010000040044000101001202FFFF00",
+      "hierarchyTransitionHex": "02",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 1710,
+        "rawOperandsHex": "0000020F03",
+        "offset": 0,
+        "length": 2,
+        "bytesHex": "0F03"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 1716,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 1717,
+        "rawOperandsHex": "00000480001001",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "80001001"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 1725,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 1726,
+        "rawOperandsHex": "00000400440001",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "00440001"
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 1734,
+        "rawOperandsHex": "001202FFFF",
+        "offset": 18,
+        "length": 2,
+        "bytesHex": "FFFF"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1740,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "video",
+      "parent": "project",
+      "parentIndex": 0,
+      "index": 81,
+      "generation": 2,
+      "hasChildren": true,
+      "binaryOffset": 1742,
+      "recordSize": 8,
+      "transitionSize": 1,
+      "rawRecordHex": "766964656F001400",
+      "hierarchyTransitionHex": "01",
+      "rules": [
+      {
+        "opcode": 20,
+        "action": "MACROCLASS",
+        "binaryOffset": 1748,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1749,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "anim",
+      "parent": "video",
+      "parentIndex": 81,
+      "index": 82,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1751,
+      "recordSize": 14,
+      "transitionSize": 0,
+      "rawRecordHex": "616E696D0001000804414E494D00",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 1756,
+        "rawOperandsHex": "000804414E494D",
+        "offset": 8,
+        "length": 4,
+        "bytesHex": "414E494D"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1764,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "avi",
+      "parent": "video",
+      "parentIndex": 81,
+      "index": 83,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1765,
+      "recordSize": 13,
+      "transitionSize": 0,
+      "rawRecordHex": "61766900010008044156492000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 1769,
+        "rawOperandsHex": "00080441564920",
+        "offset": 8,
+        "length": 4,
+        "bytesHex": "41564920"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1777,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "cdxl",
+      "parent": "video",
+      "parentIndex": 81,
+      "index": 84,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1778,
+      "recordSize": 14,
+      "transitionSize": 0,
+      "rawRecordHex": "6364786C00010000040101000000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 1783,
+        "rawOperandsHex": "00000401010000",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "01010000"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1791,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "fli",
+      "parent": "video",
+      "parentIndex": 81,
+      "index": 85,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1792,
+      "recordSize": 12,
+      "transitionSize": 0,
+      "rawRecordHex": "666C6900010003030011AF00",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 1796,
+        "rawOperandsHex": "0003030011AF",
+        "offset": 3,
+        "length": 3,
+        "bytesHex": "0011AF"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1803,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "mjpeg",
+      "parent": "video",
+      "parentIndex": 81,
+      "index": 86,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1804,
+      "recordSize": 27,
+      "transitionSize": 0,
+      "rawRecordHex": "6D6A7065670005233F2E6D6A706567000705233F2E6D6A70670000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 1810,
+        "rawOperandsHex": "233F2E6D6A70656700",
+        "pattern": "#?.mjpeg"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 1820,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 1821,
+        "rawOperandsHex": "233F2E6D6A706700",
+        "pattern": "#?.mjpg"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1830,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "mpeg",
+      "parent": "video",
+      "parentIndex": 81,
+      "index": 87,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1831,
+      "recordSize": 41,
+      "transitionSize": 0,
+      "rawRecordHex": "6D7065670001000004000001BA0701000004000001B70701000004000001B90701000004000001B300",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 1836,
+        "rawOperandsHex": "000004000001BA",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "000001BA"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 1844,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 1845,
+        "rawOperandsHex": "000004000001B7",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "000001B7"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 1853,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 1854,
+        "rawOperandsHex": "000004000001B9",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "000001B9"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 1862,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 1863,
+        "rawOperandsHex": "000004000001B3",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "000001B3"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1871,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "quicktime",
+      "parent": "video",
+      "parentIndex": 81,
+      "index": 88,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1872,
+      "recordSize": 27,
+      "transitionSize": 0,
+      "rawRecordHex": "717569636B74696D650005233F2E6D6F76000705233F2E71740000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 1882,
+        "rawOperandsHex": "233F2E6D6F7600",
+        "pattern": "#?.mov"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 1890,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 1891,
+        "rawOperandsHex": "233F2E717400",
+        "pattern": "#?.qt"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1898,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "ssa",
+      "parent": "video",
+      "parentIndex": 81,
+      "index": 89,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1899,
+      "recordSize": 13,
+      "transitionSize": 1,
+      "rawRecordHex": "7373610005233F2E7373610000",
+      "hierarchyTransitionHex": "02",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 1903,
+        "rawOperandsHex": "233F2E73736100",
+        "pattern": "#?.ssa"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1911,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "music",
+      "parent": "project",
+      "parentIndex": 0,
+      "index": 90,
+      "generation": 2,
+      "hasChildren": true,
+      "binaryOffset": 1913,
+      "recordSize": 8,
+      "transitionSize": 1,
+      "rawRecordHex": "6D75736963001400",
+      "hierarchyTransitionHex": "01",
+      "rules": [
+      {
+        "opcode": 20,
+        "action": "MACROCLASS",
+        "binaryOffset": 1919,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1920,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "cakewalk",
+      "parent": "music",
+      "parentIndex": 90,
+      "index": 91,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1922,
+      "recordSize": 22,
+      "transitionSize": 0,
+      "rawRecordHex": "63616B6577616C6B000100000843414B4557414C4B00",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 1931,
+        "rawOperandsHex": "00000843414B4557414C4B",
+        "offset": 0,
+        "length": 8,
+        "bytesHex": "43414B4557414C4B"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1943,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "cmod",
+      "parent": "music",
+      "parentIndex": 90,
+      "index": 92,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1944,
+      "recordSize": 18,
+      "transitionSize": 0,
+      "rawRecordHex": "636D6F6400010000084F4B5441534F4E4700",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 1949,
+        "rawOperandsHex": "0000084F4B5441534F4E47",
+        "offset": 0,
+        "length": 8,
+        "bytesHex": "4F4B5441534F4E47"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1961,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "cmus",
+      "parent": "music",
+      "parentIndex": 90,
+      "index": 93,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1962,
+      "recordSize": 22,
+      "transitionSize": 0,
+      "rawRecordHex": "636D75730001000004464F524D01000804434D555300",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 1967,
+        "rawOperandsHex": "000004464F524D",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "464F524D"
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 1975,
+        "rawOperandsHex": "000804434D5553",
+        "offset": 8,
+        "length": 4,
+        "bytesHex": "434D5553"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 1983,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "dmcs",
+      "parent": "music",
+      "parentIndex": 90,
+      "index": 94,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 1984,
+      "recordSize": 22,
+      "transitionSize": 0,
+      "rawRecordHex": "646D63730001000004464F524D01000804444D435300",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 1989,
+        "rawOperandsHex": "000004464F524D",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "464F524D"
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 1997,
+        "rawOperandsHex": "000804444D4353",
+        "offset": 8,
+        "length": 4,
+        "bytesHex": "444D4353"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 2005,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "med",
+      "parent": "music",
+      "parentIndex": 90,
+      "index": 95,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 2006,
+      "recordSize": 29,
+      "transitionSize": 0,
+      "rawRecordHex": "6D656400010000034D454407010000034D4D440705233F2E6D65640000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2010,
+        "rawOperandsHex": "0000034D4544",
+        "offset": 0,
+        "length": 3,
+        "bytesHex": "4D4544"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 2017,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2018,
+        "rawOperandsHex": "0000034D4D44",
+        "offset": 0,
+        "length": 3,
+        "bytesHex": "4D4D44"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 2025,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 2026,
+        "rawOperandsHex": "233F2E6D656400",
+        "pattern": "#?.med"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 2034,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "midi",
+      "parent": "music",
+      "parentIndex": 90,
+      "index": 96,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 2035,
+      "recordSize": 18,
+      "transitionSize": 0,
+      "rawRecordHex": "6D69646900010000084D5468640000000600",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2040,
+        "rawOperandsHex": "0000084D54686400000006",
+        "offset": 0,
+        "length": 8,
+        "bytesHex": "4D54686400000006"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 2052,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "mod",
+      "parent": "music",
+      "parentIndex": 90,
+      "index": 97,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 2053,
+      "recordSize": 32,
+      "transitionSize": 0,
+      "rawRecordHex": "6D6F640005286D6F642E233F7C233F2E6D6F647C233F2E6D6F642E233F290000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 2057,
+        "rawOperandsHex": "286D6F642E233F7C233F2E6D6F647C233F2E6D6F642E233F2900",
+        "pattern": "(mod.#?|#?.mod|#?.mod.#?)"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 2084,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "s3m",
+      "parent": "music",
+      "parentIndex": 90,
+      "index": 98,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 2085,
+      "recordSize": 28,
+      "transitionSize": 0,
+      "rawRecordHex": "73336D0005233F2E73336D000701001C041A10000002045343524D00",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 2089,
+        "rawOperandsHex": "233F2E73336D00",
+        "pattern": "#?.s3m"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 2097,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2098,
+        "rawOperandsHex": "001C041A100000",
+        "offset": 28,
+        "length": 4,
+        "bytesHex": "1A100000"
+      },
+      {
+        "opcode": 2,
+        "action": "SEARCH",
+        "binaryOffset": 2106,
+        "rawOperandsHex": "045343524D",
+        "length": 4,
+        "bytesHex": "5343524D"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 2112,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "smus",
+      "parent": "music",
+      "parentIndex": 90,
+      "index": 99,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 2113,
+      "recordSize": 14,
+      "transitionSize": 0,
+      "rawRecordHex": "736D75730001001804534D555300",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2118,
+        "rawOperandsHex": "001804534D5553",
+        "offset": 24,
+        "length": 4,
+        "bytesHex": "534D5553"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 2126,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "xm",
+      "parent": "music",
+      "parentIndex": 90,
+      "index": 100,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 2127,
+      "recordSize": 31,
+      "transitionSize": 1,
+      "rawRecordHex": "786D0005233F2E786D00070100000F457874656E646564204D6F64756C6500",
+      "hierarchyTransitionHex": "02",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 2130,
+        "rawOperandsHex": "233F2E786D00",
+        "pattern": "#?.xm"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 2137,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2138,
+        "rawOperandsHex": "00000F457874656E646564204D6F64756C65",
+        "offset": 0,
+        "length": 15,
+        "bytesHex": "457874656E646564204D6F64756C65"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 2157,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "officedocs",
+      "parent": "project",
+      "parentIndex": 0,
+      "index": 101,
+      "generation": 2,
+      "hasChildren": true,
+      "binaryOffset": 2159,
+      "recordSize": 13,
+      "transitionSize": 1,
+      "rawRecordHex": "6F6666696365646F6373001400",
+      "hierarchyTransitionHex": "01",
+      "rules": [
+      {
+        "opcode": 20,
+        "action": "MACROCLASS",
+        "binaryOffset": 2170,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 2171,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "ftxt",
+      "parent": "officedocs",
+      "parentIndex": 101,
+      "index": 102,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 2173,
+      "recordSize": 22,
+      "transitionSize": 0,
+      "rawRecordHex": "667478740001000004464F524D010008044654585400",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2178,
+        "rawOperandsHex": "000004464F524D",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "464F524D"
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2186,
+        "rawOperandsHex": "00080446545854",
+        "offset": 8,
+        "length": 4,
+        "bytesHex": "46545854"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 2194,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "pdf",
+      "parent": "officedocs",
+      "parentIndex": 101,
+      "index": 103,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 2195,
+      "recordSize": 13,
+      "transitionSize": 0,
+      "rawRecordHex": "7064660005233F2E7064660000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 2199,
+        "rawOperandsHex": "233F2E70646600",
+        "pattern": "#?.pdf"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 2207,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "tcd",
+      "parent": "officedocs",
+      "parentIndex": 101,
+      "index": 104,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 2208,
+      "recordSize": 27,
+      "transitionSize": 0,
+      "rawRecordHex": "7463640005233F2E746364000701000309545552424F43414C4300",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 2212,
+        "rawOperandsHex": "233F2E74636400",
+        "pattern": "#?.tcd"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 2220,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2221,
+        "rawOperandsHex": "000309545552424F43414C43",
+        "offset": 3,
+        "length": 9,
+        "bytesHex": "545552424F43414C43"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 2234,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "Word6",
+      "parent": "officedocs",
+      "parentIndex": 101,
+      "index": 105,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 2235,
+      "recordSize": 19,
+      "transitionSize": 0,
+      "rawRecordHex": "576F7264360001000008D0CF11E0A1B11AE100",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2241,
+        "rawOperandsHex": "000008D0CF11E0A1B11AE1",
+        "offset": 0,
+        "length": 8,
+        "bytesHex": "D0CF11E0A1B11AE1"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 2253,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "WordPerfect",
+      "parent": "officedocs",
+      "parentIndex": 101,
+      "index": 106,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 2254,
+      "recordSize": 21,
+      "transitionSize": 1,
+      "rawRecordHex": "576F7264506572666563740001000004FF57504300",
+      "hierarchyTransitionHex": "02",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2266,
+        "rawOperandsHex": "000004FF575043",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "FF575043"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 2274,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "tool",
+      "parent": "project",
+      "parentIndex": 0,
+      "index": 107,
+      "generation": 2,
+      "hasChildren": true,
+      "binaryOffset": 2276,
+      "recordSize": 14,
+      "transitionSize": 1,
+      "rawRecordHex": "746F6F6C0001000004000003F300",
+      "hierarchyTransitionHex": "01",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2281,
+        "rawOperandsHex": "000004000003F3",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "000003F3"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 2289,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "device",
+      "parent": "tool",
+      "parentIndex": 107,
+      "index": 108,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 2291,
+      "recordSize": 33,
+      "transitionSize": 0,
+      "rawRecordHex": "64657669636500020203E902024AFC01000C01030705233F2E6465766963650000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 2,
+        "action": "SEARCH",
+        "binaryOffset": 2298,
+        "rawOperandsHex": "0203E9",
+        "length": 2,
+        "bytesHex": "03E9"
+      },
+      {
+        "opcode": 2,
+        "action": "SEARCH",
+        "binaryOffset": 2302,
+        "rawOperandsHex": "024AFC",
+        "length": 2,
+        "bytesHex": "4AFC"
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2306,
+        "rawOperandsHex": "000C0103",
+        "offset": 12,
+        "length": 1,
+        "bytesHex": "03"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 2311,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 2312,
+        "rawOperandsHex": "233F2E64657669636500",
+        "pattern": "#?.device"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 2323,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "filesystem",
+      "parent": "tool",
+      "parentIndex": 107,
+      "index": 109,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 2324,
+      "recordSize": 26,
+      "transitionSize": 0,
+      "rawRecordHex": "66696C6573797374656D0005233F66696C6573797374656D0000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 2335,
+        "rawOperandsHex": "233F66696C6573797374656D00",
+        "pattern": "#?filesystem"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 2349,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "handler",
+      "parent": "tool",
+      "parentIndex": 107,
+      "index": 110,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 2350,
+      "recordSize": 20,
+      "transitionSize": 0,
+      "rawRecordHex": "68616E646C65720005233F68616E646C65720000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 2358,
+        "rawOperandsHex": "233F68616E646C657200",
+        "pattern": "#?handler"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 2369,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "keymap",
+      "parent": "tool",
+      "parentIndex": 107,
+      "index": 111,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 2370,
+      "recordSize": 26,
+      "transitionSize": 0,
+      "rawRecordHex": "6B65796D617000020203E90100060A0000000000000000000000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 2,
+        "action": "SEARCH",
+        "binaryOffset": 2377,
+        "rawOperandsHex": "0203E9",
+        "length": 2,
+        "bytesHex": "03E9"
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2381,
+        "rawOperandsHex": "00060A00000000000000000000",
+        "offset": 6,
+        "length": 10,
+        "bytesHex": "00000000000000000000"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 2395,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "library",
+      "parent": "tool",
+      "parentIndex": 107,
+      "index": 112,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 2396,
+      "recordSize": 65,
+      "transitionSize": 0,
+      "rawRecordHex": "6C69627261727900020203E902024AFC01000C01090705233F2E286C6962726172797C64617461747970657C6761646765747C636C6173737C696D616765290000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 2,
+        "action": "SEARCH",
+        "binaryOffset": 2404,
+        "rawOperandsHex": "0203E9",
+        "length": 2,
+        "bytesHex": "03E9"
+      },
+      {
+        "opcode": 2,
+        "action": "SEARCH",
+        "binaryOffset": 2408,
+        "rawOperandsHex": "024AFC",
+        "length": 2,
+        "bytesHex": "4AFC"
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2412,
+        "rawOperandsHex": "000C0109",
+        "offset": 12,
+        "length": 1,
+        "bytesHex": "09"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 2417,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 2418,
+        "rawOperandsHex": "233F2E286C6962726172797C64617461747970657C6761646765747C636C6173737C696D6167652900",
+        "pattern": "#?.(library|datatype|gadget|class|image)"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 2460,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "loadmodule",
+      "parent": "tool",
+      "parentIndex": 107,
+      "index": 113,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 2461,
+      "recordSize": 37,
+      "transitionSize": 0,
+      "rawRecordHex": "6C6F61646D6F64756C6500020203E90100060170010008024E750706000000020000000200",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 2,
+        "action": "SEARCH",
+        "binaryOffset": 2472,
+        "rawOperandsHex": "0203E9",
+        "length": 2,
+        "bytesHex": "03E9"
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2476,
+        "rawOperandsHex": "00060170",
+        "offset": 6,
+        "length": 1,
+        "bytesHex": "70"
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2481,
+        "rawOperandsHex": "0008024E75",
+        "offset": 8,
+        "length": 2,
+        "bytesHex": "4E75"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 2487,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 6,
+        "action": "PROTECTION",
+        "binaryOffset": 2488,
+        "rawOperandsHex": "0000000200000002",
+        "mask": 2,
+        "value": 2
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 2497,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "printer",
+      "parent": "tool",
+      "parentIndex": 107,
+      "index": 114,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 2498,
+      "recordSize": 52,
+      "transitionSize": 1,
+      "rawRecordHex": "7072696E74657200020203E90100060570004E750001000E02000001001202000001001602000001001A02000001001E02000000",
+      "hierarchyTransitionHex": "02",
+      "rules": [
+      {
+        "opcode": 2,
+        "action": "SEARCH",
+        "binaryOffset": 2506,
+        "rawOperandsHex": "0203E9",
+        "length": 2,
+        "bytesHex": "03E9"
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2510,
+        "rawOperandsHex": "00060570004E7500",
+        "offset": 6,
+        "length": 5,
+        "bytesHex": "70004E7500"
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2519,
+        "rawOperandsHex": "000E020000",
+        "offset": 14,
+        "length": 2,
+        "bytesHex": "0000"
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2525,
+        "rawOperandsHex": "0012020000",
+        "offset": 18,
+        "length": 2,
+        "bytesHex": "0000"
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2531,
+        "rawOperandsHex": "0016020000",
+        "offset": 22,
+        "length": 2,
+        "bytesHex": "0000"
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2537,
+        "rawOperandsHex": "001A020000",
+        "offset": 26,
+        "length": 2,
+        "bytesHex": "0000"
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2543,
+        "rawOperandsHex": "001E020000",
+        "offset": 30,
+        "length": 2,
+        "bytesHex": "0000"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 2549,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "prefs",
+      "parent": "project",
+      "parentIndex": 0,
+      "index": 115,
+      "generation": 2,
+      "hasChildren": false,
+      "binaryOffset": 2551,
+      "recordSize": 64,
+      "transitionSize": 0,
+      "rawRecordHex": "70726566730001000804505245460704FFFFFFE801000001090705233F282E7C297072656628737C29000705233F282E7C2928636F6E6669677C636667290000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2557,
+        "rawOperandsHex": "00080450524546",
+        "offset": 8,
+        "length": 4,
+        "bytesHex": "50524546"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 2565,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 4,
+        "action": "FILESIZE",
+        "binaryOffset": 2566,
+        "rawOperandsHex": "FFFFFFE8",
+        "value": 4294967272
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2571,
+        "rawOperandsHex": "00000109",
+        "offset": 0,
+        "length": 1,
+        "bytesHex": "09"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 2576,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 2577,
+        "rawOperandsHex": "233F282E7C297072656628737C2900",
+        "pattern": "#?(.|)pref(s|)"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 2593,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 2594,
+        "rawOperandsHex": "233F282E7C2928636F6E6669677C6366672900",
+        "pattern": "#?(.|)(config|cfg)"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 2614,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "iff",
+      "parent": "project",
+      "parentIndex": 0,
+      "index": 116,
+      "generation": 2,
+      "hasChildren": true,
+      "binaryOffset": 2615,
+      "recordSize": 18,
+      "transitionSize": 1,
+      "rawRecordHex": "6966660001000004464F524D010010010000",
+      "hierarchyTransitionHex": "01",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2619,
+        "rawOperandsHex": "000004464F524D",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "464F524D"
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2627,
+        "rawOperandsHex": "00100100",
+        "offset": 16,
+        "length": 1,
+        "bytesHex": "00"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 2632,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "ctlg",
+      "parent": "iff",
+      "parentIndex": 116,
+      "index": 117,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 2634,
+      "recordSize": 14,
+      "transitionSize": 0,
+      "rawRecordHex": "63746C67000100080443544C4700",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2639,
+        "rawOperandsHex": "00080443544C47",
+        "offset": 8,
+        "length": 4,
+        "bytesHex": "43544C47"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 2647,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "dtyp",
+      "parent": "iff",
+      "parentIndex": 116,
+      "index": 118,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 2648,
+      "recordSize": 14,
+      "transitionSize": 0,
+      "rawRecordHex": "6474797000010008044454595000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2653,
+        "rawOperandsHex": "00080444545950",
+        "offset": 8,
+        "length": 4,
+        "bytesHex": "44545950"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 2661,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "fax",
+      "parent": "iff",
+      "parentIndex": 116,
+      "index": 119,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 2662,
+      "recordSize": 13,
+      "transitionSize": 0,
+      "rawRecordHex": "66617800010008044641585800",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2666,
+        "rawOperandsHex": "00080446415858",
+        "offset": 8,
+        "length": 4,
+        "bytesHex": "46415858"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 2674,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "fwd",
+      "parent": "iff",
+      "parentIndex": 116,
+      "index": 120,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 2675,
+      "recordSize": 13,
+      "transitionSize": 0,
+      "rawRecordHex": "66776400010008045357525400",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2679,
+        "rawOperandsHex": "00080453575254",
+        "offset": 8,
+        "length": 4,
+        "bytesHex": "53575254"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 2687,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "ptch",
+      "parent": "iff",
+      "parentIndex": 116,
+      "index": 121,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 2688,
+      "recordSize": 14,
+      "transitionSize": 0,
+      "rawRecordHex": "7074636800010008045054434800",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2693,
+        "rawOperandsHex": "00080450544348",
+        "offset": 8,
+        "length": 4,
+        "bytesHex": "50544348"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 2701,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "wwd",
+      "parent": "iff",
+      "parentIndex": 116,
+      "index": 122,
+      "generation": 3,
+      "hasChildren": false,
+      "binaryOffset": 2702,
+      "recordSize": 13,
+      "transitionSize": 1,
+      "rawRecordHex": "7777640001000804574F574F00",
+      "hierarchyTransitionHex": "02",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2706,
+        "rawOperandsHex": "000804574F574F",
+        "offset": 8,
+        "length": 4,
+        "bytesHex": "574F574F"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 2714,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "key",
+      "parent": "project",
+      "parentIndex": 0,
+      "index": 123,
+      "generation": 2,
+      "hasChildren": false,
+      "binaryOffset": 2716,
+      "recordSize": 20,
+      "transitionSize": 0,
+      "rawRecordHex": "6B65790005233F2E6B6579287C66696C65290000",
+      "hierarchyTransitionHex": "",
+      "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "binaryOffset": 2720,
+        "rawOperandsHex": "233F2E6B6579287C66696C652900",
+        "pattern": "#?.key(|file)"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 2735,
+        "rawOperandsHex": ""
+      }
+      ]
+    },
+    {
+      "name": "kickstart",
+      "parent": "project",
+      "parentIndex": 0,
+      "index": 124,
+      "generation": 2,
+      "hasChildren": false,
+      "binaryOffset": 2736,
+      "recordSize": 69,
+      "transitionSize": 1,
+      "rawRecordHex": "6B69636B7374617274000100000411114EF9010008040000FFFF070100000411144EF9010008040000FFFF0701000004000000000100080411144EF9010010040000FFFF00",
+      "hierarchyTransitionHex": "02",
+      "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2746,
+        "rawOperandsHex": "00000411114EF9",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "11114EF9"
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2754,
+        "rawOperandsHex": "0008040000FFFF",
+        "offset": 8,
+        "length": 4,
+        "bytesHex": "0000FFFF"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 2762,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2763,
+        "rawOperandsHex": "00000411144EF9",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "11144EF9"
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2771,
+        "rawOperandsHex": "0008040000FFFF",
+        "offset": 8,
+        "length": 4,
+        "bytesHex": "0000FFFF"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "binaryOffset": 2779,
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2780,
+        "rawOperandsHex": "00000400000000",
+        "offset": 0,
+        "length": 4,
+        "bytesHex": "00000000"
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2788,
+        "rawOperandsHex": "00080411144EF9",
+        "offset": 8,
+        "length": 4,
+        "bytesHex": "11144EF9"
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "binaryOffset": 2796,
+        "rawOperandsHex": "0010040000FFFF",
+        "offset": 16,
+        "length": 4,
+        "bytesHex": "0000FFFF"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "binaryOffset": 2804,
+        "rawOperandsHex": ""
+      }
+      ]
+    }
+  ]
+}

@@ -83,12 +83,60 @@ static int token_keyword_count(const char *command_line,
     return count;
 }
 
+static int token_keyword_has_value(const char *command_line,
+                                   const char *keyword)
+{
+    const char *position = command_line;
+
+    while (*position != '\0')
+    {
+        char quote = '\0';
+
+        while (is_space(*position))
+        {
+            position++;
+        }
+        if (*position == '\0')
+        {
+            break;
+        }
+        if (text_equal(position, keyword))
+        {
+            const char *end = position + text_length(keyword);
+            if (*end == '=')
+            {
+                return 1;
+            }
+        }
+        while (*position != '\0' &&
+               (quote != '\0' || !is_space(*position)))
+        {
+            if (quote == '\0' && (*position == '"' || *position == '\''))
+            {
+                quote = *position;
+            }
+            else if (quote != '\0' && *position == quote)
+            {
+                quote = '\0';
+            }
+            position++;
+        }
+    }
+    return 0;
+}
+
 DeficonsImportArgsStatus deficons_import_validate_args(
     const DeficonsImportArgs *arguments)
 {
     size_t file_count;
     size_t output_count;
     size_t database_count;
+    size_t first_count = 0;
+    size_t last_count = 0;
+    size_t before_count = 0;
+    size_t after_count = 0;
+    size_t replace_count = 0;
+    int position_count;
 
     if (arguments == NULL || arguments->mode == NULL ||
         !text_equal(arguments->mode, "JSON") ||
@@ -129,10 +177,61 @@ DeficonsImportArgsStatus deficons_import_validate_args(
             arguments->raw_command_line, "OUTPUT");
         database_count = (size_t)token_keyword_count(
             arguments->raw_command_line, "DATABASE");
-        if (file_count > 1 || output_count > 1 || database_count > 1)
+        first_count = (size_t)token_keyword_count(
+            arguments->raw_command_line, "FIRST");
+        last_count = (size_t)token_keyword_count(
+            arguments->raw_command_line, "LAST");
+        before_count = (size_t)token_keyword_count(
+            arguments->raw_command_line, "BEFORE");
+        after_count = (size_t)token_keyword_count(
+            arguments->raw_command_line, "AFTER");
+        replace_count = (size_t)token_keyword_count(
+            arguments->raw_command_line, "REPLACE");
+        if (file_count > 1 || output_count > 1 || database_count > 1 ||
+            first_count > 1 || last_count > 1 ||
+            before_count > 1 || after_count > 1 || replace_count > 1)
         {
             return DEFICONS_IMPORT_ARGS_DUPLICATE;
         }
+        if (token_keyword_has_value(
+                arguments->raw_command_line, "FIRST") ||
+            token_keyword_has_value(
+                arguments->raw_command_line, "LAST"))
+        {
+            return DEFICONS_IMPORT_ARGS_POSITION_SWITCH_VALUE;
+        }
+        if (token_keyword_has_value(
+                arguments->raw_command_line, "REPLACE"))
+        {
+            return DEFICONS_IMPORT_ARGS_REPLACE_SWITCH_VALUE;
+        }
+        if (before_count != 0 && arguments->before == NULL)
+        {
+            return DEFICONS_IMPORT_ARGS_MISSING_BEFORE;
+        }
+        if (after_count != 0 && arguments->after == NULL)
+        {
+            return DEFICONS_IMPORT_ARGS_MISSING_AFTER;
+        }
+    }
+    if (arguments->before != NULL && arguments->before[0] == '\0')
+    {
+        return DEFICONS_IMPORT_ARGS_MISSING_BEFORE;
+    }
+    if (arguments->after != NULL && arguments->after[0] == '\0')
+    {
+        return DEFICONS_IMPORT_ARGS_MISSING_AFTER;
+    }
+    position_count = (arguments->first != 0) + (arguments->last != 0) +
+                     (arguments->before != NULL) +
+                     (arguments->after != NULL);
+    if (position_count > 1)
+    {
+        return DEFICONS_IMPORT_ARGS_CONFLICTING_POSITION;
+    }
+    if (arguments->replace && position_count != 0)
+    {
+        return DEFICONS_IMPORT_ARGS_REPLACE_POSITION_CONFLICT;
     }
     return DEFICONS_IMPORT_ARGS_OK;
 }
@@ -157,10 +256,90 @@ const char *deficons_import_args_status_message(
         case DEFICONS_IMPORT_ARGS_EMPTY_DATABASE:
             return "IMPORT JSON DATABASE value is empty";
         case DEFICONS_IMPORT_ARGS_UNKNOWN_ARGUMENTS:
-            return "IMPORT JSON accepts only FILE, DATABASE, and OUTPUT";
+            return "IMPORT JSON accepts FILE, DATABASE, REPLACE or one "
+                   "positioning mode, and OUTPUT";
         case DEFICONS_IMPORT_ARGS_DUPLICATE:
             return "IMPORT JSON arguments must not be repeated";
+        case DEFICONS_IMPORT_ARGS_MISSING_BEFORE:
+            return "IMPORT JSON BEFORE requires a type name";
+        case DEFICONS_IMPORT_ARGS_MISSING_AFTER:
+            return "IMPORT JSON AFTER requires a type name";
+        case DEFICONS_IMPORT_ARGS_CONFLICTING_POSITION:
+            return "IMPORT JSON positioning modes are mutually exclusive";
+        case DEFICONS_IMPORT_ARGS_POSITION_SWITCH_VALUE:
+            return "IMPORT JSON FIRST and LAST do not accept values";
+        case DEFICONS_IMPORT_ARGS_REPLACE_SWITCH_VALUE:
+            return "IMPORT JSON REPLACE does not accept a value";
+        case DEFICONS_IMPORT_ARGS_REPLACE_POSITION_CONFLICT:
+            return "IMPORT JSON REPLACE cannot be combined with positioning";
         default:
             return "invalid IMPORT JSON arguments";
+    }
+}
+
+DeficonsDeleteArgsStatus deficons_delete_validate_args(
+    const DeficonsDeleteArgs *arguments)
+{
+    if (arguments == NULL || arguments->type == NULL)
+    {
+        return DEFICONS_DELETE_ARGS_MISSING_TYPE;
+    }
+    if (arguments->type[0] == '\0')
+    {
+        return DEFICONS_DELETE_ARGS_EMPTY_TYPE;
+    }
+    if (arguments->output == NULL)
+    {
+        return DEFICONS_DELETE_ARGS_MISSING_OUTPUT;
+    }
+    if (arguments->output[0] == '\0')
+    {
+        return DEFICONS_DELETE_ARGS_EMPTY_OUTPUT;
+    }
+    if (arguments->database != NULL && arguments->database[0] == '\0')
+    {
+        return DEFICONS_DELETE_ARGS_EMPTY_DATABASE;
+    }
+    if (arguments->mode != NULL || arguments->file != NULL ||
+        arguments->icon != NULL || arguments->tool != NULL ||
+        arguments->first != 0 || arguments->last != 0 ||
+        arguments->before != NULL || arguments->after != NULL ||
+        arguments->forbidden_switches)
+    {
+        return DEFICONS_DELETE_ARGS_UNKNOWN_ARGUMENTS;
+    }
+    if (arguments->raw_command_line != NULL &&
+        (token_keyword_count(arguments->raw_command_line, "TYPE") > 1 ||
+         token_keyword_count(arguments->raw_command_line, "OUTPUT") > 1 ||
+         token_keyword_count(arguments->raw_command_line, "DATABASE") > 1))
+    {
+        return DEFICONS_DELETE_ARGS_DUPLICATE;
+    }
+    return DEFICONS_DELETE_ARGS_OK;
+}
+
+const char *deficons_delete_args_status_message(
+    DeficonsDeleteArgsStatus status)
+{
+    switch (status)
+    {
+        case DEFICONS_DELETE_ARGS_OK:
+            return "valid DELETE arguments";
+        case DEFICONS_DELETE_ARGS_MISSING_TYPE:
+            return "DELETE requires TYPE=<name>";
+        case DEFICONS_DELETE_ARGS_EMPTY_TYPE:
+            return "DELETE TYPE value is empty";
+        case DEFICONS_DELETE_ARGS_MISSING_OUTPUT:
+            return "DELETE requires OUTPUT=<prefs-file>";
+        case DEFICONS_DELETE_ARGS_EMPTY_OUTPUT:
+            return "DELETE OUTPUT value is empty";
+        case DEFICONS_DELETE_ARGS_EMPTY_DATABASE:
+            return "DELETE DATABASE value is empty";
+        case DEFICONS_DELETE_ARGS_UNKNOWN_ARGUMENTS:
+            return "DELETE accepts only TYPE, DATABASE, and OUTPUT";
+        case DEFICONS_DELETE_ARGS_DUPLICATE:
+            return "DELETE arguments must not be repeated";
+        default:
+            return "invalid DELETE arguments";
     }
 }

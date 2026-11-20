@@ -1,5 +1,47 @@
 # Changelog
 
+## 0.6.0
+
+- Add explicit offline `IMPORT JSON ... REPLACE ...` replacement of an
+  existing recognition definition without moving, renaming, or rebuilding its
+  hierarchy.
+- Preserve exact stored type spelling, parent, generation, sibling position,
+  descendants, hierarchy transitions, and every unrelated raw recognition
+  record. Support shorter, equal-length, longer, leaf, parent, and root
+  replacement records.
+- Reject nonexistent and ambiguous targets, parent mismatches, duplicate
+  REPLACE switches, values on REPLACE, and combinations with FIRST/LAST/
+  BEFORE/AFTER. Ordinary IMPORT JSON remains a duplicate-refusing insertion.
+- Validate the resulting database rather than requiring an editor-compatible
+  source, allowing REPLACE and DELETE to repair a targeted incompatible rule
+  while still refusing any incompatibility left in the output.
+- Add equivalent `REPLACE` support to the Windows merge utility and host
+  regressions for FLAC byte-identical restoration, parent restoration,
+  name-case retention, length changes, root types and compatibility repair.
+
+## 0.5.1
+
+- Add `FIRST`, `LAST`, `BEFORE=<type>`, and `AFTER=<type>` placement controls
+  to offline `IMPORT JSON`; omitted placement remains byte-identical to LAST.
+- Resolve BEFORE/AFTER only among immediate children of the imported type's
+  parent and keep complete descendant subtrees together.
+- Verify requested sibling position, raw records, original parent relationships,
+  and relative order before committing staged output.
+- Extend production argument validation, the host merge utility, and regression
+  coverage for positioning, subtree boundaries, rejected references, equivalent
+  insertion boundaries, and import/delete round trips.
+
+## 0.5.0
+
+- Add offline `DELETE TYPE=<name>` for leaf definitions, preserving remaining
+  recognition records, hierarchy, and order through shared serialization.
+- Reuse IMPORT JSON's protected-output checks and staged write/verify workflow;
+  never overwrite outputs or modify installed preferences and default icons.
+- Reject parent, missing, ambiguous, and empty-result deletions; guard output
+  with the AmigaOS 3.2 DefaultIcons editor compatibility policy.
+- Add host regression coverage for hierarchy edge cases and byte-identical
+  FLAC import/delete/reimport round trips.
+
 ## 0.4.0
 
 - Add `SETICON` with DRYRUN/APPLY/SAVE, explicit REPLACE, PRESERVETOOL, and

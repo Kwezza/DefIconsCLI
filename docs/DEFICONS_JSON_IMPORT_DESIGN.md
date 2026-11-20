@@ -174,12 +174,21 @@ generated.
 ## Production use
 
 `DefIconsCLI IMPORT JSON FILE=<json> [DATABASE=<prefs>]
-OUTPUT=<new-prefs>` reads and validates JSON before loading the destination
+[REPLACE|FIRST|LAST|BEFORE=<type>|AFTER=<type>] OUTPUT=<new-prefs>` reads and
+validates JSON before loading the destination
 database. The JSON input buffer is released after record reconstruction.
 `deficons_merge_insert_type` then validates the database, resolves the parent,
-checks duplicate and ambiguous names, inserts LAST, serializes and reparses
-the result. The Amiga adapter writes only to a private temporary file before
-renaming into an absent requested output.
+checks duplicate and ambiguous names, resolves and verifies the requested
+child insertion boundary, serializes and reparses the result. The Amiga
+adapter writes only to a private temporary file before renaming into an
+absent requested output.
+
+For REPLACE, `deficons_merge_replace_type` retains the existing type metadata
+and parser-owned transition bytes. It removes the imported name prefix from
+the validated record, prepends the stored name spelling, and substitutes only
+that record at its original index. The resulting count, parents, generations,
+ordering, transitions and unrelated records are verified after reparsing.
+An absent JSON parent is accepted only for an existing root definition.
 
 The strict importer limits remain unchanged: 64 KiB JSON, 16 KiB reconstructed
 record, 256 actions, 4,096 operand bytes per action, and eight JSON nesting
@@ -191,6 +200,7 @@ these bounds and database representations, not by the JSON document model.
 Version 1 does not encode a database insertion position, icon association,
 ancestor contents, hierarchy transitions or conflict policy. The importer
 therefore validates an isolated type only. Production merge supplies the
-separate destination validation and LAST-child policy. `FILESIZE` semantics
+separate destination validation and command-line positioning policy.
+`FILESIZE` semantics
 and the full DefIcons evaluator's Boolean semantics remain outside the claim
 of this structural importer.

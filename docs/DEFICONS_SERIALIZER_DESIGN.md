@@ -2,10 +2,10 @@
 
 ## Status and scope
 
-The serializer is an experimental host-side foundation for future DefIcons
-database editing. It is not linked into the production DefIconsCLI executable
-and exposes no ADDTYPE, DELTYPE, rule-editing, ENV, or ENVARC command. It must
-not be used to activate a live preferences database.
+The serializer is a production-linked foundation for offline DefIcons
+database writing. `IMPORT JSON` and `DELETE` use it to create a new database;
+it exposes no installed-preference operation and must not be used to activate
+a live preferences database.
 
 Its current purpose is to prove that a parsed database can be reconstructed
 byte-for-byte. The archived fixture is reproduced as the same 2,752 bytes
@@ -199,4 +199,6 @@ constructed representation. Before allowing insertion, it must:
    authorized.
 7. Provide a rollback path and real-Amiga compatibility evidence.
 
-No such editing path is implemented in this stage.
+Insertion and leaf-only deletion are implemented through the production
+`IMPORT JSON` and `DELETE` commands; arbitrary rule editing remains outside
+the current command interface.

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "file": "EscapedLength120-NulMix.prefs",
+  "purpose": "hold raw length and escaped length constant at 40 and 120 while varying the NUL/quote mix",
+  "types": [
+    {"name": "mixN20Q20", "nulBytes": 20, "quoteBytes": 20, "printableBytes": 0, "escapedLength": 120},
+    {"name": "mixN21Q17", "nulBytes": 21, "quoteBytes": 17, "printableBytes": 2, "escapedLength": 120},
+    {"name": "mixN22Q14", "nulBytes": 22, "quoteBytes": 14, "printableBytes": 4, "escapedLength": 120},
+    {"name": "mixN23Q11", "nulBytes": 23, "quoteBytes": 11, "printableBytes": 6, "escapedLength": 120},
+    {"name": "mixN24Q08", "nulBytes": 24, "quoteBytes": 8, "printableBytes": 8, "escapedLength": 120},
+    {"name": "mixN25Q05", "nulBytes": 25, "quoteBytes": 5, "printableBytes": 10, "escapedLength": 120},
+    {"name": "mixN26Q02", "nulBytes": 26, "quoteBytes": 2, "printableBytes": 12, "escapedLength": 120}
+  ],
+  "observedBeforeCreation": {
+    "coarseEscape120": {"nulBytes": 24, "quoteBytes": 8, "printableBytes": 8, "result": "crash"},
+    "fineEscape120": {"nulBytes": 21, "quoteBytes": 17, "printableBytes": 2, "result": "stable"}
+  },
+  "manualResult": {
+    "observedFailureSequence": "mixN23Q11 works on first selection; second selection may work but removes the preview icon; a further selection crashes",
+    "operand": "23 leading NUL bytes, 11 quote bytes, 6 printable A bytes",
+    "escapedLength": 120,
+    "interpretation": "repeated selection is stable with Advanced Settings closed; enabling Advanced Settings and selecting again crashes",
+    "leadingHypothesis": "Advanced Settings rule gadget/text buffer lifecycle corruption",
+    "confirmation": "direct trigger localized to Advanced Settings rather than ordinary selection or preview loading"
+  }
+}

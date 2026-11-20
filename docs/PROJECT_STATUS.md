@@ -1,14 +1,15 @@
 # DefIconsCLI project status
 
-Status date: 19 November 2026
-Version: 0.4.0
+Status date: 20 November 2026
+Version: 0.6.0
 
 Historical emulator and earlier real-hardware results below are labeled by
 target. The JSON export validation on 19 November used `192.168.0.86`; earlier
 icon-management tests used `192.168.11.195`.
 
 Milestone: safe default icon assignment, Default Tool management, read-only
-JSON export, and offline JSON merge
+JSON export, positioned offline JSON merge, offline leaf-entry deletion, and
+direct recognition-definition replacement
 
 ## Overview
 
@@ -16,10 +17,11 @@ DefIconsCLI is a standalone AmigaShell application in its own repository,
 independent of iTidy2. It reads a DefIcons database snapshot, preferring
 `ENV:deficons.prefs`, then `ENVARC:deficons.prefs`, then
 `SYS:Prefs/Env-Archive/deficons.prefs`, and reports its ordered type
-hierarchy. Version 0.4.0 keeps `ENVARC:Sys` as the primary persistent icon
+hierarchy. Version 0.5.1 keeps `ENVARC:Sys` as the primary persistent icon
 inventory, retains `CLONEICON`, and adds `SETICON` and `SETTOOL` for
-recognized types. `LIST ICONS` and `LIST INHERITED` do not probe `ENV:`; a
-specific active inspection is available through `INFO TYPE=<name>`.
+recognized types, plus offline `DELETE TYPE=<name>` for leaf definitions.
+`LIST ICONS` and `LIST INHERITED` do not probe `ENV:`; a specific active
+inspection is available through `INFO TYPE=<name>`.
 
 An earlier examined AmigaOS 3.2-style startup configuration linked `RAM:ENV`
 externally to `ENVARC:` and assigned `ENV:` to `RAM:ENV`; that historical
@@ -28,12 +30,76 @@ real-hardware assignments and observed active paths are recorded below.
 Older eager-copy configurations remain supported. DefIconsCLI neither
 changes assignments nor bulk-copies the archive.
 
+## Current Amigent / WinUAE environment
+
+The configured Amigent 1.4.0 / protocol 6 target is the WinUAE profile at
+`127.0.0.1:6801`, with WinUAE GDB at `127.0.0.1:2345`, 68030 CPU, 2 MB chip
+RAM, 256 MB fast RAM, Kickstart 47.111, and MMU disabled. A current
+`amiga_status` call identified WinUAE at `127.0.0.1`, returned 2,080,768 bytes
+of chip RAM and 268,435,456 bytes of fast RAM, and reported `screen_paused: 0`
+and `poke: 0`. The physical A600 is separately registered and is not an
+integration-test target.
+
+Read `docs/AMIGENT_1_4_TESTING_PLAN.md` before Amiga integration work. It
+records which Amigent 1.4 actions returned results, which failed or were not
+verified, and how the tools can improve resource-leak, error-path, crash, and
+Workbench testing. MCP tool availability is session-dependent; check the
+target identity first and never treat release-note descriptions as test
+evidence. Do not modify installed ENV:/ENVARC: icons, DefIcons recognition
+rules, startup files, or memory through Amigent.
+
 Only explicit `CLONEICON`, `SETICON`, or `SETTOOL` `APPLY`/`SAVE` writes an
 icon; all three default to read-only DRYRUN. `EXPORT JSON` is read-only.
-`IMPORT JSON` writes only a newly created, explicitly named preferences file;
-it does not install or activate it. No command changes installed DefIcons
-preferences, Workbench settings, or the running DefIcons process. The parser's
-existing hunk and action validation has not been weakened.
+`IMPORT JSON`, `REPLACE`, and `DELETE` write only a newly created, explicitly named
+preferences file; neither installs or activates it. No command changes
+installed DefIcons preferences, Workbench settings, or the running DefIcons
+process. DELETE removes no default icon or associated metadata and does not
+open `icon.library`. The parser's existing hunk and action validation has not
+been weakened.
+
+Database-writing paths now include an AmigaOS 3.2 DefaultIcons editor
+compatibility guard. Before creating output, DefIconsCLI scans both the source
+database and an imported rule and rejects variable recognition operands whose
+escaped display representation reaches 80 characters. This protects the
+Offline JSON merge workflow from generating preferences known to expose
+long-rule failures in the official 3.2 Advanced Settings UI. It is not a
+format-version detector or a DefIcons binary-format limit. Read-only parsing,
+listing, information lookup, and JSON export retain their existing behavior.
+REPLACE and DELETE can repair a targeted incompatible rule because they
+validate compatibility on the resulting database; an unrelated incompatible
+operand left in that result remains fatal.
+
+## 0.6.0 direct recognition replacement
+
+The production `IMPORT JSON ... REPLACE` operation directly substitutes an
+existing type's validated action stream. It supports leaves, parents with
+descendants and root definitions, preserves exact stored names, hierarchy
+transitions and all unrelated records, and handles shorter and longer records.
+It is not an insertion, upsert, move, rename, icon operation or installed
+preferences update.
+
+Host testing establishes:
+
+- Identical FLAC replacement and correction/restoration byte identity.
+- Parent modification/restoration with descendants unchanged.
+- Equal, shorter and longer records; case-insensitive names; stored-case
+  retention; root definitions; and first, middle, last and only-child shapes.
+- Rejection of missing/ambiguous targets, mismatched parents, malformed JSON,
+  positioning conflicts and duplicate/value-bearing REPLACE switches.
+- Repair of a structurally valid editor-incompatible target while requiring
+  the final database to pass the compatibility guard.
+
+The complete host suite passes. The 68000 production build is 109,020 bytes
+with SHA-256
+`076E849F934F33759D7F3368EA70A184E12BDA230F2C81AC9AA0C4E91ECF3107`,
+up 5,836 bytes from the 0.5.1 executable. VBCC emitted no compiler warnings.
+
+Native WinUAE retry verified four 68000 production operations with return code
+0: FLAC baseline insertion, identical replacement, corrected FLAC replacement,
+and restoration. The connection then failed before output downloads, parent/
+length variants, GUI checks and resource testing. Official-editor and byte-level
+Windows/native equivalence therefore remain unverified; no claimed native
+success is based on the host results.
 
 ## Experimental lossless database serialization
 
@@ -107,11 +173,11 @@ their original parser-owned records exactly. See
 `docs/DEFICONS_JSON_IMPORT_DESIGN.md` for ownership, limits, sequence policy,
 tests and future merge requirements.
 
-## Offline LAST-child merge
+## Offline positioned merge
 
 On 19 November 2026, a portable hierarchy-aware merge module and safe Windows
 host utility were added. The production executable now links the merge module.
-The merge accepts only an existing parent and the LAST-child insertion mode.
+Version 0.5.1 generalizes merge placement to FIRST, LAST, BEFORE and AFTER.
 It uses the parser and importer for validation, preserves each existing raw
 type record, regenerates depth-first transitions, serializes through the
 existing hunk serializer, reparses the result, and compares every original
@@ -145,6 +211,64 @@ Windows and Amiga JSON outputs were byte-identical at 108,732 bytes, SHA-256
 The file remains at `RAM:DefIconsMergeTest/deficons-with-flac.prefs` for the
 user's manual graphical check. Graphical editor success is not claimed.
 
+### 0.5.1 positioned-import integration
+
+On 20 November 2026, the complete host suite passed and VBCC produced a
+103,184-byte 68000 executable with SHA-256
+`f39996062285e2e5a7c8b28899e6191e3ecc6f0738b2ab3a92aac873b9436bef`.
+Synthetic tests cover first/middle/last siblings, childless parents,
+case-insensitive references, complete descendant subtrees, and all specified
+reference rejection classes.
+
+Native WinUAE/AmigaOS 3.2 testing used the disposable disk-backed workspace
+`Work:DefIconsCLI-Position-20261120-1435`. Default, explicit LAST, FIRST,
+BEFORE `wav`, and AFTER `mp2` all returned 0 and produced 2,776-byte databases.
+Their downloaded bytes matched host outputs exactly:
+
+- Default and LAST:
+  `18c37e02d0a0523259c5bed2edb8a329fe02e687843f6ea3bb2b9ca1a94b3359`.
+- FIRST:
+  `ab86962db61fdc50073a37b1d44c282daf82bdfc02feaf8f47f9fd3962fd4bbd`.
+- BEFORE `wav`:
+  `90c718cb683ff9f3c0231e0c13fd22c5d7dcf696d014c908bf8738fc055f1b97`.
+- AFTER `mp2`:
+  `d2727bfe09e703a7674f12d84a27ea4588d16e243eeb151597b8f7d88c798d6e`.
+
+Deleting FLAC from each positioned output returned the original 2,752-byte
+database with its original SHA-256. A subsequent original-definition reimport
+with BEFORE `wav` matched the earlier BEFORE output byte-for-byte. The corrected
+fixture retained that parent/position, exported its MATCH offset as 10, and
+changed no unrelated raw record or parent.
+
+Native negative tests rejected a missing reference, a foreign-parent reference,
+conflicting and duplicate modes, a missing value, existing output, ENV/ENVARC
+spellings, and physical ENV:/ENVARC: aliases without creating output.
+
+The official editor independently showed:
+
+- Original: `8svx ... wav`, with FLAC absent.
+- FIRST: `flac, 8svx, mp3...`.
+- LAST: `wav, flac`.
+- BEFORE `wav`: `voc, flac, wav`.
+- AFTER `mp2`: `mp2, flac, hsnd`.
+- Restored definition: the recorded BEFORE position was restored.
+- Corrected definition: the same position, `Contains "fLaC"` at offset 10.
+- Delete output: FLAC absent and the complete original sibling order restored.
+
+Save As was attempted only into the verified disposable output drawer. The
+unique `gui-saveas-20261120.prefs` filename was visually inspected, saved and
+reopened in the editor. Download and CLI/host comparison of that file remained
+blocked because the command/file-transfer endpoint refused connections after
+the daemon restart even though normal Intuition input remained available.
+The editor was closed through Project/Quit; no Save or Use action was selected.
+
+During the initial GUI continuation, the command/control connection failed
+while WinUAE remained running. The session resumed from existing disk-backed
+outputs without repeating completed native tests, using Workbench Execute
+Command and normal GUI requesters as verified fallbacks. This event is logged
+separately in `docs/AMIGENT_RELIABILITY_LOG.md` and is not classified as a
+DefIconsCLI crash. The 300-cycle disk-backed resource test remains incomplete.
+
 ## Historical format compatibility
 
 Eight retained preferences databases from AmigaOS, AROS, DefIcons 4.4,
@@ -155,6 +279,8 @@ formats without changing production parsing behavior. See
 `docs/DEFICONS_FORMAT_COMPATIBILITY.md` for the byte-level findings, fixture
 inventory, and limitations.
 
+ive just re
+
 ## Production offline JSON import
 
 Production syntax is:
@@ -162,6 +288,9 @@ Production syntax is:
 ```text
 DefIconsCLI IMPORT JSON FILE=<json-file> OUTPUT=<new-prefs-file>
 DefIconsCLI IMPORT JSON FILE=<json-file> DATABASE=<source-prefs-file> OUTPUT=<new-prefs-file>
+DefIconsCLI IMPORT JSON FILE=<json-file> FIRST OUTPUT=<new-prefs-file>
+DefIconsCLI IMPORT JSON FILE=<json-file> BEFORE=<type> OUTPUT=<new-prefs-file>
+DefIconsCLI IMPORT JSON FILE=<json-file> AFTER=<type> OUTPUT=<new-prefs-file>
 ```
 
 Without `DATABASE`, selection matches `EXPORT JSON`: `ENV:deficons.prefs`,
@@ -171,11 +300,49 @@ JSON aliases, `ENV:`/`ENVARC:` destinations, their physical assignment aliases,
 and the known installed `deficons.prefs` paths are refused. There is no
 overwrite option.
 
-The command performs only LAST-child insertion. It serializes and reparses the
-complete output, then writes and verifies all bytes in a unique temporary
+The command defaults to LAST-child insertion. BEFORE and AFTER accept only an
+unambiguous immediate sibling of the imported definition's parent and preserve
+complete descendant subtrees. It serializes and reparses the complete output,
+then writes and verifies all bytes in a unique temporary
 directory before rename. It reports return code 0 only after final
 verification. Classic AmigaDOS has no exclusive final-name create primitive,
 so filesystem-wide atomicity is not claimed.
+
+## Production offline leaf deletion
+
+Version 0.5.0 adds:
+
+```text
+DefIconsCLI DELETE TYPE=<name> OUTPUT=<new-prefs-file>
+DefIconsCLI DELETE TYPE=<name> DATABASE=<source-prefs-file> OUTPUT=<new-prefs-file>
+```
+
+The command uses the existing database selection order when `DATABASE` is
+omitted. ASCII case-insensitive lookup rejects ambiguous names. Only leaves
+may be removed; nonexistent types and a deletion that would leave an empty
+database fail without output. Descendants are never removed or promoted.
+
+The deletion operation shares the merge module's hierarchy-transition
+reconstruction and parser-owned raw records. It rebuilds parent indexes and
+transitions after removing the leaf, recalculates hunk framing through the
+existing serializer, reparses the candidate, then verifies the type count,
+absence, order, every retained raw record, and every parent relationship.
+The 80-character AmigaOS 3.2 editor compatibility check runs before output.
+
+The command reuses IMPORT JSON's output guard and staged write/readback/
+rename/readback path. It rejects existing outputs, source aliases,
+`ENV:`/`ENVARC:` destinations and their physical aliases, and known installed
+preferences paths. It never writes installed preferences or default icon
+files and does not require `icon.library`. The sole remaining type cannot be
+deleted; an empty serialized database is not assumed valid.
+
+`make test` passed after implementation. The host regression suite verified
+first/middle/last sibling removal, a deep leaf followed by a multi-level
+ascent, root-level and only-child leaf deletion, case-insensitive lookup,
+parent/missing/ambiguous/empty-result rejection, and byte preservation. The
+archived FLAC sequence verified that import/delete reproduces the original
+2,752-byte/124-type fixture exactly and import/delete/reimport reproduces the
+2,776-byte merged fixture exactly.
 
 The 68000 executable grew from 57,692 to 88,072 bytes, an increase of
 30,380 bytes. The VBCC 68000 build linked without warnings. `make test` and
@@ -458,6 +625,46 @@ The v0.4.0 VBCC cross-build succeeded on the Windows host for a 68000 target.
 harness; the real hardware result is recorded below.
 
 ## Amiga integration test record
+
+### v0.5.0 Amigent / WinUAE offline DELETE and editor verification
+
+The production 68000 executable was exercised on the configured WinUAE target
+using only copies in `RAM:DefIconsDeleteTest20261120A/`. The source databases
+were not modified, and no installed preferences, assignments, icons, startup
+files, or guest memory were changed.
+
+- A 50-command DELETE sequence completed: 30 ordinary leaf deletions and 10
+  import/delete round trips succeeded with hierarchy and output verification;
+  5 parent deletions and 5 missing-type deletions were refused. Ten imports
+  produced 125-type databases before the following DELETE. Direct checks of
+  the two refusal cases returned 10. The loop outputs were removed after each
+  success; no failed output remained.
+- The 2,776-byte merged input retained SHA-256
+  `18c37e02d0a0523259c5bed2edb8a329fe02e687843f6ea3bb2b9ca1a94b3359`.
+  The original and no-FLAC inputs retained the 2,752-byte fixture hash
+  `3ce79c999844ec6de265c97e050399753a82a2deb70d142e1c12b07e7d8fddba`.
+  Standalone warmup and post-stress DELETE outputs also matched that original
+  fixture hash byte-for-byte.
+- The official DefIcons preferences editor was launched directly from
+  `DH0:Prefs/DefIcons`. The original had no FLAC;
+  merged and reimported databases showed it under `sound`; the deleted
+  database did not; and the corrected rule displayed offset 10. No Save or
+  Use control was selected. Save As was canceled because the requester still
+  contained an unintended filename and safe replacement could not be
+  confirmed. Project/Quit closed the editor without a prompt or error.
+- This WinUAE run did not test output protection through physical ENV/ENVARC
+  assignment aliases.
+- The editor left Workbench visible. WinUAE remained running with
+  `screen_paused: 0`; no Software Failure requester or guru alert was
+  reported.
+- The resource comparison is inconclusive, not a leak-test pass. Task count
+  remained 38 and `icon.library` remained open count 9. Fast RAM changed by
+  `-60.8 KB` from the pre-test snapshot, then recovered `+16.5 KB` after
+  deleting the stress script and output. A residual `-44.3 KB` remained while
+  Amigent retained three new job outputs (2,671, 11,533, and 26,711 bytes).
+  The remaining delta cannot be separated from Amigent's job-output storage
+  and normal system activity. The test script and its generated preference
+  files were removed; Amigent job history was preserved.
 
 ### Historical emulator v0.3.0 clone tests
 
@@ -805,12 +1012,41 @@ exercise production APPLY/SAVE through the live ENV/ENVARC roots.
   manage default icon DiskObjects; they do not edit recognition rules or
   image pixels. GlowIcon/NewIcons write coverage remains a hardware fixture
   gap.
+- The 80-character rule is a conservative AmigaOS 3.2 Advanced Settings
+  compatibility policy derived from controlled testing, not an operating
+  system version identifier or a proven universal editor limit. Read-only
+  commands intentionally remain available for databases rejected from editing.
 - Production APPLY/SAVE through the live logical ENV/ENVARC assignments was
   intentionally not attempted. The real-hardware disposable-root harness
   verifies both mutation stages, backups, metadata, source immutability, and
   replacement. The separate scratch-file test verifies ENV/ENVARC
   independence for one namespace, not general aliasing or Workbench refresh.
   Continue to keep production APPLY/SAVE tests on disposable roots.
+
+### Amigent 1.4.0 / WinUAE 6.1.0 Public Beta 22 setup
+
+On 20 November 2026 `amiga_status` identified `WinUAE` at `127.0.0.1` and
+reported AmigaOS 3.2, Kickstart 47.111, Workbench 47.5, 68030, 2,080,768
+bytes of chip RAM, 268,435,456 bytes of fast RAM, `screen_paused: 0`, and
+`poke: 0`. Read-only calls to `amiga_loaded`, `amiga_tasks`, `amiga_exec`,
+`amiga_memory`, and `amiga_screens` returned results. The DOS command
+`Version LIBS:icon.library` returned 0 and version 47.5; memory reads returned
+both disassembly and hex output.
+
+After an initial transport/catalog failure, the follow-up verified detailed
+`DefIcons` stack inspection, state capture/comparison, background job output,
+screen capture/diff, and emulator status/register reads. Polling a running job
+reported its state but no output bytes until completion. The emulator memory
+tool returned the same status-JSON structure (with changing frame/cycle values)
+for two different addresses, so address-based GDB memory reads remain
+untrusted. A whole-machine save returned
+a GDB packet error and status showed `stopped (E16)`; explicit resume and final
+status both confirmed `running`, and no checkpoint file was created. No
+installed icon, recognition rule, startup file, or memory was changed.
+Amigent's job runner used its own temporary files under `RAM:`. The physical
+A600 was not contacted. The detailed verification matrix and recommended test
+workflow are in
+[`AMIGENT_1_4_TESTING_PLAN.md`](AMIGENT_1_4_TESTING_PLAN.md).
 
 See [README.md](../README.md) for usage and [CHANGELOG.md](../CHANGELOG.md)
 for release history.

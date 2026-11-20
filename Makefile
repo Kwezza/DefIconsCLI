@@ -18,6 +18,8 @@ HOST_JSON_IMPORT_TEST = tests/test_json_import.exe
 HOST_MERGE_TEST = tests/test_merge.exe
 HOST_IMPORT_ARGS_TEST = tests/test_import_args.exe
 HOST_COMPAT_TEST = tests/test_format_compatibility.exe
+HOST_RULE_LENGTH_TEST = tests/test_rule_lengths.exe
+HOST_EDITOR_COMPAT_TEST = tests/test_compatibility.exe
 HOST_JSON_EXPORTER = build/deficons_export_json.exe
 HOST_JSON_VALIDATOR = build/deficons_validate_json.exe
 HOST_MERGE_UTILITY = build/deficons_merge_json.exe
@@ -30,6 +32,7 @@ AMIGA_OBJECTS = \
 	$(BUILD_DIR)/main.o \
 	$(BUILD_DIR)/deficons_parser.o \
 	$(BUILD_DIR)/deficons_json.o \
+	$(BUILD_DIR)/deficons_compatibility.o \
 	$(BUILD_DIR)/deficons_import_args.o \
 	$(BUILD_DIR)/deficons_import_amiga.o \
 	$(BUILD_DIR)/deficons_json_import.o \
@@ -58,7 +61,7 @@ $(BUILD_DIR)/main.o: src/main.c src/commands.h src/deficons_import_args.h src/de
 $(BUILD_DIR)/deficons_import_args.o: src/deficons_import_args.c src/deficons_import_args.h | $(BUILD_DIR)
 	$(CC) $(AMIGA_CFLAGS) -c $< -o $@
 
-$(BUILD_DIR)/deficons_import_amiga.o: src/deficons_import_amiga.c src/deficons_import_amiga.h src/deficons_json_import.h src/deficons_merge.h src/deficons_serializer.h src/deficons_parser.h src/deficons_types.h | $(BUILD_DIR)
+$(BUILD_DIR)/deficons_import_amiga.o: src/deficons_import_amiga.c src/deficons_import_amiga.h src/deficons_compatibility.h src/deficons_json_import.h src/deficons_merge.h src/deficons_serializer.h src/deficons_parser.h src/deficons_types.h | $(BUILD_DIR)
 	$(CC) $(AMIGA_CFLAGS) -c $< -o $@
 
 $(BUILD_DIR)/icon_resolver.o: src/icon_resolver.c src/icon_resolver.h src/deficons_types.h | $(BUILD_DIR)
@@ -76,10 +79,13 @@ $(BUILD_DIR)/deficons_serializer.o: src/deficons_serializer.c src/deficons_seria
 $(BUILD_DIR)/deficons_json.o: src/deficons_json.c src/deficons_json.h src/deficons_parser.h src/deficons_types.h | $(BUILD_DIR)
 	$(CC) $(AMIGA_CFLAGS) -c $< -o $@
 
+$(BUILD_DIR)/deficons_compatibility.o: src/deficons_compatibility.c src/deficons_compatibility.h src/deficons_parser.h src/deficons_types.h | $(BUILD_DIR)
+	$(CC) $(AMIGA_CFLAGS) -c $< -o $@
+
 $(BUILD_DIR)/deficons_json_import.o: src/deficons_json_import.c src/deficons_json_import.h src/deficons_types.h | $(BUILD_DIR)
 	$(CC) $(AMIGA_CFLAGS) -c $< -o $@
 
-$(BUILD_DIR)/deficons_merge.o: src/deficons_merge.c src/deficons_merge.h src/deficons_serializer.h src/deficons_json_import.h src/deficons_parser.h src/icon_resolver.h | $(BUILD_DIR)
+$(BUILD_DIR)/deficons_merge.o: src/deficons_merge.c src/deficons_merge.h src/deficons_compatibility.h src/deficons_serializer.h src/deficons_json_import.h src/deficons_parser.h src/icon_resolver.h | $(BUILD_DIR)
 	$(CC) $(AMIGA_CFLAGS) -c $< -o $@
 
 $(BUILD_DIR)/commands.o: src/commands.c src/commands.h src/deficons_types.h src/icon_resolver.h src/icon_clone.h src/icon_mutation.h | $(BUILD_DIR)
@@ -136,11 +142,11 @@ $(HOST_JSON_TEST): tests/test_json.c src/deficons_json.c src/deficons_json.h src
 $(HOST_JSON_EXPORTER): src/deficons_export_json.c src/deficons_json.c src/deficons_json.h src/deficons_parser.c src/deficons_parser.h src/icon_resolver.c src/icon_resolver.h src/deficons_types.h | $(BUILD_DIR)
 	$(HOST_CC) $(HOST_CFLAGS) -o $@ src/deficons_export_json.c src/deficons_json.c src/deficons_parser.c src/icon_resolver.c
 
-$(HOST_JSON_IMPORT_TEST): tests/test_json_import.c src/deficons_json_import.c src/deficons_json_import.h src/deficons_json.c src/deficons_json.h src/deficons_parser.c src/deficons_parser.h src/deficons_types.h
-	$(HOST_CC) $(HOST_CFLAGS) -o $@ tests/test_json_import.c src/deficons_json_import.c src/deficons_json.c src/deficons_parser.c
+$(HOST_JSON_IMPORT_TEST): tests/test_json_import.c src/deficons_json_import.c src/deficons_json_import.h src/deficons_json.c src/deficons_json.h src/deficons_parser.c src/deficons_parser.h src/deficons_serializer.c src/deficons_serializer.h src/deficons_types.h
+	$(HOST_CC) $(HOST_CFLAGS) -o $@ tests/test_json_import.c src/deficons_json_import.c src/deficons_json.c src/deficons_parser.c src/deficons_serializer.c
 
-$(HOST_MERGE_TEST): tests/test_merge.c src/deficons_merge.c src/deficons_merge.h src/deficons_json_import.c src/deficons_json_import.h src/deficons_serializer.c src/deficons_serializer.h src/deficons_parser.c src/deficons_parser.h src/icon_resolver.c src/icon_resolver.h
-	$(HOST_CC) $(HOST_CFLAGS) -o $@ tests/test_merge.c src/deficons_merge.c src/deficons_json_import.c src/deficons_serializer.c src/deficons_parser.c src/icon_resolver.c
+$(HOST_MERGE_TEST): tests/test_merge.c src/deficons_merge.c src/deficons_merge.h src/deficons_compatibility.c src/deficons_compatibility.h src/deficons_json_import.c src/deficons_json_import.h src/deficons_serializer.c src/deficons_serializer.h src/deficons_parser.c src/deficons_parser.h src/icon_resolver.c src/icon_resolver.h
+	$(HOST_CC) $(HOST_CFLAGS) -o $@ tests/test_merge.c src/deficons_merge.c src/deficons_compatibility.c src/deficons_json_import.c src/deficons_serializer.c src/deficons_parser.c src/icon_resolver.c
 
 $(HOST_IMPORT_ARGS_TEST): tests/test_import_args.c src/deficons_import_args.c src/deficons_import_args.h
 	$(HOST_CC) $(HOST_CFLAGS) -o $@ tests/test_import_args.c src/deficons_import_args.c
@@ -148,11 +154,17 @@ $(HOST_IMPORT_ARGS_TEST): tests/test_import_args.c src/deficons_import_args.c sr
 $(HOST_COMPAT_TEST): tests/test_format_compatibility.c src/deficons_parser.c src/deficons_parser.h src/deficons_serializer.c src/deficons_serializer.h src/deficons_types.h
 	$(HOST_CC) $(HOST_CFLAGS) -o $@ tests/test_format_compatibility.c src/deficons_parser.c src/deficons_serializer.c
 
+$(HOST_RULE_LENGTH_TEST): tests/test_rule_lengths.c
+	$(HOST_CC) $(HOST_CFLAGS) -o $@ tests/test_rule_lengths.c
+
+$(HOST_EDITOR_COMPAT_TEST): tests/test_compatibility.c src/deficons_compatibility.c src/deficons_compatibility.h src/deficons_parser.c src/deficons_parser.h src/deficons_types.h
+	$(HOST_CC) $(HOST_CFLAGS) -o $@ tests/test_compatibility.c src/deficons_compatibility.c src/deficons_parser.c
+
 $(HOST_JSON_VALIDATOR): src/deficons_validate_json.c src/deficons_json_import.c src/deficons_json_import.h src/deficons_types.h | $(BUILD_DIR)
 	$(HOST_CC) $(HOST_CFLAGS) -o $@ src/deficons_validate_json.c src/deficons_json_import.c
 
-$(HOST_MERGE_UTILITY): src/deficons_merge_json.c src/deficons_merge.c src/deficons_merge.h src/deficons_json_import.c src/deficons_json_import.h src/deficons_serializer.c src/deficons_serializer.h src/deficons_parser.c src/deficons_parser.h src/icon_resolver.c src/icon_resolver.h | $(BUILD_DIR)
-	$(HOST_CC) $(HOST_CFLAGS) -o $@ src/deficons_merge_json.c src/deficons_merge.c src/deficons_json_import.c src/deficons_serializer.c src/deficons_parser.c src/icon_resolver.c
+$(HOST_MERGE_UTILITY): src/deficons_merge_json.c src/deficons_merge.c src/deficons_merge.h src/deficons_compatibility.c src/deficons_compatibility.h src/deficons_json_import.c src/deficons_json_import.h src/deficons_serializer.c src/deficons_serializer.h src/deficons_parser.c src/deficons_parser.h src/icon_resolver.c src/icon_resolver.h | $(BUILD_DIR)
+	$(HOST_CC) $(HOST_CFLAGS) -o $@ src/deficons_merge_json.c src/deficons_merge.c src/deficons_compatibility.c src/deficons_json_import.c src/deficons_serializer.c src/deficons_parser.c src/icon_resolver.c
 
 test-json: $(HOST_JSON_TEST) $(HOST_JSON_EXPORTER)
 	$(HOST_JSON_TEST) tests\DefIconsSetting
@@ -162,15 +174,18 @@ test-json: $(HOST_JSON_TEST) $(HOST_JSON_EXPORTER)
 test-json-import: $(HOST_JSON_IMPORT_TEST) $(HOST_JSON_VALIDATOR) $(HOST_JSON_EXPORTER)
 	$(HOST_JSON_IMPORT_TEST) tests\fixtures\flac.json tests\DefIconsSetting
 	python tests\test_json_import.py $(HOST_JSON_VALIDATOR) $(HOST_JSON_EXPORTER) tests\DefIconsSetting
+	$(HOST_JSON_VALIDATOR) tests\fixtures\flac-corrected.json
 
 test-merge: $(HOST_MERGE_TEST) $(HOST_MERGE_UTILITY) $(HOST_JSON_EXPORTER)
 	$(HOST_MERGE_TEST) tests\DefIconsSetting tests\fixtures\flac.json
 	python tests\test_merge.py $(HOST_MERGE_UTILITY) $(HOST_JSON_EXPORTER) tests\DefIconsSetting tests\fixtures\flac.json
 
-test: $(HOST_TEST) $(HOST_RESOLVER_TEST) $(HOST_CLONE_TEST) $(HOST_MUTATION_TEST) $(HOST_SERIALIZER_TEST) $(HOST_JSON_TEST) $(HOST_JSON_IMPORT_TEST) $(HOST_MERGE_TEST) $(HOST_IMPORT_ARGS_TEST) $(HOST_COMPAT_TEST) $(HOST_JSON_EXPORTER) $(HOST_JSON_VALIDATOR) $(HOST_MERGE_UTILITY)
+test: $(HOST_TEST) $(HOST_RESOLVER_TEST) $(HOST_CLONE_TEST) $(HOST_MUTATION_TEST) $(HOST_SERIALIZER_TEST) $(HOST_JSON_TEST) $(HOST_JSON_IMPORT_TEST) $(HOST_MERGE_TEST) $(HOST_IMPORT_ARGS_TEST) $(HOST_COMPAT_TEST) $(HOST_RULE_LENGTH_TEST) $(HOST_EDITOR_COMPAT_TEST) $(HOST_JSON_EXPORTER) $(HOST_JSON_VALIDATOR) $(HOST_MERGE_UTILITY)
 	$(HOST_IMPORT_ARGS_TEST)
 	$(HOST_TEST)
 	$(HOST_COMPAT_TEST)
+	$(HOST_RULE_LENGTH_TEST)
+	$(HOST_EDITOR_COMPAT_TEST)
 	$(HOST_RESOLVER_TEST)
 	$(HOST_CLONE_TEST)
 	$(HOST_MUTATION_TEST)
@@ -180,6 +195,7 @@ test: $(HOST_TEST) $(HOST_RESOLVER_TEST) $(HOST_CLONE_TEST) $(HOST_MUTATION_TEST
 	python tests\test_json.py $(HOST_JSON_EXPORTER) tests\DefIconsSetting
 	$(HOST_JSON_IMPORT_TEST) tests\fixtures\flac.json tests\DefIconsSetting
 	python tests\test_json_import.py $(HOST_JSON_VALIDATOR) $(HOST_JSON_EXPORTER) tests\DefIconsSetting
+	$(HOST_JSON_VALIDATOR) tests\fixtures\flac-corrected.json
 	$(HOST_MERGE_TEST) tests\DefIconsSetting tests\fixtures\flac.json
 	python tests\test_merge.py $(HOST_MERGE_UTILITY) $(HOST_JSON_EXPORTER) tests\DefIconsSetting tests\fixtures\flac.json
 
@@ -189,6 +205,7 @@ test-sample: $(HOST_TEST)
 
 clean:
 	@if exist "build\DefIconsCLI" del /Q "build\DefIconsCLI"
+	@if exist "build\deficons_compatibility.check.o" del /Q "build\deficons_compatibility.check.o"
 	@if exist "build\test_icon_clone_amiga" del /Q "build\test_icon_clone_amiga"
 	@if exist "build\test_icon_formats_amiga" del /Q "build\test_icon_formats_amiga"
 	@if exist "build\*.o" del /Q "build\*.o"
@@ -202,6 +219,8 @@ clean:
 	@if exist "tests\test_merge.exe" del /Q "tests\test_merge.exe"
 	@if exist "tests\test_import_args.exe" del /Q "tests\test_import_args.exe"
 	@if exist "tests\test_format_compatibility.exe" del /Q "tests\test_format_compatibility.exe"
+	@if exist "tests\test_rule_lengths.exe" del /Q "tests\test_rule_lengths.exe"
+	@if exist "tests\test_compatibility.exe" del /Q "tests\test_compatibility.exe"
 	@if exist "build\deficons_export_json.exe" del /Q "build\deficons_export_json.exe"
 	@if exist "build\deficons_validate_json.exe" del /Q "build\deficons_validate_json.exe"
 	@if exist "build\deficons_merge_json.exe" del /Q "build\deficons_merge_json.exe"

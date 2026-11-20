@@ -1,0 +1,121 @@
+# Amigent reliability log: DefIconsCLI integration
+
+This log separates DefIconsCLI results from Amigent transport and emulator
+infrastructure results. A communication failure is not classified as a
+DefIconsCLI crash or test failure unless independent command, screen, task or
+output evidence establishes one.
+
+## 2026-11-20 positioned-import run
+
+| Tool | Operation | Symptom | Recovery / classification | Outcome |
+|---|---|---|---|---|
+| `amiga_status` | WinUAE identity | Succeeded and identified WinUAE at `127.0.0.1`, 68030, OS 3.2. | None required. | Reliable; baseline established. |
+| `amiga_exec` | FIRST/LAST/BEFORE/AFTER imports | All commands returned `rc=0`; output and final verification passed. | None required. | DefIconsCLI functional tests passed. |
+| `amiga_exec` | Native negative and protected-path tests | Expected return code 10 and no rejected output. | Missing outputs and the output directory were checked. | DefIconsCLI safety tests passed. |
+| `amiga_put` / `amiga_get` | Fixture/output transfer | Transfers completed with expected byte counts. | Downloaded files were compared with host files. | Reliable for this run. |
+| `amiga_ui_tree`, `amiga_screen_text`, `amiga_screenshot` | DefIcons editor original/FIRST/LAST | Hierarchy text and screenshots were available. | None required. | Reliable; three GUI checks passed. |
+| `amiga_do` | Open BEFORE output | Timed out while communicating with `amigentd`. | Checked emulator status, reidentified target, checked daemon connectivity, and retried status with bounded attempts. WinUAE was reported running but the daemon port refused connections. No command repetition was attempted. | **Infrastructure failure.** The command's completion is unknown, and BEFORE/AFTER/corrected GUI checks remain outstanding. |
+| `amiga_status` | Reconnect after GUI timeout | Connection refused; a later call referred to the separate control endpoint and still failed. | One discovery/reconnect attempt and direct status checks only. | Infrastructure unavailable; stop retry loop. |
+| `amiga_restart` / `amiga_power` | Recovery consideration | Daemon unavailable; WinUAE was not started by Amigent and no power control is configured. | Did not alter emulator configuration, assignments, startup files, or installed preferences. | Recovery unavailable without separate authorization/environment repair. |
+| Workbench GUI after user restart | Reopen editor through `Workbench/Execute command...` | `amiga_start` and `amiga_exec` still targeted unavailable control port 6800. The normal Intuition/UI channel remained operational. | Used only verified GUI interaction to launch `DH0:Prefs/DefIcons`, inspect requesters, and open disposable files. | Alternative fallback succeeded. |
+| `amiga_menu_select`, `amiga_click`, `amiga_screenshot_color` | BEFORE GUI check | Previously timed-out Open had not left a requester/editor state after restart. | Opened `output/before.prefs` and inspected the full `sound` sequence. | Passed: `voc`, `flac`, `wav`. |
+| GUI interaction | AFTER GUI check | None. | Opened `output/after.prefs`. | Passed: `mp2`, `flac`, `hsnd`. |
+| GUI interaction | Restored/corrected checks | None. | Opened restored and corrected databases; selected FLAC and inspected Advanced Settings. | Passed position and MATCH operand: `Contains "fLaC"` at offset 10. |
+| GUI interaction | Delete output check | None. | Opened `output/round-before.prefs`. | Passed: FLAC absent and original `sound` order restored. |
+| GUI Save As | Editor round trip | Control/file-transfer channel unavailable, but requester and screen input remained reliable. | Verified the drawer visually, cleared the filename field, saved as `gui-saveas-20261120.prefs` in the disposable output drawer, reopened it, then used Project/Quit. | Editor Save As/reopen passed. Host/CLI post-parse was not available because `amiga_get` still targeted refused port 6800. |
+| `amiga_get` | Download GUI Save As output | Connection refused at `amigactld:6800`. | One bounded attempt only; no repeated restart or emulator-control operation. | Infrastructure block only; saved file remains on disk. |
+| `amiga_ui_tree` | Final post-test screen check | The previously usable GUI `amigentd:6801` channel refused the connection after testing completed. | No repetition; all planned GUI observations had already been captured. | Late infrastructure failure; no open DefIconsCLI test failure or editor crash was established. |
+
+## Confirmed completed work retained on disk
+
+Workspace: `Work:DefIconsCLI-Position-20261120-1435`
+
+Retained inputs and outputs include:
+
+- `bin/DefIconsCLI`
+- `fixtures/DefIconsSetting`
+- `fixtures/flac.json`
+- `fixtures/flac-corrected.json`
+- `output/default.prefs`
+- `output/first.prefs`
+- `output/last.prefs`
+- `output/before.prefs`
+- `output/after.prefs`
+- `output/round-*.prefs`
+- `output/restored-before.prefs`
+- `output/corrected-before.prefs`
+- `output/corrected-flac.json`
+- `output/gui-saveas-20261120.prefs`
+- `output/gui-saveas-20261120.json` (requested through Workbench Execute Command;
+  host verification remains outstanding until file transfer reconnects)
+
+After reconnection, inspect whether BEFORE was already loaded before repeating
+the Project/Open operation. Resume with the next unconfirmed GUI case; do not
+redo completed FIRST/LAST/native binary comparisons.
+
+## Outstanding verification
+
+- Native editor proof for a reference sibling containing descendants. Host-side
+  synthetic tests already cover this boundary.
+- Download, DefIconsCLI parse/export and host comparison of the editor Save As
+  output.
+- Disk-backed repeated-execution resource measurements.
+
+No installed preferences, default icons, ENV/ENVARC assignments, startup files
+or emulator configuration were changed.
+
+## 2026-11-20 replacement milestone attempt
+
+| Tool | Operation | Symptom | Recovery / classification | Outcome |
+|---|---|---|---|---|
+| `amiga_status` | Verify required WinUAE identity | `amigactld` at `WinUAE:6800` actively refused the connection. | Did not run any guest command or touch the separately registered A600. | Infrastructure unavailable; identity could not be freshly verified. |
+| `amiga_find` | Rediscover configured target | Identified `"WinUAE"` at `127.0.0.1`, unchanged. | Kept the configured `127.0.0.1` target; no fleet-wide operation. | Discovery succeeded; daemon remained unavailable. |
+| `amiga_status` | One bounded reconnect | The same port-6800 connection refusal recurred. | Stopped after the bounded retry under the established policy. | Native command, GUI, Save As and resource testing are **not tested** for REPLACE. |
+
+The 0.6.0 host suite and 68000 production build completed independently. No
+Amiga file, installed preference, icon, assignment, startup file, or emulator
+configuration was created or modified during this failed integration attempt.
+No DefIconsCLI process was started, so the refusal is not a functional or crash
+result.
+
+## 2026-11-20 replacement retry
+
+The configured target recovered and `amiga_status` verified WinUAE at
+`127.0.0.1`, AmigaOS 3.2, Kickstart 47.111, Workbench 47.5 and 68030. This was
+not the separately registered physical A600.
+
+Using `Work:DefIconsCLI-Replace-20261120-1552`, the 109,020-byte production
+68000 executable and fixtures were transferred to disk-backed storage. These
+production commands returned `rc=0` and reported hierarchy, position and output
+verification passed:
+
+- Insert the FLAC fixture into the archived 124-type database.
+- Identical FLAC replacement, explicitly reporting the definition unchanged.
+- FLAC MATCH-offset correction from the checked corrected fixture.
+- Restore the original FLAC definition by replacement.
+
+All four operations reported 125 original and resulting types and 124 unrelated
+records preserved. The corrected/restored leaf remained below `sound`, after
+`wav`, with no children.
+
+While uploading additional shorter/longer fixtures, `amiga_put` timed out and
+reported that the first operation might still be running. The subsequent
+directory listing also timed out, `amiga_status` refused the 6801 connection,
+rediscovery still identified WinUAE at `127.0.0.1`, and one reconnect check
+again refused the connection. Per the resilience policy, no repeated transfer
+or command execution was attempted.
+
+Consequently:
+
+- The four successful native commands above are verified.
+- Native downloaded-byte comparison with host reference outputs was not
+  completed.
+- Native parent, shorter-record and longer-record replacement were not
+  completed.
+- Official-editor, Save As and 300-cycle resource testing remain unverified for
+  0.6.0.
+- The refused connection is an Amigent transport failure, not evidence of a
+  DefIconsCLI crash.
+
+No installed preference, icon, ENV/ENVARC assignment, startup file, emulator
+configuration, or physical A600 state was changed.

@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#define DEFICONS_CLI_VERSION "0.4.0"
+#define DEFICONS_CLI_VERSION "0.6.0"
 
 static const char *default_tool_text(const char *default_tool)
 {

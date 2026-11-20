@@ -2,11 +2,12 @@
 
 ## Status and scope
 
-The merge engine inserts one validated portable `DefIconsType` as the last
-child of an existing named parent. It is linked into the production 68000
+The merge engine inserts one validated portable `DefIconsType` at a selected
+direct-child boundary under an existing named parent. It is linked into the production 68000
 executable as `IMPORT JSON`, which writes a separate offline output database.
-It does not provide ADDTYPE, replacement, deletion, activation, icon
-association, or installed-preference editing.
+The same module also provides validated leaf-only deletion for the offline
+`DELETE` command and direct record replacement for `IMPORT JSON ... REPLACE`.
+None of these operations activates or edits installed preferences.
 
 The Windows utility is intentionally limited to an explicitly named input,
 JSON definition, and output database:
@@ -14,6 +15,8 @@ JSON definition, and output database:
 ```text
 build\deficons_merge_json.exe INPUT_DATABASE TYPE_JSON OUTPUT_DATABASE
 build\deficons_merge_json.exe INPUT_DATABASE TYPE_JSON OUTPUT_DATABASE --overwrite
+build\deficons_merge_json.exe INPUT_DATABASE TYPE_JSON OUTPUT_DATABASE BEFORE=wav
+build\deficons_merge_json.exe INPUT_DATABASE TYPE_JSON OUTPUT_DATABASE REPLACE
 ```
 
 The production command is intentionally stricter and has no overwrite option:
@@ -21,6 +24,9 @@ The production command is intentionally stricter and has no overwrite option:
 ```text
 DefIconsCLI IMPORT JSON FILE=TYPE_JSON OUTPUT=NEW_DATABASE
 DefIconsCLI IMPORT JSON FILE=TYPE_JSON DATABASE=INPUT_DATABASE OUTPUT=NEW_DATABASE
+DefIconsCLI IMPORT JSON FILE=TYPE_JSON FIRST OUTPUT=NEW_DATABASE
+DefIconsCLI IMPORT JSON FILE=TYPE_JSON BEFORE=wav OUTPUT=NEW_DATABASE
+DefIconsCLI IMPORT JSON FILE=TYPE_JSON REPLACE OUTPUT=NEW_DATABASE
 ```
 
 ## Merge architecture
@@ -33,7 +39,7 @@ merge layer:
 2. Revalidates the reconstructed imported record by parsing a temporary
    single-type database with the authoritative parser.
 3. Resolves the named parent and checks case-insensitive name collisions.
-4. Finds the end of the selected parent's depth-first subtree.
+4. Resolves one insertion boundary for FIRST, LAST, BEFORE, or AFTER.
 5. Constructs ordered type metadata containing the inserted type.
 6. Copies every original raw record without decoding it.
 7. Regenerates hierarchy transitions from the resulting parent relationships.
@@ -45,6 +51,34 @@ JSON syntax and action validation remain owned by `deficons_json_import`.
 Binary framing and action boundaries remain owned by `deficons_parser`.
 Hunk writing remains owned by `deficons_serializer`; the merge module does
 not contain another hunk writer.
+
+## Direct replacement
+
+`deficons_merge_replace_type` resolves the imported name with the same ASCII
+case-insensitive policy, rejects ambiguous matches and requires the imported
+parent to match the existing parent. Root definitions are represented by a
+missing/null parent. The stored name spelling remains authoritative.
+
+The imported record's validated action stream is copied after the stored
+name bytes. Every type descriptor, generation and hierarchy transition is
+retained in place. Shorter and longer records rebuild later payload offsets
+and hunk padding without changing any transition byte. The serialized result
+is reparsed and checked for exact count, names, parents, generations, sibling
+order, transitions, replacement action bytes and unrelated raw records.
+
+REPLACE is not an insertion, upsert, rename or move. It supports parents with
+descendants but does not evaluate or rewrite descendant rules. Changing a
+parent's rule can still affect descendant recognition at runtime.
+
+## Compatibility repair
+
+Ordinary insertion retains the source-database editor compatibility guard.
+For replacement and deletion, the source must remain structurally valid but
+need not pass the editor compatibility policy before editing. The replacement
+JSON and final serialized database must pass it. This permits removal or
+replacement of the incompatible target while refusing any unrelated
+incompatible operand that remains in the result. Read-only parsing and export
+remain independent of this write policy.
 
 ## Parent resolution and limits
 
@@ -59,17 +93,23 @@ an empty or malformed imported record, invalid destination state, and
 insertion beyond the supported 512-type or 128-generation limits are errors.
 The complete serialized database must remain within 128 KiB.
 
-## LAST-child insertion
+## Child insertion boundaries
 
 The existing type array is in depth-first source order. The parent's subtree
 ends immediately before the first following type whose generation is no
-greater than the parent's generation. The new direct child is inserted at
-that boundary. This places it after every existing descendant but before the
-parent's next sibling, an ancestor sibling, or the next root.
+greater than the parent's generation. FIRST inserts immediately after the
+parent, LAST at the end of that subtree, BEFORE immediately at the reference
+index, and AFTER at the end of the reference sibling's complete subtree.
+For a childless parent, FIRST and LAST use the same boundary.
 
-Examples handled include a childless parent, a one-child parent, several
-children, nested parents, a final descendant several generations below the
-selected parent, root-level parents, and databases with multiple roots.
+BEFORE and AFTER references are resolved by ASCII case-insensitive name
+matching. They must match uniquely and be direct children of the imported
+definition's parent. A deeper descendant, another parent's child, the parent
+itself, and the imported type are rejected rather than falling back to LAST.
+
+Examples handled include a childless parent, a one-child parent, first,
+middle and last siblings, nested subtree boundaries, several levels of
+descendants, root-level parents, and databases with multiple roots.
 
 ## Hierarchy transitions
 
@@ -98,7 +138,8 @@ raw record bytes are never normalized.
 
 Before returning, the engine parses the new bytes and walks all original
 types in relative order. It verifies each original name, parent name, and raw
-record. It verifies the inserted record separately and the resulting count.
+record. It verifies the inserted record, resulting parent and immediate
+previous/next siblings separately, along with the resulting count.
 The host tests independently compare exported recognition actions while
 ignoring only source-specific binary offsets.
 
@@ -150,6 +191,11 @@ removed on failure. The utility writes no icon files.
 - Serializer/reparser validity, hunk size and alignment.
 - Existing-output refusal, overwrite, input alias refusal, `ENV:` refusal,
   duplicate merge refusal, and no output on failure.
+- FIRST/LAST/BEFORE/AFTER, case-insensitive references, subtree-aware AFTER,
+  foreign/deeper/self/parent/ambiguous/missing references, and equivalent
+  insertion boundaries.
+- Positioned FLAC import/delete round trips that recreate the original source
+  bytes exactly.
 - Full original and merged JSON comparison and an actual generated summary.
 
 The existing suite continues to prove the no-merge serializer remains a
@@ -198,10 +244,11 @@ Preferences validation is not automated or claimed.
 
 ## Limitations and future work
 
-Only LAST-child insertion is implemented. FIRST-child, index-based,
-before/after, replacement, deletion, and parent creation are unsupported.
-Root insertion and a JSON schema for insertion position are not implemented.
-The engine does not resolve icon artwork or install default icon files.
+Index-based placement, moving existing types, and parent
+creation are unsupported. Insertion positioning is command-line state and is
+not part of the portable type JSON schema. Root-level imported definitions
+remain unsupported. Deletion is leaf-only and does not remove default icon
+files.
 
 Production output commit uses a private sibling directory and same-volume
 rename into an absent destination. Classic AmigaDOS does not provide an
