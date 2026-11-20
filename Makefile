@@ -17,6 +17,7 @@ HOST_JSON_TEST = tests/test_json.exe
 HOST_JSON_IMPORT_TEST = tests/test_json_import.exe
 HOST_MERGE_TEST = tests/test_merge.exe
 HOST_IMPORT_ARGS_TEST = tests/test_import_args.exe
+HOST_COMPAT_TEST = tests/test_format_compatibility.exe
 HOST_JSON_EXPORTER = build/deficons_export_json.exe
 HOST_JSON_VALIDATOR = build/deficons_validate_json.exe
 HOST_MERGE_UTILITY = build/deficons_merge_json.exe
@@ -144,6 +145,9 @@ $(HOST_MERGE_TEST): tests/test_merge.c src/deficons_merge.c src/deficons_merge.h
 $(HOST_IMPORT_ARGS_TEST): tests/test_import_args.c src/deficons_import_args.c src/deficons_import_args.h
 	$(HOST_CC) $(HOST_CFLAGS) -o $@ tests/test_import_args.c src/deficons_import_args.c
 
+$(HOST_COMPAT_TEST): tests/test_format_compatibility.c src/deficons_parser.c src/deficons_parser.h src/deficons_serializer.c src/deficons_serializer.h src/deficons_types.h
+	$(HOST_CC) $(HOST_CFLAGS) -o $@ tests/test_format_compatibility.c src/deficons_parser.c src/deficons_serializer.c
+
 $(HOST_JSON_VALIDATOR): src/deficons_validate_json.c src/deficons_json_import.c src/deficons_json_import.h src/deficons_types.h | $(BUILD_DIR)
 	$(HOST_CC) $(HOST_CFLAGS) -o $@ src/deficons_validate_json.c src/deficons_json_import.c
 
@@ -163,9 +167,10 @@ test-merge: $(HOST_MERGE_TEST) $(HOST_MERGE_UTILITY) $(HOST_JSON_EXPORTER)
 	$(HOST_MERGE_TEST) tests\DefIconsSetting tests\fixtures\flac.json
 	python tests\test_merge.py $(HOST_MERGE_UTILITY) $(HOST_JSON_EXPORTER) tests\DefIconsSetting tests\fixtures\flac.json
 
-test: $(HOST_TEST) $(HOST_RESOLVER_TEST) $(HOST_CLONE_TEST) $(HOST_MUTATION_TEST) $(HOST_SERIALIZER_TEST) $(HOST_JSON_TEST) $(HOST_JSON_IMPORT_TEST) $(HOST_MERGE_TEST) $(HOST_IMPORT_ARGS_TEST) $(HOST_JSON_EXPORTER) $(HOST_JSON_VALIDATOR) $(HOST_MERGE_UTILITY)
+test: $(HOST_TEST) $(HOST_RESOLVER_TEST) $(HOST_CLONE_TEST) $(HOST_MUTATION_TEST) $(HOST_SERIALIZER_TEST) $(HOST_JSON_TEST) $(HOST_JSON_IMPORT_TEST) $(HOST_MERGE_TEST) $(HOST_IMPORT_ARGS_TEST) $(HOST_COMPAT_TEST) $(HOST_JSON_EXPORTER) $(HOST_JSON_VALIDATOR) $(HOST_MERGE_UTILITY)
 	$(HOST_IMPORT_ARGS_TEST)
 	$(HOST_TEST)
+	$(HOST_COMPAT_TEST)
 	$(HOST_RESOLVER_TEST)
 	$(HOST_CLONE_TEST)
 	$(HOST_MUTATION_TEST)
@@ -196,6 +201,7 @@ clean:
 	@if exist "tests\test_json_import.exe" del /Q "tests\test_json_import.exe"
 	@if exist "tests\test_merge.exe" del /Q "tests\test_merge.exe"
 	@if exist "tests\test_import_args.exe" del /Q "tests\test_import_args.exe"
+	@if exist "tests\test_format_compatibility.exe" del /Q "tests\test_format_compatibility.exe"
 	@if exist "build\deficons_export_json.exe" del /Q "build\deficons_export_json.exe"
 	@if exist "build\deficons_validate_json.exe" del /Q "build\deficons_validate_json.exe"
 	@if exist "build\deficons_merge_json.exe" del /Q "build\deficons_merge_json.exe"

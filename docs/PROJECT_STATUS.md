@@ -145,6 +145,16 @@ Windows and Amiga JSON outputs were byte-identical at 108,732 bytes, SHA-256
 The file remains at `RAM:DefIconsMergeTest/deficons-with-flac.prefs` for the
 user's manual graphical check. Graphical editor success is not claimed.
 
+## Historical format compatibility
+
+Eight retained preferences databases from AmigaOS, AROS, DefIcons 4.4,
+NewIcons 4, and Scalos are covered by the host compatibility walker. They
+confirm the current production parser accepts the AmigaOS 3.2 fixture and
+expose duplicate type names and additional opcodes in the rejected historical
+formats without changing production parsing behavior. See
+`docs/DEFICONS_FORMAT_COMPATIBILITY.md` for the byte-level findings, fixture
+inventory, and limitations.
+
 ## Production offline JSON import
 
 Production syntax is:
@@ -397,6 +407,8 @@ archive-first commands simply avoid unnecessary active probes.
   hierarchy-shape coverage, limits and failures, JSON comparison, and output
   safety.
 - `tests/test_import_args.c`: production IMPORT JSON argument validation.
+- `tests/test_format_compatibility.c`: eight-fixture structural compatibility
+  walk and corruption checks.
 - `tests/test_icon_resolver.c`: host resolver fixtures.
 - `tests/test_icon_clone.c`: host clone-state and failure-injection fixtures.
 - `tests/test_icon_mutation.c`: host policy, alias, replacement, warning, and
@@ -425,19 +437,13 @@ From `DefIconsCLI/`:
 ```text
 make
 make test
-make test-json-import
-make test-merge
-make test-amiga-serializer
-make test-amiga-json-import
-make test-amiga-merge
 make test-amiga-clone
 make test-amiga-icon-formats
 make test-sample SAMPLE=C:\Amiga\Workbench\Prefs\Env-Archive\deficons.prefs
 make clean
 ```
 
-`make test` passes the parser, serializer, resolver/command, clone, and
-mutation fixtures.
+`make test` passes the parser, resolver/command, clone, and mutation fixtures.
 Clone
 cases cover dry-run without writes, APPLY, SAVE with byte equality, nearest
 and deep ancestor selection, generic fallback, existing active and persistent
@@ -448,72 +454,10 @@ detect any content change. The archived database sample is still expected to
 parse as 124 types.
 
 The v0.4.0 VBCC cross-build succeeded on the Windows host for a 68000 target.
-The targeted exporter was cross-compiled and linked into that production
-binary after full host parser, serializer, JSON, resolver, clone, and mutation
-regressions passed.
 `make test-amiga-clone` builds the combined disposable clone and mutation
 harness; the real hardware result is recorded below.
 
 ## Amiga integration test record
-
-### Real hardware JSON export validation
-
-The 19 November 2026 target at `192.168.0.86` reported AmigaOS 3.2,
-Kickstart 47.111, Workbench 47.5, a 68030 CPU and 68882 FPU. RAM Disk had
-more than 260 MiB free. The production executable was cross-built with VBCC
-for `-cpu=68000` and uploaded to the previously absent
-`RAM:DefIconsJSONTest/` directory. The executable and fixture were downloaded
-again and verified against their host originals.
-
-The fixture was 2,752 bytes with SHA-256
-`3ce79c999844ec6de265c97e050399753a82a2deb70d142e1c12b07e7d8fddba`.
-`DefIconsCLI EXPORT JSON DATABASE=RAM:DefIconsJSONTest/DefIconsSetting`
-returned 0. The downloaded Amiga document and a freshly generated PC
-reference were both 107,733 bytes with SHA-256
-`78090458fa1c866a94d0183e2938681cdbdd098cd061042c65e853ac73d7bb30`.
-They were byte-identical, valid JSON, schema version 1, and contained all 124
-type records with matching hierarchy, raw operands, ordering, and offsets.
-
-A separate `DefIconsCLI EXPORT JSON` run selected `ENV:deficons.prefs`,
-returned 0, and produced another valid 107,733-byte document with the same
-hash. This live database happened to match the fixture; that is a property of
-this machine's content, not a requirement for the live-database test.
-
-The targeted stage used the previously absent
-`RAM:DefIconsTargetExportTest/` directory. The rebuilt 57,692-byte 68000
-executable uploaded with SHA-256
-`c69454532e4c59b6f43ca27ba9e8191d95b2926255cc3e88a12117a39226e355`; the
-2,752-byte fixture hash was unchanged. Redownload and comparison verified both
-uploads. `TYPE=mp3`, `TYPE=gif`, `TYPE=loadmodule`, and `TYPE=prefs` each
-returned 0. Their PC/Amiga sizes and hashes were:
-
-- MP3: 632 bytes,
-  `b8cf9fdfa534981d73a4b6389b6115e94621913b658bb260e4505a62da18f570`
-- GIF: 697 bytes,
-  `0472b5879bd58a14e26724489e45544917c42f30d8d23ab829f9d49f38a143df`
-- LOADMODULE: 969 bytes,
-  `06d2ab3e9ad63f6f70005a68612fd08b3a0e532a9f7fde83c08532c68526b014`
-- PREFS: 1,333 bytes,
-  `05a40a1b3a2349408c1db7873313cd45da8f047ca099cdcd8653b9835de6ad0c`
-
-All pairs were complete byte matches and valid JSON. A full export in the same
-directory remained 107,733 bytes with hash
-`78090458fa1c866a94d0183e2938681cdbdd098cd061042c65e853ac73d7bb30`.
-`TYPE=Mp3` selected MP3 with identical output. Unknown and invalid commands
-returned 10 and left zero-byte stdout files; useful diagnostics went to stderr.
-A live `TYPE=mp3` export from the default selected database returned 0 and
-produced the same 632-byte fixture output on this target. No installed
-preferences or icons were modified.
-
-Invalid or missing `DATABASE` input, missing `JSON`, unsupported export
-format, invalid `DATABASE` use on `LIST`, an inaccessible redirection target,
-and a truncated disposable fixture all returned 10. With AmigaShell `>` plus
-`*>` redirection, the truncated-input stdout file was zero bytes and its
-65-byte diagnostic was captured separately. No installed icon or preference
-was modified and no system assignment was changed. The following paths were
-left in RAM for inspection: `DefIconsCLI`, `DefIconsSetting`,
-`deficons-amiga.json`, and `deficons-live.json` under
-`RAM:DefIconsJSONTest/`.
 
 ### Historical emulator v0.3.0 clone tests
 
