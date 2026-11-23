@@ -1,4 +1,5 @@
 #include "commands.h"
+#include "deficons_database.h"
 #include "deficons_import_args.h"
 #include "deficons_import_amiga.h"
 #include "deficons_json.h"
@@ -159,6 +160,30 @@ cleanup:
     return result;
 }
 
+typedef struct MainDatabaseReadContext {
+    unsigned char **data_out;
+    size_t *size_out;
+    long *dos_error_out;
+    long errors[3];
+    int results[3];
+    size_t attempted;
+} MainDatabaseReadContext;
+
+static int read_database_candidate(const char *path, void *context)
+{
+    MainDatabaseReadContext *read_context =
+        (MainDatabaseReadContext *)context;
+    LONG dos_error = 0;
+    int result = read_database_path(
+        path, read_context->data_out, read_context->size_out, &dos_error);
+    size_t index = read_context->attempted++;
+
+    read_context->errors[index] = (long)dos_error;
+    read_context->results[index] = result;
+    *read_context->dos_error_out = dos_error;
+    return result == -3 ? 0 : result;
+}
+
 static int read_database(unsigned char **data_out,
                          size_t *size_out,
                          LONG *dos_error_out,
@@ -169,48 +194,35 @@ static int read_database(unsigned char **data_out,
         DATABASE_PERSISTENT_PATH,
         DATABASE_DEFAULT_PATH
     };
+    MainDatabaseReadContext context;
     size_t index;
-    size_t attempted = 0;
-    int result = 0;
-    LONG last_error = 0;
-    LONG errors[3] = { 0, 0, 0 };
-    int results[3] = { 0, 0, 0 };
+    int result;
 
     *source_path_out = NULL;
-    for (index = 0;
-         index < sizeof(database_paths) / sizeof(database_paths[0]);
-         index++)
-    {
-        *source_path_out = database_paths[index];
-        result = read_database_path(database_paths[index],
-                                    data_out, size_out, &last_error);
-        results[index] = result;
-        errors[index] = last_error;
-        attempted++;
-        if (result == 1)
-        {
-            *source_path_out = database_paths[index];
-            *dos_error_out = 0;
-            break;
-        }
-        if (result == -1 || result == -2)
-        {
-            break;
-        }
-    }
+    memset(&context, 0, sizeof(context));
+    context.data_out = data_out;
+    context.size_out = size_out;
+    context.dos_error_out = dos_error_out;
+    result = deficons_database_search(
+        NULL, database_paths,
+        sizeof(database_paths) / sizeof(database_paths[0]),
+        read_database_candidate, &context, source_path_out);
 
-    for (index = 0; index < attempted; index++)
+    for (index = 0; index < context.attempted; index++)
     {
-        if (results[index] == 0 || results[index] == -3)
+        if (context.results[index] == 0 || context.results[index] == -3)
         {
             FPrintf(diagnostic_output(),
                     "DefIconsCLI: DOS operation=%s path=%s error=%ld fallback-attempted=%s\n",
-                    results[index] == -3 ? "Read" : "Open",
-                    database_paths[index], (long)errors[index],
-                    attempted > 1 ? "yes" : "no");
+                    context.results[index] == -3 ? "Read" : "Open",
+                    database_paths[index], context.errors[index],
+                    context.attempted > 1 ? "yes" : "no");
         }
     }
-    *dos_error_out = last_error;
+    if (result == 1)
+    {
+        *dos_error_out = 0;
+    }
     return result;
 }
 

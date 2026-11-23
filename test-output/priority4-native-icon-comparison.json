@@ -1,0 +1,29 @@
+[
+  {
+    "case": "classic",
+    "sourcePath": "TestsIcons/test-icons/OS1.3/Prefs.info",
+    "sourceSize": 900,
+    "sourceSha256": "FF26DDFC4276BE09A51D3A3AA17C84308762921C2038A4C9AF900B473D5252C3",
+    "cloneByteIdentical": true,
+    "seticonContainerByteIdentical": false,
+    "extendedArtworkByteIdentical": null
+  },
+  {
+    "case": "newicons",
+    "sourcePath": "TestsIcons/test-icons/Newicons/Apps.info",
+    "sourceSize": 1812,
+    "sourceSha256": "597ADE477B2DAF07754D2C51BA12A3F2F759DB8E69D270F4D8A62A43A0B53FE3",
+    "cloneByteIdentical": true,
+    "seticonContainerByteIdentical": false,
+    "extendedArtworkByteIdentical": true
+  },
+  {
+    "case": "glowicon",
+    "sourcePath": "TestsIcons/test-icons/ColorIcons/AmigaMail.info",
+    "sourceSize": 3878,
+    "sourceSha256": "C56441A0B6541BE5FDE0EF04E23F1CD555052E94EE3B4DEC17E29105D76BF115",
+    "cloneByteIdentical": true,
+    "seticonContainerByteIdentical": false,
+    "extendedArtworkByteIdentical": true
+  }
+]

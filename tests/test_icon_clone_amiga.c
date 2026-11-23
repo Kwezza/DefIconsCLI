@@ -26,6 +26,7 @@
 #define TEST_SOURCE "ENVARC:Sys/def_archive.info"
 #define TEST_TOOL "Work:Test Player With Space/Player"
 #define TEST_TOOL_SAVE "Work:Saved Player With Space/Player"
+#define FORMAT_FILE_MAX (256UL * 1024UL)
 
 static const IconCloneRoots test_roots = {
     ACTIVE_ROOT,
@@ -330,6 +331,127 @@ static int icon_semantics_equal_paths(const char *left_path,
     equal = icon_semantics_equal(left, right, compare_default_tool);
     FreeDiskObject(left);
     FreeDiskObject(right);
+    return equal;
+}
+
+static int read_file_bytes(const char *path,
+                           unsigned char **data_out,
+                           size_t *size_out,
+                           long *error_code_out)
+{
+    BPTR file;
+    LONG size;
+    LONG bytes_read = 0;
+    unsigned char *data;
+
+    *data_out = NULL;
+    *size_out = 0;
+    file = Open((STRPTR)path, MODE_OLDFILE);
+    if (file == 0)
+    {
+        *error_code_out = (long)IoErr();
+        return 0;
+    }
+    if (Seek(file, 0, OFFSET_END) < 0)
+    {
+        *error_code_out = (long)IoErr();
+        Close(file);
+        return 0;
+    }
+    size = Seek(file, 0, OFFSET_BEGINNING);
+    if (size < 0 || (unsigned long)size > FORMAT_FILE_MAX)
+    {
+        *error_code_out = (long)IoErr();
+        Close(file);
+        return 0;
+    }
+    data = (unsigned char *)malloc((size_t)size);
+    if (data == NULL && size != 0)
+    {
+        *error_code_out = ERROR_NO_FREE_STORE;
+        Close(file);
+        return 0;
+    }
+    while (bytes_read < size)
+    {
+        LONG chunk = Read(file, data + bytes_read, size - bytes_read);
+        if (chunk <= 0)
+        {
+            *error_code_out = chunk < 0 ? (long)IoErr()
+                                        : ERROR_OBJECT_WRONG_TYPE;
+            free(data);
+            Close(file);
+            return 0;
+        }
+        bytes_read += chunk;
+    }
+    Close(file);
+    *data_out = data;
+    *size_out = (size_t)size;
+    return 1;
+}
+
+static size_t find_icon_iff_payload(const unsigned char *data, size_t size)
+{
+    size_t offset;
+
+    for (offset = 0; offset + 12 <= size; offset++)
+    {
+        unsigned long form_size;
+
+        if (data[offset] != 'F' || data[offset + 1] != 'O' ||
+            data[offset + 2] != 'R' || data[offset + 3] != 'M' ||
+            data[offset + 8] != 'I' || data[offset + 9] != 'C' ||
+            data[offset + 10] != 'O' || data[offset + 11] != 'N')
+        {
+            continue;
+        }
+        form_size = ((unsigned long)data[offset + 4] << 24) |
+                    ((unsigned long)data[offset + 5] << 16) |
+                    ((unsigned long)data[offset + 6] << 8) |
+                    (unsigned long)data[offset + 7];
+        if ((size_t)form_size + (size_t)(form_size & 1UL) <=
+            size - offset - 8)
+        {
+            return offset;
+        }
+    }
+    return size;
+}
+
+static int extended_image_payloads_equal(const char *left_path,
+                                         const char *right_path)
+{
+    unsigned char *left = NULL;
+    unsigned char *right = NULL;
+    size_t left_size = 0;
+    size_t right_size = 0;
+    size_t left_payload;
+    size_t right_payload;
+    long error_code = 0;
+    int equal;
+
+    if (!read_file_bytes(left_path, &left, &left_size, &error_code) ||
+        !read_file_bytes(right_path, &right, &right_size, &error_code))
+    {
+        free(left);
+        free(right);
+        return 0;
+    }
+    left_payload = find_icon_iff_payload(left, left_size);
+    right_payload = find_icon_iff_payload(right, right_size);
+    if (left_payload == left_size || right_payload == right_size)
+    {
+        equal = left_payload == left_size && right_payload == right_size;
+    }
+    else
+    {
+        equal = left_size - left_payload == right_size - right_payload &&
+                memcmp(left + left_payload, right + right_payload,
+                       left_size - left_payload) == 0;
+    }
+    free(left);
+    free(right);
     return equal;
 }
 
@@ -896,17 +1018,21 @@ static int format_icon_test(const char *source_path, const char *case_root)
            mutation_report.resulting_default_tool);
     print_icon_semantics_comparison("SETTOOL", source_path,
                                     mutation_report.active_destination);
-    printf("SETTOOL_CHECK TOOL_MATCH=%d SEMANTICS_MATCH=%d\n",
+    printf("SETTOOL_CHECK TOOL_MATCH=%d SEMANTICS_MATCH=%d EXTENDED_IMAGES=%d\n",
            icon_default_tool_is(mutation_report.active_destination, test_tool),
            icon_semantics_equal_paths(source_path,
-                                      mutation_report.active_destination, 0));
+                                      mutation_report.active_destination, 0),
+           extended_image_payloads_equal(
+               source_path, mutation_report.active_destination));
     settool_passed &= format_expect(
         mutation_status == ICON_MUTATION_SUCCESS &&
             icon_default_tool_is(mutation_report.active_destination,
                                  test_tool) &&
             icon_semantics_equal_paths(source_path,
-                                       mutation_report.active_destination, 0),
-        "SETTOOL changes Default Tool and preserves exposed metadata");
+                                       mutation_report.active_destination, 0) &&
+            extended_image_payloads_equal(
+                source_path, mutation_report.active_destination),
+        "SETTOOL changes Default Tool and preserves artwork including extended data");
     checks_passed &= settool_passed;
 
     if (!append_path(active_sys, "/def_toolprobe.info", destination_path,
@@ -944,8 +1070,9 @@ static int format_icon_test(const char *source_path, const char *case_root)
             files_equal(replace_report.active_backup, destination_snapshot,
                         &error_code) &&
             icon_default_tool_is(destination_path, test_tool) &&
-            icon_semantics_equal_paths(source_path, destination_path, 0),
-        "SETICON PRESERVETOOL replacement verifies backup and artwork metadata");
+            icon_semantics_equal_paths(source_path, destination_path, 0) &&
+            extended_image_payloads_equal(source_path, destination_path),
+        "SETICON PRESERVETOOL replacement verifies backup and extended artwork");
 
     mutation_request.type_name = types[4].type_name;
     mutation_request.policy = ICON_MUTATION_USE_SOURCE;
@@ -956,7 +1083,9 @@ static int format_icon_test(const char *source_path, const char *case_root)
                           icon_clone_amiga_mutation_file_ops(), NULL,
                           &source_report) == ICON_MUTATION_SUCCESS &&
             icon_semantics_equal_paths(source_path,
-                                       source_report.active_destination, 1),
+                                       source_report.active_destination, 1) &&
+            extended_image_payloads_equal(
+                source_path, source_report.active_destination),
         "SETICON USESOURCE retains source Default Tool and ToolTypes");
 
     mutation_request.type_name = types[6].type_name;
@@ -970,7 +1099,11 @@ static int format_icon_test(const char *source_path, const char *case_root)
             icon_semantics_equal_paths(source_path,
                                        save_report.active_destination, 1) &&
             icon_semantics_equal_paths(source_path,
-                                       save_report.persistent_destination, 1),
+                                       save_report.persistent_destination, 1) &&
+            extended_image_payloads_equal(
+                source_path, save_report.active_destination) &&
+            extended_image_payloads_equal(
+                source_path, save_report.persistent_destination),
         "SETICON SAVE writes valid metadata independently to both roots");
     checks_passed &= seticon_passed;
 

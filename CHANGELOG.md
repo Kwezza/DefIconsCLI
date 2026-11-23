@@ -18,6 +18,9 @@
 - Add equivalent `REPLACE` support to the Windows merge utility and host
   regressions for FLAC byte-identical restoration, parent restoration,
   name-case retention, length changes, root types and compatibility repair.
+- Add Priority 4 format and root-selection regressions: byte-signature
+  classification for all retained icon fixtures, raw extended-artwork checks
+  in the native icon harness, and shared injectable database fallback ordering.
 
 ## 0.5.1
 

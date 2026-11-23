@@ -1,6 +1,6 @@
 # DefIconsCLI project status
 
-Status date: 20 November 2026
+Status date: 23 November 2026
 Version: 0.6.0
 
 Historical emulator and earlier real-hardware results below are labeled by
@@ -32,13 +32,17 @@ changes assignments nor bulk-copies the archive.
 
 ## Current Amigent / WinUAE environment
 
-The configured Amigent 1.4.0 / protocol 6 target is the WinUAE profile at
-`127.0.0.1:6801`, with WinUAE GDB at `127.0.0.1:2345`, 68030 CPU, 2 MB chip
-RAM, 256 MB fast RAM, Kickstart 47.111, and MMU disabled. A current
-`amiga_status` call identified WinUAE at `127.0.0.1`, returned 2,080,768 bytes
-of chip RAM and 268,435,456 bytes of fast RAM, and reported `screen_paused: 0`
-and `poke: 0`. The physical A600 is separately registered and is not an
-integration-test target.
+On 23 November 2026, the successful validation `amiga_status` call identified
+the configured WinUAE profile at `127.0.0.1`, running AmigaOS 3.2, Kickstart
+47.111, Workbench 47.5 and a 68040 with FPU. It returned 2,080,768 bytes of
+chip RAM and 268,435,456 bytes of fast RAM, with 2,056,680 and 261,506,392
+bytes free, respectively. `Version` on the active guest daemon identified
+`Workbench:Programs/Amigent/amigentd` as Amigent 1.5.0. The current tools did
+not expose the numeric daemon protocol, so no protocol version is inferred
+from the earlier 1.4.0 / protocol 6 setup. The physical A600 remains separately
+registered and was not contacted. A later completion-time reconnect to the
+saved `WinUAE` entry was refused by port 6801, so no native command was
+repeated; the completed, downloaded validation run is preserved separately.
 
 Read `docs/AMIGENT_1_4_TESTING_PLAN.md` before Amiga integration work. It
 records which Amigent 1.4 actions returned results, which failed or were not
@@ -94,12 +98,97 @@ with SHA-256
 `076E849F934F33759D7F3368EA70A184E12BDA230F2C81AC9AA0C4E91ECF3107`,
 up 5,836 bytes from the 0.5.1 executable. VBCC emitted no compiler warnings.
 
-Native WinUAE retry verified four 68000 production operations with return code
-0: FLAC baseline insertion, identical replacement, corrected FLAC replacement,
-and restoration. The connection then failed before output downloads, parent/
-length variants, GUI checks and resource testing. Official-editor and byte-level
-Windows/native equivalence therefore remain unverified; no claimed native
-success is based on the host results.
+The 23 November 2026 Amigent 1.5.0 validation completed the 0.6.0 native
+command, byte, hierarchy and resizing checks in the disk-backed
+`Work:DefIconsCLI-Replace-20261123-1408` workspace. The clean host build and
+complete regression suite passed. Baseline FLAC insertion, identical
+replacement, corrected replacement, restoration, shorter parent replacement,
+longer root replacement, longer leaf replacement and all restorations returned
+0. Every downloaded native database was byte-identical to its host reference.
+The modified databases and the FLAC-restored database also exported native
+JSON byte-identical to host JSON.
+
+The key hashes were:
+
+- FLAC baseline, identical replacement and every restored result: 2,776 bytes,
+  `18c37e02d0a0523259c5bed2edb8a329fe02e687843f6ea3bb2b9ca1a94b3359`.
+- Corrected FLAC, equal-length replacement: 2,776 bytes,
+  `6563255fb822ef51ab62b8d4bca437d5750e2c015a4abb138f2a5577a99001f6`.
+- Shorter `sound` parent record with 11 descendants: 2,776 bytes,
+  `d2ec1c1bf2754c5ae7132307360f71bc90677cd0f156152d309f541d6b7826de`.
+- Longer `project` root record with 124 descendants: 2,776 bytes,
+  `dc4f6335064d83bee6eaa0a86f3c1e3d11a8c9a7b9145c469b193f4fd498fb88`.
+- Longer FLAC leaf record: 2,776 bytes,
+  `12dd81e699c83592696edfd0bd24aca2adf9331989936197fe3cf89ac0e675fc`.
+
+Each successful replacement reported 125 original/resulting types, 124
+unrelated records preserved, and passing hierarchy, position and output
+verification. Native failure cases for a missing target, mismatched parent,
+malformed JSON, positioning conflict, existing output, source/output alias,
+duplicate REPLACE and value-bearing REPLACE each returned 10, created no
+output and retained the original source hash.
+
+The official AmigaOS 3.2 Default Icons editor opened the baseline, corrected,
+parent, root and length-variant databases. It retained the expected FLAC
+sibling order, showed the parent with an empty rule list after its rules were
+shortened to END, and displayed the corrected rule as `Contains "fLaC"` at
+offset 10. The longer FLAC record displayed at offset 0 and the restored
+database reopened with the original rule and offset. The implicit `project`
+root is not exposed as a selectable entry by this editor, so the root result
+was verified by successful opening, unchanged visible hierarchy, native JSON
+and exact bytes rather than by selecting a root rule gadget.
+
+The 23 November follow-up completed the previously missing official-editor
+round trip with Amigent 1.5.0. The corrected generated database was saved as
+`gui-saveas-20261123.prefs` in the same verified disposable output drawer,
+without selecting Save or Use, then the editor was quit and the saved file was
+reopened. FLAC remained below `sound`, after `wav`, and the corrected rule
+still showed offset 10. The 2,776-byte downloaded Save As output has SHA-256
+`6563255fb822ef51ab62b8d4bca437d5750e2c015a4abb138f2a5577a99001f6`; it is
+byte-identical to the corrected input. Full JSON exports are also
+byte-identical, preserving all 125 type names, ordering, parent relationships,
+recognition actions and raw operands.
+
+The reported Advanced Settings overlap occurs with both the original
+unmodified database and the corrected DefIconsCLI-generated database on the
+current 640x480 Workbench screen. The Advanced Settings button begins over the
+bottom portion of the filetype list, independent of recognition content. The
+editor window exposes no size gadget, so resizing is not supported. Captures
+are retained as `deficons-original-overlap-20261123.png`,
+`deficons-generated-overlap-20261123.png` and
+`deficons-generated-flac-rules-overlap-20261123.png` under
+`test-output\replace-validation-20261123`. This is classified as an existing
+AmigaOS 3.2 Default Icons editor layout issue, not a DefIconsCLI database
+defect.
+
+The validation matrix is:
+
+| Test | Host | Native | Byte comparison | Editor |
+|---|---|---|---|---|
+| FLAC identical replacement | PASS | PASS | PASS | PASS |
+| FLAC corrected replacement | PASS | PASS | PASS | PASS |
+| FLAC restoration | PASS | PASS | PASS | PASS |
+| Parent replacement | PASS | PASS | PASS | PASS |
+| Parent restoration | PASS | PASS | PASS | Open not repeated |
+| Root replacement | PASS | PASS | PASS | File/hierarchy PASS; root rule UI unavailable |
+| Root restoration | PASS | PASS | PASS | Open not repeated |
+| Equal-length replacement | PASS | PASS | PASS | PASS |
+| Shorter replacement | PASS | PASS | PASS | PASS |
+| Longer replacement | PASS | PASS | PASS | PASS |
+| Failure-path tests | PASS | PASS | N/A | N/A |
+| Editor Save As and reopen | N/A | PASS | Byte-identical | PASS |
+| Downloaded Save As JSON verification | PASS | PASS | JSON-identical | PASS |
+
+The complete manifest, native files, JSON exports and editor captures remain
+under `test-output\replace-validation-20261123`. No installed preferences,
+default icons, assignments, startup files or emulator configuration were
+changed. The 0.6.0 REPLACE milestone is complete for practical use: native
+commands, byte-equivalence, restoration, hierarchy, editor-open and Save As
+criteria all passed. The official editor does not expose the implicit root
+rule for visual selection, but the modified root file opened with the correct
+hierarchy and its changed action was independently verified by native JSON and
+exact host/native bytes. Official-editor compatibility testing is now
+complete for the requested generated-database matrix.
 
 ## Experimental lossless database serialization
 
@@ -279,7 +368,58 @@ formats without changing production parsing behavior. See
 `docs/DEFICONS_FORMAT_COMPATIBILITY.md` for the byte-level findings, fixture
 inventory, and limitations.
 
-ive just re
+## Priority 4 icon and configuration compatibility
+
+On 23 November 2026 the existing 29-icon fixture collection was inspected
+without changing any source bytes. The retained
+`test-output/icon-format-manifest.json` now identifies 17 classic planar
+icons, 10 AmigaOS GlowIcon/ColorIcon `FORM/ICON` icons, and 2 NewIcons icons.
+All 29 classifications are marked high-confidence and include the detection
+signature, normal/selected-image presence, size, hash, Workbench type, Default
+Tool and ToolTypes count. No unclassified fixture remains. The reusable
+`make test-icon-format-manifest` target validates fixture hashes and regenerates
+the manifest.
+
+One representative of each format passed the 68000 native icon harness on the
+verified WinUAE target with `icon.library` 47:
+
+- Classic planar: `OS1.3/Prefs.info`.
+- NewIcons: `Newicons/Apps.info`.
+- GlowIcon/ColorIcon: `ColorIcons/AmigaMail.info`.
+
+For all three, `CLONEICON` produced byte-identical files and the original
+source stayed unchanged. `SETTOOL`, `SETICON` replacement, `SETICON USESOURCE`,
+and independent active/persistent `SAVE` all reopened successfully with the
+expected type, stack, Default Tool and ToolTypes. The native harness compares
+the complete extended IFF tail for GlowIcon/ColorIcon output rather than
+inferring preservation from planar `GetDiskObject()` images. Downloaded
+Windows-side results confirmed byte-identical NewIcons ToolType artwork and
+byte-identical GlowIcon `FORM/ICON` tails. NewIcons and GlowIcon artwork is
+therefore preserved by the installed `icon.library` for the tested cases.
+SETICON's serialized container bytes need not match its source; that is not
+used as its preservation criterion.
+
+The existing host resolver, clone and mutation suites cover independent active
+and persistent roots, APPLY-only active writes, SAVE to both roots, replacement
+backups, aliased destinations, source/destination aliases, missing ancestors,
+missing and existing icons, inaccessible roots, unresolved physical paths,
+fallback icons and partial SAVE. A small injectable database-search helper now
+has focused coverage for ENV, ENVARC, the `SYS:Prefs/Env-Archive` fallback, no
+available database and explicit `DATABASE` precedence. Main-list/export,
+IMPORT and DELETE use this shared candidate ordering.
+
+The eight historical database fixtures and malformed-input variants continue
+to pass their compatibility boundaries: only the intended AmigaOS 3.2 fixture
+is accepted by the production parser; unsupported layouts, duplicate names,
+unknown actions and malformed hierarchies are rejected cleanly. No production
+parser expansion was needed.
+
+Priority 4 is complete for practical DefIconsCLI use. The ENV/ENVARC tests
+exercise root layouts through backend interfaces; they do not claim to
+reproduce every AmigaOS 3.2 RAM-handler lazy-loading behavior. Native format
+coverage is representative rather than exhaustive, and classifications
+describe the actual retained payload signatures rather than filename
+categories.
 
 ## Production offline JSON import
 

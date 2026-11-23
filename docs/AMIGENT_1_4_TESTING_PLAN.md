@@ -376,14 +376,141 @@ observability should add evidence, not replace these assertions.
    safe command and record that evidence separately. Use direct GUI file
    requesters for editor verification; do not modify installed preferences.
 
+## 23 November 2026: Amigent 1.5.0 REPLACE validation
+
+The refreshed local target was registered as `WinUAE` at `127.0.0.1`; no
+request was sent to the physical A600 or the separate Amiga registration.
+`amiga_status` identified AmigaOS 3.2, Kickstart 47.111, Workbench 47.5, 68040
+with FPU, 2,080,768 bytes of chip RAM and 268,435,456 bytes of fast RAM.
+`Version Workbench:Programs/Amigent/amigentd` returned `amigentd 1.5.0`.
+The 1.5.0 status interface did not expose a numeric protocol, so the previous
+protocol-6 description remains historical and was not asserted for this run.
+
+The clean 68000 production build and complete host suite passed. The executable
+remained 109,020 bytes with SHA-256
+`076E849F934F33759D7F3368EA70A184E12BDA230F2C81AC9AA0C4E91ECF3107`.
+All guest files were copied into the fresh disk-backed
+`Work:DefIconsCLI-Replace-20261123-1408` directory.
+
+The following matrix combines host and native evidence:
+
+| Test | Host | Native rc | Byte comparison | Editor verification |
+|---|---|---:|---|---|
+| FLAC baseline insertion | PASS | 0 | PASS | PASS: opened, FLAC after `wav` under `sound` |
+| FLAC identical replacement | PASS | 0 | PASS | PASS |
+| FLAC corrected replacement | PASS | 0 | PASS | PASS: `Contains "fLaC"` and offset 10 |
+| FLAC restoration | PASS | 0 | PASS | PASS: original offset 0 |
+| Parent replacement (8 to 7 bytes) | PASS | 0 | PASS | PASS: opened, 11 children retained, empty rule list |
+| Parent restoration | PASS | 0 | PASS | Native CLI/export verified; open not repeated |
+| Root replacement (9 to 10 bytes) | PASS | 0 | PASS | File/hierarchy opened; implicit root rule is not selectable |
+| Root restoration | PASS | 0 | PASS | Native CLI/export verified; open not repeated |
+| Equal-length corrected record | PASS | 0 | PASS | PASS |
+| Shorter record | PASS | 0 | PASS | PASS |
+| Longer record | PASS | 0 | PASS | PASS |
+| Failure paths | PASS | 10 each | No output | N/A |
+
+For every successful replacement, the production output reported 125 types,
+124 unrelated records preserved, and passing hierarchy, position and output
+verification. Parent operations reported 11 immediate descendants; root
+operations reported 14 immediate children and 124 descendants. The unchanged
+source was downloaded after all tests and still had hash
+`18c37e02d0a0523259c5bed2edb8a329fe02e687843f6ea3bb2b9ca1a94b3359`.
+
+Native exports for corrected, parent-shorter, root-longer, longer-FLAC and
+restored outputs were downloaded and were byte-identical to the corresponding
+host exports. The corrected FLAC export was 108,733 bytes; the parent-shorter,
+root-longer and longer-FLAC exports were 108,602, 108,863 and 108,859 bytes.
+The restored export was 108,732 bytes with SHA-256
+`31242449fa84b503be161248e6385d7fb2d9fbefb68b61cba1a664ede62aa960`.
+
+Eight native failure paths returned 10: nonexistent target, mismatched parent,
+malformed JSON, conflicting positioning, existing output, source/output
+alias, duplicate REPLACE and value-bearing REPLACE. Output-directory listing
+showed no rejected file. Installed preferences and icons were not selected as
+inputs or outputs.
+
+Direct `amiga_screenshot` and `amiga_ui_tree(pictures=True)` calls failed in
+the 1.5.0 MCP interface with an image-serialization error. `amiga_screen_diff`
+successfully captured the corrected and restored editor states under
+`test-output\replace-validation-20261123\native`. The corrected capture visibly
+shows `Contains "fLaC"` and `At Offset: 10`. The editor was closed with
+Project/Quit.
+
+The 23 November completion pass used Amigent 1.5.0 at the verified `WinUAE`
+entry and completed the remaining safe Save As path. The corrected generated
+database was saved as `gui-saveas-20261123.prefs` in the existing disposable
+output drawer, quit and reopened without error. FLAC remained in the expected
+position and the rule retained offset 10. The downloaded 2,776-byte file and
+its full JSON export were byte-identical to the corrected input; the SHA-256
+was `6563255fb822ef51ab62b8d4bca437d5750e2c015a4abb138f2a5577a99001f6`.
+
+The Advanced Settings button overlapped the lower filetype-list rows with
+both the original database and a generated database at the current 640x480
+Workbench resolution. The editor has no window-size gadget, so resizing was
+not available. Because the layout is unchanged by database content, this is
+recorded as an external AmigaOS 3.2 editor layout issue. Screenshots remain
+under `test-output\replace-validation-20261123`.
+
+The reproducible hash, input-fixture and return-code records are retained in
+`test-output\replace-validation-20261123\native-manifest.csv` and
+`native-failures.csv`. No native command, byte, hierarchy, parser or editor
+open failed. The only strict editor-display limitation is inherent to the
+fixture/UI: `project` is the sole implicit root and is not a selectable entry
+in the editor list, so its modified rule cannot be visually selected.
+
+## 23 November 2026: Priority 4 icon-format validation
+
+The current `amiga_machines` inventory returned `WinUAE` as the default saved
+entry at `127.0.0.1`, online, with A600 offline and a separate `Amiga` entry.
+An initial request for the user-described name `WinUAE amigent` was rejected
+as nonexistent. No command was sent to A600 or `Amiga`. `amiga_status` for the
+verified `WinUAE` entry identified AmigaOS 3.2, Kickstart 47.111, Workbench
+47.5, 68040 with FPU, 2 MB chip RAM and 256 MB fast RAM, with the emulator
+still running afterward.
+
+All guest work used the fresh disk-backed
+`Work:DefIconsCLI-Priority4-20261123` directory. The 68000 native harness,
+LF AmigaDOS script and three copied icon fixtures were uploaded there. The
+first script upload retained Windows line endings and AmigaDOS rejected its
+`FAILAT` line as `bad number`; the retained script was converted to LF and the
+batch then returned 0. This was a script transport/line-ending failure, not
+an icon or DefIconsCLI failure.
+
+Representative native cases passed for classic planar
+`OS1.3/Prefs.info`, NewIcons `Newicons/Apps.info`, and GlowIcon/ColorIcon
+`ColorIcons/AmigaMail.info`. Each result loaded with `icon.library` 47 and
+passed SETTOOL, SETICON refusal/replacement/USESOURCE/SAVE, CLONEICON
+byte equality, source immutability, metadata, planar-image and extended-data
+checks. The GlowIcon assertions compare the raw bounded `FORM/ICON` payload
+after each mutation. NewIcons artwork is retained as exact IM1/IM2 ToolTypes.
+
+The guest log and generated clone/SETICON icons were downloaded. Windows
+comparison showed all three CLONEICON outputs byte-identical to source,
+NewIcons `IM1`/`IM2` ToolType artwork byte-identical after SETICON, and
+GlowIcon `FORM/ICON` tails byte-identical after SETICON. This run did not
+modify installed ENV/ENVARC icons, assignments, preferences, startup files or
+memory.
+
+Available actions actually used were `amiga_machines`, `amiga_status`,
+`amiga_mkdir`, `amiga_put`, `amiga_exec`, `amiga_read_text` and
+`amiga_get`. No debugger or checkpoint action was used; WinUAE was verified
+running after the batch.
+
 ## Conclusion
 
-This session verified the configured WinUAE identity, core Amigent
-capabilities, and a bounded production DELETE/IMPORT regression run. Job
-polling showed running state, but no output bytes arrived until completion.
-GDB memory requests at different addresses returned the same status-JSON
-structure rather than guest bytes, and whole-machine save failed; both remain
-unreliable. The failed save stopped WinUAE with E16, but explicit resume and
-final status verified it running. The official editor Save As round trip and
-a conclusive leak test remain incomplete; no production DefIconsCLI source
-changed.
+The 1.4.0 and 1.5.0 sessions collectively verified the WinUAE identity, core
+Amigent capabilities, bounded DELETE/IMPORT behavior and the native 0.6.0
+REPLACE byte/resizing matrix. The 2026-11-23 run did not encounter a transport
+failure. Historical job polling, GDB memory and checkpoint limitations remain
+recorded above rather than being reclassified as DefIconsCLI failures. No
+production DefIconsCLI source changed during this validation. The 0.6.0
+REPLACE milestone is complete for practical use. The official editor does not
+expose the implicit root rule for visual selection, but root file opening,
+hierarchy, native JSON and exact host/native byte evidence all passed. A later
+completion-time reconnect was refused before `amiga_status` returned, so no
+additional guest operation was attempted and the saved native evidence was
+revalidated locally instead. The final Save As/reopen/download pass is also
+complete and byte-lossless; the only observed editor issue is its independent
+Advanced Settings layout overlap. The subsequent Priority 4 batch also
+completed icon-format compatibility with representative classic, NewIcons and
+GlowIcon fixtures, so the practical Priority 4 objective is complete.

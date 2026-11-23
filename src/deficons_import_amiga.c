@@ -1,5 +1,6 @@
 #include "deficons_import_amiga.h"
 
+#include "deficons_database.h"
 #include "deficons_compatibility.h"
 #include "deficons_json_import.h"
 #include "deficons_merge.h"
@@ -349,6 +350,34 @@ static int check_output_path(const char *output,
     return 1;
 }
 
+typedef struct ImportDatabaseReadContext {
+    ImportInput *input_out;
+    int result;
+    long dos_error;
+} ImportDatabaseReadContext;
+
+static int read_database_candidate(const char *path, void *context)
+{
+    ImportDatabaseReadContext *read_context =
+        (ImportDatabaseReadContext *)context;
+    LONG dos_error = 0;
+
+    read_context->result = read_input(
+        path, DEFICONS_MAX_DATABASE_SIZE, "DefIcons database",
+        read_context->input_out, &dos_error);
+    read_context->dos_error = (long)dos_error;
+    if (read_context->result == 1)
+    {
+        return 1;
+    }
+    if (read_context->result < 0 ||
+        !is_missing_error(dos_error))
+    {
+        return -1;
+    }
+    return 0;
+}
+
 static int read_database(const char *explicit_path,
                          ImportInput *input_out,
                          const char **selected_path_out)
@@ -358,41 +387,26 @@ static int read_database(const char *explicit_path,
         DATABASE_PERSISTENT_PATH,
         DATABASE_DEFAULT_PATH
     };
-    LONG dos_error;
-    size_t index;
+    ImportDatabaseReadContext context;
+    int result;
 
-    if (explicit_path != NULL)
+    memset(&context, 0, sizeof(context));
+    context.input_out = input_out;
+    result = deficons_database_search(
+        explicit_path, default_paths,
+        sizeof(default_paths) / sizeof(default_paths[0]),
+        read_database_candidate, &context, selected_path_out);
+    if (result < 0)
     {
-        *selected_path_out = explicit_path;
-        return read_input(explicit_path, DEFICONS_MAX_DATABASE_SIZE,
-                          "DefIcons database", input_out, &dos_error);
+        return context.result;
     }
-    for (index = 0;
-         index < sizeof(default_paths) / sizeof(default_paths[0]);
-         index++)
+    if (result == 0 && explicit_path == NULL)
     {
-        int result = read_input(default_paths[index],
-                                DEFICONS_MAX_DATABASE_SIZE,
-                                "DefIcons database",
-                                input_out, &dos_error);
-        if (result == 1)
-        {
-            *selected_path_out = default_paths[index];
-            return 1;
-        }
-        if (result < 0)
-        {
-            return result;
-        }
-        if (!is_missing_error(dos_error))
-        {
-            return 0;
-        }
+        FPrintf(diagnostic_output(),
+                "DefIconsCLI: no DefIcons database found in ENV:, ENVARC:, "
+                "or %s\n", DATABASE_DEFAULT_PATH);
     }
-    FPrintf(diagnostic_output(),
-            "DefIconsCLI: no DefIcons database found in ENV:, ENVARC:, "
-            "or %s\n", DATABASE_DEFAULT_PATH);
-    return 0;
+    return result;
 }
 
 static int create_temp_directory(const char *parent,

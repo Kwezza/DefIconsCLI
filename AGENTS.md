@@ -16,6 +16,8 @@ Run potentially destructive diagnostic commands only after reviewing their Amiga
 
 Preserve Amigent execution history when investigating filesystem or assignment failures.
 
+Add human readble comments to code as you write it.
+
 ## Amigent / WinUAE development environment
 
 The configured local test target is Amigent 1.4.0 protocol 6 at

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "format": "DefIconsType",
+  "type": {
+    "name": "project",
+    "parent": null,
+    "rules": [
+      {
+        "opcode": 20,
+        "action": "MACROCLASS",
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "rawOperandsHex": ""
+      }
+    ]
+  }
+}

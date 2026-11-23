@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "format": "DefIconsType",
+  "type": {
+    "name": "flac",
+    "parent": "sound",
+    "rules": [
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "rawOperandsHex": "000A04664C6143",
+        "offset": 10,
+        "length": 4,
+        "bytesHex": "664C6143"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "rawOperandsHex": "233F2E666C616300",
+        "pattern": "#?.flac"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "rawOperandsHex": ""
+      }
+    ]
+  }
+}

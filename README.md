@@ -529,6 +529,25 @@ planner and DOS backend against disposable roots under
 `RAM:DefIconsCLI-v040-20261118/CloneRoots/`; it refuses to reuse that directory and
 removes only the files and directories it creates.
 
+`make test-icon-format-manifest` inspects the retained 29 `.info` fixtures by
+content, validates their recorded sizes and SHA-256 hashes, and updates
+`test-output/icon-format-manifest.json`. It distinguishes classic planar
+DiskObject images, NewIcons IM1/IM2 ToolTypes, and AmigaOS GlowIcon/ColorIcon
+`FORM/ICON` payloads. Unrecognised structures remain `UNKNOWN`.
+After downloading native outputs into the documented
+`test-output/priority4-native-icons` directory,
+`make test-icon-format-native-results` checks CLONEICON byte identity and
+extended NewIcons/GlowIcon artwork preservation.
+
+`make test-amiga-icon-formats` builds the existing mutation harness in
+per-icon mode. Run `test_icon_formats_amiga <icon.info> <case-root>` for one
+fixture, or use the retained LF-terminated
+`tests/test_icon_formats.script` batch for representative classic, NewIcons
+and GlowIcon/ColorIcon cases. The harness verifies exact CLONEICON bytes,
+source immutability, metadata and normal/selected images; it also compares the
+raw extended IFF payload after SETTOOL and SETICON, so success is not inferred
+only from `GetDiskObject()`.
+
 The expanded Amiga smoke-test script is saved as
 `build/DefIconsCLI_test.script`. Run it from the Amiga build directory:
 

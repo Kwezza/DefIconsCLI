@@ -119,3 +119,63 @@ Consequently:
 
 No installed preference, icon, ENV/ENVARC assignment, startup file, emulator
 configuration, or physical A600 state was changed.
+
+## 2026-11-23 REPLACE validation under Amigent 1.5.0
+
+| Tool | Operation | Result | Classification / recovery |
+|---|---|---|---|
+| `amiga_status` | WinUAE identity | Identified only WinUAE at `127.0.0.1`, AmigaOS 3.2, 68040/FPU, Kickstart 47.111 and Workbench 47.5. | Reliable identity evidence. The 1.5.0 reply did not expose a numeric protocol. |
+| `amiga_exec` | Guest daemon version | `Version Workbench:Programs/Amigent/amigentd` returned `amigentd 1.5.0`. | Reliable daemon-version evidence. |
+| `amiga_put` / `amiga_get` | Executable, fixture and result transfer | All 11 package files uploaded; each of 10 native preference outputs and five native JSON exports downloaded. | Reliable for this run; no timeout or partial-transfer state occurred. |
+| `amiga_exec` | FLAC, parent, root and length operations | Ten generation/restoration commands returned 0 with hierarchy, position and output verification. | DefIconsCLI native behavior passed. |
+| `amiga_exec` | Eight failure paths | Every expected rejection returned 10; no rejected output appeared. | Safety and diagnostic behavior passed. |
+| `amiga_screenshot` | Direct screen capture | Failed to serialize the returned MCP image type. | Tool-interface failure, not an editor or DefIconsCLI failure. |
+| `amiga_ui_tree(pictures=True)` | Gadget capture with pictures | Failed with the same image-serialization error. | Retried successfully with `pictures=False`; the gadget labels remained available through screen text. |
+| `amiga_screen_diff(action=save)` | Alternative visual evidence | Saved corrected and restored 640x480 PNG files successfully. | Reliable fallback. Corrected capture shows `Contains "fLaC"` and offset 10. |
+| `amiga_menu_select`, screen text, GUI input | Official editor | Opened baseline, corrected, shorter-parent, longer-root, longer-leaf and restored databases. | Editor/file compatibility passed. The implicit `project` root is not selectable in the editor UI, so only its file/hierarchy and byte/JSON evidence were available. |
+
+No Save, Save As or Use action was selected. No guest command or GUI operation
+wrote installed preferences, default icons, ENV/ENVARC, assignments, startup
+files or emulator configuration. The source database was downloaded after the
+failure tests and remained byte-identical to its original hash. A transport
+failure did not occur in this validation run. A later completion-time reconnect
+was refused by `127.0.0.1:6801` before status or any test command ran; completed
+outputs were therefore preserved and compared on Windows instead of repeating
+the guest batch.
+
+## 2026-11-23 official-editor Save As completion
+
+The refreshed `amiga_status` result identified the saved `WinUAE` entry at
+`127.0.0.1`; `amiga_machines` did not contain an entry literally named
+`WinUAE amigent`. `Version Workbench:Programs/Amigent/amigentd` returned
+1.5.0. The original database and corrected generated database both showed the
+same Advanced Settings button overlap at 640x480; the editor has no window-size
+gadget. This was classified as an external editor layout issue because it is
+independent of generated recognition content.
+
+Save As succeeded only in the existing disposable output drawer. The generated
+`gui-saveas-20261123.prefs` was created, the editor was quit, and the saved file
+was reopened successfully. FLAC retained its expected position and offset 10.
+`amiga_get` transferred the 2,776-byte result; host SHA-256, byte comparison
+and full JSON export all matched the corrected input exactly. Screenshots,
+database and JSON evidence were retained under
+`test-output\replace-validation-20261123`.
+
+No transport failure occurred during this completion pass. No Save or Use
+action was selected, and no installed preference, icon, assignment, startup
+file, memory location or emulator configuration was modified.
+
+## 2026-11-23 Priority 4 icon-format batch
+
+| Tool | Operation | Result | Classification / recovery |
+|---|---|---|---|
+| `amiga_machines` / `amiga_status` | Target identity | `WinUAE` at `127.0.0.1` was the online default; the literal saved name `WinUAE amigent` did not exist. Status matched AmigaOS 3.2, Workbench 47.5, Kickstart 47.111 and 68040/FPU. | Reliable target identity. No A600 or separate `Amiga` request was made. |
+| `amiga_mkdir` / `amiga_put` | Disposable package | Harness, LF script and three copied icons were installed under disk-backed `Work:DefIconsCLI-Priority4-20261123`. | Reliable; no installed path was touched. |
+| `amiga_exec` | First batch script | `FAILAT 21` failed with `bad number`; the downloaded script text showed Windows CRLF upload. | Test-script line-ending failure. Re-uploaded the same script as LF. |
+| `amiga_exec` | Corrected batch | Three harness cases completed with rc 0 and each operation reported PASS. | Native classic, NewIcons and GlowIcon compatibility passed. |
+| `amiga_read_text` / `amiga_get` | Native evidence | Log and generated clone/SETICON files transferred to `test-output`. | Reliable. Windows byte and extended-payload comparisons passed. |
+| `amiga_status` | Cleanup check | WinUAE remained running after the batch. | CPU state verified. |
+
+The test did not alter assignments, installed ENV/ENVARC icons, preferences,
+startup files, guest memory or emulator configuration. Generated evidence was
+limited to the fresh disposable Work directory and downloaded test output.
