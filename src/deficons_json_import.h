@@ -3,7 +3,7 @@
 
 #include <stddef.h>
 
-#include "deficons_types.h"
+#include "deficons_imported_type.h"
 
 #define DEFICONS_JSON_IMPORT_MAX_FILE_SIZE (64UL * 1024UL)
 #define DEFICONS_JSON_IMPORT_MAX_RECORD_SIZE (16UL * 1024UL)
@@ -29,14 +29,7 @@ typedef struct DeficonsJsonImportError {
     char field[DEFICONS_JSON_IMPORT_ERROR_FIELD_SIZE];
 } DeficonsJsonImportError;
 
-typedef struct DeficonsJsonImportType {
-    char type_name[DEFICONS_MAX_TYPE_NAME];
-    char parent_name[DEFICONS_MAX_TYPE_NAME];
-    int has_parent;
-    unsigned char *record;
-    size_t record_size;
-    size_t action_count;
-} DeficonsJsonImportType;
+typedef DeficonsImportedType DeficonsJsonImportType;
 
 DeficonsJsonImportStatus deficons_json_import_type(
     const unsigned char *data,

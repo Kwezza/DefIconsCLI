@@ -139,8 +139,8 @@ DeficonsImportArgsStatus deficons_import_validate_args(
     int position_count;
 
     if (arguments == NULL || arguments->mode == NULL ||
-        !text_equal(arguments->mode, "JSON") ||
-        arguments->mode[4] != '\0')
+        !text_equal(arguments->mode, "INI") ||
+        arguments->mode[3] != '\0')
     {
         return DEFICONS_IMPORT_ARGS_MISSING_MODE;
     }
@@ -242,38 +242,38 @@ const char *deficons_import_args_status_message(
     switch (status)
     {
         case DEFICONS_IMPORT_ARGS_OK:
-            return "valid IMPORT JSON arguments";
+            return "valid IMPORT INI arguments";
         case DEFICONS_IMPORT_ARGS_MISSING_MODE:
-            return "IMPORT requires JSON";
+            return "IMPORT requires INI";
         case DEFICONS_IMPORT_ARGS_MISSING_FILE:
-            return "IMPORT JSON requires FILE=<json-file>";
+            return "IMPORT INI requires FILE=<ini-file>";
         case DEFICONS_IMPORT_ARGS_EMPTY_FILE:
-            return "IMPORT JSON FILE value is empty";
+            return "IMPORT INI FILE value is empty";
         case DEFICONS_IMPORT_ARGS_MISSING_OUTPUT:
-            return "IMPORT JSON requires OUTPUT=<prefs-file>";
+            return "IMPORT INI requires OUTPUT=<prefs-file>";
         case DEFICONS_IMPORT_ARGS_EMPTY_OUTPUT:
-            return "IMPORT JSON OUTPUT value is empty";
+            return "IMPORT INI OUTPUT value is empty";
         case DEFICONS_IMPORT_ARGS_EMPTY_DATABASE:
-            return "IMPORT JSON DATABASE value is empty";
+            return "IMPORT INI DATABASE value is empty";
         case DEFICONS_IMPORT_ARGS_UNKNOWN_ARGUMENTS:
-            return "IMPORT JSON accepts FILE, DATABASE, REPLACE or one "
+            return "IMPORT INI accepts FILE, DATABASE, REPLACE or one "
                    "positioning mode, and OUTPUT";
         case DEFICONS_IMPORT_ARGS_DUPLICATE:
-            return "IMPORT JSON arguments must not be repeated";
+            return "IMPORT INI arguments must not be repeated";
         case DEFICONS_IMPORT_ARGS_MISSING_BEFORE:
-            return "IMPORT JSON BEFORE requires a type name";
+            return "IMPORT INI BEFORE requires a type name";
         case DEFICONS_IMPORT_ARGS_MISSING_AFTER:
-            return "IMPORT JSON AFTER requires a type name";
+            return "IMPORT INI AFTER requires a type name";
         case DEFICONS_IMPORT_ARGS_CONFLICTING_POSITION:
-            return "IMPORT JSON positioning modes are mutually exclusive";
+            return "IMPORT INI positioning modes are mutually exclusive";
         case DEFICONS_IMPORT_ARGS_POSITION_SWITCH_VALUE:
-            return "IMPORT JSON FIRST and LAST do not accept values";
+            return "IMPORT INI FIRST and LAST do not accept values";
         case DEFICONS_IMPORT_ARGS_REPLACE_SWITCH_VALUE:
-            return "IMPORT JSON REPLACE does not accept a value";
+            return "IMPORT INI REPLACE does not accept a value";
         case DEFICONS_IMPORT_ARGS_REPLACE_POSITION_CONFLICT:
-            return "IMPORT JSON REPLACE cannot be combined with positioning";
+            return "IMPORT INI REPLACE cannot be combined with positioning";
         default:
-            return "invalid IMPORT JSON arguments";
+            return "invalid IMPORT INI arguments";
     }
 }
 

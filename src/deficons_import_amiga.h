@@ -10,7 +10,7 @@ typedef enum DeficonsImportAmigaStatus {
 } DeficonsImportAmigaStatus;
 
 DeficonsImportAmigaStatus deficons_import_amiga_run(
-    const char *json_path,
+    const char *definition_path,
     const char *database_path,
     const char *output_path,
     DeficonsMergePosition position,

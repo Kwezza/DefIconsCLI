@@ -28,16 +28,16 @@ def run_merge(
 def main() -> int:
     if len(sys.argv) != 6:
         print(
-            "Usage: prepare_68000_fixtures.py MERGER DATABASE FLAC_JSON "
-            "CORRECTED_JSON OUTPUT_DIRECTORY",
+            "Usage: prepare_68000_fixtures.py MERGER DATABASE FLAC_INI "
+            "CORRECTED_INI OUTPUT_DIRECTORY",
             file=sys.stderr,
         )
         return 2
 
     merger = Path(sys.argv[1]).resolve()
     database = Path(sys.argv[2]).resolve()
-    flac_json = Path(sys.argv[3]).resolve()
-    corrected_json = Path(sys.argv[4]).resolve()
+    flac_ini = Path(sys.argv[3]).resolve()
+    corrected_ini = Path(sys.argv[4]).resolve()
     output_directory = Path(sys.argv[5]).resolve()
     source = database.read_bytes()
 
@@ -47,11 +47,11 @@ def main() -> int:
     corrected_125 = output_directory / "deficons-125-flac-corrected.prefs"
 
     shutil.copyfile(database, database_124)
-    run_merge(merger, database, flac_json, database_125, [])
+    run_merge(merger, database, flac_ini, database_125, [])
     run_merge(
         merger,
         database_125,
-        corrected_json,
+        corrected_ini,
         corrected_125,
         ["REPLACE"],
     )
@@ -70,20 +70,20 @@ def main() -> int:
     (output_directory / "invalid-hierarchy.prefs").write_bytes(
         bytes(invalid_hierarchy)
     )
-    (output_directory / "invalid-flac.json").write_text(
-        '{"schemaVersion":1,"format":"DefIconsType","type":\n',
+    (output_directory / "invalid-flac.ini").write_text(
+        '[DefIcons]\nVersion=1\nScope=Type\n',
         encoding="ascii",
     )
-    (output_directory / "truncated-flac.json").write_text(
-        '{"schemaVersion":1,"format":"DefIconsType","type":"flac"',
+    (output_directory / "truncated-flac.ini").write_text(
+        '[DefIcons]\nVersion=1\nScope=Type\n\n[Type]\nName=flac',
         encoding="ascii",
     )
-    (output_directory / "missing-field.json").write_text(
-        '{"schemaVersion":1,"format":"DefIconsType","type":"flac"}',
+    (output_directory / "missing-field.ini").write_text(
+        '[DefIcons]\nVersion=1\nScope=Type\n\n[Type]\nName=flac\n',
         encoding="ascii",
     )
-    (output_directory / "invalid-field.json").write_text(
-        '{"schemaVersion":99,"format":"DefIconsType","type":"flac"}',
+    (output_directory / "invalid-field.ini").write_text(
+        '[DefIcons]\nVersion=99\nScope=Type\n',
         encoding="ascii",
     )
 

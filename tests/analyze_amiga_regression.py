@@ -12,6 +12,12 @@ EXPECTED_DATABASE_HASHES = {
     "030-deleted.prefs": "3ce79c999844ec6de265c97e050399753a82a2deb70d142e1c12b07e7d8fddba",
 }
 
+EXPECTED_INI_HASHES = {
+    "015-output.ini": "079c40bf1f04094a6ccb004c6c95a4e3347300d455cd6af3b673ca7fd2421b08",
+    "016-output.ini": "a1b4cc6b1201a864a7f10922545cc8ed73691769846daa99608196b5dda8269d",
+    "017-output.ini": "dd72589666a112e8214e1e7f83cc5695b5e42ae41f769a506052ace60358f218",
+}
+
 SAFE_TESTS = list(range(1, 11)) + list(range(15, 26)) + list(range(33, 42))
 
 
@@ -82,23 +88,37 @@ def validate_outputs(run_directory: Path) -> list[dict[str, str]]:
             }
         )
 
-    json_patterns = [
-        "015-output.json",
-        "016-output.json",
-        "017-output.json",
-        "041-output-1.json",
-        "041-output-2.json",
-        "041-output-3.json",
+    ini_patterns = [
+        "015-output.ini",
+        "016-output.ini",
+        "017-output.ini",
+        "041-output-1.ini",
+        "041-output-2.ini",
+        "041-output-3.ini",
     ]
-    for filename in json_patterns:
+    for filename in ini_patterns:
         path = run_directory / filename
         try:
-            json.loads(path.read_text(encoding="ascii"))
-            status = "PASS"
-            detail = "valid JSON"
+            text = path.read_text(encoding="ascii")
+            valid = (
+                text.startswith("[DefIcons]\nVersion=1\nScope=")
+                and "\n[Type]\n" in text
+                and "\n[Rules]\n" in text
+                and "\nRule" in text
+            )
+            status = "PASS" if valid else "FAIL"
+            detail = "valid INI envelope" if valid else "invalid INI envelope"
+            expected_hash = EXPECTED_INI_HASHES.get(filename)
+            if valid and expected_hash is not None:
+                actual_hash = sha256(path)
+                if actual_hash != expected_hash:
+                    status = "FAIL"
+                    detail = (
+                        f"hash {actual_hash}; expected {expected_hash}"
+                    )
         except FileNotFoundError:
             status, detail = "BLOCKED", "missing"
-        except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        except UnicodeDecodeError as error:
             status, detail = "FAIL", str(error)
         checks.append({"name": filename, "status": status, "detail": detail})
 
@@ -127,26 +147,26 @@ def validate_outputs(run_directory: Path) -> list[dict[str, str]]:
             }
         )
 
-    repeated_json = sorted(run_directory.glob("041-output-*.json"))
-    if len(repeated_json) != 3:
+    repeated_ini = sorted(run_directory.glob("041-output-*.ini"))
+    if len(repeated_ini) != 3:
         checks.append(
             {
-                "name": "041 repeated JSON export",
+                "name": "041 repeated INI export",
                 "status": "BLOCKED",
-                "detail": f"{len(repeated_json)}/3 files",
+                "detail": f"{len(repeated_ini)}/3 files",
             }
         )
     else:
-        contents = [path.read_bytes() for path in repeated_json]
+        contents = [path.read_bytes() for path in repeated_ini]
         checks.append(
             {
-                "name": "041 repeated JSON export",
+                "name": "041 repeated INI export",
                 "status": (
                     "PASS"
                     if all(content == contents[0] for content in contents[1:])
                     else "FAIL"
                 ),
-                "detail": f"sha256={sha256(repeated_json[0])}",
+                "detail": f"sha256={sha256(repeated_ini[0])}",
             }
         )
     return checks

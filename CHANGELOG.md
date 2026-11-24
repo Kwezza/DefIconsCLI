@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.8.0
+
+- Replace JSON with a versioned, line-oriented INI recognition-definition
+  exchange format in the production executable.
+- Add portable single-type and ordered full-database INI export with lossless
+  byte-preserving operands, signed lengths, binary hex, filename patterns, and
+  every recognition opcode currently supported by DefIconsCLI.
+- Add strict INI import with bounded line, file, record, action, and operand
+  limits; preserve existing merge, positioning, replacement, deletion,
+  hierarchy, compatibility, output-protection, staging, and verification paths.
+- Remove JSON parser, importer, command dispatch, and exporter objects from the
+  68000 production link while retaining the preserved `JSON` branch and
+  historical host reference tests.
+- Add byte-for-byte round-trip coverage for all 124 archived recognition
+  definitions and adapt the exhaustive merge/replacement/deletion regressions
+  to INI input.
+- Add the complete INI specification and AI-agent usage guide.
+
 ## 0.7.0
 
 - Require installed `workbench.library` V47 or newer before application

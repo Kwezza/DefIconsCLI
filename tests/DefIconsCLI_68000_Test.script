@@ -1,4 +1,4 @@
-; DefIconsCLI 0.7.0 genuine/emulated 68000 crash investigation.
+; DefIconsCLI 0.8.0 genuine/emulated 68000 crash investigation.
 ; Run from the project directory after: Stack 32768
 ; Example: Execute tests/DefIconsCLI_68000_Test.script 68000-20261124A
 ; A reset leaves the last STARTED entry without a matching COMPLETED entry.
@@ -42,7 +42,7 @@ IF NOT EXISTS build/DefIconsCLI
     ECHO "ERROR: current production executable build/DefIconsCLI is missing."
     QUIT 10
 ENDIF
-IF NOT EXISTS tests/fixtures/flac.json
+IF NOT EXISTS tests/fixtures/flac.ini
     ECHO "ERROR: run make prepare-68000-test-fixtures before this suite."
     QUIT 10
 ENDIF
@@ -74,19 +74,19 @@ IF NOT EXISTS tests/fixtures/68000/invalid-hierarchy.prefs
     ECHO "ERROR: run make prepare-68000-test-fixtures before this suite."
     QUIT 10
 ENDIF
-IF NOT EXISTS tests/fixtures/68000/invalid-flac.json
+IF NOT EXISTS tests/fixtures/68000/invalid-flac.ini
     ECHO "ERROR: run make prepare-68000-test-fixtures before this suite."
     QUIT 10
 ENDIF
-IF NOT EXISTS tests/fixtures/68000/truncated-flac.json
+IF NOT EXISTS tests/fixtures/68000/truncated-flac.ini
     ECHO "ERROR: run make prepare-68000-test-fixtures before this suite."
     QUIT 10
 ENDIF
-IF NOT EXISTS tests/fixtures/68000/missing-field.json
+IF NOT EXISTS tests/fixtures/68000/missing-field.ini
     ECHO "ERROR: run make prepare-68000-test-fixtures before this suite."
     QUIT 10
 ENDIF
-IF NOT EXISTS tests/fixtures/68000/invalid-field.json
+IF NOT EXISTS tests/fixtures/68000/invalid-field.ini
     ECHO "ERROR: run make prepare-68000-test-fixtures before this suite."
     QUIT 10
 ENDIF
@@ -117,7 +117,7 @@ IF $SETUPRC NOT EQ 0
     ECHO "ERROR: cannot create persistent run directory: $RUNROOT"
     QUIT 10
 ENDIF
-ECHO "DefIconsCLI 0.7.0 68000 manual crash test" >"$PROGRESS"
+ECHO "DefIconsCLI 0.8.0 68000 manual crash test" >"$PROGRESS"
 SET LOGRC $RC
 IF $LOGRC NOT EQ 0
     ECHO "ERROR: persistent progress log could not be created."
@@ -507,7 +507,7 @@ IF $RUNTEST EQ 1
 ENDIF
 C:Avail >"$RUNROOT/avail-group-b.txt" *><
 
-; Group C: JSON export. Large JSON is always redirected.
+; Group C: INI export. Large INI is always redirected.
 SET RUNTEST $RUNSAFE
 IF $MODE EQ SINGLE
     SET RUNTEST 0
@@ -516,13 +516,13 @@ IF $MODE EQ SINGLE
     ENDIF
 ENDIF
 IF $RUNTEST EQ 1
-    ECHO "STARTED TEST=015 DESC=Full JSON 124 types COMMAND=build/DefIconsCLI EXPORT JSON DATABASE=tests/fixtures/68000/deficons-124.prefs" >>"$PROGRESS"
+    ECHO "STARTED TEST=015 DESC=Full INI 124 types COMMAND=build/DefIconsCLI EXPORT INI DATABASE=tests/fixtures/68000/deficons-124.prefs" >>"$PROGRESS"
     SET LOGRC $RC
     IF $LOGRC NOT EQ 0
         ECHO "ERROR: progress checkpoint failed."
         QUIT 20
     ENDIF
-    build/DefIconsCLI EXPORT JSON DATABASE=tests/fixtures/68000/deficons-124.prefs >"$RUNROOT/015-output.json" *><
+    build/DefIconsCLI EXPORT INI DATABASE=tests/fixtures/68000/deficons-124.prefs >"$RUNROOT/015-output.ini" *><
     SET TESTRC $RC
     ECHO "RETURN TEST=015 RC=$TESTRC EXPECTED=0" >>"$PROGRESS"
     SET OUTCOME UNEXPECTED
@@ -541,13 +541,13 @@ IF $MODE EQ SINGLE
     ENDIF
 ENDIF
 IF $RUNTEST EQ 1
-    ECHO "STARTED TEST=016 DESC=Selected mp3 JSON COMMAND=build/DefIconsCLI EXPORT JSON TYPE=mp3 DATABASE=tests/fixtures/68000/deficons-124.prefs" >>"$PROGRESS"
+    ECHO "STARTED TEST=016 DESC=Selected mp3 INI COMMAND=build/DefIconsCLI EXPORT INI TYPE=mp3 DATABASE=tests/fixtures/68000/deficons-124.prefs" >>"$PROGRESS"
     SET LOGRC $RC
     IF $LOGRC NOT EQ 0
         ECHO "ERROR: progress checkpoint failed."
         QUIT 20
     ENDIF
-    build/DefIconsCLI EXPORT JSON TYPE=mp3 DATABASE=tests/fixtures/68000/deficons-124.prefs >"$RUNROOT/016-output.json" *><
+    build/DefIconsCLI EXPORT INI TYPE=mp3 DATABASE=tests/fixtures/68000/deficons-124.prefs >"$RUNROOT/016-output.ini" *><
     SET TESTRC $RC
     ECHO "RETURN TEST=016 RC=$TESTRC EXPECTED=0" >>"$PROGRESS"
     SET OUTCOME UNEXPECTED
@@ -566,13 +566,13 @@ IF $MODE EQ SINGLE
     ENDIF
 ENDIF
 IF $RUNTEST EQ 1
-    ECHO "STARTED TEST=017 DESC=Full JSON 125 types COMMAND=build/DefIconsCLI EXPORT JSON DATABASE=tests/fixtures/68000/deficons-125-flac.prefs" >>"$PROGRESS"
+    ECHO "STARTED TEST=017 DESC=Full INI 125 types COMMAND=build/DefIconsCLI EXPORT INI DATABASE=tests/fixtures/68000/deficons-125-flac.prefs" >>"$PROGRESS"
     SET LOGRC $RC
     IF $LOGRC NOT EQ 0
         ECHO "ERROR: progress checkpoint failed."
         QUIT 20
     ENDIF
-    build/DefIconsCLI EXPORT JSON DATABASE=tests/fixtures/68000/deficons-125-flac.prefs >"$RUNROOT/017-output.json" *><
+    build/DefIconsCLI EXPORT INI DATABASE=tests/fixtures/68000/deficons-125-flac.prefs >"$RUNROOT/017-output.ini" *><
     SET TESTRC $RC
     ECHO "RETURN TEST=017 RC=$TESTRC EXPECTED=0" >>"$PROGRESS"
     SET OUTCOME UNEXPECTED
@@ -591,13 +591,13 @@ IF $MODE EQ SINGLE
     ENDIF
 ENDIF
 IF $RUNTEST EQ 1
-    ECHO "STARTED TEST=018 DESC=Invalid TYPE JSON export COMMAND=build/DefIconsCLI EXPORT JSON TYPE=not-a-type DATABASE=tests/fixtures/68000/deficons-124.prefs" >>"$PROGRESS"
+    ECHO "STARTED TEST=018 DESC=Invalid TYPE INI export COMMAND=build/DefIconsCLI EXPORT INI TYPE=not-a-type DATABASE=tests/fixtures/68000/deficons-124.prefs" >>"$PROGRESS"
     SET LOGRC $RC
     IF $LOGRC NOT EQ 0
         ECHO "ERROR: progress checkpoint failed."
         QUIT 20
     ENDIF
-    build/DefIconsCLI EXPORT JSON TYPE=not-a-type DATABASE=tests/fixtures/68000/deficons-124.prefs >"$RUNROOT/018-output.txt" *><
+    build/DefIconsCLI EXPORT INI TYPE=not-a-type DATABASE=tests/fixtures/68000/deficons-124.prefs >"$RUNROOT/018-output.txt" *><
     SET TESTRC $RC
     ECHO "RETURN TEST=018 RC=$TESTRC EXPECTED=10" >>"$PROGRESS"
     SET OUTCOME UNEXPECTED
@@ -616,13 +616,13 @@ IF $MODE EQ SINGLE
     ENDIF
 ENDIF
 IF $RUNTEST EQ 1
-    ECHO "STARTED TEST=019 DESC=Missing database JSON export COMMAND=build/DefIconsCLI EXPORT JSON DATABASE=tests/fixtures/68000/not-found.prefs" >>"$PROGRESS"
+    ECHO "STARTED TEST=019 DESC=Missing database INI export COMMAND=build/DefIconsCLI EXPORT INI DATABASE=tests/fixtures/68000/not-found.prefs" >>"$PROGRESS"
     SET LOGRC $RC
     IF $LOGRC NOT EQ 0
         ECHO "ERROR: progress checkpoint failed."
         QUIT 20
     ENDIF
-    build/DefIconsCLI EXPORT JSON DATABASE=tests/fixtures/68000/not-found.prefs >"$RUNROOT/019-output.txt" *><
+    build/DefIconsCLI EXPORT INI DATABASE=tests/fixtures/68000/not-found.prefs >"$RUNROOT/019-output.txt" *><
     SET TESTRC $RC
     ECHO "RETURN TEST=019 RC=$TESTRC EXPECTED=10" >>"$PROGRESS"
     SET OUTCOME UNEXPECTED
@@ -819,13 +819,13 @@ IF $MODE EQ SINGLE
     ENDIF
 ENDIF
 IF $RUNTEST EQ 1
-    ECHO "STARTED TEST=026 DESC=Valid FLAC IMPORT (historical crash) COMMAND=build/DefIconsCLI IMPORT JSON FILE=tests/fixtures/flac.json DATABASE=tests/fixtures/68000/deficons-124.prefs OUTPUT=test-output/amiga-68000/$RUNID/026-imported.prefs" >>"$PROGRESS"
+    ECHO "STARTED TEST=026 DESC=Valid FLAC IMPORT (historical crash) COMMAND=build/DefIconsCLI IMPORT INI FILE=tests/fixtures/flac.ini DATABASE=tests/fixtures/68000/deficons-124.prefs OUTPUT=test-output/amiga-68000/$RUNID/026-imported.prefs" >>"$PROGRESS"
     SET LOGRC $RC
     IF $LOGRC NOT EQ 0
         ECHO "ERROR: progress checkpoint failed."
         QUIT 20
     ENDIF
-    build/DefIconsCLI IMPORT JSON FILE=tests/fixtures/flac.json DATABASE=tests/fixtures/68000/deficons-124.prefs OUTPUT="$RUNROOT/026-imported.prefs" >"$RUNROOT/026-output.txt" *><
+    build/DefIconsCLI IMPORT INI FILE=tests/fixtures/flac.ini DATABASE=tests/fixtures/68000/deficons-124.prefs OUTPUT="$RUNROOT/026-imported.prefs" >"$RUNROOT/026-output.txt" *><
     SET TESTRC $RC
     ECHO "RETURN TEST=026 RC=$TESTRC EXPECTED=0" >>"$PROGRESS"
     SET OUTCOME UNEXPECTED
@@ -854,13 +854,13 @@ IF $MODE EQ SINGLE
     ENDIF
 ENDIF
 IF $RUNTEST EQ 1
-    ECHO "STARTED TEST=027 DESC=Invalid JSON IMPORT COMMAND=build/DefIconsCLI IMPORT JSON FILE=tests/fixtures/68000/invalid-flac.json DATABASE=tests/fixtures/68000/deficons-124.prefs OUTPUT=test-output/amiga-68000/$RUNID/027-invalid-output.prefs" >>"$PROGRESS"
+    ECHO "STARTED TEST=027 DESC=Invalid INI IMPORT COMMAND=build/DefIconsCLI IMPORT INI FILE=tests/fixtures/68000/invalid-flac.ini DATABASE=tests/fixtures/68000/deficons-124.prefs OUTPUT=test-output/amiga-68000/$RUNID/027-invalid-output.prefs" >>"$PROGRESS"
     SET LOGRC $RC
     IF $LOGRC NOT EQ 0
         ECHO "ERROR: progress checkpoint failed."
         QUIT 20
     ENDIF
-    build/DefIconsCLI IMPORT JSON FILE=tests/fixtures/68000/invalid-flac.json DATABASE=tests/fixtures/68000/deficons-124.prefs OUTPUT="$RUNROOT/027-invalid-output.prefs" >"$RUNROOT/027-output.txt" *><
+    build/DefIconsCLI IMPORT INI FILE=tests/fixtures/68000/invalid-flac.ini DATABASE=tests/fixtures/68000/deficons-124.prefs OUTPUT="$RUNROOT/027-invalid-output.prefs" >"$RUNROOT/027-output.txt" *><
     SET TESTRC $RC
     ECHO "RETURN TEST=027 RC=$TESTRC EXPECTED=10" >>"$PROGRESS"
     SET OUTCOME UNEXPECTED
@@ -882,13 +882,13 @@ IF $MODE EQ SINGLE
     ENDIF
 ENDIF
 IF $RUNTEST EQ 1
-    ECHO "STARTED TEST=028 DESC=REPLACE existing definition COMMAND=build/DefIconsCLI IMPORT JSON FILE=tests/fixtures/flac-corrected.json REPLACE DATABASE=tests/fixtures/68000/deficons-125-flac.prefs OUTPUT=test-output/amiga-68000/$RUNID/028-replaced.prefs" >>"$PROGRESS"
+    ECHO "STARTED TEST=028 DESC=REPLACE existing definition COMMAND=build/DefIconsCLI IMPORT INI FILE=tests/fixtures/flac-corrected.ini REPLACE DATABASE=tests/fixtures/68000/deficons-125-flac.prefs OUTPUT=test-output/amiga-68000/$RUNID/028-replaced.prefs" >>"$PROGRESS"
     SET LOGRC $RC
     IF $LOGRC NOT EQ 0
         ECHO "ERROR: progress checkpoint failed."
         QUIT 20
     ENDIF
-    build/DefIconsCLI IMPORT JSON FILE=tests/fixtures/flac-corrected.json REPLACE DATABASE=tests/fixtures/68000/deficons-125-flac.prefs OUTPUT="$RUNROOT/028-replaced.prefs" >"$RUNROOT/028-output.txt" *><
+    build/DefIconsCLI IMPORT INI FILE=tests/fixtures/flac-corrected.ini REPLACE DATABASE=tests/fixtures/68000/deficons-125-flac.prefs OUTPUT="$RUNROOT/028-replaced.prefs" >"$RUNROOT/028-output.txt" *><
     SET TESTRC $RC
     ECHO "RETURN TEST=028 RC=$TESTRC EXPECTED=0" >>"$PROGRESS"
     SET OUTCOME UNEXPECTED
@@ -917,13 +917,13 @@ IF $MODE EQ SINGLE
     ENDIF
 ENDIF
 IF $RUNTEST EQ 1
-    ECHO "STARTED TEST=029 DESC=REPLACE missing definition COMMAND=build/DefIconsCLI IMPORT JSON FILE=tests/fixtures/flac-corrected.json REPLACE DATABASE=tests/fixtures/68000/deficons-124.prefs OUTPUT=test-output/amiga-68000/$RUNID/029-missing-replace.prefs" >>"$PROGRESS"
+    ECHO "STARTED TEST=029 DESC=REPLACE missing definition COMMAND=build/DefIconsCLI IMPORT INI FILE=tests/fixtures/flac-corrected.ini REPLACE DATABASE=tests/fixtures/68000/deficons-124.prefs OUTPUT=test-output/amiga-68000/$RUNID/029-missing-replace.prefs" >>"$PROGRESS"
     SET LOGRC $RC
     IF $LOGRC NOT EQ 0
         ECHO "ERROR: progress checkpoint failed."
         QUIT 20
     ENDIF
-    build/DefIconsCLI IMPORT JSON FILE=tests/fixtures/flac-corrected.json REPLACE DATABASE=tests/fixtures/68000/deficons-124.prefs OUTPUT="$RUNROOT/029-missing-replace.prefs" >"$RUNROOT/029-output.txt" *><
+    build/DefIconsCLI IMPORT INI FILE=tests/fixtures/flac-corrected.ini REPLACE DATABASE=tests/fixtures/68000/deficons-124.prefs OUTPUT="$RUNROOT/029-missing-replace.prefs" >"$RUNROOT/029-output.txt" *><
     SET TESTRC $RC
     ECHO "RETURN TEST=029 RC=$TESTRC EXPECTED=10" >>"$PROGRESS"
     SET OUTCOME UNEXPECTED
@@ -1196,8 +1196,8 @@ IF $MODE EQ SINGLE
     ENDIF
 ENDIF
 IF $RUNTEST EQ 1
-    ECHO "STARTED TEST=039 DESC=Conflicting IMPORT position options COMMAND=build/DefIconsCLI IMPORT JSON FILE=tests/fixtures/flac.json DATABASE=tests/fixtures/68000/deficons-124.prefs FIRST LAST OUTPUT=$RUNROOT/039-output.prefs" >>"$PROGRESS"
-    build/DefIconsCLI IMPORT JSON FILE=tests/fixtures/flac.json DATABASE=tests/fixtures/68000/deficons-124.prefs FIRST LAST OUTPUT="$RUNROOT/039-output.prefs" >"$RUNROOT/039-output.txt" *><
+    ECHO "STARTED TEST=039 DESC=Conflicting IMPORT position options COMMAND=build/DefIconsCLI IMPORT INI FILE=tests/fixtures/flac.ini DATABASE=tests/fixtures/68000/deficons-124.prefs FIRST LAST OUTPUT=$RUNROOT/039-output.prefs" >>"$PROGRESS"
+    build/DefIconsCLI IMPORT INI FILE=tests/fixtures/flac.ini DATABASE=tests/fixtures/68000/deficons-124.prefs FIRST LAST OUTPUT="$RUNROOT/039-output.prefs" >"$RUNROOT/039-output.txt" *><
     SET TESTRC $RC
     ECHO "RETURN TEST=039 RC=$TESTRC EXPECTED=10" >>"$PROGRESS"
     SET OUTCOME UNEXPECTED
@@ -1260,13 +1260,13 @@ IF $MODE EQ SINGLE
     ENDIF
 ENDIF
 IF $RUNTEST EQ 1
-    ECHO "STARTED TEST=041 DESC=JSON export repeated three times COMMAND=build/DefIconsCLI EXPORT JSON DATABASE=tests/fixtures/68000/deficons-124.prefs" >>"$PROGRESS"
+    ECHO "STARTED TEST=041 DESC=INI export repeated three times COMMAND=build/DefIconsCLI EXPORT INI DATABASE=tests/fixtures/68000/deficons-124.prefs" >>"$PROGRESS"
     SET OUTCOME MATCH
-    build/DefIconsCLI EXPORT JSON DATABASE=tests/fixtures/68000/deficons-124.prefs >"$RUNROOT/041-output-1.json" *><
+    build/DefIconsCLI EXPORT INI DATABASE=tests/fixtures/68000/deficons-124.prefs >"$RUNROOT/041-output-1.ini" *><
     SET TESTRC1 $RC
-    build/DefIconsCLI EXPORT JSON DATABASE=tests/fixtures/68000/deficons-124.prefs >"$RUNROOT/041-output-2.json" *><
+    build/DefIconsCLI EXPORT INI DATABASE=tests/fixtures/68000/deficons-124.prefs >"$RUNROOT/041-output-2.ini" *><
     SET TESTRC2 $RC
-    build/DefIconsCLI EXPORT JSON DATABASE=tests/fixtures/68000/deficons-124.prefs >"$RUNROOT/041-output-3.json" *><
+    build/DefIconsCLI EXPORT INI DATABASE=tests/fixtures/68000/deficons-124.prefs >"$RUNROOT/041-output-3.ini" *><
     SET TESTRC3 $RC
     ECHO "RETURN TEST=041 REPEAT=1 RC=$TESTRC1 EXPECTED=0 REPEAT=2 RC=$TESTRC2 REPEAT=3 RC=$TESTRC3" >>"$PROGRESS"
     SET TESTRC $TESTRC1
@@ -1291,8 +1291,8 @@ IF $MODE EQ SINGLE
     ENDIF
 ENDIF
 IF $RUNTEST EQ 1
-    ECHO "STARTED TEST=042 DESC=Truncated JSON import rejection COMMAND=build/DefIconsCLI IMPORT JSON FILE=tests/fixtures/68000/truncated-flac.json DATABASE=tests/fixtures/68000/deficons-124.prefs OUTPUT=$RUNROOT/042-output.prefs" >>"$PROGRESS"
-    build/DefIconsCLI IMPORT JSON FILE=tests/fixtures/68000/truncated-flac.json DATABASE=tests/fixtures/68000/deficons-124.prefs OUTPUT="$RUNROOT/042-output.prefs" >"$RUNROOT/042-output.txt" *><
+    ECHO "STARTED TEST=042 DESC=Truncated INI import rejection COMMAND=build/DefIconsCLI IMPORT INI FILE=tests/fixtures/68000/truncated-flac.ini DATABASE=tests/fixtures/68000/deficons-124.prefs OUTPUT=$RUNROOT/042-output.prefs" >>"$PROGRESS"
+    build/DefIconsCLI IMPORT INI FILE=tests/fixtures/68000/truncated-flac.ini DATABASE=tests/fixtures/68000/deficons-124.prefs OUTPUT="$RUNROOT/042-output.prefs" >"$RUNROOT/042-output.txt" *><
     SET TESTRC $RC
     ECHO "RETURN TEST=042 RC=$TESTRC EXPECTED=10" >>"$PROGRESS"
     SET OUTCOME UNEXPECTED
@@ -1314,8 +1314,8 @@ IF $MODE EQ SINGLE
     ENDIF
 ENDIF
 IF $RUNTEST EQ 1
-    ECHO "STARTED TEST=043 DESC=Missing JSON field rejection COMMAND=build/DefIconsCLI IMPORT JSON FILE=tests/fixtures/68000/missing-field.json DATABASE=tests/fixtures/68000/deficons-124.prefs OUTPUT=$RUNROOT/043-output.prefs" >>"$PROGRESS"
-    build/DefIconsCLI IMPORT JSON FILE=tests/fixtures/68000/missing-field.json DATABASE=tests/fixtures/68000/deficons-124.prefs OUTPUT="$RUNROOT/043-output.prefs" >"$RUNROOT/043-output.txt" *><
+    ECHO "STARTED TEST=043 DESC=Missing INI field rejection COMMAND=build/DefIconsCLI IMPORT INI FILE=tests/fixtures/68000/missing-field.ini DATABASE=tests/fixtures/68000/deficons-124.prefs OUTPUT=$RUNROOT/043-output.prefs" >>"$PROGRESS"
+    build/DefIconsCLI IMPORT INI FILE=tests/fixtures/68000/missing-field.ini DATABASE=tests/fixtures/68000/deficons-124.prefs OUTPUT="$RUNROOT/043-output.prefs" >"$RUNROOT/043-output.txt" *><
     SET TESTRC $RC
     ECHO "RETURN TEST=043 RC=$TESTRC EXPECTED=10" >>"$PROGRESS"
     SET OUTCOME UNEXPECTED
@@ -1337,8 +1337,8 @@ IF $MODE EQ SINGLE
     ENDIF
 ENDIF
 IF $RUNTEST EQ 1
-    ECHO "STARTED TEST=044 DESC=Invalid JSON field value rejection COMMAND=build/DefIconsCLI IMPORT JSON FILE=tests/fixtures/68000/invalid-field.json DATABASE=tests/fixtures/68000/deficons-124.prefs OUTPUT=$RUNROOT/044-output.prefs" >>"$PROGRESS"
-    build/DefIconsCLI IMPORT JSON FILE=tests/fixtures/68000/invalid-field.json DATABASE=tests/fixtures/68000/deficons-124.prefs OUTPUT="$RUNROOT/044-output.prefs" >"$RUNROOT/044-output.txt" *><
+    ECHO "STARTED TEST=044 DESC=Invalid INI field value rejection COMMAND=build/DefIconsCLI IMPORT INI FILE=tests/fixtures/68000/invalid-field.ini DATABASE=tests/fixtures/68000/deficons-124.prefs OUTPUT=$RUNROOT/044-output.prefs" >>"$PROGRESS"
+    build/DefIconsCLI IMPORT INI FILE=tests/fixtures/68000/invalid-field.ini DATABASE=tests/fixtures/68000/deficons-124.prefs OUTPUT="$RUNROOT/044-output.prefs" >"$RUNROOT/044-output.txt" *><
     SET TESTRC $RC
     ECHO "RETURN TEST=044 RC=$TESTRC EXPECTED=10" >>"$PROGRESS"
     SET OUTCOME UNEXPECTED

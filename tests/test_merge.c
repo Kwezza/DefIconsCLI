@@ -1,4 +1,4 @@
-#include "deficons_json_import.h"
+#include "deficons_ini.h"
 #include "deficons_merge.h"
 #include "deficons_parser.h"
 #include "deficons_serializer.h"
@@ -229,7 +229,7 @@ static int build_large_database(DeficonsDatabase **database_out)
 
 static int make_imported(const char *name,
                          const char *parent,
-                         DeficonsJsonImportType *imported)
+                         DeficonsImportedType *imported)
 {
     size_t name_size = strlen(name);
 
@@ -253,7 +253,7 @@ static int make_imported(const char *name,
     return 1;
 }
 
-static int make_unsafe_imported(DeficonsJsonImportType *imported)
+static int make_unsafe_imported(DeficonsImportedType *imported)
 {
     static const char name[] = "unsafe";
     unsigned char *record;
@@ -289,7 +289,7 @@ static int make_record_imported(const char *name,
                                 const char *parent,
                                 const unsigned char *action,
                                 size_t action_size,
-                                DeficonsJsonImportType *imported)
+                                DeficonsImportedType *imported)
 {
     size_t name_size = strlen(name);
 
@@ -365,7 +365,7 @@ static int verify_position_roundtrip(
     const DeficonsDatabase *original,
     const unsigned char *original_bytes,
     size_t original_size,
-    const DeficonsJsonImportType *imported,
+    const DeficonsImportedType *imported,
     DeficonsMergePosition position,
     const char *reference)
 {
@@ -406,7 +406,7 @@ cleanup:
 }
 
 static int test_real_flac(const char *database_path,
-                          const char *json_path)
+                          const char *ini_path)
 {
     static const unsigned char expected_record[] = {
         0x66, 0x6c, 0x61, 0x63, 0x00,
@@ -417,11 +417,11 @@ static int test_real_flac(const char *database_path,
     };
     unsigned char *database_bytes = NULL;
     size_t database_size = 0;
-    unsigned char *json_bytes = NULL;
-    size_t json_size = 0;
+    unsigned char *ini_bytes = NULL;
+    size_t ini_size = 0;
     DeficonsDatabase *original = NULL;
-    DeficonsJsonImportType imported;
-    DeficonsJsonImportError import_error;
+    DeficonsImportedType imported;
+    DeficonsIniError import_error;
     DeficonsParseError parse_error;
     DeficonsMergeError merge_error;
     DeficonsMergeResult result;
@@ -446,13 +446,13 @@ static int test_real_flac(const char *database_path,
     memset(&reimported, 0, sizeof(reimported));
     memset(&deleted, 0, sizeof(deleted));
     if (!read_file(database_path, &database_bytes, &database_size) ||
-        !read_file(json_path, &json_bytes, &json_size) ||
+        !read_file(ini_path, &ini_bytes, &ini_size) ||
         deficons_parse_database(
             database_bytes, database_size, &original, &parse_error) !=
             DEFICONS_PARSE_OK ||
-        deficons_json_import_type(
-            json_bytes, json_size, &imported, &import_error) !=
-            DEFICONS_JSON_IMPORT_OK)
+        deficons_ini_import_type(
+            ini_bytes, ini_size, &imported, &import_error) !=
+            DEFICONS_INI_OK)
     {
         fprintf(stderr, "FAIL real merge fixture setup\n");
         goto cleanup;
@@ -572,9 +572,9 @@ cleanup:
     deficons_delete_result_free(&deleted);
     deficons_merge_result_free(&reimported);
     deficons_merge_result_free(&result);
-    deficons_json_import_free(&imported);
+    deficons_ini_import_free(&imported);
     deficons_free_database(original);
-    free(json_bytes);
+    free(ini_bytes);
     free(database_bytes);
     return success;
 }
@@ -727,7 +727,7 @@ static int test_shape_and_parent(const ShapeType *shape,
                                  const char *next)
 {
     DeficonsDatabase *database = NULL;
-    DeficonsJsonImportType imported;
+    DeficonsImportedType imported;
     DeficonsMergeError error;
     DeficonsMergeResult result;
     size_t inserted;
@@ -756,7 +756,7 @@ static int test_shape_and_parent(const ShapeType *shape,
 
 cleanup:
     deficons_merge_result_free(&result);
-    deficons_json_import_free(&imported);
+    deficons_ini_import_free(&imported);
     deficons_free_database(database);
     return success;
 }
@@ -806,7 +806,7 @@ static int expect_position_shape(
     const char *next)
 {
     DeficonsDatabase *database = NULL;
-    DeficonsJsonImportType imported;
+    DeficonsImportedType imported;
     DeficonsMergeError error;
     DeficonsMergeResult result;
     size_t inserted;
@@ -863,7 +863,7 @@ static int expect_position_shape(
     }
 cleanup:
     deficons_merge_result_free(&result);
-    deficons_json_import_free(&imported);
+    deficons_ini_import_free(&imported);
     deficons_free_database(database);
     return success;
 }
@@ -930,7 +930,7 @@ static int test_position_shapes(void)
 }
 
 static int expect_merge_status(const DeficonsDatabase *database,
-                               const DeficonsJsonImportType *imported,
+                               const DeficonsImportedType *imported,
                                DeficonsMergeStatus expected)
 {
     DeficonsMergeError error;
@@ -957,7 +957,7 @@ static int expect_merge_status(const DeficonsDatabase *database,
 
 static int expect_position_status(
     const DeficonsDatabase *database,
-    const DeficonsJsonImportType *imported,
+    const DeficonsImportedType *imported,
     DeficonsMergePosition position,
     const char *reference,
     DeficonsMergeStatus expected)
@@ -994,7 +994,7 @@ static int test_position_failures(void)
         {"jpeg", 7}
     };
     DeficonsDatabase *database = NULL;
-    DeficonsJsonImportType imported;
+    DeficonsImportedType imported;
     int result;
 
     memset(&imported, 0, sizeof(imported));
@@ -1026,7 +1026,7 @@ static int test_position_failures(void)
         expect_position_status(
             database, &imported, DEFICONS_MERGE_BEFORE_TYPE,
             "REF", DEFICONS_MERGE_AMBIGUOUS_REFERENCE);
-    deficons_json_import_free(&imported);
+    deficons_ini_import_free(&imported);
     deficons_free_database(database);
     if (!result)
     {
@@ -1043,7 +1043,7 @@ static int verify_replacement_preserves_shape(
     const DeficonsDatabase *source,
     const DeficonsDatabase *replaced,
     size_t target_index,
-    const DeficonsJsonImportType *imported)
+    const DeficonsImportedType *imported)
 {
     size_t index;
     size_t imported_name_size = strlen(imported->type_name);
@@ -1116,7 +1116,7 @@ static int test_replacement_shapes(void)
     };
     DeficonsDatabase *database = NULL;
     DeficonsDatabase *serialized_database = NULL;
-    DeficonsJsonImportType imported;
+    DeficonsImportedType imported;
     DeficonsReplaceResult replaced;
     DeficonsReplaceResult restored;
     DeficonsMergeError error;
@@ -1152,7 +1152,7 @@ static int test_replacement_shapes(void)
         stage = 3;
         goto cleanup;
     }
-    deficons_json_import_free(&imported);
+    deficons_ini_import_free(&imported);
     if (!make_record_imported(
             "Parent", "sound", short_action, sizeof(short_action),
             &imported) ||
@@ -1182,7 +1182,7 @@ static int test_replacement_shapes(void)
     }
     deficons_free_database(serialized_database);
     serialized_database = NULL;
-    deficons_json_import_free(&imported);
+    deficons_ini_import_free(&imported);
     deficons_replace_result_free(&restored);
     if (!make_record_imported(
             "rOoT", NULL, match_action, sizeof(match_action), &imported) ||
@@ -1199,7 +1199,7 @@ static int test_replacement_shapes(void)
         goto cleanup;
     }
     deficons_replace_result_free(&restored);
-    deficons_json_import_free(&imported);
+    deficons_ini_import_free(&imported);
     if (!make_record_imported(
             "Parent", "wrong", short_action, sizeof(short_action),
             &imported) ||
@@ -1211,7 +1211,7 @@ static int test_replacement_shapes(void)
         goto cleanup;
     }
     deficons_replace_result_free(&restored);
-    deficons_json_import_free(&imported);
+    deficons_ini_import_free(&imported);
     if (!make_record_imported(
             "missing", "sound", short_action, sizeof(short_action),
             &imported) ||
@@ -1229,7 +1229,7 @@ static int test_replacement_shapes(void)
         stage = 10;
         goto cleanup;
     }
-    deficons_json_import_free(&imported);
+    deficons_ini_import_free(&imported);
     if (!make_record_imported(
             "TARGET", NULL, short_action, sizeof(short_action),
             &imported) ||
@@ -1247,7 +1247,7 @@ cleanup:
     deficons_free_database(serialized_database);
     deficons_replace_result_free(&restored);
     deficons_replace_result_free(&replaced);
-    deficons_json_import_free(&imported);
+    deficons_ini_import_free(&imported);
     deficons_free_database(database);
     if (!success)
     {
@@ -1271,7 +1271,7 @@ static int expect_identical_replacement(
 {
     static const unsigned char end_action[] = { 0 };
     DeficonsDatabase *database = NULL;
-    DeficonsJsonImportType imported;
+    DeficonsImportedType imported;
     DeficonsReplaceResult result;
     DeficonsMergeError error;
     DeficonsSerializeError serialize_error;
@@ -1313,7 +1313,7 @@ cleanup:
     free(after);
     free(before);
     deficons_replace_result_free(&result);
-    deficons_json_import_free(&imported);
+    deficons_ini_import_free(&imported);
     deficons_free_database(database);
     return success;
 }
@@ -1358,7 +1358,7 @@ static int test_failures(void)
     };
     static ShapeType limit[DEFICONS_MAX_TYPES];
     DeficonsDatabase *database = NULL;
-    DeficonsJsonImportType imported;
+    DeficonsImportedType imported;
     ShapeType *depth_types = NULL;
     char (*depth_names)[16] = NULL;
     char (*limit_names)[16] = NULL;
@@ -1377,7 +1377,7 @@ static int test_failures(void)
     result = result &&
              expect_merge_status(database, &imported,
                                  DEFICONS_MERGE_PARENT_NOT_FOUND);
-    deficons_json_import_free(&imported);
+    deficons_ini_import_free(&imported);
     if (!make_imported("new", "sOuNd", &imported))
     {
         result = 0;
@@ -1385,7 +1385,7 @@ static int test_failures(void)
     result = result &&
              expect_merge_status(database, &imported,
                                  DEFICONS_MERGE_AMBIGUOUS_PARENT);
-    deficons_json_import_free(&imported);
+    deficons_ini_import_free(&imported);
     if (!make_imported("ChIlD", "Sound", &imported))
     {
         result = 0;
@@ -1393,7 +1393,7 @@ static int test_failures(void)
     result = result &&
              expect_merge_status(database, &imported,
                                  DEFICONS_MERGE_DUPLICATE_TYPE);
-    deficons_json_import_free(&imported);
+    deficons_ini_import_free(&imported);
     if (!make_imported("Sound", "sOuNd", &imported))
     {
         result = 0;
@@ -1401,7 +1401,7 @@ static int test_failures(void)
     result = result &&
              expect_merge_status(database, &imported,
                                  DEFICONS_MERGE_SELF_PARENT);
-    deficons_json_import_free(&imported);
+    deficons_ini_import_free(&imported);
     if (!make_imported("new", "Sound", &imported))
     {
         result = 0;
@@ -1410,7 +1410,7 @@ static int test_failures(void)
     result = result &&
              expect_merge_status(database, &imported,
                                  DEFICONS_MERGE_INVALID_IMPORTED_TYPE);
-    deficons_json_import_free(&imported);
+    deficons_ini_import_free(&imported);
     if (!make_unsafe_imported(&imported))
     {
         result = 0;
@@ -1419,7 +1419,7 @@ static int test_failures(void)
              expect_merge_status(
                  database, &imported,
                  DEFICONS_MERGE_EDITOR_COMPATIBILITY);
-    deficons_json_import_free(&imported);
+    deficons_ini_import_free(&imported);
     deficons_free_database(database);
     database = NULL;
 
@@ -1449,7 +1449,7 @@ static int test_failures(void)
     result = result &&
              expect_merge_status(database, &imported,
                                  DEFICONS_MERGE_UNSUPPORTED_DEPTH);
-    deficons_json_import_free(&imported);
+    deficons_ini_import_free(&imported);
     deficons_free_database(database);
     database = NULL;
     free(depth_types);
@@ -1479,7 +1479,7 @@ static int test_failures(void)
     result = result &&
              expect_merge_status(database, &imported,
                                  DEFICONS_MERGE_TYPE_LIMIT);
-    deficons_json_import_free(&imported);
+    deficons_ini_import_free(&imported);
     deficons_free_database(database);
     database = NULL;
 
@@ -1494,7 +1494,7 @@ static int test_failures(void)
                                  DEFICONS_MERGE_EDITOR_COMPATIBILITY);
 
 cleanup:
-    deficons_json_import_free(&imported);
+    deficons_ini_import_free(&imported);
     deficons_free_database(database);
     free(depth_types);
     free(depth_names);
@@ -1516,7 +1516,7 @@ int main(int argc, char **argv)
 
     if (argc != 3)
     {
-        fprintf(stderr, "Usage: %s SAMPLE FLAC_JSON\n", argv[0]);
+        fprintf(stderr, "Usage: %s SAMPLE FLAC_INI\n", argv[0]);
         return 2;
     }
     success = test_real_flac(argv[1], argv[2]) &&

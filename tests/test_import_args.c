@@ -42,69 +42,69 @@ int main(void)
     int success = 1;
 
     memset(&arguments, 0, sizeof(arguments));
-    arguments.mode = "JSON";
-    arguments.file = "RAM:flac.json";
+    arguments.mode = "INI";
+    arguments.file = "RAM:flac.ini";
     arguments.output = "RAM:merged.prefs";
     arguments.raw_command_line =
-        "IMPORT JSON FILE=RAM:flac.json OUTPUT=RAM:merged.prefs";
+        "IMPORT INI FILE=RAM:flac.ini OUTPUT=RAM:merged.prefs";
     success &= expect(&arguments, DEFICONS_IMPORT_ARGS_OK,
-                      "minimum IMPORT JSON arguments");
+                      "minimum IMPORT INI arguments");
 
     arguments.database = "RAM:DefIconsSetting";
     arguments.raw_command_line =
-        "IMPORT JSON FILE=RAM:flac.json DATABASE=RAM:DefIconsSetting "
+        "IMPORT INI FILE=RAM:flac.ini DATABASE=RAM:DefIconsSetting "
         "OUTPUT=RAM:merged.prefs";
     success &= expect(&arguments, DEFICONS_IMPORT_ARGS_OK,
                       "explicit source database");
 
     arguments.database = NULL;
     arguments.raw_command_line =
-        "IMPORT JSON FILE=RAM:flac.json OUTPUT=RAM:merged.prefs UNSAFE";
+        "IMPORT INI FILE=RAM:flac.ini OUTPUT=RAM:merged.prefs UNSAFE";
     success &= expect(&arguments, DEFICONS_IMPORT_ARGS_OK,
                       "IMPORT accepts invocation-local UNSAFE");
 
     arguments.first = 1;
     arguments.raw_command_line =
-        "IMPORT JSON FILE=flac.json FIRST OUTPUT=out.prefs";
+        "IMPORT INI FILE=flac.ini FIRST OUTPUT=out.prefs";
     success &= expect(&arguments, DEFICONS_IMPORT_ARGS_OK,
                       "FIRST positioning");
     arguments.first = 0;
     arguments.last = 1;
     arguments.raw_command_line =
-        "IMPORT JSON FILE=flac.json LAST OUTPUT=out.prefs";
+        "IMPORT INI FILE=flac.ini LAST OUTPUT=out.prefs";
     success &= expect(&arguments, DEFICONS_IMPORT_ARGS_OK,
                       "LAST positioning");
     arguments.last = 0;
     arguments.before = "wav";
     arguments.raw_command_line =
-        "IMPORT JSON FILE=flac.json BEFORE=wav OUTPUT=out.prefs";
+        "IMPORT INI FILE=flac.ini BEFORE=wav OUTPUT=out.prefs";
     success &= expect(&arguments, DEFICONS_IMPORT_ARGS_OK,
                       "BEFORE positioning");
     arguments.before = NULL;
     arguments.after = "wav";
     arguments.raw_command_line =
-        "IMPORT JSON FILE=flac.json AFTER=wav OUTPUT=out.prefs";
+        "IMPORT INI FILE=flac.ini AFTER=wav OUTPUT=out.prefs";
     success &= expect(&arguments, DEFICONS_IMPORT_ARGS_OK,
                       "AFTER positioning");
     arguments.after = NULL;
     arguments.replace = 1;
     arguments.raw_command_line =
-        "IMPORT JSON FILE=flac.json REPLACE OUTPUT=out.prefs";
+        "IMPORT INI FILE=flac.ini REPLACE OUTPUT=out.prefs";
     success &= expect(&arguments, DEFICONS_IMPORT_ARGS_OK,
                       "REPLACE operation");
     arguments.first = 1;
     arguments.raw_command_line =
-        "IMPORT JSON FILE=flac.json REPLACE FIRST OUTPUT=out.prefs";
+        "IMPORT INI FILE=flac.ini REPLACE FIRST OUTPUT=out.prefs";
     success &= expect(&arguments,
                       DEFICONS_IMPORT_ARGS_REPLACE_POSITION_CONFLICT,
                       "REPLACE positioning conflict");
     arguments.first = 0;
     arguments.raw_command_line =
-        "IMPORT JSON FILE=flac.json REPLACE REPLACE OUTPUT=out.prefs";
+        "IMPORT INI FILE=flac.ini REPLACE REPLACE OUTPUT=out.prefs";
     success &= expect(&arguments, DEFICONS_IMPORT_ARGS_DUPLICATE,
                       "duplicate REPLACE");
     arguments.raw_command_line =
-        "IMPORT JSON FILE=flac.json REPLACE=value OUTPUT=out.prefs";
+        "IMPORT INI FILE=flac.ini REPLACE=value OUTPUT=out.prefs";
     success &= expect(&arguments,
                       DEFICONS_IMPORT_ARGS_REPLACE_SWITCH_VALUE,
                       "REPLACE rejects value");
@@ -112,68 +112,68 @@ int main(void)
     arguments.first = 1;
     arguments.last = 1;
     arguments.raw_command_line =
-        "IMPORT JSON FILE=flac.json FIRST LAST OUTPUT=out.prefs";
+        "IMPORT INI FILE=flac.ini FIRST LAST OUTPUT=out.prefs";
     success &= expect(&arguments,
                       DEFICONS_IMPORT_ARGS_CONFLICTING_POSITION,
                       "conflicting positioning modes");
     arguments.last = 0;
     arguments.before = "wav";
     arguments.raw_command_line =
-        "IMPORT JSON FILE=flac.json FIRST BEFORE=wav OUTPUT=out.prefs";
+        "IMPORT INI FILE=flac.ini FIRST BEFORE=wav OUTPUT=out.prefs";
     success &= expect(&arguments,
                       DEFICONS_IMPORT_ARGS_CONFLICTING_POSITION,
                       "switch and reference conflict");
     arguments.first = 0;
     arguments.before = NULL;
     arguments.raw_command_line =
-        "IMPORT JSON FILE=flac.json FIRST FIRST OUTPUT=out.prefs";
+        "IMPORT INI FILE=flac.ini FIRST FIRST OUTPUT=out.prefs";
     success &= expect(&arguments, DEFICONS_IMPORT_ARGS_DUPLICATE,
                       "duplicate positioning switch");
     arguments.raw_command_line =
-        "IMPORT JSON FILE=flac.json FIRST=value OUTPUT=out.prefs";
+        "IMPORT INI FILE=flac.ini FIRST=value OUTPUT=out.prefs";
     success &= expect(&arguments,
                       DEFICONS_IMPORT_ARGS_POSITION_SWITCH_VALUE,
                       "switch rejects value");
     arguments.raw_command_line =
-        "IMPORT JSON FILE=flac.json BEFORE OUTPUT=out.prefs";
+        "IMPORT INI FILE=flac.ini BEFORE OUTPUT=out.prefs";
     success &= expect(&arguments, DEFICONS_IMPORT_ARGS_MISSING_BEFORE,
                       "missing BEFORE value");
     arguments.raw_command_line =
-        "IMPORT JSON FILE=flac.json AFTER= OUTPUT=out.prefs";
+        "IMPORT INI FILE=flac.ini AFTER= OUTPUT=out.prefs";
     arguments.after = "";
     success &= expect(&arguments, DEFICONS_IMPORT_ARGS_MISSING_AFTER,
                       "empty AFTER value");
     arguments.after = NULL;
 
     arguments.raw_command_line =
-        "IMPORT JSON FILE=one.json FILE=two.json OUTPUT=out.prefs";
+        "IMPORT INI FILE=one.ini FILE=two.ini OUTPUT=out.prefs";
     success &= expect(&arguments, DEFICONS_IMPORT_ARGS_DUPLICATE,
                       "duplicate FILE");
     arguments.raw_command_line =
-        "IMPORT JSON FILE=one.json OUTPUT=one.prefs OUTPUT=two.prefs";
+        "IMPORT INI FILE=one.ini OUTPUT=one.prefs OUTPUT=two.prefs";
     success &= expect(&arguments, DEFICONS_IMPORT_ARGS_DUPLICATE,
                       "duplicate OUTPUT");
     arguments.raw_command_line =
-        "IMPORT JSON FILE=one.json DATABASE=a.prefs DATABASE=b.prefs "
+        "IMPORT INI FILE=one.ini DATABASE=a.prefs DATABASE=b.prefs "
         "OUTPUT=out.prefs";
     success &= expect(&arguments, DEFICONS_IMPORT_ARGS_DUPLICATE,
                       "duplicate DATABASE");
     arguments.raw_command_line =
-        "IMPORT JSON FILE=\"Work:My JSON/flac.json\" OUTPUT=out.prefs";
+        "IMPORT INI FILE=\"Work:My INI/flac.ini\" OUTPUT=out.prefs";
     success &= expect(&arguments, DEFICONS_IMPORT_ARGS_OK,
                       "quoted path is not parsed as duplicate keywords");
 
     arguments.database = NULL;
     arguments.file = NULL;
-    arguments.raw_command_line = "IMPORT JSON OUTPUT=out.prefs";
+    arguments.raw_command_line = "IMPORT INI OUTPUT=out.prefs";
     success &= expect(&arguments, DEFICONS_IMPORT_ARGS_MISSING_FILE,
                       "missing FILE");
     arguments.file = "";
     success &= expect(&arguments, DEFICONS_IMPORT_ARGS_EMPTY_FILE,
                       "empty FILE");
-    arguments.file = "flac.json";
+    arguments.file = "flac.ini";
     arguments.output = NULL;
-    arguments.raw_command_line = "IMPORT JSON FILE=flac.json";
+    arguments.raw_command_line = "IMPORT INI FILE=flac.ini";
     success &= expect(&arguments, DEFICONS_IMPORT_ARGS_MISSING_OUTPUT,
                       "missing OUTPUT");
     arguments.output = "";
@@ -183,7 +183,7 @@ int main(void)
     arguments.mode = "BINARY";
     success &= expect(&arguments, DEFICONS_IMPORT_ARGS_MISSING_MODE,
                       "wrong import mode");
-    arguments.mode = "JSON";
+    arguments.mode = "INI";
     arguments.type = "flac";
     success &= expect(&arguments, DEFICONS_IMPORT_ARGS_UNKNOWN_ARGUMENTS,
                       "unknown TYPE argument");
@@ -250,7 +250,7 @@ int main(void)
     success &= expect_delete(&delete_arguments, DEFICONS_DELETE_ARGS_OK,
                              "quoted DELETE output path");
     delete_arguments.raw_command_line = "DELETE TYPE=flac OUTPUT=out.prefs";
-    delete_arguments.file = "file.json";
+    delete_arguments.file = "file.ini";
     success &= expect_delete(&delete_arguments,
                              DEFICONS_DELETE_ARGS_UNKNOWN_ARGUMENTS,
                              "DELETE rejects FILE");

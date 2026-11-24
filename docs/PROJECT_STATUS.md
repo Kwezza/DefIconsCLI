@@ -1,16 +1,33 @@
 # DefIconsCLI project status
 
 Status date: 24 November 2026
-Version: 0.7.0
+Version: 0.8.0
 
 Historical emulator and earlier real-hardware results below are labeled by
 target. The JSON export validation on 19 November used `192.168.0.86`; earlier
 icon-management tests used `192.168.11.195`.
 
-Milestone: early Workbench V47 compatibility policy, read-only configuration
+Milestone: INI recognition-definition exchange, Workbench V47 compatibility policy, read-only configuration
 CHECK diagnostics, safe default icon assignment, Default Tool management,
 read-only JSON export, positioned offline JSON merge, offline leaf-entry
 deletion, and direct recognition-definition replacement
+
+## Current INI milestone
+
+The `main` production exchange format is now DefIcons INI version 1. The
+preserved `JSON` branch remains unchanged as the historical JSON
+implementation. Production `EXPORT INI` streams either one portable
+recognition definition or an ordered full-database document; `IMPORT INI`
+still handles one definition and reuses the established merge and replacement
+engines. JSON is no longer present in the production 68000 link.
+
+Host validation reconstructs all 124 archived recognition records
+byte-for-byte, covers every production opcode and signed/numeric boundary, and
+runs the existing exhaustive merge, replacement, positioning and deletion
+regressions with INI input. The 68000 production build completed without
+compiler warnings. Native Amiga validation for the new executable is tracked
+separately in `INI_IMPLEMENTATION_REPORT.md`; historical JSON native evidence
+below is retained as historical evidence and is not claimed as an INI retest.
 
 ## Overview
 

@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#define DEFICONS_CLI_VERSION "0.7.0"
+#define DEFICONS_CLI_VERSION "0.8.0"
 
 typedef struct CheckOutputContext {
     int failed;

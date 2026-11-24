@@ -41,7 +41,7 @@ static void write_u32(unsigned char *data, unsigned long value)
 }
 
 static DeficonsMergeStatus validate_imported_type(
-    const DeficonsJsonImportType *imported,
+    const DeficonsImportedType *imported,
     DeficonsMergeError *error_out)
 {
     static const unsigned char hunk_prefix[] = {
@@ -292,7 +292,7 @@ static size_t next_sibling(const DeficonsDatabase *database,
 
 static DeficonsMergeStatus resolve_insertion_index(
     const DeficonsDatabase *database,
-    const DeficonsJsonImportType *imported,
+    const DeficonsImportedType *imported,
     size_t parent_index,
     DeficonsMergePosition position,
     const char *reference_type,
@@ -650,7 +650,7 @@ static int replacement_database_preserved(
 
 DeficonsMergeStatus deficons_merge_insert_type(
     const DeficonsDatabase *destination,
-    const DeficonsJsonImportType *imported,
+    const DeficonsImportedType *imported,
     DeficonsMergePosition position,
     const char *reference_type,
     DeficonsMergeResult *result_out,
@@ -1286,7 +1286,7 @@ cleanup:
 
 DeficonsMergeStatus deficons_merge_replace_type(
     const DeficonsDatabase *source,
-    const DeficonsJsonImportType *imported,
+    const DeficonsImportedType *imported,
     DeficonsReplaceResult *result_out,
     DeficonsMergeError *error_out)
 {

@@ -2,8 +2,8 @@
 ; Run from a disposable disk-backed workspace containing:
 ;   bin/DefIconsCLI
 ;   fixtures/DefIconsSetting
-;   fixtures/flac.json
-;   fixtures/flac-corrected.json
+;   fixtures/flac.ini
+;   fixtures/flac-corrected.ini
 ; Capture with:
 ; Execute tests/DefIconsCLI_position_test.script >logs/position-results.txt *><
 ;
@@ -17,7 +17,7 @@ ECHO "DefIconsCLI positioned-import regression"
 IF EXISTS output/default.prefs
     ECHO "RESUME: default positioning already completed"
 ELSE
-    bin/DefIconsCLI IMPORT JSON FILE=fixtures/flac.json DATABASE=fixtures/DefIconsSetting OUTPUT=output/default.prefs
+    bin/DefIconsCLI IMPORT INI FILE=fixtures/flac.ini DATABASE=fixtures/DefIconsSetting OUTPUT=output/default.prefs
     SET TESTRC $RC
     ECHO "RESULT: default rc=$TESTRC"
 ENDIF
@@ -25,7 +25,7 @@ ENDIF
 IF EXISTS output/first.prefs
     ECHO "RESUME: FIRST already completed"
 ELSE
-    bin/DefIconsCLI IMPORT JSON FILE=fixtures/flac.json DATABASE=fixtures/DefIconsSetting FIRST OUTPUT=output/first.prefs
+    bin/DefIconsCLI IMPORT INI FILE=fixtures/flac.ini DATABASE=fixtures/DefIconsSetting FIRST OUTPUT=output/first.prefs
     SET TESTRC $RC
     ECHO "RESULT: FIRST rc=$TESTRC"
 ENDIF
@@ -33,7 +33,7 @@ ENDIF
 IF EXISTS output/last.prefs
     ECHO "RESUME: LAST already completed"
 ELSE
-    bin/DefIconsCLI IMPORT JSON FILE=fixtures/flac.json DATABASE=fixtures/DefIconsSetting LAST OUTPUT=output/last.prefs
+    bin/DefIconsCLI IMPORT INI FILE=fixtures/flac.ini DATABASE=fixtures/DefIconsSetting LAST OUTPUT=output/last.prefs
     SET TESTRC $RC
     ECHO "RESULT: LAST rc=$TESTRC"
 ENDIF
@@ -41,7 +41,7 @@ ENDIF
 IF EXISTS output/before.prefs
     ECHO "RESUME: BEFORE already completed"
 ELSE
-    bin/DefIconsCLI IMPORT JSON FILE=fixtures/flac.json DATABASE=fixtures/DefIconsSetting BEFORE=wav OUTPUT=output/before.prefs
+    bin/DefIconsCLI IMPORT INI FILE=fixtures/flac.ini DATABASE=fixtures/DefIconsSetting BEFORE=wav OUTPUT=output/before.prefs
     SET TESTRC $RC
     ECHO "RESULT: BEFORE rc=$TESTRC"
 ENDIF
@@ -49,13 +49,13 @@ ENDIF
 IF EXISTS output/after.prefs
     ECHO "RESUME: AFTER already completed"
 ELSE
-    bin/DefIconsCLI IMPORT JSON FILE=fixtures/flac.json DATABASE=fixtures/DefIconsSetting AFTER=mp2 OUTPUT=output/after.prefs
+    bin/DefIconsCLI IMPORT INI FILE=fixtures/flac.ini DATABASE=fixtures/DefIconsSetting AFTER=mp2 OUTPUT=output/after.prefs
     SET TESTRC $RC
     ECHO "RESULT: AFTER rc=$TESTRC"
 ENDIF
 
 ECHO "Negative tests: expected rc=10 and absent output"
-bin/DefIconsCLI IMPORT JSON FILE=fixtures/flac.json DATABASE=fixtures/DefIconsSetting BEFORE=missing OUTPUT=output/neg-missing.prefs
+bin/DefIconsCLI IMPORT INI FILE=fixtures/flac.ini DATABASE=fixtures/DefIconsSetting BEFORE=missing OUTPUT=output/neg-missing.prefs
 SET TESTRC $RC
 IF $TESTRC EQ 10
     ECHO "PASS: missing reference rejected"
@@ -68,7 +68,7 @@ ELSE
     ECHO "PASS: missing reference created no output"
 ENDIF
 
-bin/DefIconsCLI IMPORT JSON FILE=fixtures/flac.json DATABASE=fixtures/DefIconsSetting AFTER=jpeg OUTPUT=output/neg-foreign.prefs
+bin/DefIconsCLI IMPORT INI FILE=fixtures/flac.ini DATABASE=fixtures/DefIconsSetting AFTER=jpeg OUTPUT=output/neg-foreign.prefs
 SET TESTRC $RC
 IF $TESTRC EQ 10
     ECHO "PASS: foreign reference rejected"
@@ -81,7 +81,7 @@ ELSE
     ECHO "PASS: foreign reference created no output"
 ENDIF
 
-bin/DefIconsCLI IMPORT JSON FILE=fixtures/flac.json DATABASE=fixtures/DefIconsSetting FIRST LAST OUTPUT=output/neg-conflict.prefs
+bin/DefIconsCLI IMPORT INI FILE=fixtures/flac.ini DATABASE=fixtures/DefIconsSetting FIRST LAST OUTPUT=output/neg-conflict.prefs
 SET TESTRC $RC
 IF $TESTRC EQ 10
     ECHO "PASS: conflicting positions rejected"
@@ -89,7 +89,7 @@ ELSE
     ECHO "FAIL: conflicting positions rc=$TESTRC"
 ENDIF
 
-bin/DefIconsCLI IMPORT JSON FILE=fixtures/flac.json DATABASE=fixtures/DefIconsSetting FIRST OUTPUT=output/first.prefs
+bin/DefIconsCLI IMPORT INI FILE=fixtures/flac.ini DATABASE=fixtures/DefIconsSetting FIRST OUTPUT=output/first.prefs
 SET TESTRC $RC
 IF $TESTRC EQ 10
     ECHO "PASS: existing output rejected"
@@ -108,9 +108,9 @@ bin/DefIconsCLI DELETE TYPE=flac DATABASE=output/after.prefs OUTPUT=output/round
 ECHO "RESULT: delete AFTER rc=$RC"
 
 ECHO "Correction workflow: restored and corrected outputs"
-bin/DefIconsCLI IMPORT JSON FILE=fixtures/flac.json DATABASE=output/round-before.prefs BEFORE=wav OUTPUT=output/restored-before.prefs
+bin/DefIconsCLI IMPORT INI FILE=fixtures/flac.ini DATABASE=output/round-before.prefs BEFORE=wav OUTPUT=output/restored-before.prefs
 ECHO "RESULT: restored rc=$RC"
-bin/DefIconsCLI IMPORT JSON FILE=fixtures/flac-corrected.json DATABASE=output/round-before.prefs BEFORE=wav OUTPUT=output/corrected-before.prefs
+bin/DefIconsCLI IMPORT INI FILE=fixtures/flac-corrected.ini DATABASE=output/round-before.prefs BEFORE=wav OUTPUT=output/corrected-before.prefs
 ECHO "RESULT: corrected rc=$RC"
 
 ECHO "Script completed. Compare output hashes with the host references."

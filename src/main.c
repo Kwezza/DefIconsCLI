@@ -4,7 +4,7 @@
 #include "deficons_diagnostics.h"
 #include "deficons_import_args.h"
 #include "deficons_import_amiga.h"
-#include "deficons_json.h"
+#include "deficons_ini.h"
 #include "deficons_merge.h"
 #include "deficons_parser.h"
 #include "deficons_workbench.h"
@@ -29,8 +29,8 @@ static void print_usage(void)
 {
     deficons_diagnostic_printf(
             "Usage:\n"
-            "  DefIconsCLI EXPORT JSON [TYPE=<name>] [DATABASE=<path>]\n"
-            "  DefIconsCLI IMPORT JSON FILE=<json-file> "
+            "  DefIconsCLI EXPORT INI [TYPE=<name>] [DATABASE=<path>]\n"
+            "  DefIconsCLI IMPORT INI FILE=<ini-file> "
             "[DATABASE=<prefs-file>] [REPLACE|FIRST|LAST|BEFORE=<type>|AFTER=<type>] "
             "OUTPUT=<prefs-file>\n"
             "  DefIconsCLI DELETE TYPE=<name> "
@@ -41,9 +41,9 @@ static void print_usage(void)
             "  DefIconsCLI CLONEICON TYPE=<name> [DRYRUN|APPLY|SAVE]\n"
             "  DefIconsCLI SETICON TYPE=<name> ICON=<path> [DRYRUN|APPLY|SAVE] [REPLACE] [USESOURCE]\n"
             "  DefIconsCLI SETTOOL TYPE=<name> TOOL=<path> [DRYRUN|APPLY|SAVE] [REPLACE]\n"
-            "  EXPORT JSON      Export the full database or one portable type as JSON\n"
+            "  EXPORT INI       Export the full database or one portable type as INI\n"
             "                   TYPE selects one definition; DATABASE selects the input\n"
-            "  IMPORT JSON      Merge one portable type into a separate output database\n"
+            "  IMPORT INI       Merge one portable type into a separate output database\n"
             "  DELETE           Remove one leaf type from a separate output database\n"
             "  LIST             Display the DefIcons type hierarchy\n"
             "  LIST FLAT        Print one type name per line\n"
@@ -239,7 +239,7 @@ int main(void)
     const char *icon_path_text;
     const char *tool_path_text;
     const char *database_path_text;
-    const char *json_path_text;
+    const char *ini_path_text;
     const char *output_path_text;
     const char *reference_type_text = NULL;
     const char *raw_command_line;
@@ -247,7 +247,7 @@ int main(void)
     char icon_path_copy[DEFICONS_ICON_PATH_MAX];
     char tool_path_copy[DEFICONS_ICON_PATH_MAX];
     char database_path_copy[DEFICONS_ICON_PATH_MAX];
-    char json_path_copy[DEFICONS_ICON_PATH_MAX];
+    char ini_path_copy[DEFICONS_ICON_PATH_MAX];
     char output_path_copy[DEFICONS_ICON_PATH_MAX];
     char reference_type_copy[DEFICONS_MAX_TYPE_NAME];
     DeficonsListMode mode = DEFICONS_LIST_TREE;
@@ -273,10 +273,10 @@ int main(void)
     DeficonsParseError parse_error;
     DeficonsParseStatus parse_status;
     DeficonsDatabase *parsed_database = NULL;
-    DosOutput json_output;
-    DeficonsJsonWriter json_writer;
-    DeficonsJsonError json_error;
-    DeficonsJsonStatus json_status;
+    DosOutput ini_output;
+    DeficonsIniWriter ini_writer;
+    DeficonsIniError ini_error;
+    DeficonsIniStatus ini_status;
     DeficonsImportArgsStatus import_args_status;
     DeficonsDeleteArgsStatus delete_args_status;
     DeficonsImportAmigaStatus import_status;
@@ -350,7 +350,7 @@ int main(void)
     icon_path_text = (const char *)(ULONG)arguments[3];
     tool_path_text = (const char *)(ULONG)arguments[4];
     database_path_text = (const char *)(ULONG)arguments[10];
-    json_path_text = (const char *)(ULONG)arguments[11];
+    ini_path_text = (const char *)(ULONG)arguments[11];
     output_path_text = (const char *)(ULONG)arguments[12];
     selected_clone_modes = (arguments[5] != 0) +
                            (arguments[6] != 0) +
@@ -364,15 +364,15 @@ int main(void)
     {
         is_export_command = 1;
         if (mode_text == NULL ||
-            !icon_resolver_name_equal(mode_text, "JSON") ||
+            !icon_resolver_name_equal(mode_text, "INI") ||
             icon_path_text != NULL ||
-            tool_path_text != NULL || json_path_text != NULL ||
+            tool_path_text != NULL || ini_path_text != NULL ||
             output_path_text != NULL || selected_clone_modes != 0 ||
             arguments[8] != 0 || arguments[9] != 0 ||
             selected_position_args != 0)
         {
             deficons_diagnostic_printf(
-                    "DefIconsCLI: EXPORT requires JSON and accepts only TYPE=<name> and DATABASE=<path>\n");
+                    "DefIconsCLI: EXPORT requires INI and accepts only TYPE=<name> and DATABASE=<path>\n");
             print_usage();
             FreeArgs(read_args);
             return RETURN_ERROR;
@@ -382,7 +382,7 @@ int main(void)
     {
         is_import_command = 1;
         import_arguments.mode = mode_text;
-        import_arguments.file = json_path_text;
+        import_arguments.file = ini_path_text;
         import_arguments.output = output_path_text;
         import_arguments.database = database_path_text;
         import_arguments.first = arguments[13] != 0;
@@ -430,7 +430,7 @@ int main(void)
         delete_arguments.output = output_path_text;
         delete_arguments.database = database_path_text;
         delete_arguments.mode = mode_text;
-        delete_arguments.file = json_path_text;
+        delete_arguments.file = ini_path_text;
         delete_arguments.icon = icon_path_text;
         delete_arguments.tool = tool_path_text;
         delete_arguments.first = arguments[13] != 0;
@@ -460,7 +460,7 @@ int main(void)
             selected_clone_modes != 0 || icon_path_text != NULL ||
             tool_path_text != NULL || arguments[8] != 0 ||
             arguments[9] != 0 ||
-            json_path_text != NULL || output_path_text != NULL ||
+            ini_path_text != NULL || output_path_text != NULL ||
             selected_position_args != 0)
         {
             deficons_diagnostic_printf(
@@ -478,7 +478,7 @@ int main(void)
              !icon_resolver_name_equal(mode_text, "VERBOSE")) ||
             icon_path_text != NULL || tool_path_text != NULL ||
             selected_clone_modes != 0 || arguments[8] != 0 ||
-            arguments[9] != 0 || json_path_text != NULL ||
+            arguments[9] != 0 || ini_path_text != NULL ||
             output_path_text != NULL || selected_position_args != 0)
         {
             deficons_diagnostic_printf(
@@ -499,7 +499,7 @@ int main(void)
             selected_clone_modes > 1 || icon_path_text != NULL ||
             tool_path_text != NULL || arguments[8] != 0 ||
             arguments[9] != 0 || database_path_text != NULL ||
-            json_path_text != NULL || output_path_text != NULL ||
+            ini_path_text != NULL || output_path_text != NULL ||
             selected_position_args != 0)
         {
             deficons_diagnostic_printf(
@@ -534,7 +534,7 @@ int main(void)
              (tool_path_text == NULL || icon_path_text != NULL ||
               mutation_usesource)) ||
             selected_position_args != 0 ||
-            database_path_text != NULL || json_path_text != NULL ||
+            database_path_text != NULL || ini_path_text != NULL ||
             output_path_text != NULL)
         {
             deficons_diagnostic_printf(
@@ -569,7 +569,7 @@ int main(void)
              icon_path_text != NULL || tool_path_text != NULL ||
              arguments[8] != 0 || arguments[9] != 0 ||
              selected_position_args != 0 ||
-             json_path_text != NULL || output_path_text != NULL)
+             ini_path_text != NULL || output_path_text != NULL)
     {
         deficons_diagnostic_printf(
                 "DefIconsCLI: LIST accepts only one display mode and DATABASE=<path>\n");
@@ -658,18 +658,18 @@ int main(void)
         memcpy(database_path_copy, database_path_text, path_length + 1);
         database_path_text = database_path_copy;
     }
-    if (json_path_text != NULL)
+    if (ini_path_text != NULL)
     {
-        size_t path_length = strlen(json_path_text);
-        if (path_length >= sizeof(json_path_copy))
+        size_t path_length = strlen(ini_path_text);
+        if (path_length >= sizeof(ini_path_copy))
         {
             deficons_diagnostic_printf( "DefIconsCLI: FILE path exceeds %u characters\n",
-                    (unsigned int)(sizeof(json_path_copy) - 1));
+                    (unsigned int)(sizeof(ini_path_copy) - 1));
             FreeArgs(read_args);
             return RETURN_ERROR;
         }
-        memcpy(json_path_copy, json_path_text, path_length + 1);
-        json_path_text = json_path_copy;
+        memcpy(ini_path_copy, ini_path_text, path_length + 1);
+        ini_path_text = ini_path_copy;
     }
     if (output_path_text != NULL)
     {
@@ -703,7 +703,7 @@ int main(void)
     if (is_import_command)
     {
         import_status = deficons_import_amiga_run(
-            json_path_text, database_path_text, output_path_text,
+            ini_path_text, database_path_text, output_path_text,
             import_position, reference_type_text,
             import_arguments.replace);
         return import_status == DEFICONS_IMPORT_AMIGA_OK
@@ -842,39 +842,39 @@ int main(void)
                 return RETURN_ERROR;
             }
         }
-        json_output.handle = Output();
-        json_output.error_code = 0;
-        json_writer.write = write_dos_output;
-        json_writer.context = &json_output;
+        ini_output.handle = Output();
+        ini_output.error_code = 0;
+        ini_writer.write = write_dos_output;
+        ini_writer.context = &ini_output;
         if (type_text == NULL)
         {
-            json_status = deficons_json_export(
-                parsed_database, &json_writer, &json_error);
+            ini_status = deficons_ini_export(
+                parsed_database, &ini_writer, &ini_error);
         }
         else
         {
-            json_status = deficons_json_export_type(
-                parsed_database, info_type_index, &json_writer, &json_error);
+            ini_status = deficons_ini_export_type(
+                parsed_database, info_type_index, &ini_writer, &ini_error);
         }
-        if (json_status != DEFICONS_JSON_OK)
+        if (ini_status != DEFICONS_INI_OK)
         {
             deficons_diagnostic_printf( "DefIconsCLI: %s at byte %lu",
-                    deficons_json_status_message(json_status),
-                    (unsigned long)json_error.offset);
-            if (json_output.error_code != 0)
+                    deficons_ini_status_message(ini_status),
+                    (unsigned long)ini_error.offset);
+            if (ini_output.error_code != 0)
             {
                 deficons_diagnostic_printf( " (DOS error %ld)",
-                        (long)json_output.error_code);
+                        (long)ini_output.error_code);
             }
             deficons_diagnostic_printf( "\n");
             deficons_free_database(parsed_database);
             return RETURN_ERROR;
         }
-        if (!Flush(json_output.handle))
+        if (!Flush(ini_output.handle))
         {
             LONG flush_error = IoErr();
             deficons_diagnostic_printf(
-                    "DefIconsCLI: failed flushing JSON output (DOS error %ld)\n",
+                    "DefIconsCLI: failed flushing INI output (DOS error %ld)\n",
                     (long)flush_error);
             deficons_free_database(parsed_database);
             return RETURN_ERROR;

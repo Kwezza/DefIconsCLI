@@ -41,7 +41,7 @@ Execute tests/DefIconsCLI_68000_Test.script 68000-20261124A MODE=SAFE
 Use a new run identifier for every launch. A run identifier must not contain
 spaces or AmigaDOS device/path separators.
 
-SAFE is the default recommended run and includes valid parser, JSON, CHECK and
+SAFE is the default recommended run and includes valid parser, INI, CHECK and
 read-only icon operations plus ordinary argument errors. EXTENDED includes all
 SAFE tests and adds the previously crashing empty-database and offline-writing
 cases:
@@ -78,7 +78,7 @@ does not fall back to `RAM:`. Before the first application invocation it:
 3. writes and verifies a separate write-probe file; and
 4. stops if the persistent log cannot be established.
 
-Every test has a separate `<NNN>-output.txt` or `<NNN>-output.json` file. The
+Every test has a separate `<NNN>-output.txt` or `<NNN>-output.ini` file. The
 project's established AmigaDOS `*><` convention redirects command stdout and
 diagnostics into that one per-test file. Progress checkpoints are separate
 append-only writes:
@@ -99,7 +99,7 @@ normally, `RUN FINISHED` is the final progress entry.
 
 Output redirection opens and closes each checkpoint as an individual AmigaDOS
 command, which avoids relying on one long-lived buffered progress file. The
-production JSON exporter explicitly flushes output, and its list and CHECK
+production INI exporter explicitly flushes output, and its list and CHECK
 paths flush their completed stdout streams. Nevertheless, AmigaDOS and the
 mapped host filesystem provide no cross-filesystem durability guarantee. A
 hard emulator stop or host-side filesystem failure can still lose the last
@@ -176,11 +176,11 @@ return 5 is recorded as `MATCH_WARNING`, not an unexpected failure.
 | 012 | EXTENDED | LIST truncated database | 10 |
 | 013 | EXTENDED | LIST malformed hunk | 10 |
 | 014 | EXTENDED | LIST invalid hierarchy | 10 |
-| 015 | SAFE | full JSON export, 124 types | 0 |
-| 016 | SAFE | selected `mp3` JSON export | 0 |
-| 017 | SAFE | full JSON export, 125 types | 0 |
-| 018 | SAFE | JSON export invalid TYPE | 10 |
-| 019 | SAFE | JSON export missing database | 10 |
+| 015 | SAFE | full INI export, 124 types | 0 |
+| 016 | SAFE | selected `mp3` INI export | 0 |
+| 017 | SAFE | full INI export, 125 types | 0 |
+| 018 | SAFE | INI export invalid TYPE | 10 |
+| 019 | SAFE | INI export missing database | 10 |
 | 020 | SAFE | CHECK, 124 types | 0, 5, or environmental 10 |
 | 021 | SAFE | CHECK VERBOSE, 124 types | 0, 5, or environmental 10 |
 | 022 | SAFE | CHECK TYPE=mp3 | 0, 5, or environmental 10 |
@@ -188,7 +188,7 @@ return 5 is recorded as `MATCH_WARNING`, not an unexpected failure.
 | 024 | SAFE | CHECK unknown TYPE | 10 |
 | 025 | SAFE | CHECK invalid database path | 10 |
 | 026 | EXTENDED | valid FLAC IMPORT; prior illegal-instruction report | 0 |
-| 027 | EXTENDED | IMPORT malformed JSON | 10 |
+| 027 | EXTENDED | IMPORT malformed INI | 10 |
 | 028 | EXTENDED | REPLACE existing FLAC definition | 0 |
 | 029 | EXTENDED | REPLACE missing FLAC definition | 10 |
 | 030 | EXTENDED | DELETE existing FLAC leaf | 0 |
@@ -202,10 +202,10 @@ return 5 is recorded as `MATCH_WARNING`, not an unexpected failure.
 | 038 | SAFE | UNSAFE is accepted without a V47 warning | 0 |
 | 039 | SAFE | conflicting IMPORT positioning options | 10 |
 | 040 | SAFE | LIST FLAT repeated five times | 0 |
-| 041 | SAFE | JSON export repeated three times | 0 |
-| 042 | EXTENDED | truncated JSON import | 10 |
-| 043 | EXTENDED | JSON with a missing required field | 10 |
-| 044 | EXTENDED | JSON with an invalid schema field | 10 |
+| 041 | SAFE | INI export repeated three times | 0 |
+| 042 | EXTENDED | truncated INI import | 10 |
+| 043 | EXTENDED | INI with a missing required field | 10 |
+| 044 | EXTENDED | INI with an invalid version field | 10 |
 
 EXTENDED also runs every SAFE test. SINGLE runs exactly the selected numbered
 case after the same fixture, logging and resource prechecks.
@@ -229,7 +229,7 @@ explicitly point it at the intended system volume; retain which choice was made
 with the run evidence.
 
 After copying the persistent run directory back to the development machine,
-validate the progress log, JSON, repeated outputs, and known database hashes:
+validate the progress log, INI, repeated outputs, and known database hashes:
 
 ```text
 make analyze-amiga-regression RUN=test-output\amiga-68000\<RUNID>

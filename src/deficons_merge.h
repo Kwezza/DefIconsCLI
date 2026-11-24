@@ -3,7 +3,7 @@
 
 #include <stddef.h>
 
-#include "deficons_json_import.h"
+#include "deficons_imported_type.h"
 #include "deficons_parser.h"
 
 typedef enum DeficonsMergePosition {
@@ -74,7 +74,7 @@ typedef struct DeficonsReplaceResult {
 
 DeficonsMergeStatus deficons_merge_insert_type(
     const DeficonsDatabase *destination,
-    const DeficonsJsonImportType *imported,
+    const DeficonsImportedType *imported,
     DeficonsMergePosition position,
     const char *reference_type,
     DeficonsMergeResult *result_out,
@@ -88,7 +88,7 @@ DeficonsMergeStatus deficons_merge_delete_leaf(
 
 DeficonsMergeStatus deficons_merge_replace_type(
     const DeficonsDatabase *source,
-    const DeficonsJsonImportType *imported,
+    const DeficonsImportedType *imported,
     DeficonsReplaceResult *result_out,
     DeficonsMergeError *error_out);
 

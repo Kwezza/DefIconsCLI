@@ -3,7 +3,7 @@
 #include "deficons_database.h"
 #include "deficons_compatibility.h"
 #include "deficons_diagnostics.h"
-#include "deficons_json_import.h"
+#include "deficons_ini.h"
 #include "deficons_merge.h"
 #include "deficons_serializer.h"
 
@@ -236,7 +236,7 @@ static int same_lock_paths(const char *left, const char *right)
 }
 
 static int check_output_path(const char *output,
-                             const char *json,
+                             const char *definition,
                              const char *database,
                              LONG *dos_error_out)
 {
@@ -272,16 +272,17 @@ static int check_output_path(const char *output,
     output_lock = Lock((STRPTR)output, ACCESS_READ);
     if (output_lock != 0)
     {
-        BPTR json_lock = json != NULL
-            ? Lock((STRPTR)json, ACCESS_READ) : 0;
+        BPTR definition_lock = definition != NULL
+            ? Lock((STRPTR)definition, ACCESS_READ) : 0;
         BPTR database_lock = Lock((STRPTR)database, ACCESS_READ);
-        int json_alias = 0;
+        int definition_alias = 0;
         int database_alias = 0;
 
-        if (json_lock != 0)
+        if (definition_lock != 0)
         {
-            json_alias = SameLock(output_lock, json_lock) == LOCK_SAME;
-            UnLock(json_lock);
+            definition_alias =
+                SameLock(output_lock, definition_lock) == LOCK_SAME;
+            UnLock(definition_lock);
         }
         if (database_lock != 0)
         {
@@ -295,10 +296,10 @@ static int check_output_path(const char *output,
             deficons_diagnostic_printf(
                     "DefIconsCLI: output aliases the source database\n");
         }
-        else if (json_alias)
+        else if (definition_alias)
         {
             deficons_diagnostic_printf(
-                    "DefIconsCLI: output aliases the JSON definition\n");
+                    "DefIconsCLI: output aliases the INI definition\n");
         }
         else
         {
@@ -696,21 +697,21 @@ static const char *next_sibling_name(
 }
 
 DeficonsImportAmigaStatus deficons_import_amiga_run(
-    const char *json_path,
+    const char *definition_path,
     const char *database_path,
     const char *output_path,
     DeficonsMergePosition position,
     const char *reference_type,
     int replace)
 {
-    ImportInput json_input = { NULL, 0 };
+    ImportInput definition_input = { NULL, 0 };
     ImportInput database_input = { NULL, 0 };
-    DeficonsJsonImportType imported;
-    DeficonsJsonImportError import_error;
+    DeficonsImportedType imported;
+    DeficonsIniError import_error;
     DeficonsDatabase *destination = NULL;
     DeficonsDatabase *verified = NULL;
     DeficonsParseError parse_error;
-    DeficonsJsonImportStatus import_status;
+    DeficonsIniStatus import_status;
     DeficonsParseStatus parse_status;
     DeficonsCompatibilityStatus compatibility_status;
     DeficonsCompatibilityReport compatibility;
@@ -731,9 +732,10 @@ DeficonsImportAmigaStatus deficons_import_amiga_run(
     memset(&imported, 0, sizeof(imported));
     memset(&merge_result, 0, sizeof(merge_result));
     memset(&replace_result, 0, sizeof(replace_result));
-    read_result = read_input(json_path,
-                             DEFICONS_JSON_IMPORT_MAX_FILE_SIZE,
-                             "JSON definition", &json_input, &dos_error);
+    read_result = read_input(definition_path,
+                             DEFICONS_INI_MAX_FILE_SIZE,
+                             "INI definition", &definition_input,
+                             &dos_error);
     if (read_result < 0)
     {
         result = DEFICONS_IMPORT_AMIGA_OUT_OF_MEMORY;
@@ -743,16 +745,18 @@ DeficonsImportAmigaStatus deficons_import_amiga_run(
     {
         goto cleanup;
     }
-    import_status = deficons_json_import_type(
-        json_input.data, json_input.size, &imported, &import_error);
-    if (import_status != DEFICONS_JSON_IMPORT_OK)
+    import_status = deficons_ini_import_type(
+        definition_input.data, definition_input.size,
+        &imported, &import_error);
+    if (import_status != DEFICONS_INI_OK)
     {
         deficons_diagnostic_printf(
-                "DefIconsCLI: invalid JSON at %s: %s (byte %lu)\n",
+                "DefIconsCLI: invalid INI at %s: %s (line %lu, byte %lu)\n",
                 import_error.field,
-                deficons_json_import_status_message(import_status),
+                deficons_ini_status_message(import_status),
+                (unsigned long)import_error.line,
                 (unsigned long)import_error.offset);
-        if (import_status == DEFICONS_JSON_IMPORT_OUT_OF_MEMORY)
+        if (import_status == DEFICONS_INI_OUT_OF_MEMORY)
         {
             result = DEFICONS_IMPORT_AMIGA_OUT_OF_MEMORY;
         }
@@ -760,7 +764,8 @@ DeficonsImportAmigaStatus deficons_import_amiga_run(
     }
     compatibility_status = deficons_compatibility_check_record_all(
         imported.record, imported.record_size,
-        imported.type_name, report_compatibility_violation, json_path,
+        imported.type_name, report_compatibility_violation,
+        definition_path,
         &violation_count, &compatibility);
     if (compatibility_status ==
             DEFICONS_COMPATIBILITY_UNSAFE_EDITOR_RULE)
@@ -773,8 +778,8 @@ DeficonsImportAmigaStatus deficons_import_amiga_run(
                 violation_count == 1 ? "" : "s");
         goto cleanup;
     }
-    free(json_input.data);
-    json_input.data = NULL;
+    free(definition_input.data);
+    definition_input.data = NULL;
 
     read_result = read_database(database_path, &database_input,
                                 &selected_database);
@@ -826,7 +831,7 @@ DeficonsImportAmigaStatus deficons_import_amiga_run(
     free(database_input.data);
     database_input.data = NULL;
 
-    if (!check_output_path(output_path, json_path, selected_database,
+    if (!check_output_path(output_path, definition_path, selected_database,
                            &dos_error))
     {
         goto cleanup;
@@ -954,7 +959,7 @@ DeficonsImportAmigaStatus deficons_import_amiga_run(
         int parent = generated->types[
             replace_result.replaced_index].parent_index;
         FPrintf(Output(),
-                "DefIconsCLI - IMPORT JSON\n\n"
+                "DefIconsCLI - IMPORT INI\n\n"
                 "Database: %s\n"
                 "Imported type: %s\n"
                 "Operation: REPLACE\n\n"
@@ -1003,7 +1008,7 @@ DeficonsImportAmigaStatus deficons_import_amiga_run(
     else
     {
     FPrintf(Output(),
-            "DefIconsCLI - IMPORT JSON\n\n"
+            "DefIconsCLI - IMPORT INI\n\n"
             "Database: %s\n"
             "Imported type: %s\n"
             "Parent: %s\n\n"
@@ -1057,9 +1062,9 @@ cleanup:
     deficons_merge_result_free(&merge_result);
     deficons_replace_result_free(&replace_result);
     deficons_free_database(destination);
-    deficons_json_import_free(&imported);
+    deficons_ini_import_free(&imported);
     free(database_input.data);
-    free(json_input.data);
+    free(definition_input.data);
     return result;
 }
 
