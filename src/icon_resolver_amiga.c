@@ -268,12 +268,54 @@ static int remove_info_suffix(char *path)
     return 1;
 }
 
+static int inspect_tooltypes(const struct DiskObject *disk_object,
+                             size_t *count_out,
+                             size_t *empty_count_out)
+{
+    STRPTR *tooltype;
+    size_t count = 0;
+    size_t empty_count = 0;
+
+    tooltype = disk_object->do_ToolTypes;
+    while (tooltype != NULL && *tooltype != NULL &&
+           count < DEFICONS_ICON_TOOLTYPE_ENTRY_MAX)
+    {
+        size_t length = 0;
+
+        while (length <= DEFICONS_ICON_TOOLTYPE_TEXT_MAX &&
+               (*tooltype)[length] != '\0')
+        {
+            length++;
+        }
+        if (length > DEFICONS_ICON_TOOLTYPE_TEXT_MAX)
+        {
+            return 0;
+        }
+        if (length == 0)
+        {
+            empty_count++;
+        }
+        count++;
+        tooltype++;
+    }
+    if (tooltype != NULL && *tooltype != NULL)
+    {
+        return 0;
+    }
+    *count_out = count;
+    *empty_count_out = empty_count;
+    return 1;
+}
+
 IconProbeStatus icon_resolver_probe_amiga(const char *icon_path_without_info,
                                           int *icon_type_out,
                                           IconScope *source_scope_out,
                                           int *used_fallback_out,
                                           char **resolved_path_out,
                                           char **default_tool_out,
+                                          size_t *tooltype_count_out,
+                                          size_t *empty_tooltype_count_out,
+                                          int *tooltypes_readable_out,
                                           long *error_code_out,
                                           void *context_pointer)
 {
@@ -297,6 +339,9 @@ IconProbeStatus icon_resolver_probe_amiga(const char *icon_path_without_info,
     *used_fallback_out = 0;
     *resolved_path_out = NULL;
     *default_tool_out = NULL;
+    *tooltype_count_out = 0;
+    *empty_tooltype_count_out = 0;
+    *tooltypes_readable_out = 0;
     *error_code_out = 0;
 
     if (IconBase == NULL || context != &probe_context ||
@@ -440,6 +485,8 @@ IconProbeStatus icon_resolver_probe_amiga(const char *icon_path_without_info,
     }
 
     *icon_type_out = (int)disk_object->do_Type;
+    *tooltypes_readable_out = inspect_tooltypes(
+        disk_object, tooltype_count_out, empty_tooltype_count_out);
     *resolved_path_out = path_copy;
     *default_tool_out = tool_copy;
     FreeDiskObject(disk_object);

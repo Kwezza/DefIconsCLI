@@ -179,3 +179,21 @@ file, memory location or emulator configuration was modified.
 The test did not alter assignments, installed ENV/ENVARC icons, preferences,
 startup files, guest memory or emulator configuration. Generated evidence was
 limited to the fresh disposable Work directory and downloaded test output.
+
+## 2026-11-24 AmigaOS 3.1 floppy-boot attempt
+
+| Tool / evidence | Operation | Result | Classification / recovery |
+|---|---|---|---|
+| `amiga_machines` / `amiga_status` | Target identity | Confirmed `WinUAE` at `127.0.0.1`: OS 3.1, Kickstart 40.63, Workbench 38.36, 68000/no FPU, 2 MB Chip plus 8 MB Fast. | Reliable target identity. The separately registered A600 was not contacted. |
+| `amiga_put` / `amiga_get` | Executable and fixture transfer | Executable and fixture round-tripped with exact byte counts and SHA-256 hashes. | Reliable transfer evidence. |
+| `amiga_exec` | LIST and JSON export | All baseline and FLAC read-only commands returned 0; native JSON matched host bytes. | DefIconsCLI database-only behavior passed. |
+| `amiga_exec` | CHECK | Native `icon.library` 40.1 opened; database parsing passed, while absent OS 3.1 DefIcons icons produced controlled errors. | Correct environment-specific result, not a complete compatibility pass. |
+| `amiga_exec` | Empty database rejection | Guest reset before an application return code was captured. | **Native crash suspected.** No claim was made from transport loss alone. |
+| User Workbench capture | Valid IMPORT JSON crash | Software Failure requester showed `Error: 8000 0004` and `Task: 002E52B8`. | Independent evidence of a DefIconsCLI illegal-instruction guru. |
+| AmigaDOS RAM script | IMPORT with `Stack 32768` | The guest again became unavailable. | Reproduced native instability; larger inherited stack did not prevent it. No further crash-inducing retries were made. |
+| `amiga_status` / `amiga_gurus` / debug log | Post-reset evidence | Target identity returned after recovery, but no prior guru record, debug line or task address survived reset. | Fault code is retained from the user capture, not from Amigent's post-reset history. Exact PC/function remains unresolved. |
+
+The repeated resets cleared the volatile RAM drawer. No installed preference,
+default icon, system assignment, startup file, floppy content, guest-memory
+location or emulator configuration was changed. The 0.7.0 native offline edit
+matrix remains blocked under AmigaOS 3.1 until the fault is localized safely.

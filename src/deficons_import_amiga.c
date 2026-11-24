@@ -2,6 +2,7 @@
 
 #include "deficons_database.h"
 #include "deficons_compatibility.h"
+#include "deficons_diagnostics.h"
 #include "deficons_json_import.h"
 #include "deficons_merge.h"
 #include "deficons_serializer.h"
@@ -24,12 +25,6 @@ typedef struct ImportInput {
     unsigned char *data;
     size_t size;
 } ImportInput;
-
-static BPTR diagnostic_output(void)
-{
-    BPTR output = ErrorOutput();
-    return output != 0 ? output : Output();
-}
 
 static int ascii_upper(char value)
 {
@@ -90,7 +85,7 @@ static int read_input(const char *path,
     if (file == 0)
     {
         *dos_error_out = IoErr();
-        FPrintf(diagnostic_output(),
+        deficons_diagnostic_printf(
                 "DefIconsCLI: cannot open %s %s (DOS error %ld)\n",
                 description, path, (long)*dos_error_out);
         return 0;
@@ -99,7 +94,7 @@ static int read_input(const char *path,
     if (data == NULL)
     {
         Close(file);
-        FPrintf(diagnostic_output(),
+        deficons_diagnostic_printf(
                 "DefIconsCLI: insufficient memory to read %s %s\n",
                 description, path);
         return -1;
@@ -111,7 +106,7 @@ static int read_input(const char *path,
         if (count < 0)
         {
             *dos_error_out = IoErr();
-            FPrintf(diagnostic_output(),
+            deficons_diagnostic_printf(
                     "DefIconsCLI: read failed for %s %s (DOS error %ld)\n",
                     description, path, (long)*dos_error_out);
             goto failure;
@@ -123,7 +118,7 @@ static int read_input(const char *path,
         size += (size_t)count;
         if (size > maximum_size)
         {
-            FPrintf(diagnostic_output(),
+            deficons_diagnostic_printf(
                     "DefIconsCLI: %s %s exceeds the %lu-byte limit\n",
                     description, path, (unsigned long)maximum_size);
             goto failure;
@@ -132,7 +127,7 @@ static int read_input(const char *path,
     if (!Close(file))
     {
         *dos_error_out = IoErr();
-        FPrintf(diagnostic_output(),
+        deficons_diagnostic_printf(
                 "DefIconsCLI: close failed for %s %s (DOS error %ld)\n",
                 description, path, (long)*dos_error_out);
         free(data);
@@ -262,7 +257,7 @@ static int check_output_path(const char *output,
     if (starts_with(output, "ENV:") ||
         starts_with(output, "ENVARC:"))
     {
-        FPrintf(diagnostic_output(),
+        deficons_diagnostic_printf(
                 "DefIconsCLI: output path is protected: %s\n", output);
         return 0;
     }
@@ -270,7 +265,7 @@ static int check_output_path(const char *output,
         !split_path(output, output_parent, sizeof(output_parent),
                     &output_name))
     {
-        FPrintf(diagnostic_output(),
+        deficons_diagnostic_printf(
                 "DefIconsCLI: invalid output path: %s\n", output);
         return 0;
     }
@@ -297,17 +292,17 @@ static int check_output_path(const char *output,
         UnLock(output_lock);
         if (database_alias)
         {
-            FPrintf(diagnostic_output(),
+            deficons_diagnostic_printf(
                     "DefIconsCLI: output aliases the source database\n");
         }
         else if (json_alias)
         {
-            FPrintf(diagnostic_output(),
+            deficons_diagnostic_printf(
                     "DefIconsCLI: output aliases the JSON definition\n");
         }
         else
         {
-            FPrintf(diagnostic_output(),
+            deficons_diagnostic_printf(
                     "DefIconsCLI: output file already exists: %s\n",
                     output);
         }
@@ -316,7 +311,7 @@ static int check_output_path(const char *output,
     *dos_error_out = IoErr();
     if (!is_missing_error(*dos_error_out))
     {
-        FPrintf(diagnostic_output(),
+        deficons_diagnostic_printf(
                 "DefIconsCLI: cannot inspect output %s (DOS error %ld)\n",
                 output, (long)*dos_error_out);
         return 0;
@@ -325,7 +320,7 @@ static int check_output_path(const char *output,
     if (parent_lock == 0)
     {
         *dos_error_out = IoErr();
-        FPrintf(diagnostic_output(),
+        deficons_diagnostic_printf(
                 "DefIconsCLI: cannot access output directory %s "
                 "(DOS error %ld)\n",
                 output_parent, (long)*dos_error_out);
@@ -341,7 +336,7 @@ static int check_output_path(const char *output,
             same_lock_paths(output_parent, protected_parent) &&
             (index < 2 || name_equal(output_name, protected_name)))
         {
-            FPrintf(diagnostic_output(),
+            deficons_diagnostic_printf(
                     "DefIconsCLI: output path is protected: %s\n",
                     output);
             return 0;
@@ -402,7 +397,7 @@ static int read_database(const char *explicit_path,
     }
     if (result == 0 && explicit_path == NULL)
     {
-        FPrintf(diagnostic_output(),
+        deficons_diagnostic_printf(
                 "DefIconsCLI: no DefIcons database found in ENV:, ENVARC:, "
                 "or %s\n", DATABASE_DEFAULT_PATH);
     }
@@ -548,7 +543,7 @@ static int write_output(const char *output,
         !create_temp_directory(parent, directory, sizeof(directory),
                                dos_error_out))
     {
-        FPrintf(diagnostic_output(),
+        deficons_diagnostic_printf(
                 "DefIconsCLI: cannot create private output directory\n");
         return 0;
     }
@@ -563,7 +558,7 @@ static int write_output(const char *output,
     if (file == 0)
     {
         *dos_error_out = IoErr();
-        FPrintf(diagnostic_output(),
+        deficons_diagnostic_printf(
                 "DefIconsCLI: cannot create temporary output (DOS error %ld)\n",
                 (long)*dos_error_out);
         goto cleanup;
@@ -575,7 +570,7 @@ static int write_output(const char *output,
         {
             *dos_error_out = IoErr();
         }
-        FPrintf(diagnostic_output(),
+        deficons_diagnostic_printf(
                 "DefIconsCLI: failed writing staged preferences "
                 "(DOS error %ld)\n", (long)*dos_error_out);
         goto cleanup;
@@ -584,7 +579,7 @@ static int write_output(const char *output,
     {
         file = 0;
         *dos_error_out = IoErr();
-        FPrintf(diagnostic_output(),
+        deficons_diagnostic_printf(
                 "DefIconsCLI: failed closing merged preferences "
                 "(DOS error %ld)\n", (long)*dos_error_out);
         goto cleanup;
@@ -592,7 +587,7 @@ static int write_output(const char *output,
     file = 0;
     if (!output_bytes_equal(temporary, data, size, dos_error_out))
     {
-        FPrintf(diagnostic_output(),
+        deficons_diagnostic_printf(
                 "DefIconsCLI: temporary preferences failed verification "
                 "(DOS error %ld)\n", (long)*dos_error_out);
         goto cleanup;
@@ -600,7 +595,7 @@ static int write_output(const char *output,
     if (!Rename((STRPTR)temporary, (STRPTR)output))
     {
         *dos_error_out = IoErr();
-        FPrintf(diagnostic_output(),
+        deficons_diagnostic_printf(
                 "DefIconsCLI: cannot install merged output %s "
                 "(DOS error %ld)\n", output, (long)*dos_error_out);
         goto cleanup;
@@ -609,7 +604,7 @@ static int write_output(const char *output,
     committed = 1;
     if (!output_bytes_equal(output, data, size, dos_error_out))
     {
-        FPrintf(diagnostic_output(),
+        deficons_diagnostic_printf(
                 "DefIconsCLI: committed preferences failed verification "
                 "(DOS error %ld)\n", (long)*dos_error_out);
         goto cleanup;
@@ -630,7 +625,7 @@ cleanup:
         if (!DeleteFile((STRPTR)directory))
         {
             LONG cleanup_error = IoErr();
-            FPrintf(diagnostic_output(),
+            deficons_diagnostic_printf(
                     "DefIconsCLI: cannot remove temporary directory %s "
                     "(DOS error %ld)\n", directory,
                     (long)cleanup_error);
@@ -641,7 +636,7 @@ cleanup:
     {
         if (!DeleteFile((STRPTR)output))
         {
-            FPrintf(diagnostic_output(),
+            deficons_diagnostic_printf(
                     "DefIconsCLI: failed removing invalid output %s "
                     "(DOS error %ld)\n", output, (long)IoErr());
         }
@@ -655,7 +650,7 @@ static void report_compatibility_violation(
 {
     const char *description = (const char *)context;
 
-    FPrintf(diagnostic_output(),
+    deficons_diagnostic_printf(
             "DefIconsCLI: compatibility violation in %s: type '%s', "
             "opcode %lu at byte %lu expands to %lu characters "
             "(limit %lu)\n",
@@ -752,7 +747,7 @@ DeficonsImportAmigaStatus deficons_import_amiga_run(
         json_input.data, json_input.size, &imported, &import_error);
     if (import_status != DEFICONS_JSON_IMPORT_OK)
     {
-        FPrintf(diagnostic_output(),
+        deficons_diagnostic_printf(
                 "DefIconsCLI: invalid JSON at %s: %s (byte %lu)\n",
                 import_error.field,
                 deficons_json_import_status_message(import_status),
@@ -770,7 +765,7 @@ DeficonsImportAmigaStatus deficons_import_amiga_run(
     if (compatibility_status ==
             DEFICONS_COMPATIBILITY_UNSAFE_EDITOR_RULE)
     {
-        FPrintf(diagnostic_output(),
+        deficons_diagnostic_printf(
                 "DefIconsCLI: cannot import type '%s': %lu "
                 "incompatible operand%s\n",
                 imported.type_name,
@@ -792,7 +787,7 @@ DeficonsImportAmigaStatus deficons_import_amiga_run(
     {
         goto cleanup;
     }
-    FPrintf(diagnostic_output(), "DefIconsCLI: using database %s\n",
+    deficons_diagnostic_printf("DefIconsCLI: using database %s\n",
             selected_database);
     if (!replace)
     {
@@ -803,7 +798,7 @@ DeficonsImportAmigaStatus deficons_import_amiga_run(
         if (compatibility_status ==
                 DEFICONS_COMPATIBILITY_UNSAFE_EDITOR_RULE)
         {
-            FPrintf(diagnostic_output(),
+            deficons_diagnostic_printf(
                     "DefIconsCLI: cannot edit database %s: %lu "
                     "incompatible operand%s\n",
                     selected_database,
@@ -817,7 +812,7 @@ DeficonsImportAmigaStatus deficons_import_amiga_run(
         &destination, &parse_error);
     if (parse_status != DEFICONS_PARSE_OK)
     {
-        FPrintf(diagnostic_output(),
+        deficons_diagnostic_printf(
                 "DefIconsCLI: invalid DefIcons database %s: %s at byte %lu\n",
                 selected_database,
                 deficons_parse_status_message(parse_status),
@@ -847,7 +842,7 @@ DeficonsImportAmigaStatus deficons_import_amiga_run(
             {
                 int parent = destination->types[
                     replace_result.replaced_index].parent_index;
-                FPrintf(diagnostic_output(),
+                deficons_diagnostic_printf(
                         "ERROR: Cannot replace type \"%s\".\n\n"
                         "Existing parent: %s\n"
                         "Imported parent: %s\n\n"
@@ -859,7 +854,7 @@ DeficonsImportAmigaStatus deficons_import_amiga_run(
                         imported.has_parent
                             ? imported.parent_name : "(root)");
             }
-            FPrintf(diagnostic_output(),
+            deficons_diagnostic_printf(
                     "DefIconsCLI: cannot replace type '%s': %s\n",
                     imported.type_name,
                     deficons_merge_status_message(merge_error.status));
@@ -881,7 +876,7 @@ DeficonsImportAmigaStatus deficons_import_amiga_run(
                     DEFICONS_MERGE_REFERENCE_NOT_SIBLING &&
                 reference_type != NULL)
             {
-                FPrintf(diagnostic_output(),
+                deficons_diagnostic_printf(
                         "ERROR: Cannot insert \"%s\" %s \"%s\".\n\n"
                         "Imported parent: %s\n"
                         "The reference type must be an immediate sibling.\n"
@@ -891,7 +886,7 @@ DeficonsImportAmigaStatus deficons_import_amiga_run(
                             ? "BEFORE" : "AFTER",
                         reference_type, imported.parent_name);
             }
-            FPrintf(diagnostic_output(),
+            deficons_diagnostic_printf(
                     "DefIconsCLI: cannot merge type '%s': %s "
                     "(escaped characters %lu)\n",
                     imported.type_name,
@@ -909,7 +904,7 @@ DeficonsImportAmigaStatus deficons_import_amiga_run(
         generated, &serialized_size, &serialize_error);
     if (serialize_status != DEFICONS_SERIALIZE_OK)
     {
-        FPrintf(diagnostic_output(),
+        deficons_diagnostic_printf(
                 "DefIconsCLI: cannot size merged database: %s\n",
                 deficons_serialize_status_message(serialize_status));
         goto cleanup;
@@ -917,7 +912,7 @@ DeficonsImportAmigaStatus deficons_import_amiga_run(
     serialized = (unsigned char *)malloc(serialized_size);
     if (serialized == NULL)
     {
-        FPrintf(diagnostic_output(),
+        deficons_diagnostic_printf(
                 "DefIconsCLI: insufficient memory for serialized output\n");
         result = DEFICONS_IMPORT_AMIGA_OUT_OF_MEMORY;
         goto cleanup;
@@ -927,7 +922,7 @@ DeficonsImportAmigaStatus deficons_import_amiga_run(
         &serialized_size, &serialize_error);
     if (serialize_status != DEFICONS_SERIALIZE_OK)
     {
-        FPrintf(diagnostic_output(),
+        deficons_diagnostic_printf(
                 "DefIconsCLI: merged database serialization failed: %s\n",
                 deficons_serialize_status_message(serialize_status));
         goto cleanup;
@@ -937,7 +932,7 @@ DeficonsImportAmigaStatus deficons_import_amiga_run(
     if (parse_status != DEFICONS_PARSE_OK ||
         verified->type_count != generated->type_count)
     {
-        FPrintf(diagnostic_output(),
+        deficons_diagnostic_printf(
                 "DefIconsCLI: generated database failed final validation\n");
         if (parse_status == DEFICONS_PARSE_OUT_OF_MEMORY)
         {
@@ -1101,13 +1096,13 @@ DeficonsImportAmigaStatus deficons_delete_amiga_run(
     {
         goto cleanup;
     }
-    FPrintf(diagnostic_output(), "DefIconsCLI: using database %s\n",
+    deficons_diagnostic_printf("DefIconsCLI: using database %s\n",
             selected_database);
     parse_status = deficons_parse_database(
         database_input.data, database_input.size, &source, &parse_error);
     if (parse_status != DEFICONS_PARSE_OK)
     {
-        FPrintf(diagnostic_output(),
+        deficons_diagnostic_printf(
                 "DefIconsCLI: invalid DefIcons database %s: %s at byte %lu\n",
                 selected_database,
                 deficons_parse_status_message(parse_status),
@@ -1132,7 +1127,7 @@ DeficonsImportAmigaStatus deficons_delete_amiga_run(
     {
         if (delete_error.status == DEFICONS_MERGE_TYPE_HAS_CHILDREN)
         {
-            FPrintf(diagnostic_output(),
+            deficons_diagnostic_printf(
                     "ERROR: Cannot delete type \"%s\".\n"
                     "The type has child definitions.\n"
                     "Only leaf-entry deletion is supported.\n"
@@ -1141,7 +1136,7 @@ DeficonsImportAmigaStatus deficons_delete_amiga_run(
         }
         else
         {
-            FPrintf(diagnostic_output(),
+            deficons_diagnostic_printf(
                     "DefIconsCLI: cannot delete type '%s': %s\n",
                     type_name,
                     deficons_merge_status_message(delete_error.status));
@@ -1156,7 +1151,7 @@ DeficonsImportAmigaStatus deficons_delete_amiga_run(
         delete_result.database, &serialized_size, &serialize_error);
     if (serialize_status != DEFICONS_SERIALIZE_OK)
     {
-        FPrintf(diagnostic_output(),
+        deficons_diagnostic_printf(
                 "DefIconsCLI: cannot size deleted database: %s\n",
                 deficons_serialize_status_message(serialize_status));
         goto cleanup;
@@ -1164,7 +1159,7 @@ DeficonsImportAmigaStatus deficons_delete_amiga_run(
     serialized = (unsigned char *)malloc(serialized_size);
     if (serialized == NULL)
     {
-        FPrintf(diagnostic_output(),
+        deficons_diagnostic_printf(
                 "DefIconsCLI: insufficient memory for serialized output\n");
         result = DEFICONS_IMPORT_AMIGA_OUT_OF_MEMORY;
         goto cleanup;
@@ -1174,7 +1169,7 @@ DeficonsImportAmigaStatus deficons_delete_amiga_run(
         &serialized_size, &serialize_error);
     if (serialize_status != DEFICONS_SERIALIZE_OK)
     {
-        FPrintf(diagnostic_output(),
+        deficons_diagnostic_printf(
                 "DefIconsCLI: deleted database serialization failed: %s\n",
                 deficons_serialize_status_message(serialize_status));
         goto cleanup;
@@ -1188,7 +1183,7 @@ DeficonsImportAmigaStatus deficons_delete_amiga_run(
     if (parse_status != DEFICONS_PARSE_OK ||
         verified->type_count != delete_result.database->type_count)
     {
-        FPrintf(diagnostic_output(),
+        deficons_diagnostic_printf(
                 "DefIconsCLI: generated database failed final validation\n");
         goto cleanup;
     }

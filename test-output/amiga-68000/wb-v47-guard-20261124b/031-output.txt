@@ -1,0 +1,5 @@
+DefIconsCLI: using database tests/fixtures/68000/deficons-124.prefs
+ERROR: Cannot delete type "sound".
+The type has child definitions.
+Only leaf-entry deletion is supported.
+No output created.

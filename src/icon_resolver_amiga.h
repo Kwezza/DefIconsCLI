@@ -13,6 +13,9 @@ IconProbeStatus icon_resolver_probe_amiga(const char *icon_path_without_info,
                                           int *used_fallback_out,
                                           char **resolved_path_out,
                                           char **default_tool_out,
+                                          size_t *tooltype_count_out,
+                                          size_t *empty_tooltype_count_out,
+                                          int *tooltypes_readable_out,
                                           long *error_code_out,
                                           void *context);
 

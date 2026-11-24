@@ -12,6 +12,11 @@ typedef struct IconMutationWork {
     char persistent_selected_tool[DEFICONS_ICON_PATH_MAX];
 } IconMutationWork;
 
+int icon_mutation_library_version_supported(unsigned int version)
+{
+    return version >= 44;
+}
+
 static int copy_text(char *destination,
                      size_t destination_size,
                      const char *source)

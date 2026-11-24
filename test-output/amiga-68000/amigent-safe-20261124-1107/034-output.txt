@@ -1,0 +1,104 @@
+DefIconsCLI 0.7.0
+Database: tests/fixtures/68000/deficons-124.prefs
+Scope: PERSISTENT (ENVARC:Sys; filesystem-derived)
+Types without a verified direct persistent icon:
+
+8svx | PERSISTENT data=PERSISTENT INHERITED source=sound logical=ENVARC:Sys/def_sound.info physical=Workbench:Prefs/Env-Archive/Sys/def_sound.info tool=SYS:Utilities/MultiView
+mp3 | PERSISTENT data=PERSISTENT INHERITED source=sound logical=ENVARC:Sys/def_sound.info physical=Workbench:Prefs/Env-Archive/Sys/def_sound.info tool=SYS:Utilities/MultiView
+AIFF | PERSISTENT data=PERSISTENT INHERITED source=sound logical=ENVARC:Sys/def_sound.info physical=Workbench:Prefs/Env-Archive/Sys/def_sound.info tool=SYS:Utilities/MultiView
+mp2 | PERSISTENT data=PERSISTENT INHERITED source=sound logical=ENVARC:Sys/def_sound.info physical=Workbench:Prefs/Env-Archive/Sys/def_sound.info tool=SYS:Utilities/MultiView
+hsnd | PERSISTENT data=PERSISTENT INHERITED source=sound logical=ENVARC:Sys/def_sound.info physical=Workbench:Prefs/Env-Archive/Sys/def_sound.info tool=SYS:Utilities/MultiView
+realaudio | PERSISTENT data=PERSISTENT INHERITED source=sound logical=ENVARC:Sys/def_sound.info physical=Workbench:Prefs/Env-Archive/Sys/def_sound.info tool=SYS:Utilities/MultiView
+riff | PERSISTENT data=PERSISTENT INHERITED source=sound logical=ENVARC:Sys/def_sound.info physical=Workbench:Prefs/Env-Archive/Sys/def_sound.info tool=SYS:Utilities/MultiView
+sunau | PERSISTENT data=PERSISTENT INHERITED source=sound logical=ENVARC:Sys/def_sound.info physical=Workbench:Prefs/Env-Archive/Sys/def_sound.info tool=SYS:Utilities/MultiView
+voc | PERSISTENT data=PERSISTENT INHERITED source=sound logical=ENVARC:Sys/def_sound.info physical=Workbench:Prefs/Env-Archive/Sys/def_sound.info tool=SYS:Utilities/MultiView
+wav | PERSISTENT data=PERSISTENT INHERITED source=sound logical=ENVARC:Sys/def_sound.info physical=Workbench:Prefs/Env-Archive/Sys/def_sound.info tool=SYS:Utilities/MultiView
+bmp | PERSISTENT data=PERSISTENT INHERITED source=picture logical=ENVARC:Sys/def_picture.info physical=Workbench:Prefs/Env-Archive/Sys/def_picture.info tool=SYS:Utilities/MultiView
+brush | PERSISTENT data=PERSISTENT INHERITED source=picture logical=ENVARC:Sys/def_picture.info physical=Workbench:Prefs/Env-Archive/Sys/def_picture.info tool=SYS:Utilities/MultiView
+gif | PERSISTENT data=PERSISTENT INHERITED source=picture logical=ENVARC:Sys/def_picture.info physical=Workbench:Prefs/Env-Archive/Sys/def_picture.info tool=SYS:Utilities/MultiView
+ico | PERSISTENT data=PERSISTENT INHERITED source=picture logical=ENVARC:Sys/def_picture.info physical=Workbench:Prefs/Env-Archive/Sys/def_picture.info tool=SYS:Utilities/MultiView
+ilbm | PERSISTENT data=PERSISTENT INHERITED source=picture logical=ENVARC:Sys/def_picture.info physical=Workbench:Prefs/Env-Archive/Sys/def_picture.info tool=SYS:Utilities/MultiView
+acbm | PERSISTENT data=PERSISTENT INHERITED source=picture logical=ENVARC:Sys/def_picture.info physical=Workbench:Prefs/Env-Archive/Sys/def_picture.info tool=SYS:Utilities/MultiView
+jpeg | PERSISTENT data=PERSISTENT INHERITED source=picture logical=ENVARC:Sys/def_picture.info physical=Workbench:Prefs/Env-Archive/Sys/def_picture.info tool=SYS:Utilities/MultiView
+pcx | PERSISTENT data=PERSISTENT INHERITED source=picture logical=ENVARC:Sys/def_picture.info physical=Workbench:Prefs/Env-Archive/Sys/def_picture.info tool=SYS:Utilities/MultiView
+PicView | PERSISTENT data=PERSISTENT INHERITED source=picture logical=ENVARC:Sys/def_picture.info physical=Workbench:Prefs/Env-Archive/Sys/def_picture.info tool=SYS:Utilities/MultiView
+png | PERSISTENT data=PERSISTENT INHERITED source=picture logical=ENVARC:Sys/def_picture.info physical=Workbench:Prefs/Env-Archive/Sys/def_picture.info tool=SYS:Utilities/MultiView
+reko | PERSISTENT data=PERSISTENT INHERITED source=picture logical=ENVARC:Sys/def_picture.info physical=Workbench:Prefs/Env-Archive/Sys/def_picture.info tool=SYS:Utilities/MultiView
+sunraster | PERSISTENT data=PERSISTENT INHERITED source=picture logical=ENVARC:Sys/def_picture.info physical=Workbench:Prefs/Env-Archive/Sys/def_picture.info tool=SYS:Utilities/MultiView
+targa | PERSISTENT data=PERSISTENT INHERITED source=picture logical=ENVARC:Sys/def_picture.info physical=Workbench:Prefs/Env-Archive/Sys/def_picture.info tool=SYS:Utilities/MultiView
+tiff | PERSISTENT data=PERSISTENT INHERITED source=picture logical=ENVARC:Sys/def_picture.info physical=Workbench:Prefs/Env-Archive/Sys/def_picture.info tool=SYS:Utilities/MultiView
+adz | PERSISTENT data=PERSISTENT INHERITED source=diskarchive logical=ENVARC:Sys/def_diskarchive.info physical=Workbench:Prefs/Env-Archive/Sys/def_diskarchive.info tool=(not set)
+dms | PERSISTENT data=PERSISTENT INHERITED source=diskarchive logical=ENVARC:Sys/def_diskarchive.info physical=Workbench:Prefs/Env-Archive/Sys/def_diskarchive.info tool=(not set)
+lhwarp | PERSISTENT data=PERSISTENT INHERITED source=diskarchive logical=ENVARC:Sys/def_diskarchive.info physical=Workbench:Prefs/Env-Archive/Sys/def_diskarchive.info tool=(not set)
+warp | PERSISTENT data=PERSISTENT INHERITED source=diskarchive logical=ENVARC:Sys/def_diskarchive.info physical=Workbench:Prefs/Env-Archive/Sys/def_diskarchive.info tool=(not set)
+zoom | PERSISTENT data=PERSISTENT INHERITED source=diskarchive logical=ENVARC:Sys/def_diskarchive.info physical=Workbench:Prefs/Env-Archive/Sys/def_diskarchive.info tool=(not set)
+hdf | PERSISTENT data=PERSISTENT INHERITED source=diskarchive logical=ENVARC:Sys/def_diskarchive.info physical=Workbench:Prefs/Env-Archive/Sys/def_diskarchive.info tool=(not set)
+iso | PERSISTENT data=PERSISTENT INHERITED source=diskarchive logical=ENVARC:Sys/def_diskarchive.info physical=Workbench:Prefs/Env-Archive/Sys/def_diskarchive.info tool=(not set)
+arc | PERSISTENT data=PERSISTENT INHERITED source=archive logical=ENVARC:Sys/def_archive.info physical=Workbench:Prefs/Env-Archive/Sys/def_archive.info tool=(not set)
+arj | PERSISTENT data=PERSISTENT INHERITED source=archive logical=ENVARC:Sys/def_archive.info physical=Workbench:Prefs/Env-Archive/Sys/def_archive.info tool=(not set)
+gzip | PERSISTENT data=PERSISTENT INHERITED source=archive logical=ENVARC:Sys/def_archive.info physical=Workbench:Prefs/Env-Archive/Sys/def_archive.info tool=(not set)
+lzx | PERSISTENT data=PERSISTENT INHERITED source=archive logical=ENVARC:Sys/def_archive.info physical=Workbench:Prefs/Env-Archive/Sys/def_archive.info tool=(not set)
+rar | PERSISTENT data=PERSISTENT INHERITED source=archive logical=ENVARC:Sys/def_archive.info physical=Workbench:Prefs/Env-Archive/Sys/def_archive.info tool=(not set)
+tar | PERSISTENT data=PERSISTENT INHERITED source=archive logical=ENVARC:Sys/def_archive.info physical=Workbench:Prefs/Env-Archive/Sys/def_archive.info tool=(not set)
+zip | PERSISTENT data=PERSISTENT INHERITED source=archive logical=ENVARC:Sys/def_archive.info physical=Workbench:Prefs/Env-Archive/Sys/def_archive.info tool=(not set)
+zoo | PERSISTENT data=PERSISTENT INHERITED source=archive logical=ENVARC:Sys/def_archive.info physical=Workbench:Prefs/Env-Archive/Sys/def_archive.info tool=(not set)
+compress | PERSISTENT data=PERSISTENT INHERITED source=archive logical=ENVARC:Sys/def_archive.info physical=Workbench:Prefs/Env-Archive/Sys/def_archive.info tool=(not set)
+imploder | PERSISTENT data=PERSISTENT INHERITED source=archive logical=ENVARC:Sys/def_archive.info physical=Workbench:Prefs/Env-Archive/Sys/def_archive.info tool=(not set)
+powerpacker | PERSISTENT data=PERSISTENT INHERITED source=archive logical=ENVARC:Sys/def_archive.info physical=Workbench:Prefs/Env-Archive/Sys/def_archive.info tool=(not set)
+rnc | PERSISTENT data=PERSISTENT INHERITED source=archive logical=ENVARC:Sys/def_archive.info physical=Workbench:Prefs/Env-Archive/Sys/def_archive.info tool=(not set)
+uuencode | PERSISTENT data=PERSISTENT INHERITED source=archive logical=ENVARC:Sys/def_archive.info physical=Workbench:Prefs/Env-Archive/Sys/def_archive.info tool=(not set)
+xpacker | PERSISTENT data=PERSISTENT INHERITED source=archive logical=ENVARC:Sys/def_archive.info physical=Workbench:Prefs/Env-Archive/Sys/def_archive.info tool=(not set)
+basic | PERSISTENT data=PERSISTENT INHERITED source=ascii logical=ENVARC:Sys/def_ascii.info physical=Workbench:Prefs/Env-Archive/Sys/def_ascii.info tool=SYS:Utilities/MultiView
+bbasic | PERSISTENT data=PERSISTENT INHERITED source=ascii logical=ENVARC:Sys/def_ascii.info physical=Workbench:Prefs/Env-Archive/Sys/def_ascii.info tool=SYS:Utilities/MultiView
+e | PERSISTENT data=PERSISTENT INHERITED source=ascii logical=ENVARC:Sys/def_ascii.info physical=Workbench:Prefs/Env-Archive/Sys/def_ascii.info tool=SYS:Utilities/MultiView
+java | PERSISTENT data=PERSISTENT INHERITED source=ascii logical=ENVARC:Sys/def_ascii.info physical=Workbench:Prefs/Env-Archive/Sys/def_ascii.info tool=SYS:Utilities/MultiView
+m | PERSISTENT data=PERSISTENT INHERITED source=ascii logical=ENVARC:Sys/def_ascii.info physical=Workbench:Prefs/Env-Archive/Sys/def_ascii.info tool=SYS:Utilities/MultiView
+make | PERSISTENT data=PERSISTENT INHERITED source=ascii logical=ENVARC:Sys/def_ascii.info physical=Workbench:Prefs/Env-Archive/Sys/def_ascii.info tool=SYS:Utilities/MultiView
+p | PERSISTENT data=PERSISTENT INHERITED source=ascii logical=ENVARC:Sys/def_ascii.info physical=Workbench:Prefs/Env-Archive/Sys/def_ascii.info tool=SYS:Utilities/MultiView
+prolog | PERSISTENT data=PERSISTENT INHERITED source=ascii logical=ENVARC:Sys/def_ascii.info physical=Workbench:Prefs/Env-Archive/Sys/def_ascii.info tool=SYS:Utilities/MultiView
+doc | PERSISTENT data=PERSISTENT INHERITED source=ascii logical=ENVARC:Sys/def_ascii.info physical=Workbench:Prefs/Env-Archive/Sys/def_ascii.info tool=SYS:Utilities/MultiView
+email | PERSISTENT data=PERSISTENT INHERITED source=ascii logical=ENVARC:Sys/def_ascii.info physical=Workbench:Prefs/Env-Archive/Sys/def_ascii.info tool=SYS:Utilities/MultiView
+fd | PERSISTENT data=PERSISTENT INHERITED source=ascii logical=ENVARC:Sys/def_ascii.info physical=Workbench:Prefs/Env-Archive/Sys/def_ascii.info tool=SYS:Utilities/MultiView
+html | PERSISTENT data=PERSISTENT INHERITED source=ascii logical=ENVARC:Sys/def_ascii.info physical=Workbench:Prefs/Env-Archive/Sys/def_ascii.info tool=SYS:Utilities/MultiView
+install | PERSISTENT data=PERSISTENT INHERITED source=ascii logical=ENVARC:Sys/def_ascii.info physical=Workbench:Prefs/Env-Archive/Sys/def_ascii.info tool=SYS:Utilities/MultiView
+mountlist | PERSISTENT data=PERSISTENT INHERITED source=ascii logical=ENVARC:Sys/def_ascii.info physical=Workbench:Prefs/Env-Archive/Sys/def_ascii.info tool=SYS:Utilities/MultiView
+postscript | PERSISTENT data=PERSISTENT INHERITED source=ascii logical=ENVARC:Sys/def_ascii.info physical=Workbench:Prefs/Env-Archive/Sys/def_ascii.info tool=SYS:Utilities/MultiView
+tex | PERSISTENT data=PERSISTENT INHERITED source=ascii logical=ENVARC:Sys/def_ascii.info physical=Workbench:Prefs/Env-Archive/Sys/def_ascii.info tool=SYS:Utilities/MultiView
+bitmapfont | PERSISTENT data=PERSISTENT INHERITED source=font logical=ENVARC:Sys/def_font.info physical=Workbench:Prefs/Env-Archive/Sys/def_font.info tool=SYS:Utilities/MultiView
+outlinefont | PERSISTENT data=PERSISTENT INHERITED source=font logical=ENVARC:Sys/def_font.info physical=Workbench:Prefs/Env-Archive/Sys/def_font.info tool=SYS:Utilities/MultiView
+anim | PERSISTENT data=PERSISTENT INHERITED source=video logical=ENVARC:Sys/def_video.info physical=Workbench:Prefs/Env-Archive/Sys/def_video.info tool=SYS:Utilities/MultiView
+avi | PERSISTENT data=PERSISTENT INHERITED source=video logical=ENVARC:Sys/def_video.info physical=Workbench:Prefs/Env-Archive/Sys/def_video.info tool=SYS:Utilities/MultiView
+cdxl | PERSISTENT data=PERSISTENT INHERITED source=video logical=ENVARC:Sys/def_video.info physical=Workbench:Prefs/Env-Archive/Sys/def_video.info tool=SYS:Utilities/MultiView
+fli | PERSISTENT data=PERSISTENT INHERITED source=video logical=ENVARC:Sys/def_video.info physical=Workbench:Prefs/Env-Archive/Sys/def_video.info tool=SYS:Utilities/MultiView
+mjpeg | PERSISTENT data=PERSISTENT INHERITED source=video logical=ENVARC:Sys/def_video.info physical=Workbench:Prefs/Env-Archive/Sys/def_video.info tool=SYS:Utilities/MultiView
+mpeg | PERSISTENT data=PERSISTENT INHERITED source=video logical=ENVARC:Sys/def_video.info physical=Workbench:Prefs/Env-Archive/Sys/def_video.info tool=SYS:Utilities/MultiView
+quicktime | PERSISTENT data=PERSISTENT INHERITED source=video logical=ENVARC:Sys/def_video.info physical=Workbench:Prefs/Env-Archive/Sys/def_video.info tool=SYS:Utilities/MultiView
+ssa | PERSISTENT data=PERSISTENT INHERITED source=video logical=ENVARC:Sys/def_video.info physical=Workbench:Prefs/Env-Archive/Sys/def_video.info tool=SYS:Utilities/MultiView
+cakewalk | PERSISTENT data=PERSISTENT INHERITED source=music logical=ENVARC:Sys/def_music.info physical=Workbench:Prefs/Env-Archive/Sys/def_music.info tool=Workbench:Utilities/MultiView
+cmod | PERSISTENT data=PERSISTENT INHERITED source=music logical=ENVARC:Sys/def_music.info physical=Workbench:Prefs/Env-Archive/Sys/def_music.info tool=Workbench:Utilities/MultiView
+cmus | PERSISTENT data=PERSISTENT INHERITED source=music logical=ENVARC:Sys/def_music.info physical=Workbench:Prefs/Env-Archive/Sys/def_music.info tool=Workbench:Utilities/MultiView
+dmcs | PERSISTENT data=PERSISTENT INHERITED source=music logical=ENVARC:Sys/def_music.info physical=Workbench:Prefs/Env-Archive/Sys/def_music.info tool=Workbench:Utilities/MultiView
+med | PERSISTENT data=PERSISTENT INHERITED source=music logical=ENVARC:Sys/def_music.info physical=Workbench:Prefs/Env-Archive/Sys/def_music.info tool=Workbench:Utilities/MultiView
+midi | PERSISTENT data=PERSISTENT INHERITED source=music logical=ENVARC:Sys/def_music.info physical=Workbench:Prefs/Env-Archive/Sys/def_music.info tool=Workbench:Utilities/MultiView
+s3m | PERSISTENT data=PERSISTENT INHERITED source=music logical=ENVARC:Sys/def_music.info physical=Workbench:Prefs/Env-Archive/Sys/def_music.info tool=Workbench:Utilities/MultiView
+smus | PERSISTENT data=PERSISTENT INHERITED source=music logical=ENVARC:Sys/def_music.info physical=Workbench:Prefs/Env-Archive/Sys/def_music.info tool=Workbench:Utilities/MultiView
+xm | PERSISTENT data=PERSISTENT INHERITED source=music logical=ENVARC:Sys/def_music.info physical=Workbench:Prefs/Env-Archive/Sys/def_music.info tool=Workbench:Utilities/MultiView
+ftxt | PERSISTENT data=PERSISTENT INHERITED source=officedocs logical=ENVARC:Sys/def_officedocs.info physical=Workbench:Prefs/Env-Archive/Sys/def_officedocs.info tool=SYS:Utilities/MultiView
+tcd | PERSISTENT data=PERSISTENT INHERITED source=officedocs logical=ENVARC:Sys/def_officedocs.info physical=Workbench:Prefs/Env-Archive/Sys/def_officedocs.info tool=SYS:Utilities/MultiView
+Word6 | PERSISTENT data=PERSISTENT INHERITED source=officedocs logical=ENVARC:Sys/def_officedocs.info physical=Workbench:Prefs/Env-Archive/Sys/def_officedocs.info tool=SYS:Utilities/MultiView
+WordPerfect | PERSISTENT data=PERSISTENT INHERITED source=officedocs logical=ENVARC:Sys/def_officedocs.info physical=Workbench:Prefs/Env-Archive/Sys/def_officedocs.info tool=SYS:Utilities/MultiView
+device | PERSISTENT data=PERSISTENT INHERITED source=tool logical=ENVARC:Sys/def_tool.info physical=Workbench:Prefs/Env-Archive/Sys/def_tool.info tool=(not set)
+filesystem | PERSISTENT data=PERSISTENT INHERITED source=tool logical=ENVARC:Sys/def_tool.info physical=Workbench:Prefs/Env-Archive/Sys/def_tool.info tool=(not set)
+handler | PERSISTENT data=PERSISTENT INHERITED source=tool logical=ENVARC:Sys/def_tool.info physical=Workbench:Prefs/Env-Archive/Sys/def_tool.info tool=(not set)
+keymap | PERSISTENT data=PERSISTENT INHERITED source=tool logical=ENVARC:Sys/def_tool.info physical=Workbench:Prefs/Env-Archive/Sys/def_tool.info tool=(not set)
+library | PERSISTENT data=PERSISTENT INHERITED source=tool logical=ENVARC:Sys/def_tool.info physical=Workbench:Prefs/Env-Archive/Sys/def_tool.info tool=(not set)
+loadmodule | PERSISTENT data=PERSISTENT INHERITED source=tool logical=ENVARC:Sys/def_tool.info physical=Workbench:Prefs/Env-Archive/Sys/def_tool.info tool=(not set)
+printer | PERSISTENT data=PERSISTENT INHERITED source=tool logical=ENVARC:Sys/def_tool.info physical=Workbench:Prefs/Env-Archive/Sys/def_tool.info tool=(not set)
+ctlg | PERSISTENT data=PERSISTENT INHERITED source=iff logical=ENVARC:Sys/def_iff.info physical=Workbench:Prefs/Env-Archive/Sys/def_iff.info tool=SYS:Utilities/MultiView
+dtyp | PERSISTENT data=PERSISTENT INHERITED source=iff logical=ENVARC:Sys/def_iff.info physical=Workbench:Prefs/Env-Archive/Sys/def_iff.info tool=SYS:Utilities/MultiView
+fax | PERSISTENT data=PERSISTENT INHERITED source=iff logical=ENVARC:Sys/def_iff.info physical=Workbench:Prefs/Env-Archive/Sys/def_iff.info tool=SYS:Utilities/MultiView
+fwd | PERSISTENT data=PERSISTENT INHERITED source=iff logical=ENVARC:Sys/def_iff.info physical=Workbench:Prefs/Env-Archive/Sys/def_iff.info tool=SYS:Utilities/MultiView
+ptch | PERSISTENT data=PERSISTENT INHERITED source=iff logical=ENVARC:Sys/def_iff.info physical=Workbench:Prefs/Env-Archive/Sys/def_iff.info tool=SYS:Utilities/MultiView
+wwd | PERSISTENT data=PERSISTENT INHERITED source=iff logical=ENVARC:Sys/def_iff.info physical=Workbench:Prefs/Env-Archive/Sys/def_iff.info tool=SYS:Utilities/MultiView
+
+Total without verified direct persistent icons: 97

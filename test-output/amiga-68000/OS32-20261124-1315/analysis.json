@@ -1,0 +1,433 @@
+{
+  "run_directory": "C:\\Amiga\\Programming\\DefIconsCLI\\test-output\\amiga-68000\\OS32-20261124-1315",
+  "assessment": "BASELINE VERIFIED",
+  "finished": true,
+  "expected_tests": 44,
+  "tests": [
+    {
+      "test": "001",
+      "status": "PASS",
+      "description": "Launch with no arguments and closed stdin",
+      "command": "build/DefIconsCLI <NIL:",
+      "return": "RC=10 EXPECTED=10",
+      "result": "MATCH"
+    },
+    {
+      "test": "002",
+      "status": "PASS",
+      "description": "Invalid command",
+      "command": "build/DefIconsCLI NOT_A_COMMAND",
+      "return": "RC=10 EXPECTED=10",
+      "result": "MATCH"
+    },
+    {
+      "test": "003",
+      "status": "PASS",
+      "description": "Invalid option",
+      "command": "build/DefIconsCLI LIST NOT_A_MODE DATABASE=tests/fixtures/68000/deficons-124.prefs",
+      "return": "RC=10 EXPECTED=10",
+      "result": "MATCH"
+    },
+    {
+      "test": "004",
+      "status": "PASS",
+      "description": "Missing TYPE",
+      "command": "build/DefIconsCLI INFO DATABASE=tests/fixtures/68000/deficons-124.prefs",
+      "return": "RC=10 EXPECTED=10",
+      "result": "MATCH"
+    },
+    {
+      "test": "005",
+      "status": "PASS",
+      "description": "Missing DATABASE value with closed stdin",
+      "command": "build/DefIconsCLI LIST DATABASE= <NIL:",
+      "return": "RC=10 EXPECTED=10",
+      "result": "MATCH"
+    },
+    {
+      "test": "006",
+      "status": "PASS",
+      "description": "Valid nonexistent database path",
+      "command": "build/DefIconsCLI LIST DATABASE=tests/fixtures/68000/not-found.prefs",
+      "return": "RC=10 EXPECTED=10",
+      "result": "MATCH"
+    },
+    {
+      "test": "007",
+      "status": "PASS",
+      "description": "LIST 124 types",
+      "command": "build/DefIconsCLI LIST DATABASE=tests/fixtures/68000/deficons-124.prefs",
+      "return": "RC=0 EXPECTED=0",
+      "result": "MATCH"
+    },
+    {
+      "test": "008",
+      "status": "PASS",
+      "description": "LIST FLAT 124 types",
+      "command": "build/DefIconsCLI LIST FLAT DATABASE=tests/fixtures/68000/deficons-124.prefs",
+      "return": "RC=0 EXPECTED=0",
+      "result": "MATCH"
+    },
+    {
+      "test": "009",
+      "status": "PASS",
+      "description": "LIST VERBOSE 124 types",
+      "command": "build/DefIconsCLI LIST VERBOSE DATABASE=tests/fixtures/68000/deficons-124.prefs",
+      "return": "RC=0 EXPECTED=0",
+      "result": "MATCH"
+    },
+    {
+      "test": "010",
+      "status": "PASS",
+      "description": "LIST 125 types",
+      "command": "build/DefIconsCLI LIST DATABASE=tests/fixtures/68000/deficons-125-flac.prefs",
+      "return": "RC=0 EXPECTED=0",
+      "result": "MATCH"
+    },
+    {
+      "test": "011",
+      "status": "PASS",
+      "description": "LIST empty database (historical crash)",
+      "command": "build/DefIconsCLI LIST DATABASE=tests/fixtures/68000/empty.prefs",
+      "return": "RC=10 EXPECTED=10",
+      "result": "MATCH"
+    },
+    {
+      "test": "012",
+      "status": "PASS",
+      "description": "LIST truncated database",
+      "command": "build/DefIconsCLI LIST DATABASE=tests/fixtures/68000/truncated.prefs",
+      "return": "RC=10 EXPECTED=10",
+      "result": "MATCH"
+    },
+    {
+      "test": "013",
+      "status": "PASS",
+      "description": "LIST malformed hunk",
+      "command": "build/DefIconsCLI LIST DATABASE=tests/fixtures/68000/malformed-hunk.prefs",
+      "return": "RC=10 EXPECTED=10",
+      "result": "MATCH"
+    },
+    {
+      "test": "014",
+      "status": "PASS",
+      "description": "LIST invalid hierarchy",
+      "command": "build/DefIconsCLI LIST DATABASE=tests/fixtures/68000/invalid-hierarchy.prefs",
+      "return": "RC=10 EXPECTED=10",
+      "result": "MATCH"
+    },
+    {
+      "test": "015",
+      "status": "PASS",
+      "description": "Full JSON 124 types",
+      "command": "build/DefIconsCLI EXPORT JSON DATABASE=tests/fixtures/68000/deficons-124.prefs",
+      "return": "RC=0 EXPECTED=0",
+      "result": "MATCH"
+    },
+    {
+      "test": "016",
+      "status": "PASS",
+      "description": "Selected mp3 JSON",
+      "command": "build/DefIconsCLI EXPORT JSON TYPE=mp3 DATABASE=tests/fixtures/68000/deficons-124.prefs",
+      "return": "RC=0 EXPECTED=0",
+      "result": "MATCH"
+    },
+    {
+      "test": "017",
+      "status": "PASS",
+      "description": "Full JSON 125 types",
+      "command": "build/DefIconsCLI EXPORT JSON DATABASE=tests/fixtures/68000/deficons-125-flac.prefs",
+      "return": "RC=0 EXPECTED=0",
+      "result": "MATCH"
+    },
+    {
+      "test": "018",
+      "status": "PASS",
+      "description": "Invalid TYPE JSON export",
+      "command": "build/DefIconsCLI EXPORT JSON TYPE=not-a-type DATABASE=tests/fixtures/68000/deficons-124.prefs",
+      "return": "RC=10 EXPECTED=10",
+      "result": "MATCH"
+    },
+    {
+      "test": "019",
+      "status": "PASS",
+      "description": "Missing database JSON export",
+      "command": "build/DefIconsCLI EXPORT JSON DATABASE=tests/fixtures/68000/not-found.prefs",
+      "return": "RC=10 EXPECTED=10",
+      "result": "MATCH"
+    },
+    {
+      "test": "020",
+      "status": "PASS",
+      "description": "CHECK 124 types",
+      "command": "build/DefIconsCLI CHECK DATABASE=tests/fixtures/68000/deficons-124.prefs",
+      "return": "RC=5 EXPECTED=0_OR_5_OR_ENVIRONMENTAL_10",
+      "result": "MATCH_WARNING"
+    },
+    {
+      "test": "021",
+      "status": "PASS",
+      "description": "CHECK VERBOSE 124 types",
+      "command": "build/DefIconsCLI CHECK VERBOSE DATABASE=tests/fixtures/68000/deficons-124.prefs",
+      "return": "RC=5 EXPECTED=0_OR_5_OR_ENVIRONMENTAL_10",
+      "result": "MATCH_WARNING"
+    },
+    {
+      "test": "022",
+      "status": "PASS",
+      "description": "CHECK TYPE mp3",
+      "command": "build/DefIconsCLI CHECK TYPE=mp3 DATABASE=tests/fixtures/68000/deficons-124.prefs",
+      "return": "RC=0 EXPECTED=0_OR_5_OR_ENVIRONMENTAL_10",
+      "result": "MATCH"
+    },
+    {
+      "test": "023",
+      "status": "PASS",
+      "description": "CHECK 125 types",
+      "command": "build/DefIconsCLI CHECK DATABASE=tests/fixtures/68000/deficons-125-flac.prefs",
+      "return": "RC=5 EXPECTED=0_OR_5_OR_ENVIRONMENTAL_10",
+      "result": "MATCH_WARNING"
+    },
+    {
+      "test": "024",
+      "status": "PASS",
+      "description": "CHECK unknown TYPE",
+      "command": "build/DefIconsCLI CHECK TYPE=not-a-type DATABASE=tests/fixtures/68000/deficons-124.prefs",
+      "return": "RC=10 EXPECTED=10",
+      "result": "MATCH"
+    },
+    {
+      "test": "025",
+      "status": "PASS",
+      "description": "CHECK invalid database path",
+      "command": "build/DefIconsCLI CHECK DATABASE=tests/fixtures/68000/not-found.prefs",
+      "return": "RC=10 EXPECTED=10",
+      "result": "MATCH"
+    },
+    {
+      "test": "026",
+      "status": "PASS",
+      "description": "Valid FLAC IMPORT (historical crash)",
+      "command": "build/DefIconsCLI IMPORT JSON FILE=tests/fixtures/flac.json DATABASE=tests/fixtures/68000/deficons-124.prefs OUTPUT=test-output/amiga-68000/OS32-20261124-1315/026-imported.prefs",
+      "return": "RC=0 EXPECTED=0",
+      "result": "MATCH"
+    },
+    {
+      "test": "027",
+      "status": "PASS",
+      "description": "Invalid JSON IMPORT",
+      "command": "build/DefIconsCLI IMPORT JSON FILE=tests/fixtures/68000/invalid-flac.json DATABASE=tests/fixtures/68000/deficons-124.prefs OUTPUT=test-output/amiga-68000/OS32-20261124-1315/027-invalid-output.prefs",
+      "return": "RC=10 EXPECTED=10",
+      "result": "MATCH"
+    },
+    {
+      "test": "028",
+      "status": "PASS",
+      "description": "REPLACE existing definition",
+      "command": "build/DefIconsCLI IMPORT JSON FILE=tests/fixtures/flac-corrected.json REPLACE DATABASE=tests/fixtures/68000/deficons-125-flac.prefs OUTPUT=test-output/amiga-68000/OS32-20261124-1315/028-replaced.prefs",
+      "return": "RC=0 EXPECTED=0",
+      "result": "MATCH"
+    },
+    {
+      "test": "029",
+      "status": "PASS",
+      "description": "REPLACE missing definition",
+      "command": "build/DefIconsCLI IMPORT JSON FILE=tests/fixtures/flac-corrected.json REPLACE DATABASE=tests/fixtures/68000/deficons-124.prefs OUTPUT=test-output/amiga-68000/OS32-20261124-1315/029-missing-replace.prefs",
+      "return": "RC=10 EXPECTED=10",
+      "result": "MATCH"
+    },
+    {
+      "test": "030",
+      "status": "PASS",
+      "description": "DELETE existing leaf",
+      "command": "build/DefIconsCLI DELETE TYPE=flac DATABASE=tests/fixtures/68000/deficons-125-flac.prefs OUTPUT=test-output/amiga-68000/OS32-20261124-1315/030-deleted.prefs",
+      "return": "RC=0 EXPECTED=0",
+      "result": "MATCH"
+    },
+    {
+      "test": "031",
+      "status": "PASS",
+      "description": "DELETE parent rejection",
+      "command": "build/DefIconsCLI DELETE TYPE=sound DATABASE=tests/fixtures/68000/deficons-124.prefs OUTPUT=test-output/amiga-68000/OS32-20261124-1315/031-parent-output.prefs",
+      "return": "RC=10 EXPECTED=10",
+      "result": "MATCH"
+    },
+    {
+      "test": "032",
+      "status": "PASS",
+      "description": "DELETE missing definition",
+      "command": "build/DefIconsCLI DELETE TYPE=not-a-type DATABASE=tests/fixtures/68000/deficons-124.prefs OUTPUT=test-output/amiga-68000/OS32-20261124-1315/032-missing-output.prefs",
+      "return": "RC=10 EXPECTED=10",
+      "result": "MATCH"
+    },
+    {
+      "test": "033",
+      "status": "PASS",
+      "description": "LIST ICONS",
+      "command": "build/DefIconsCLI LIST ICONS DATABASE=tests/fixtures/68000/deficons-124.prefs",
+      "return": "RC=0 EXPECTED=0_OR_ENVIRONMENTAL_10",
+      "result": "MATCH"
+    },
+    {
+      "test": "034",
+      "status": "PASS",
+      "description": "LIST INHERITED",
+      "command": "build/DefIconsCLI LIST INHERITED DATABASE=tests/fixtures/68000/deficons-124.prefs",
+      "return": "RC=0 EXPECTED=0_OR_ENVIRONMENTAL_10",
+      "result": "MATCH"
+    },
+    {
+      "test": "035",
+      "status": "PASS",
+      "description": "INFO direct and inherited icons",
+      "command": "build/DefIconsCLI INFO TYPE=mp3 DATABASE=tests/fixtures/68000/deficons-124.prefs",
+      "return": "RC=0 EXPECTED=0_OR_ENVIRONMENTAL_10",
+      "result": "MATCH"
+    },
+    {
+      "test": "036",
+      "status": "PASS",
+      "description": "INFO direct icon type lharc",
+      "command": "build/DefIconsCLI INFO TYPE=lharc DATABASE=tests/fixtures/68000/deficons-124.prefs",
+      "return": "RC=0 EXPECTED=0_OR_ENVIRONMENTAL_10",
+      "result": "MATCH"
+    },
+    {
+      "test": "037",
+      "status": "PASS",
+      "description": "LIST FLAT with spaced filename",
+      "command": "build/DefIconsCLI LIST FLAT DATABASE=\\ test-output/amiga-68000/OS32-20261124-1315/database with spaces.prefs\\\"\"",
+      "return": "RC=0 EXPECTED=0",
+      "result": "MATCH"
+    },
+    {
+      "test": "038",
+      "status": "PASS",
+      "description": "Supported Workbench UNSAFE override remains warning-free",
+      "command": "build/DefIconsCLI LIST FLAT DATABASE=tests/fixtures/68000/deficons-124.prefs UNSAFE",
+      "return": "RC=0 EXPECTED=0",
+      "result": "MATCH"
+    },
+    {
+      "test": "039",
+      "status": "PASS",
+      "description": "Conflicting IMPORT position options",
+      "command": "build/DefIconsCLI IMPORT JSON FILE=tests/fixtures/flac.json DATABASE=tests/fixtures/68000/deficons-124.prefs FIRST LAST OUTPUT=test-output/amiga-68000/OS32-20261124-1315/039-output.prefs",
+      "return": "RC=10 EXPECTED=10",
+      "result": "MATCH"
+    },
+    {
+      "test": "040",
+      "status": "PASS",
+      "description": "LIST FLAT repeated five times",
+      "command": "build/DefIconsCLI LIST FLAT DATABASE=tests/fixtures/68000/deficons-124.prefs",
+      "return": "REPEAT=1 RC=0 EXPECTED=0 REPEAT=2 RC=0 REPEAT=3 RC=0 REPEAT=4 RC=0 REPEAT=5 RC=0",
+      "result": "MATCH"
+    },
+    {
+      "test": "041",
+      "status": "PASS",
+      "description": "JSON export repeated three times",
+      "command": "build/DefIconsCLI EXPORT JSON DATABASE=tests/fixtures/68000/deficons-124.prefs",
+      "return": "REPEAT=1 RC=0 EXPECTED=0 REPEAT=2 RC=0 REPEAT=3 RC=0",
+      "result": "MATCH"
+    },
+    {
+      "test": "042",
+      "status": "PASS",
+      "description": "Truncated JSON import rejection",
+      "command": "build/DefIconsCLI IMPORT JSON FILE=tests/fixtures/68000/truncated-flac.json DATABASE=tests/fixtures/68000/deficons-124.prefs OUTPUT=test-output/amiga-68000/OS32-20261124-1315/042-output.prefs",
+      "return": "RC=10 EXPECTED=10",
+      "result": "MATCH"
+    },
+    {
+      "test": "043",
+      "status": "PASS",
+      "description": "Missing JSON field rejection",
+      "command": "build/DefIconsCLI IMPORT JSON FILE=tests/fixtures/68000/missing-field.json DATABASE=tests/fixtures/68000/deficons-124.prefs OUTPUT=test-output/amiga-68000/OS32-20261124-1315/043-output.prefs",
+      "return": "RC=10 EXPECTED=10",
+      "result": "MATCH"
+    },
+    {
+      "test": "044",
+      "status": "PASS",
+      "description": "Invalid JSON field value rejection",
+      "command": "build/DefIconsCLI IMPORT JSON FILE=tests/fixtures/68000/invalid-field.json DATABASE=tests/fixtures/68000/deficons-124.prefs OUTPUT=test-output/amiga-68000/OS32-20261124-1315/044-output.prefs",
+      "return": "RC=10 EXPECTED=10",
+      "result": "MATCH"
+    }
+  ],
+  "test_counts": {
+    "PASS": 44,
+    "FAIL": 0,
+    "SKIPPED": 0,
+    "BLOCKED": 0
+  },
+  "output_checks": [
+    {
+      "name": "026-imported.prefs",
+      "status": "PASS",
+      "detail": "18c37e02d0a0523259c5bed2edb8a329fe02e687843f6ea3bb2b9ca1a94b3359",
+      "expected": "18c37e02d0a0523259c5bed2edb8a329fe02e687843f6ea3bb2b9ca1a94b3359"
+    },
+    {
+      "name": "028-replaced.prefs",
+      "status": "PASS",
+      "detail": "6563255fb822ef51ab62b8d4bca437d5750e2c015a4abb138f2a5577a99001f6",
+      "expected": "6563255fb822ef51ab62b8d4bca437d5750e2c015a4abb138f2a5577a99001f6"
+    },
+    {
+      "name": "030-deleted.prefs",
+      "status": "PASS",
+      "detail": "3ce79c999844ec6de265c97e050399753a82a2deb70d142e1c12b07e7d8fddba",
+      "expected": "3ce79c999844ec6de265c97e050399753a82a2deb70d142e1c12b07e7d8fddba"
+    },
+    {
+      "name": "015-output.json",
+      "status": "PASS",
+      "detail": "valid JSON"
+    },
+    {
+      "name": "016-output.json",
+      "status": "PASS",
+      "detail": "valid JSON"
+    },
+    {
+      "name": "017-output.json",
+      "status": "PASS",
+      "detail": "valid JSON"
+    },
+    {
+      "name": "041-output-1.json",
+      "status": "PASS",
+      "detail": "valid JSON"
+    },
+    {
+      "name": "041-output-2.json",
+      "status": "PASS",
+      "detail": "valid JSON"
+    },
+    {
+      "name": "041-output-3.json",
+      "status": "PASS",
+      "detail": "valid JSON"
+    },
+    {
+      "name": "040 repeated LIST FLAT",
+      "status": "PASS",
+      "detail": "identical=True lines=124"
+    },
+    {
+      "name": "041 repeated JSON export",
+      "status": "PASS",
+      "detail": "sha256=78090458fa1c866a94d0183e2938681cdbdd098cd061042c65e853ac73d7bb30"
+    }
+  ],
+  "output_check_counts": {
+    "PASS": 11,
+    "FAIL": 0,
+    "SKIPPED": 0,
+    "BLOCKED": 0
+  },
+  "production_sha256": "19f0b11f22691aec67d32ae2a16004e37c43ba2998596a656b8c5bf0fcd6400c"
+}

@@ -434,6 +434,23 @@ truncation before advancing, caps all allocations through database/type/name
 limits, and validates parent indexes before use. The investigation did not
 expose a buffer overrun or integer-overflow crash in the exercised paths.
 
+### Native AmigaOS 3.1 distinction
+
+Host safety does not establish native compatibility on the 24 November 2026
+floppy-boot guest. The 68000 production executable read and exported the valid
+OS 3.2-format fixture correctly on AmigaOS 3.1, but an empty fixture caused a
+guest reset before a diagnostic could return, and a valid offline JSON import
+caused a Software Failure with illegal-instruction guru `8000 0004`, task
+`002E52B8`. Repeating that valid import from a script with `Stack 32768`
+did not prevent the guest failure.
+
+This is not evidence that the parser's bounded host fixtures are incorrect,
+nor is it enough to localize a native opcode or source statement. It does
+mean the format's successful read-only native path cannot be generalized to
+all parser failure paths or to IMPORT/serialization on OS 3.1. Those commands
+remain blocked pending fault-address or instrumented-build evidence; the
+documented version-1 OS 3.2 profile remains the only supported native target.
+
 Two policy/diagnostic issues were found:
 
 1. A repeated historical type name is classified as `MALFORMED` even though the

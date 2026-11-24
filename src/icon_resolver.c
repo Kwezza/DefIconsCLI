@@ -140,6 +140,9 @@ static int probe_candidate(IconResolver *resolver,
     long error_code = 0;
     char *resolved_path = NULL;
     char *default_tool = NULL;
+    size_t tooltype_count = 0;
+    size_t empty_tooltype_count = 0;
+    int tooltypes_readable = 0;
 
     if (!candidate->probed)
     {
@@ -154,13 +157,18 @@ static int probe_candidate(IconResolver *resolver,
             candidate->status = resolver->probe(
                 path, &icon_type, &source_scope, &used_fallback,
                 &resolved_path,
-                &default_tool, &error_code, resolver->probe_context);
+                &default_tool, &tooltype_count,
+                &empty_tooltype_count, &tooltypes_readable,
+                &error_code, resolver->probe_context);
             candidate->icon_type = icon_type;
             candidate->source_scope = source_scope;
             candidate->used_fallback = used_fallback;
             candidate->error_code = error_code;
             candidate->resolved_path = resolved_path;
             candidate->default_tool = default_tool;
+            candidate->tooltype_count = tooltype_count;
+            candidate->empty_tooltype_count = empty_tooltype_count;
+            candidate->tooltypes_readable = tooltypes_readable;
         }
     }
 
@@ -185,6 +193,9 @@ static int set_resolution(IconResolution *resolution,
     resolution->icon_type = 0;
     resolution->error_code = error_code;
     resolution->default_tool = NULL;
+    resolution->tooltype_count = 0;
+    resolution->empty_tooltype_count = 0;
+    resolution->tooltypes_readable = 0;
 
     if (source_type != NULL)
     {
@@ -208,6 +219,11 @@ static int set_resolution(IconResolution *resolution,
         resolution->used_fallback = candidate->used_fallback;
         resolution->icon_type = candidate->icon_type;
         resolution->default_tool = candidate->default_tool;
+        resolution->tooltype_count = candidate->tooltype_count;
+        resolution->empty_tooltype_count =
+            candidate->empty_tooltype_count;
+        resolution->tooltypes_readable =
+            candidate->tooltypes_readable;
         if (candidate->resolved_path != NULL)
         {
             size_t path_size = strlen(candidate->resolved_path);

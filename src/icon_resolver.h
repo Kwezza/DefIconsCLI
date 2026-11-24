@@ -5,6 +5,8 @@
 #include "deficons_types.h"
 
 #define DEFICONS_ICON_PATH_MAX 512
+#define DEFICONS_ICON_TOOLTYPE_ENTRY_MAX 512
+#define DEFICONS_ICON_TOOLTYPE_TEXT_MAX 4096
 
 typedef enum IconScope {
     ICON_SCOPE_ACTIVE = 0,
@@ -35,6 +37,9 @@ typedef struct IconCandidate {
     long error_code;
     char *resolved_path;
     char *default_tool;
+    size_t tooltype_count;
+    size_t empty_tooltype_count;
+    int tooltypes_readable;
 } IconCandidate;
 
 typedef IconProbeStatus (*IconProbeFn)(const char *icon_path_without_info,
@@ -43,6 +48,9 @@ typedef IconProbeStatus (*IconProbeFn)(const char *icon_path_without_info,
                                       int *used_fallback_out,
                                       char **resolved_path_out,
                                       char **default_tool_out,
+                                      size_t *tooltype_count_out,
+                                      size_t *empty_tooltype_count_out,
+                                      int *tooltypes_readable_out,
                                       long *error_code_out,
                                       void *context);
 
@@ -67,6 +75,9 @@ typedef struct IconResolution {
     int icon_type;
     long error_code;
     const char *default_tool;
+    size_t tooltype_count;
+    size_t empty_tooltype_count;
+    int tooltypes_readable;
 } IconResolution;
 
 int icon_resolver_init(IconResolver *resolver,

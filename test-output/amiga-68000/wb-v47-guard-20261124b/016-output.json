@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "format": "DefIconsType",
+  "type": {
+    "name": "mp3",
+    "parent": "sound",
+    "rules": [
+      {
+        "opcode": 5,
+        "action": "NAMEPATTERN",
+        "rawOperandsHex": "233F2E6D703300",
+        "pattern": "#?.mp3"
+      },
+      {
+        "opcode": 7,
+        "action": "OR",
+        "rawOperandsHex": ""
+      },
+      {
+        "opcode": 1,
+        "action": "MATCH",
+        "rawOperandsHex": "000002FFFB",
+        "offset": 0,
+        "length": 2,
+        "bytesHex": "FFFB"
+      },
+      {
+        "opcode": 0,
+        "action": "END",
+        "rawOperandsHex": ""
+      }
+    ]
+  }
+}

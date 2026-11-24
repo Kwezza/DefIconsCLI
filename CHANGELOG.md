@@ -1,5 +1,42 @@
 # Changelog
 
+## 0.7.0
+
+- Require installed `workbench.library` V47 or newer before application
+  operations begin. Probe the actual library with a version-zero open, record
+  Workbench, Exec and DOS versions for rejection diagnostics, and return 10
+  cleanly for older or missing Workbench libraries.
+- Add a process-local `UNSAFE` switch to every command. On unsupported
+  installations it writes a prominent stderr warning that execution may
+  crash or reset the Amiga, then continues without weakening argument,
+  icon.library API, database/JSON, destination, alias, overwrite, staging,
+  verification, rollback, DRYRUN, APPLY, SAVE or REPLACE protections.
+- Add host coverage for missing libraries, V40/V44/V45/V46/V47 and simulated
+  V48, override behavior, stderr-only diagnostics, command-family acceptance
+  and the independent icon.library v44 mutation requirement.
+- Add read-only `CHECK [VERBOSE] [TYPE=<name>] [DATABASE=<path>]` validation
+  of the production-parsed database, hierarchy, persistent default icons,
+  inheritance/fallback resolution, DiskObject metadata, ToolTypes and Default
+  Tools.
+- Reuse the resolver's `OWN`, `INHERITED`, `FALLBACK`, `MISSING` and `ERROR`
+  policy; treat inheritance as normal and deduplicate shared icon and Default
+  Tool inspections.
+- Report case-insensitive ambiguous names and AmigaOS 3.2 editor-compatibility
+  operands while keeping successful parsing authoritative for structural
+  checks.
+- Add conservative Default Tool existence checks for assign/absolute paths and
+  `UNVERIFIED` classification for bare command names or inaccessible paths.
+- Keep CHECK non-mutating and deliberately exclude orphaned icon scanning,
+  repair, preference/icon writes, Tool launching and Workbench refresh.
+- Add host validation for direct, inherited, deep-inherited, fallback, missing,
+  corrupt, shared, Default Tool, ToolTypes, selected-type, verbose,
+  malformed-data and cache behavior.
+- Extend `DATABASE=<path>` consistently to `LIST`, every LIST mode, and
+  `INFO`, using the shared exact-path loader with no fallback. Keep `LIST FLAT`
+  name-only and retain installed-database selection for mutation commands.
+- Add alternative-database regressions for added, deleted, and replaced
+  recognition definitions and explicit-path no-fallback behavior.
+
 ## 0.6.0
 
 - Add explicit offline `IMPORT JSON ... REPLACE ...` replacement of an

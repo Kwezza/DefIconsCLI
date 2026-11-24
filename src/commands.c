@@ -3,7 +3,144 @@
 #include <stdio.h>
 #include <string.h>
 
-#define DEFICONS_CLI_VERSION "0.6.0"
+#define DEFICONS_CLI_VERSION "0.7.0"
+
+typedef struct CheckOutputContext {
+    int failed;
+    int findings_printed;
+    int verbose;
+} CheckOutputContext;
+
+static void print_check_finding(const DeficonsCheckFinding *finding,
+                                void *context)
+{
+    CheckOutputContext *output = (CheckOutputContext *)context;
+
+    if (output->failed ||
+        (finding->severity == DEFICONS_CHECK_OK && !output->verbose))
+    {
+        return;
+    }
+    if (!output->findings_printed)
+    {
+        output->findings_printed = 1;
+        if (printf("FINDINGS\n") < 0)
+        {
+            output->failed = 1;
+            return;
+        }
+    }
+    if (printf("  %s TYPE=%s\n"
+               "    Source: %s\n"
+               "    Path: %s\n"
+               "    %s",
+               deficons_check_severity_name(finding->severity),
+               finding->type_name != NULL ? finding->type_name : "(none)",
+               finding->source_type != NULL
+                   ? finding->source_type : "(none)",
+               finding->path != NULL ? finding->path : "(none)",
+               finding->detail != NULL ? finding->detail : "(none)") < 0)
+    {
+        output->failed = 1;
+        return;
+    }
+    if (finding->error_code != 0 &&
+        printf(" (DOS error %ld)", finding->error_code) < 0)
+    {
+        output->failed = 1;
+        return;
+    }
+    if (putchar('\n') == EOF)
+    {
+        output->failed = 1;
+    }
+}
+
+int command_check(const DeficonsDatabase *database,
+                  IconResolver *resolver,
+                  size_t selected_type_index,
+                  int check_selected_type,
+                  int verbose,
+                  DeficonsCheckToolProbeFn tool_probe,
+                  void *tool_probe_context,
+                  const char *database_source)
+{
+    DeficonsCheckSummary summary;
+    CheckOutputContext output;
+    int completed;
+
+    memset(&output, 0, sizeof(output));
+    output.verbose = verbose;
+    if (printf("DefIconsCLI %s - Configuration Check\n\n"
+               "Database: %s\n\n"
+               "DATABASE\n"
+               "  Structure:             OK (production parser)\n"
+               "  Recognition types:    %lu\n"
+               "  Hierarchy:             OK (production parser)\n\n",
+               DEFICONS_CLI_VERSION, database_source,
+               (unsigned long)database->type_count) < 0)
+    {
+        return COMMAND_OUTPUT_ERROR;
+    }
+
+    completed = deficons_check_run(
+        database, resolver, selected_type_index, check_selected_type,
+        verbose, tool_probe, tool_probe_context,
+        print_check_finding, &output, &summary);
+    if (!completed)
+    {
+        return COMMAND_OUT_OF_MEMORY;
+    }
+    if (output.failed)
+    {
+        return COMMAND_OUTPUT_ERROR;
+    }
+    if (printf("ICONS\n"
+               "  Types checked:         %lu\n"
+               "  Direct icons:          %lu\n"
+               "  Inherited types:       %lu\n"
+               "  Generic fallbacks:     %lu\n"
+               "  Missing icons:         %lu\n"
+               "  Invalid icons:         %lu\n"
+               "  Unique icons inspected: %lu\n\n"
+               "DEFAULT TOOLS\n"
+               "  Unique tools checked:  %lu\n"
+               "  Tools found:           %lu\n"
+               "  Missing tools:         %lu\n"
+               "  Unverified tools:      %lu\n\n"
+               "RESULT\n"
+               "  Errors:                %lu\n"
+               "  Warnings:              %lu\n"
+               "  Unverified:            %lu\n\n"
+               "No files modified.\n",
+               (unsigned long)summary.types_checked,
+               (unsigned long)summary.direct_icons,
+               (unsigned long)summary.inherited_types,
+               (unsigned long)summary.fallback_types,
+               (unsigned long)summary.missing_icons,
+               (unsigned long)summary.invalid_icons,
+               (unsigned long)summary.unique_icons_checked,
+               (unsigned long)summary.unique_tools_checked,
+               (unsigned long)summary.tools_found,
+               (unsigned long)summary.tools_missing,
+               (unsigned long)summary.tools_unverified,
+               (unsigned long)summary.errors,
+               (unsigned long)summary.warnings,
+               (unsigned long)summary.unverified) < 0 ||
+        fflush(stdout) != 0 || ferror(stdout))
+    {
+        return COMMAND_OUTPUT_ERROR;
+    }
+    if (summary.errors != 0)
+    {
+        return COMMAND_RESOLUTION_ERROR;
+    }
+    if (summary.warnings != 0 || summary.unverified != 0)
+    {
+        return COMMAND_WARNINGS;
+    }
+    return COMMAND_SUCCESS;
+}
 
 static const char *default_tool_text(const char *default_tool)
 {

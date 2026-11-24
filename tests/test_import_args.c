@@ -58,6 +58,11 @@ int main(void)
                       "explicit source database");
 
     arguments.database = NULL;
+    arguments.raw_command_line =
+        "IMPORT JSON FILE=RAM:flac.json OUTPUT=RAM:merged.prefs UNSAFE";
+    success &= expect(&arguments, DEFICONS_IMPORT_ARGS_OK,
+                      "IMPORT accepts invocation-local UNSAFE");
+
     arguments.first = 1;
     arguments.raw_command_line =
         "IMPORT JSON FILE=flac.json FIRST OUTPUT=out.prefs";
@@ -196,6 +201,11 @@ int main(void)
         "OUTPUT=RAM:without-flac.prefs";
     success &= expect_delete(&delete_arguments, DEFICONS_DELETE_ARGS_OK,
                              "valid DELETE arguments");
+    delete_arguments.raw_command_line =
+        "DELETE TYPE=flac DATABASE=RAM:with-flac.prefs "
+        "OUTPUT=RAM:without-flac.prefs UNSAFE";
+    success &= expect_delete(&delete_arguments, DEFICONS_DELETE_ARGS_OK,
+                             "DELETE accepts invocation-local UNSAFE");
     delete_arguments.database = NULL;
     delete_arguments.raw_command_line =
         "DELETE TYPE=flac OUTPUT=RAM:without-flac.prefs";

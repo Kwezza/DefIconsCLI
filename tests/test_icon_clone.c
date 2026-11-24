@@ -135,6 +135,9 @@ static IconProbeStatus fake_probe(const char *path,
                                  int *used_fallback_out,
                                  char **resolved_path_out,
                                  char **default_tool_out,
+                                 size_t *tooltype_count_out,
+                                 size_t *empty_tooltype_count_out,
+                                 int *tooltypes_readable_out,
                                  long *error_code_out,
                                  void *context)
 {
@@ -148,6 +151,9 @@ static IconProbeStatus fake_probe(const char *path,
     *used_fallback_out = 0;
     *resolved_path_out = NULL;
     *default_tool_out = NULL;
+    *tooltype_count_out = 0;
+    *empty_tooltype_count_out = 0;
+    *tooltypes_readable_out = 1;
     *error_code_out = 0;
 
     if (strstr(path, "def_archive") != NULL)

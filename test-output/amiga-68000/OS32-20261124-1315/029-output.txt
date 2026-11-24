@@ -1,0 +1,2 @@
+DefIconsCLI: using database tests/fixtures/68000/deficons-124.prefs
+DefIconsCLI: cannot replace type 'flac': type was not found

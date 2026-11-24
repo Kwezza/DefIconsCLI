@@ -87,6 +87,9 @@ int main(void)
     static const char *explicit_call[] = {
         "Work:custom.prefs"
     };
+    static const char *missing_explicit_call[] = {
+        "Work:missing.prefs"
+    };
     int failed = 0;
 
     failed += !expect_search(
@@ -107,6 +110,10 @@ int main(void)
         "explicit DATABASE takes precedence", "Work:custom.prefs",
         "Work:custom.prefs", "Work:custom.prefs",
         explicit_call, 1, 1);
+    failed += !expect_search(
+        "unavailable explicit DATABASE does not fall back",
+        "Work:missing.prefs", "ENV:deficons.prefs",
+        "Work:missing.prefs", missing_explicit_call, 1, 0);
 
     if (failed != 0)
     {

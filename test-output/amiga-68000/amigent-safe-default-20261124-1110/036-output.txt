@@ -1,0 +1,29 @@
+DefIconsCLI 0.7.0
+
+Database:       tests/fixtures/68000/deficons-124.prefs
+Type:           lharc
+Parent:         archive
+Generation:     3
+Has children:   No
+
+Resolution basis: filesystem-derived; not the live Workbench cache
+
+ACTIVE icon status: OWN
+  Source: lharc
+  Logical path: ENV:Sys/def_lharc.info
+  Physical path: RAM Disk:ENV/sys/def_lharc.info
+  Physical scope: ACTIVE
+  Icon type: 4
+  Default Tool: SYS:Programs/Voodoo-X/Voodoo-X
+  Scope: ACTIVE (ENV:Sys)
+
+PERSISTENT icon status: OWN
+  Source: lharc
+  Logical path: ENVARC:Sys/def_lharc.info
+  Physical path: Workbench:Prefs/Env-Archive/Sys/def_lharc.info
+  Physical scope: PERSISTENT
+  Icon type: 4
+  Default Tool: SYS:Programs/Voodoo-X/Voodoo-X
+  Scope: PERSISTENT (ENVARC:Sys)
+
+Active/persistent association: SAME

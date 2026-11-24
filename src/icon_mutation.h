@@ -109,6 +109,8 @@ typedef struct IconMutationReport {
     int program_missing;
 } IconMutationReport;
 
+int icon_mutation_library_version_supported(unsigned int version);
+
 IconMutationStatus icon_mutation_run(
     IconResolver *resolver,
     const DeficonType *types,

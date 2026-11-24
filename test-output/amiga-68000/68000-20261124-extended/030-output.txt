@@ -1,0 +1,17 @@
+DefIconsCLI: using database tests/fixtures/68000/deficons-125-flac.prefs
+DefIconsCLI - DELETE
+
+Database: tests/fixtures/68000/deficons-125-flac.prefs
+Type: flac
+Children: 0
+
+Original types: 125
+Remaining types: 124
+Recognition records preserved: 124
+Hierarchy validation: PASSED
+Output verification: PASSED
+
+Output: test-output/amiga-68000/68000-20261124-extended/030-deleted.prefs
+Original database unchanged.
+Installed preferences unchanged.
+Default icons unchanged.

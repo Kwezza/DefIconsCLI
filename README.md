@@ -2,7 +2,8 @@
 
 DefIconsCLI is a standalone AmigaShell utility for inspecting the type
 hierarchy in `ENV:deficons.prefs` and the default icons associated with those
-types. Version 0.6.0 adds offline recognition-definition `REPLACE` alongside positioned import, leaf-type `DELETE`, safe
+types. Version 0.7.0 adds the read-only `CHECK` diagnostic command alongside
+offline recognition-definition `REPLACE`, positioned import, leaf-type `DELETE`, safe
 `SETICON` and `SETTOOL` management for recognized types, inherited `.info`
 cloning, and offline `IMPORT JSON` merging. If the active database is unavailable, it tries
 `ENVARC:deficons.prefs` and then `SYS:Prefs/Env-Archive/deficons.prefs`.
@@ -10,8 +11,11 @@ It does not depend on iTidy2 at build or runtime.
 
 ## Status
 
-Version 0.6.0 implements:
+Version 0.7.0 implements:
 
+- `CHECK [VERBOSE] [TYPE=<name>] [DATABASE=<path>]` for a read-only
+  database, persistent icon, inheritance, DiskObject, ToolTypes, and Default
+  Tool diagnostic.
 - `LIST`, `LIST FLAT`, and `LIST VERBOSE` for the DefIcons hierarchy.
 - `EXPORT JSON` for a deterministic, read-only JSON representation of the
   complete database or one portable type definition, with optional
@@ -50,10 +54,51 @@ No command installs recognition rules or changes Workbench settings.
 
 ## Requirements and build
 
-- AmigaOS 3.2 or compatible, with a DefIcons database available through
+- Workbench with `workbench.library` version 47 or newer, with a DefIcons
+  database available through
   `ENV:`, `ENVARC:`, or `SYS:Prefs/Env-Archive`.
 - VBCC configured for the `aos68k` target and AmigaOS NDK headers/libraries.
 - `make`; `gcc` is used for host tests.
+
+DefIconsCLI detects the installed Workbench by opening
+`workbench.library` with a zero minimum-version request, reading and closing
+the returned library node, and applying a V47 major-version floor. It does not
+infer Workbench support from Kickstart or `SysBase`, because those versions do
+not necessarily match the installed Workbench. Unsupported or missing
+`workbench.library` diagnostics also report the observed Exec and DOS library
+versions where available.
+
+Workbench V47 is officially supported. A future installed Workbench major above
+47 passes the compatibility floor, but is not thereby claimed as independently
+tested or verified. The older `icon.library` v44 floor for `SETICON` and
+`SETTOOL` remains a separate requirement.
+
+Every command accepts the invocation-local `UNSAFE` switch:
+
+```text
+DefIconsCLI LIST UNSAFE
+DefIconsCLI CHECK DATABASE=RAM:test.prefs UNSAFE
+DefIconsCLI EXPORT JSON DATABASE=RAM:test.prefs UNSAFE
+DefIconsCLI IMPORT JSON FILE=RAM:flac.json OUTPUT=RAM:new.prefs UNSAFE
+```
+
+Without `UNSAFE`, an unsupported or missing Workbench library is diagnosed on
+stderr and the command returns 10 before loading a database, resolving an icon,
+importing JSON, or performing another application operation. With `UNSAFE`,
+DefIconsCLI emits a prominent stderr warning that the program may crash or
+reset the Amiga and then continues. The override exists only for that process
+invocation; it never changes preferences or persistent configuration and does
+not bypass argument, API-version, database, JSON, output, alias, verification,
+rollback, DRYRUN, APPLY, SAVE, or REPLACE protections.
+
+Workbench V40 through V46 are not supported. In particular, historical
+AmigaOS 3.1 tests reproduced illegal-instruction resets during empty-database
+handling and valid JSON import. Explicitly authorised 24 November 2026
+`UNSAFE` tests on OS 3.1 also reset during an ordinary 124-type LIST
+(`8000 0004`, task `00201620`) and a valid JSON import (`8000 0004`, task
+`002F1244`), before controlled return codes or output completion. The startup
+guard prevents ordinary use on that installation but does not diagnose or fix
+the underlying crash causes.
 
 The Makefile targets 68000 for classic 68k compatibility. From this directory:
 
@@ -67,15 +112,29 @@ make test-amiga-serializer
 make test-amiga-json
 make test-amiga-json-import
 make test-amiga-merge
+make prepare-68000-test-fixtures
 make test-sample SAMPLE=C:\Amiga\Workbench\Prefs\Env-Archive\deficons.prefs
 make test-amiga-clone
 make clean
 ```
 
+The AmigaOS 3.2 native regression suite and repeat workflow are documented in
+`docs/DEFICONS_68000_MANUAL_TESTS.md`. It is deliberately run from AmigaShell
+rather than through Amigent. After a run, validate return codes, JSON,
+repeated outputs and known binary hashes with:
+
+```text
+make analyze-amiga-regression RUN=test-output\amiga-68000\<RUNID>
+```
+
+The current production baseline report is
+`AMIGAOS32_REGRESSION_REPORT.md`.
+
 The Amiga executable is written to `build/DefIconsCLI`. Host tests cover the
 parser, resolver, clone planning/copy outcomes, the byte-identical DefIcons
 serializer round trip, strict JSON import, merge semantics, and import command
-arguments. The production executable includes the same serializer, JSON
+arguments, plus the Workbench version matrix, missing-library handling, UNSAFE
+policy, stream separation and retained API guards. The production executable includes the same serializer, JSON
 importer, merge engine and JSON exporter used by the host utilities:
 
 ```text
@@ -148,7 +207,17 @@ DefIconsCLI LIST FLAT
 DefIconsCLI LIST VERBOSE
 DefIconsCLI LIST ICONS
 DefIconsCLI LIST INHERITED
+DefIconsCLI LIST DATABASE=<path>
+DefIconsCLI LIST FLAT DATABASE=<path>
+DefIconsCLI LIST VERBOSE DATABASE=<path>
+DefIconsCLI LIST ICONS DATABASE=<path>
+DefIconsCLI LIST INHERITED DATABASE=<path>
+DefIconsCLI CHECK
+DefIconsCLI CHECK VERBOSE
+DefIconsCLI CHECK TYPE=<name>
+DefIconsCLI CHECK VERBOSE TYPE=<name> DATABASE=<path>
 DefIconsCLI INFO TYPE=<name>
+DefIconsCLI INFO TYPE=<name> DATABASE=<path>
 DefIconsCLI CLONEICON TYPE=<name> [DRYRUN|APPLY|SAVE]
 DefIconsCLI SETICON TYPE=<name> ICON=<path> [DRYRUN|APPLY|SAVE] [REPLACE] [USESOURCE]
 DefIconsCLI SETTOOL TYPE=<name> TOOL=<path> [DRYRUN|APPLY|SAVE] [REPLACE]
@@ -247,8 +316,8 @@ before any JSON is written.
 
 The normal input selection is `ENV:deficons.prefs`, then
 `ENVARC:deficons.prefs`, then
-`SYS:Prefs/Env-Archive/deficons.prefs`. `DATABASE` is accepted only by this
-command and performs one read-only lookup without fallback.
+`SYS:Prefs/Env-Archive/deficons.prefs`. An explicit `DATABASE` performs one
+read-only lookup without fallback.
 
 ```text
 DefIconsCLI EXPORT JSON >RAM:DefIcons.json
@@ -262,7 +331,10 @@ On AmigaOS shells, `>` redirects the normal output stream; use the shell's
 
 `LIST` prints the indented hierarchy; `FLAT` prints one type name per line;
 `VERBOSE` includes parent, one-based generation, and child status. These three
-commands retain their 0.1.0 behavior and do not require `icon.library`.
+commands retain their 0.1.0 output behavior and do not require `icon.library`.
+All three accept `DATABASE=<path>`; `LIST FLAT` remains one type name per line
+with no banner or selected-database text, preserving its machine-readable
+contract.
 
 `LIST ICONS` resolves only the PERSISTENT scope (`ENVARC:Sys`). It reports
 the selected source type, logical AmigaDOS path, physical path when
@@ -279,7 +351,10 @@ persistent direct, ancestor, or generic-fallback icon was resolved; it does
 not mean an icon is unavailable through the active environment.
 
 `INFO TYPE=<name>` reports the type's parent, generation, child status, and
-both icon scopes. This explicitly requested active inspection opens only the
+both icon scopes. It accepts `DATABASE=<path>`; type lookup and ancestor
+selection then use the offline database while icon probing continues against
+the established persistent and active icon collections. This explicitly
+requested active inspection opens only the
 selected type and any needed ancestors/fallbacks through `ENV:`. On systems
 using an external hardlink from `ENV:` to `ENVARC:`, such access may
 materialise an archived file in the active RAM environment. The output
@@ -298,6 +373,32 @@ similarly falls back to `SYS:Prefs/Env-Archive/Sys/` when the requested scope
 root is unavailable. Any result supplied by that saved directory is
 explicitly marked `PERSISTENT FALLBACK`; it is not evidence of the live
 Workbench icon.
+
+### DATABASE command matrix
+
+| Command | `DATABASE=<path>` | Without `DATABASE` |
+| --- | --- | --- |
+| `LIST` | Supported | ENV, ENVARC, then SYS archive |
+| `LIST FLAT` | Supported; output remains names only | Same fallback |
+| `LIST VERBOSE` | Supported | Same fallback |
+| `LIST ICONS` | Supported; icons remain persistent-inventory based | Same fallback |
+| `LIST INHERITED` | Supported; hierarchy comes from the selected database | Same fallback |
+| `INFO TYPE=<name>` | Supported; both active and persistent icon scopes remain available | Same fallback |
+| `CHECK` | Supported | Same fallback |
+| `EXPORT JSON` | Supported | Same fallback |
+| `IMPORT JSON` / `DELETE` | Supported as the offline source database | Same fallback; output is separate |
+| `CLONEICON`, `SETICON`, `SETTOOL` | Not supported in this version | Installed database selection only |
+
+All explicit read-only `DATABASE` selections use one bounded file read and the
+production parser. A missing, unreadable, or malformed explicit database is
+fatal; the installed database is never used as a silent fallback.
+
+`CLONEICON`, `SETICON`, and `SETTOOL` intentionally remain outside this
+extension. An offline recognition type can differ from the installed
+configuration, but these commands can create or replace installed icons.
+Adding `DATABASE` to them requires a separately designed confirmation and
+safety policy for whether a user intends to validate-only, mutate active
+icons, persist archive icons, or target only a disposable installation.
 
 Type names are matched using ASCII case-insensitive comparison, consistent
 with the command names. If a database contains names that collide under that
@@ -489,10 +590,14 @@ walking the active copy unnecessarily.
 
 ## Return codes
 
-- `0` (`RETURN_OK`): command completed; a missing icon is a valid result.
-- `5` (`RETURN_WARN`): database parsed but contained no types.
+- `0` (`RETURN_OK`): command completed without errors or warnings. For
+  commands other than CHECK, a missing icon is a valid result.
+- `5` (`RETURN_WARN`): CHECK found warnings or unverified conditions, or a
+  read-only command parsed a valid empty database.
 - `10` (`RETURN_ERROR`): invalid arguments, unknown/ambiguous type, file
-  access or format error, unreliable icon inspection, or output error.
+  access or format error, a CHECK error, unreliable icon inspection, or
+  output error. It is also used when the installed Workbench is below V47
+  (or `workbench.library` cannot be opened) and `UNSAFE` was not supplied.
 - `20` (`RETURN_FAIL`): insufficient memory.
 
 For `CLONEICON`, `0` means DRYRUN preflight, APPLY, or SAVE completed;
@@ -509,6 +614,24 @@ SETTOOL executable is reported as a warning and does not prevent success.
 `EXPORT JSON` returns 0 after a complete flush, 5 for a valid empty database,
 10 for invalid arguments, input/parse/output errors, and 20 for insufficient
 memory.
+
+`CHECK` validates the persistent `ENVARC:Sys` inventory and its documented
+`SYS:Prefs/Env-Archive/Sys` fallback. It reuses the production parser and
+resolver, never scans for orphaned `def_*.info` files, and never writes,
+repairs, deletes, launches, or refreshes anything. A successful inherited or
+generic-fallback icon is not a warning. Direct and effective inherited
+icons are decoded once through the resolver cache, and Default Tool paths
+shared by multiple types are checked once. Absolute and assign-based paths
+are opened read-only; bare command names and inaccessible locations are
+reported as unverified rather than incorrectly missing. Existence does not
+prove that a Default Tool is executable or will launch.
+
+DiskObject inspection is limited to values exposed safely by `icon.library`:
+recognized Workbench icon type, Default Tool, and bounded ToolTypes traversal.
+It deliberately does not perform pixel artwork validation or interpret custom
+ToolTypes as paths. Filesystem reads can materialize environment-backed data
+according to the operating-system assignment in use, but CHECK does not
+change assignments or write installed preferences/icons.
 
 Diagnostics go to standard error; normal output goes to standard output.
 

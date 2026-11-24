@@ -1,0 +1,531 @@
+DefIconsCLI 0.7.0 - Configuration Check
+
+Database: RAM:DefIconsCLI-Test-OS31-20261124-0945/deficons-with-flac.prefs
+
+DATABASE
+  Structure:             OK (production parser)
+  Recognition types:    125
+  Hierarchy:             OK (production parser)
+
+FINDINGS
+  ERROR TYPE=project
+    Source: project
+    Path: ENVARC:Sys/def_project.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=sound
+    Source: sound
+    Path: ENVARC:Sys/def_sound.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=8svx
+    Source: 8svx
+    Path: ENVARC:Sys/def_8svx.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=mp3
+    Source: mp3
+    Path: ENVARC:Sys/def_mp3.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=AIFF
+    Source: AIFF
+    Path: ENVARC:Sys/def_AIFF.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=mp2
+    Source: mp2
+    Path: ENVARC:Sys/def_mp2.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=hsnd
+    Source: hsnd
+    Path: ENVARC:Sys/def_hsnd.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=realaudio
+    Source: realaudio
+    Path: ENVARC:Sys/def_realaudio.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=riff
+    Source: riff
+    Path: ENVARC:Sys/def_riff.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=sunau
+    Source: sunau
+    Path: ENVARC:Sys/def_sunau.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=voc
+    Source: voc
+    Path: ENVARC:Sys/def_voc.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=wav
+    Source: wav
+    Path: ENVARC:Sys/def_wav.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=flac
+    Source: flac
+    Path: ENVARC:Sys/def_flac.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=picture
+    Source: picture
+    Path: ENVARC:Sys/def_picture.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=bmp
+    Source: bmp
+    Path: ENVARC:Sys/def_bmp.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=brush
+    Source: brush
+    Path: ENVARC:Sys/def_brush.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=gif
+    Source: gif
+    Path: ENVARC:Sys/def_gif.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=ico
+    Source: ico
+    Path: ENVARC:Sys/def_ico.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=ilbm
+    Source: ilbm
+    Path: ENVARC:Sys/def_ilbm.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=acbm
+    Source: acbm
+    Path: ENVARC:Sys/def_acbm.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=jpeg
+    Source: jpeg
+    Path: ENVARC:Sys/def_jpeg.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=pcx
+    Source: pcx
+    Path: ENVARC:Sys/def_pcx.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=PicView
+    Source: PicView
+    Path: ENVARC:Sys/def_PicView.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=png
+    Source: png
+    Path: ENVARC:Sys/def_png.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=reko
+    Source: reko
+    Path: ENVARC:Sys/def_reko.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=sunraster
+    Source: sunraster
+    Path: ENVARC:Sys/def_sunraster.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=targa
+    Source: targa
+    Path: ENVARC:Sys/def_targa.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=tiff
+    Source: tiff
+    Path: ENVARC:Sys/def_tiff.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=diskarchive
+    Source: diskarchive
+    Path: ENVARC:Sys/def_diskarchive.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=adz
+    Source: adz
+    Path: ENVARC:Sys/def_adz.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=dms
+    Source: dms
+    Path: ENVARC:Sys/def_dms.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=lhwarp
+    Source: lhwarp
+    Path: ENVARC:Sys/def_lhwarp.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=warp
+    Source: warp
+    Path: ENVARC:Sys/def_warp.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=zoom
+    Source: zoom
+    Path: ENVARC:Sys/def_zoom.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=adf
+    Source: adf
+    Path: ENVARC:Sys/def_adf.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=hdf
+    Source: hdf
+    Path: ENVARC:Sys/def_hdf.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=iso
+    Source: iso
+    Path: ENVARC:Sys/def_iso.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=archive
+    Source: archive
+    Path: ENVARC:Sys/def_archive.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=arc
+    Source: arc
+    Path: ENVARC:Sys/def_arc.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=arj
+    Source: arj
+    Path: ENVARC:Sys/def_arj.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=gzip
+    Source: gzip
+    Path: ENVARC:Sys/def_gzip.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=lharc
+    Source: lharc
+    Path: ENVARC:Sys/def_lharc.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=lzx
+    Source: lzx
+    Path: ENVARC:Sys/def_lzx.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=rar
+    Source: rar
+    Path: ENVARC:Sys/def_rar.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=tar
+    Source: tar
+    Path: ENVARC:Sys/def_tar.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=zip
+    Source: zip
+    Path: ENVARC:Sys/def_zip.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=zoo
+    Source: zoo
+    Path: ENVARC:Sys/def_zoo.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=compress
+    Source: compress
+    Path: ENVARC:Sys/def_compress.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=imploder
+    Source: imploder
+    Path: ENVARC:Sys/def_imploder.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=powerpacker
+    Source: powerpacker
+    Path: ENVARC:Sys/def_powerpacker.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=rnc
+    Source: rnc
+    Path: ENVARC:Sys/def_rnc.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=uuencode
+    Source: uuencode
+    Path: ENVARC:Sys/def_uuencode.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=xpacker
+    Source: xpacker
+    Path: ENVARC:Sys/def_xpacker.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=ascii
+    Source: ascii
+    Path: ENVARC:Sys/def_ascii.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=amigaguide
+    Source: amigaguide
+    Path: ENVARC:Sys/def_amigaguide.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=asm
+    Source: asm
+    Path: ENVARC:Sys/def_asm.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=basic
+    Source: basic
+    Path: ENVARC:Sys/def_basic.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=bbasic
+    Source: bbasic
+    Path: ENVARC:Sys/def_bbasic.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=c
+    Source: c
+    Path: ENVARC:Sys/def_c.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=cpp
+    Source: cpp
+    Path: ENVARC:Sys/def_cpp.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=e
+    Source: e
+    Path: ENVARC:Sys/def_e.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=h
+    Source: h
+    Path: ENVARC:Sys/def_h.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=i
+    Source: i
+    Path: ENVARC:Sys/def_i.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=java
+    Source: java
+    Path: ENVARC:Sys/def_java.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=m
+    Source: m
+    Path: ENVARC:Sys/def_m.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=make
+    Source: make
+    Path: ENVARC:Sys/def_make.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=p
+    Source: p
+    Path: ENVARC:Sys/def_p.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=prolog
+    Source: prolog
+    Path: ENVARC:Sys/def_prolog.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=rexx
+    Source: rexx
+    Path: ENVARC:Sys/def_rexx.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=script
+    Source: script
+    Path: ENVARC:Sys/def_script.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=doc
+    Source: doc
+    Path: ENVARC:Sys/def_doc.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=email
+    Source: email
+    Path: ENVARC:Sys/def_email.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=fd
+    Source: fd
+    Path: ENVARC:Sys/def_fd.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=html
+    Source: html
+    Path: ENVARC:Sys/def_html.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=install
+    Source: install
+    Path: ENVARC:Sys/def_install.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=mountlist
+    Source: mountlist
+    Path: ENVARC:Sys/def_mountlist.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=postscript
+    Source: postscript
+    Path: ENVARC:Sys/def_postscript.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=tex
+    Source: tex
+    Path: ENVARC:Sys/def_tex.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=font
+    Source: font
+    Path: ENVARC:Sys/def_font.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=bitmapfont
+    Source: bitmapfont
+    Path: ENVARC:Sys/def_bitmapfont.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=outlinefont
+    Source: outlinefont
+    Path: ENVARC:Sys/def_outlinefont.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=video
+    Source: video
+    Path: ENVARC:Sys/def_video.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=anim
+    Source: anim
+    Path: ENVARC:Sys/def_anim.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=avi
+    Source: avi
+    Path: ENVARC:Sys/def_avi.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=cdxl
+    Source: cdxl
+    Path: ENVARC:Sys/def_cdxl.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=fli
+    Source: fli
+    Path: ENVARC:Sys/def_fli.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=mjpeg
+    Source: mjpeg
+    Path: ENVARC:Sys/def_mjpeg.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=mpeg
+    Source: mpeg
+    Path: ENVARC:Sys/def_mpeg.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=quicktime
+    Source: quicktime
+    Path: ENVARC:Sys/def_quicktime.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=ssa
+    Source: ssa
+    Path: ENVARC:Sys/def_ssa.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=music
+    Source: music
+    Path: ENVARC:Sys/def_music.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=cakewalk
+    Source: cakewalk
+    Path: ENVARC:Sys/def_cakewalk.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=cmod
+    Source: cmod
+    Path: ENVARC:Sys/def_cmod.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=cmus
+    Source: cmus
+    Path: ENVARC:Sys/def_cmus.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=dmcs
+    Source: dmcs
+    Path: ENVARC:Sys/def_dmcs.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=med
+    Source: med
+    Path: ENVARC:Sys/def_med.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=midi
+    Source: midi
+    Path: ENVARC:Sys/def_midi.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=mod
+    Source: mod
+    Path: ENVARC:Sys/def_mod.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=s3m
+    Source: s3m
+    Path: ENVARC:Sys/def_s3m.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=smus
+    Source: smus
+    Path: ENVARC:Sys/def_smus.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=xm
+    Source: xm
+    Path: ENVARC:Sys/def_xm.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=officedocs
+    Source: officedocs
+    Path: ENVARC:Sys/def_officedocs.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=ftxt
+    Source: ftxt
+    Path: ENVARC:Sys/def_ftxt.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=pdf
+    Source: pdf
+    Path: ENVARC:Sys/def_pdf.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=tcd
+    Source: tcd
+    Path: ENVARC:Sys/def_tcd.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=Word6
+    Source: Word6
+    Path: ENVARC:Sys/def_Word6.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=WordPerfect
+    Source: WordPerfect
+    Path: ENVARC:Sys/def_WordPerfect.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=tool
+    Source: tool
+    Path: ENVARC:Sys/def_tool.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=device
+    Source: device
+    Path: ENVARC:Sys/def_device.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=filesystem
+    Source: filesystem
+    Path: ENVARC:Sys/def_filesystem.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=handler
+    Source: handler
+    Path: ENVARC:Sys/def_handler.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=keymap
+    Source: keymap
+    Path: ENVARC:Sys/def_keymap.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=library
+    Source: library
+    Path: ENVARC:Sys/def_library.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=loadmodule
+    Source: loadmodule
+    Path: ENVARC:Sys/def_loadmodule.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=printer
+    Source: printer
+    Path: ENVARC:Sys/def_printer.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=prefs
+    Source: prefs
+    Path: ENVARC:Sys/def_prefs.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=iff
+    Source: iff
+    Path: ENVARC:Sys/def_iff.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=ctlg
+    Source: ctlg
+    Path: ENVARC:Sys/def_ctlg.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=dtyp
+    Source: dtyp
+    Path: ENVARC:Sys/def_dtyp.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=fax
+    Source: fax
+    Path: ENVARC:Sys/def_fax.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=fwd
+    Source: fwd
+    Path: ENVARC:Sys/def_fwd.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=ptch
+    Source: ptch
+    Path: ENVARC:Sys/def_ptch.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=wwd
+    Source: wwd
+    Path: ENVARC:Sys/def_wwd.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=key
+    Source: key
+    Path: ENVARC:Sys/def_key.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+  ERROR TYPE=kickstart
+    Source: kickstart
+    Path: ENVARC:Sys/def_kickstart.info
+    effective icon could not be loaded by icon.library (DOS error 205)
+ICONS
+  Types checked:         125
+  Direct icons:          0
+  Inherited types:       0
+  Generic fallbacks:     0
+  Missing icons:         0
+  Invalid icons:         125
+  Unique icons inspected: 0
+
+DEFAULT TOOLS
+  Unique tools checked:  0
+  Tools found:           0
+  Missing tools:         0
+  Unverified tools:      0
+
+RESULT
+  Errors:                125
+  Warnings:              0
+  Unverified:            0
+
+No files modified.

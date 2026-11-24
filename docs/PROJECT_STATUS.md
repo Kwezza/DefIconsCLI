@@ -1,15 +1,16 @@
 # DefIconsCLI project status
 
-Status date: 23 November 2026
-Version: 0.6.0
+Status date: 24 November 2026
+Version: 0.7.0
 
 Historical emulator and earlier real-hardware results below are labeled by
 target. The JSON export validation on 19 November used `192.168.0.86`; earlier
 icon-management tests used `192.168.11.195`.
 
-Milestone: safe default icon assignment, Default Tool management, read-only
-JSON export, positioned offline JSON merge, offline leaf-entry deletion, and
-direct recognition-definition replacement
+Milestone: early Workbench V47 compatibility policy, read-only configuration
+CHECK diagnostics, safe default icon assignment, Default Tool management,
+read-only JSON export, positioned offline JSON merge, offline leaf-entry
+deletion, and direct recognition-definition replacement
 
 ## Overview
 
@@ -22,6 +23,78 @@ inventory, retains `CLONEICON`, and adds `SETICON` and `SETTOOL` for
 recognized types, plus offline `DELETE TYPE=<name>` for leaf definitions.
 `LIST ICONS` and `LIST INHERITED` do not probe `ENV:`; a specific active
 inspection is available through `INFO TYPE=<name>`.
+
+## Workbench compatibility policy
+
+DefIconsCLI 0.7.0 officially requires `workbench.library` V47 or newer. The
+startup guard opens the installed `workbench.library` with minimum version
+zero, reads the library-node version and revision, and closes it. A failed
+open is handled as an unsupported or missing Workbench installation. The guard
+also records Exec and DOS major/revision values for diagnostics, but does not
+substitute either one for the actual Workbench library version. Kickstart and
+Workbench versions are explicitly not assumed to match.
+
+The probe uses only Exec `OpenLibrary`/`CloseLibrary` and public library-node
+fields that are available on the older installations of interest. No
+Workbench function-table call is made. The executable does not automatically
+open Workbench or require `icon.library` at process startup; `icon.library`
+remains deferred until a command needs icon resolution. VBCC's normal C
+startup opens DOS before `main` because command-line processing is DOS based.
+No AmigaOS 3.2-specific call is made during that startup sequence.
+
+At V47 and above, execution continues unchanged. A simulated V48 passes the
+greater-than-or-equal policy floor, but future versions are allowed and not
+claimed as independently verified. At V40, V44, V45 or V46, or when the
+library cannot be opened, ordinary commands report the detected values on
+stderr and return 10 before database, icon, JSON or mutation operations.
+
+`UNSAFE` is accepted globally by every command family, applies only to the
+current process, and is not persisted. On a below-minimum installation it
+warns on stderr that execution may crash or reset the Amiga. It bypasses only
+the Workbench floor. It does not bypass the `icon.library` v44 mutation floor
+or any existing argument, validation, output-protection, alias, REPLACE,
+DRYRUN, APPLY/SAVE, verification or rollback check.
+
+The 24 November 2026 implementation passed the complete host regression suite
+and rebuilt as a 68000 VBCC executable without compiler warnings. The native
+V47 pass path was then retested on the intended WinUAE 68030 AmigaOS 3.2
+guest. Its installed and loaded components reported `workbench.library`
+47.42, Exec 47.10, DOS 47.30 and `icon.library` 47.5; the status summary
+identified the overall Workbench as 47.5. Ordinary and `UNSAFE` `LIST FLAT`
+invocations both returned 0 and produced identical stdout with no diagnostic.
+The full 36-test extended persistent-log script also completed with all
+expected outcomes, including byte-identical IMPORT, REPLACE and DELETE output
+databases; its log is
+`test-output/amiga-68000/wb-v47-guard-20261124b/progress.log`.
+
+The guard was then retested after switching the same WinUAE endpoint to the
+intended floppy-boot AmigaOS 3.1 68000 guest. `workbench.library` was 40.5,
+Exec was 40.10 and loaded DOS was 40.3. A normal `LIST` with a deliberately
+nonexistent database returned 10 and printed only the V47 requirement,
+detected versions and "no database or application operation was attempted";
+there was no database-open diagnostic. The emulator remained running after
+the guard-only check.
+
+After explicit user authorisation that crashes were acceptable, two separate
+disposable OS 3.1 `UNSAFE` experiments were performed:
+
+- `LIST FLAT` of the 124-type fixture wrote its STARTED marker, then the
+  emulator reset before producing any return-code marker or redirected stdout.
+  The Workbench requester identified an illegal-instruction
+  `Software Failure`, `Error: 8000 0004`, task `00201620`.
+- After rebooting the same OS 3.1 guest, a valid FLAC `IMPORT JSON` with
+  `UNSAFE` likewise wrote only its STARTED marker. Amigent disconnected before
+  a return code or completion marker. The Workbench requester confirmed a
+  second illegal-instruction `Software Failure`, `Error: 8000 0004`, task
+  `002F1244`; no output preferences database was present.
+
+These checks were not retried. Their persistent logs are in
+`test-output/amiga-68000/unsafe-os31-read-20261124/progress.log` and
+`test-output/amiga-68000/unsafe-os31-import-20261124/progress.log`.
+They show why `UNSAFE` is an explicit crash-risk experiment rather than an
+OS 3.1 compatibility mode. The reset on an ordinary 124-type list also means
+the result cannot safely be generalized as limited to the earlier
+empty-database or import-specific failures.
 
 An earlier examined AmigaOS 3.2-style startup configuration linked `RAM:ENV`
 externally to `ENVARC:` and assigned `ENV:` to `RAM:ENV`; that historical
@@ -72,6 +145,247 @@ listing, information lookup, and JSON export retain their existing behavior.
 REPLACE and DELETE can repair a targeted incompatible rule because they
 validate compatibility on the resulting database; an unrelated incompatible
 operand left in that result remains fatal.
+
+## AmigaOS 3.1 floppy-boot compatibility testing
+
+On 24 November 2026, the saved `WinUAE` target at `127.0.0.1` was positively
+identified as the intended floppy-boot AmigaOS 3.1 guest before native
+commands were run. It reported:
+
+- AmigaOS 3.1, Kickstart 40.63 and Workbench 38.36;
+- 68000 with no FPU;
+- 2,096,128 bytes total Chip RAM and 8,388,608 bytes total Fast RAM;
+- `icon.library` 40.1, `dos.library` 40.3 and
+  `workbench.library` 40.5;
+- `ENV:` assigned to `Ram Disk:ENV`, `ENVARC:` assigned to
+  `Workbench2.1:Prefs/Env-Archive`, and valid `SYS:`, `RAM:`, `C:`, `L:` and
+  `LIBS:` assignments;
+- no installed `deficons.prefs` database and no persistent DefIcons icon
+  collection in `ENVARC:Sys` or `SYS:Prefs/Env-Archive/Sys`.
+
+The requested “8 MB Chip RAM” configuration was not observed. The guest
+reported the standard 2 MB Chip allocation plus 8 MB Fast RAM.
+
+All transferred inputs and generated outputs were confined to the disposable
+RAM drawer `RAM:DefIconsCLI-Test-OS31-20261124-0945`. The production 68000
+executable was 116,988 bytes with SHA-256
+`2F18DB2596C14DE57EC971E4A7BFFA7F3104ACE56615FA54B4E3DD597F514F3B`.
+The 2,752-byte fixture retained SHA-256
+`3CE79C999844EC6DE265C97E050399753A82A2DEB70D142E1C12B07E7D8FDDBA`;
+round-trip transfer verification matched both files and the JSON fixtures.
+No installed preference, icon, assignment, startup file or floppy-disk content
+was modified.
+
+Verified read-only results:
+
+- `LIST`, `LIST FLAT` and `LIST VERBOSE` returned 0, reconstructed all 124
+  types and retained the expected hierarchy. `LIST FLAT` remained name-only.
+- Full JSON export returned 0 and the 107,733-byte result was byte-identical to
+  the host reference, SHA-256
+  `78090458FA1C866A94D0183E2938681CDBDD098CD061042C65E853AC73D7BB30`.
+- `EXPORT JSON TYPE=mp3` returned 0 and the 632-byte result matched the host
+  reference, SHA-256
+  `B8CF9FDFA534981D73A4B6389B6115E94621913B658BB260E4505A62DA18F570`.
+- A separately prepared 125-type FLAC fixture listed all 125 names in the
+  expected hierarchy and exported a 108,732-byte JSON document byte-identical
+  to the host result, SHA-256
+  `31242449FA84B503BE161248E6385D7FB2D9FBEFB68B61CBA1A664EDE62AA960`.
+
+`CHECK` safely opened the OS 3.1 `icon.library` and validated both database
+structures, but no DefIcons icon root existed. The 124-type full and verbose
+checks returned 10 with 124 invalid/missing effective-icon results; the
+125-type FLAC check returned 10 with 125. `TYPE=mp3` returned the controlled
+`effective icon could not be loaded` error (DOS 205). These are not parser
+failures: they correctly reflect the floppy-based guest's absent DefIcons
+installation. Consequently, CHECK cannot be classified as a complete
+environmental pass.
+
+The remaining test phases exposed a native blocker:
+
+1. Running `LIST` on the disposable empty database caused a guest reset
+   before a controlled return code was available.
+2. A valid `IMPORT JSON` from the 124-type database into the same RAM drawer
+   also crashed the guest. The Workbench requester showed:
+   `Software Failure`, `Error: 8000 0004`, `Task: 002E52B8`.
+3. One authorized controlled retry from an AmigaDOS script with `Stack 32768`
+   still lost the guest, disproving an inherited 4 KiB Shell stack as the
+   complete cause.
+4. REPLACE, DELETE, remaining malformed databases and all post-crash tests
+   were stopped rather than repeatedly crashing the emulator.
+
+The captured fault is an illegal-instruction guru. Amigent did not retain a
+guru address, debug line or `DefIconsCLI` task after reset, so the native
+failure cannot yet be localized to a particular opcode or function. Host
+parser/import tests remain clean, and the 68000 production build is explicit,
+but that does not supersede the reproduced native failure. No production code
+was changed to mask it.
+
+Memory snapshots were recorded from the AmigaOS 3.1 guest:
+
+- initial steady-state snapshot: 1,987,528 Chip RAM free and 7,552,232 Fast
+  RAM free;
+- later snapshot after reset and RAM fixture staging: 1,501,664 Chip RAM free
+  and 7,460,360 Fast RAM free;
+- a subsequent stable status reported the same Chip allocation and 7,460,336
+  Fast RAM free.
+
+The intervening resets, volatile RAM workspace and Amigent daemon activity
+prevent these values from proving or excluding a DefIconsCLI leak. No peak
+allocation or 20/300-cycle stability claim is made.
+
+The native compatibility matrix is therefore:
+
+| Feature | AmigaOS 3.1 result | Notes |
+|---|---|---|
+| LIST / database parsing | PASS | 124- and 125-type fixtures |
+| EXPORT JSON | PASS | Full and selected-type exports matched host bytes |
+| CHECK | PARTIAL | Database/hierarchy passed; icon checks failed because no icon collection exists |
+| IMPORT JSON | FAIL / blocked | Valid command reproduced illegal-instruction guru and guest reset |
+| REPLACE | UNTESTED | Stopped after repeated native crashes |
+| DELETE | UNTESTED | Stopped after repeated native crashes |
+| LIST ICONS / INHERITED | PARTIAL / not executed | CHECK established missing icon roots; listing commands were not claimed as run |
+| INFO | UNTESTED | No usable icon collection |
+| CLONEICON | UNTESTED | Safe isolated-root phase not reached |
+| SETICON / SETTOOL | UNTESTED | `icon.library` 40.1 is below the v44 mutation floor; the version rejection was not re-executed after the crashes |
+
+The new Workbench guard was rerun on that same historical guest. A normal
+invocation rejected `workbench.library` V40.5 with return 10, reported Exec
+40.10 and DOS 40.3, and stated that no database or application operation was
+attempted. The guest remained running. The guard is a policy boundary, not a
+fix for the illegal-instruction resets. In the separately authorised
+override experiment described above, ordinary LIST and valid IMPORT
+operations crashed/reset before a controlled return code. This confirms that
+the guard protects normal invocation on OS 3.1 but `UNSAFE` exposes runtime
+failures rather than making the application supported.
+
+AmigaOS 3.1 is not advertised as supported. Read-only database
+parsing and JSON generation are promising, but a reproducible malformed-input
+crash and a valid offline-import crash are release-blocking. The next step is
+controlled native fault localization if unsafe experimentation is explicitly
+authorized. Any deeper fix must be regression-tested on the existing AmigaOS
+3.2 target; the startup guard itself does not repair the old crashes.
+
+## 0.7.0 read-only configuration CHECK
+
+The production command now provides:
+
+```text
+DefIconsCLI CHECK
+DefIconsCLI CHECK VERBOSE
+DefIconsCLI CHECK TYPE=<name>
+DefIconsCLI CHECK TYPE=<name> VERBOSE DATABASE=<path>
+```
+
+CHECK reuses `deficons_parse_database`, `deficons_compatibility_check_database`
+and `IconResolver`. It does not implement a second parser or inheritance walk.
+The production parser remains authoritative for hunk structure, record and
+operand boundaries, transitions, supported opcodes, type names, duplicate exact
+names, termination, padding, size and hierarchy. A successful parse also
+establishes the hierarchy report. Case-insensitive duplicate names that parse
+as distinct binary names are reported as ambiguous errors. Excessively long
+editor operands are warnings, not corruption.
+
+Persistent icon checks follow the established `ENVARC:Sys` and
+`SYS:Prefs/Env-Archive/Sys` fallback policy. Resolver caching is retained:
+valid direct, inherited and generic fallback icons are decoded once, and
+shared effective Default Tool paths are probed once. Direct absence with a
+usable ancestor is normal. A corrupt icon is `ERROR` and is not silently
+converted to inheritance. `TYPE` checks the selected definition and its
+effective chain without unrelated type findings; normal whole-database CHECK
+deduplicates failures attributable to a shared ancestor.
+
+DiskObject inspection checks a decoded icon type and bounded ToolTypes array
+and string traversal. It releases every loaded DiskObject. ToolTypes are not
+interpreted as paths; structurally unsafe or excessively large traversal is
+reported as unverified. Assign-based and absolute-looking Default Tools are
+opened read-only to establish that the path exists. Bare/relative command
+names and inaccessible locations are unverified; no executable is launched
+and existence does not imply executability.
+
+Return codes for CHECK are: 0 for no findings, 5 for warnings or unverified
+conditions, 10 for database/icon errors, invalid arguments or output failure,
+and 20 for insufficient memory. CHECK never modifies databases, icons,
+assignments, Workbench state or Default Tools. Orphan `def_*.info` detection,
+repair, deletion and artwork validation remain deliberately excluded.
+
+Host evidence on 24 November 2026 covers direct, multi-level inherited,
+fallback, missing, corrupt, shared, missing/existing/empty/unresolvable
+Default Tool, ToolTypes, selected type, verbose, malformed database and cache
+behavior. The complete existing regression suite passes. The VBCC 68000 build
+passes without warnings; the production executable is 116,912 bytes with
+SHA-256
+`00C5F5F5B37FEE9CFC9F4DB3FD91C7D0F267700E33A43DBFF235D5D2155CC0D1`.
+
+On 24 November 2026, native WinUAE validation used the confirmed `WinUAE`
+target at `127.0.0.1`, AmigaOS 3.2, Kickstart 47.111, Workbench 47.5 and a
+68040. The executable and 2,752-byte fixture were uploaded to the unique
+disposable drawer `Work:DefIconsCLI-Check-20261124-0829`. The downloaded
+executable matched the production SHA-256 before testing.
+
+The first native CHECK correctly exposed a dispatch integration defect: CHECK
+entered the JSON export branch. That was fixed before the successful retest;
+the complete host suite and 68000 build were rerun. The corrected native full
+and verbose explicit-database checks returned 5 and consistently reported 124
+types, 27 direct icons, 97 inherited types, zero missing/invalid icons and
+27 unique icon decodes. The live fixture reported eight unique Default Tool
+checks: six found, two unverified, two project-icon warnings and no missing
+tools.
+
+Targeted native checks established:
+
+- `TYPE=lharc` against the copied database: direct icon, Default Tool found,
+  return 0.
+- `TYPE=prefs` against the copied database: direct icon, inaccessible
+  `System:Prefs/Pointer` reported as unverified, return 5.
+- `TYPE=mp3 VERBOSE`: inherited from `sound`, existing `MultiView` Default
+  Tool, one icon inspection, return 0.
+- `TYPE=lharc` with default database selection: `ENV:deficons.prefs`, return 0.
+- Unknown type and missing explicit database: return 10 with controlled
+  diagnostics.
+
+The copied 2,752-byte database was downloaded after all CHECK commands and
+remained byte-identical with SHA-256
+`3CE79C999844EC6DE265C97E050399753A82A2DEB70D142E1C12B07E7D8FDDBA`.
+State comparison showed an increase in available Fast RAM and no retained
+icon-library, task or public-port delta attributable to CHECK; the unrelated
+`amigent-monitor` task and port ended during the interval. Controlled corrupt
+and missing-icon installation fixtures were intentionally not created because
+CHECK's production roots are installed `ENVARC:Sys` paths; those cases remain
+covered by host injection rather than mutating the live installation.
+
+The read-only alternative-database extension is host-verified. Explicit
+`DATABASE` is now accepted by every LIST mode and `INFO`, using the same
+bounded loader and parser as CHECK and EXPORT. A failed explicit read is
+attempted once without installed-database fallback. Synthetic selected
+databases cover an additional type, a deleted type, and a replaced
+recognition record; LIST, LIST ICONS, LIST INHERITED and INFO all use the
+selected hierarchy. Omitted-DATABASE behavior remains covered by the
+existing database-search and command regressions. The updated 68000
+executable is 116,988 bytes with SHA-256
+`2F18DB2596C14DE57EC971E4A7BFFA7F3104ACE56615FA54B4E3DD597F514F3B`.
+Native command-matrix retesting completed on 24 November 2026 after the
+WinUAE daemon answered again. The 116,988-byte executable and a 2,776-byte
+offline database containing the added `flac` definition were copied only to
+`RAM:`. All six requested explicit-database commands passed:
+
+- `LIST DATABASE=RAM:test.prefs`: return 0, selected source shown, 125 types.
+- `LIST FLAT DATABASE=RAM:test.prefs`: return 0, names-only output and 125th
+  entry `flac`; no banner or total was added.
+- `LIST ICONS DATABASE=RAM:test.prefs`: return 0, 125 types, with `flac`
+  inherited from `sound` using the persistent archive.
+- `LIST INHERITED DATABASE=RAM:test.prefs`: return 0, `flac` inherited from
+  `sound`, 98 types without verified direct persistent icons.
+- `INFO TYPE=flac DATABASE=RAM:test.prefs`: return 0, parent `sound`,
+  generation 3, active and persistent inheritance both reported as SAME.
+- `CHECK DATABASE=RAM:test.prefs`: return 5, 125 types, 27 direct, 98
+  inherited, no missing/invalid icons, with the live system's two warnings
+  and two unverified Default Tool conditions.
+
+The 2,776-byte RAM database was downloaded after the six checks and retained
+SHA-256
+`18C37E02D0A0523259C5BED2EDB8A329FE02E687843F6EA3BB2B9CA1A94B3359`.
+The RAM executable and database were then deleted; no installed preference or
+icon path was written.
 
 ## 0.6.0 direct recognition replacement
 
@@ -519,15 +833,15 @@ was performed.
 - `EXPORT JSON [TYPE=<name>] [DATABASE=<path>]`: emit the full recognition
   database or one portable type as deterministic JSON on stdout. Without
   `DATABASE`, input selection is ENV, ENVARC, then the SYS archive.
-- `LIST`: hierarchy in source order, with total.
-- `LIST FLAT`: one type name per line, without a header or total.
-- `LIST VERBOSE`: parent, one-based generation, and child status.
-- `LIST ICONS`: persistent result per type, including status, source,
+- `LIST [DATABASE=<path>]`: hierarchy in source order, with total.
+- `LIST FLAT [DATABASE=<path>]`: one type name per line, without a header or total.
+- `LIST VERBOSE [DATABASE=<path>]`: parent, one-based generation, and child status.
+- `LIST ICONS [DATABASE=<path>]`: persistent result per type, including status, source,
   logical/physical path, numeric Workbench icon type, and Default Tool.
   Active state is explicitly `NOT INSPECTED`.
-- `LIST INHERITED`: persistent-scope types without a verified direct saved
+- `LIST INHERITED [DATABASE=<path>]`: persistent-scope types without a verified direct saved
   icon, including inherited/fallback/missing/error details and a count.
-- `INFO TYPE=<name>`: hierarchy information and active/persistent results.
+- `INFO TYPE=<name> [DATABASE=<path>]`: hierarchy information and active/persistent results.
 - `CLONEICON TYPE=<name> [DRYRUN|APPLY|SAVE]`: clone the nearest usable
   ancestor icon, or the documented generic fallback, to
   `def_<requested-type>.info`. Omitted mode means DRYRUN.
@@ -535,6 +849,30 @@ was performed.
   install a supplied complete `.info` DiskObject. Omitted mode means DRYRUN.
 - `SETTOOL TYPE=<name> TOOL=<path> [DRYRUN|APPLY|SAVE] [REPLACE]`: change
   only Default Tool and create a dedicated icon for inherited types.
+
+All read-only database-inspection commands now use the same exact-path
+policy. With no `DATABASE`, selection remains
+`ENV:deficons.prefs`, then `ENVARC:deficons.prefs`, then
+`SYS:Prefs/Env-Archive/deficons.prefs`. With `DATABASE`, only that bounded
+path is read and parsed; missing, unreadable or malformed input does not fall
+back to the installed configuration. `LIST FLAT` remains name-only. Other
+successful read-only output identifies the selected source. For `LIST ICONS`,
+`LIST INHERITED`, `INFO`, and `CHECK`, the recognition hierarchy comes from
+the selected database while icon probes retain the established persistent and
+active icon-inventory policies and avoid unnecessary `ENV:` materialisation.
+
+Host regressions now build offline variants with an additional type, a deleted
+type and a replaced recognition record. They verify selected-database lookup
+and exercise LIST, LIST ICONS, LIST INHERITED and INFO on the selected
+hierarchy. Database-search tests also verify that an unavailable explicit
+path is attempted once and never triggers installed-database fallback.
+
+`CLONEICON`, `SETICON`, and `SETTOOL` deliberately continue to reject
+`DATABASE`. Their DRYRUN/APPLY/SAVE contracts may alter active or archived
+icons, so accepting an offline recognition definition could accidentally
+apply a hierarchy that is not installed. A future extension needs a separate
+choice and confirmation model for disposable versus installed icon targets;
+it must not be inferred automatically from read-only inspection support.
 
 Command names, list modes, and type names use ASCII case-insensitive matching.
 Case-only ambiguous type names are rejected. Normal output goes to stdout and
