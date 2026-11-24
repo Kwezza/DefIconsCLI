@@ -25,6 +25,8 @@
 #define DATABASE_DEFAULT_PATH "SYS:Prefs/Env-Archive/deficons.prefs"
 #define DATABASE_BUFFER_SIZE (DEFICONS_MAX_DATABASE_SIZE + 1UL)
 
+const char version_tag[] = "\0$VER: DefIconsCLI 0.8 (24.11.2026)";
+
 static void print_usage(void)
 {
     deficons_diagnostic_printf(
