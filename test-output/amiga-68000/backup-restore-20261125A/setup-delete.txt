@@ -1,0 +1,17 @@
+DefIconsCLI - DELETE
+
+Database: test-output/BR-BR-20261125A/Work/added.prefs
+Type: flac
+Children: 0
+
+Original types: 125
+Remaining types: 124
+Recognition records preserved: 124
+Hierarchy validatioDefIconsCLI: using database test-output/BR-BR-20261125A/Work/added.prefs
+n: PASSED
+Output verification: PASSED
+
+Output: test-output/BR-BR-20261125A/Work/deleted.prefs
+Original database unchanged.
+Installed preferences unchanged.
+Default icons unchanged.

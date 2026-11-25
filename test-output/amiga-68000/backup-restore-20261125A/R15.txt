@@ -1,0 +1,1 @@
+DefIconsCLI: restore source aliases destination

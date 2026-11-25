@@ -1,6 +1,6 @@
 # DefIconsCLI project status
 
-Status date: 24 November 2026
+Status date: 25 November 2026
 Version: 0.8.0
 
 Historical emulator and earlier real-hardware results below are labeled by
@@ -36,10 +36,78 @@ independent of iTidy2. It reads a DefIcons database snapshot, preferring
 `ENV:deficons.prefs`, then `ENVARC:deficons.prefs`, then
 `SYS:Prefs/Env-Archive/deficons.prefs`, and reports its ordered type
 hierarchy. Version 0.5.1 keeps `ENVARC:Sys` as the primary persistent icon
+
+## BACKUP and RESTORE host validation
+
+The 25 November 2026 host milestone now exercises the production BACKUP and
+RESTORE transaction code rather than only its argument parser. A host DOS
+backend in `tests/host_dos` supplies isolated `ENV:`, `ENVARC:` and `SYS:`
+roots and deterministic filesystem faults. The new
+`test-backup-restore` Makefile target ran 39 filesystem and fault-injection
+scenarios; all 39 passed, and the complete existing host regression suite also
+passed.
+
+Normal, partial-write, rename, verification, alias, independent ENV/ENVARC,
+cleanup and rollback paths are covered. The tests use different recovery
+contents for active and persistent destinations and verify that ENVARC is
+committed before ENV. They also verify retained recovery files and diagnostics
+when rollback itself fails. No native Amiga command or assignment was used for
+this milestone.
+
+The tests exposed and fixed three transaction defects: destination paths were
+erased during restore preparation, failed staged verification left a temporary
+file behind, and a failed rollback deletion incorrectly cleared committed
+state. Restore alias protection was also extended to implicit destinations
+and to aliased ENV/ENVARC destinations whose database file does not yet exist.
+
+The production 68000 executable rebuilt with VBCC without compiler warnings.
+It is 123,592 bytes with SHA-256
+`AEBB5D5C1145036B632887B3301F85A71499A33E4F7443D34D1731EFB745DC83`.
+The detailed result matrix is in
+`docs/BACKUP_RESTORE_VALIDATION_REPORT.md`. Version 0.5.1 keeps `ENVARC:Sys` as the primary persistent icon
 inventory, retains `CLONEICON`, and adds `SETICON` and `SETTOOL` for
 recognized types, plus offline `DELETE TYPE=<name>` for leaf definitions.
 `LIST ICONS` and `LIST INHERITED` do not probe `ENV:`; a specific active
 inspection is available through `INFO TYPE=<name>`.
+
+### Native BACKUP and RESTORE status (25 November 2026)
+
+The staged 68000 executable was verified byte-identical on the configured
+WinUAE AmigaOS 3.2 guest. Native single-operation BACKUP and RESTORE cases,
+binary comparisons, immutable-backup reuse, the offline edit/restore workflow,
+default installed-database BACKUP, and separate 10-cycle and 50-cycle stress
+runs passed.
+
+The following 300-cycle stress run did **not** pass. It completed 26 cycles,
+then the production `build/DefIconsCLI` process displayed an illegal-
+instruction Software Failure (`80000004`) during the next BACKUP verification.
+The user suspended the requester rather than rebooting, preserving the task at
+hunk offsets `+$4342` and `+$4190` inside
+`src/deficons_backup_amiga.c`. The suspended child kept Amigent's stress job
+and cycle log open. A single-command retest could not start, and no reboot was
+performed.
+
+The native single-pass rollback harness completed 8/8 scenarios. Its
+distinct-original dual-destination refinement was not rerun after the stress
+crash. True physical-alias handling, RAM write-protection semantics, editor
+compatibility, and post-crash resource comparisons remain incomplete. The
+current ENV/ENVARC database copies were read-only and byte-identical; current
+activation/reload behavior remains unproven.
+
+The exact executable has now been relinked with map output to a byte-identical
+123,592-byte image. The reported hunk offsets are normal instructions
+immediately after DOS calls: `+$4342` follows `Read` in
+`output_bytes_equal`, and `+$4190` follows `Write` in `write_all`. They are
+preserved caller evidence, not verified fault PCs. A later Amigent connection
+failure prevented further inspection of the suspended task. The investigation
+report is `docs/BACKUP_RESTORE_CRASH_INVESTIGATION.md`.
+
+Native milestone classification: **PARTIALLY RESOLVED / NOT READY**. A
+clean-boot 300-cycle reproduction, exact fault PC, completed distinct-original
+rollback test, editor checks and stable post-run resource comparison are
+required. No production correction has been established, and the
+implementation is not ready for installed database editing or live
+recognition-rule activation.
 
 ## Workbench compatibility policy
 

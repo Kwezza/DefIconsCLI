@@ -134,6 +134,8 @@ int deficons_command_accepts_unsafe(const char *command)
         "EXPORT",
         "IMPORT",
         "DELETE",
+        "BACKUP",
+        "RESTORE",
         "LIST",
         "CHECK",
         "INFO",

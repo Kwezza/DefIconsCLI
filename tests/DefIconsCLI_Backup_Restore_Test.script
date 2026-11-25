@@ -1,0 +1,247 @@
+; DefIconsCLI 0.8.0 native BACKUP/RESTORE validation.
+; Run from the project directory after a clean 68000 build.
+; Example: Execute tests/DefIconsCLI_Backup_Restore_Test.script BR-20261125A
+.KEY RUNID/A
+.BRA {
+.KET }
+
+FAILAT 21
+
+IF NOT EXISTS build/DefIconsCLI
+    ECHO "ERROR: build/DefIconsCLI is missing."
+    QUIT 10
+ENDIF
+IF NOT EXISTS build/test_backup_restore_amiga
+    ECHO "ERROR: native rollback harness is missing."
+    QUIT 10
+ENDIF
+IF NOT EXISTS tests/DefIconsSetting
+    ECHO "ERROR: original DefIcons database is missing."
+    QUIT 10
+ENDIF
+IF NOT EXISTS tests/fixtures/68000/deficons-124.prefs
+    ECHO "ERROR: generated 68000 fixtures are missing."
+    QUIT 10
+ENDIF
+IF NOT EXISTS tests/fixtures/68000/deficons-125-flac.prefs
+    ECHO "ERROR: modified database fixture is missing."
+    QUIT 10
+ENDIF
+IF NOT EXISTS tests/fixtures/68000/deficons-125-flac-corrected.prefs
+    ECHO "ERROR: replacement-rule fixture is missing."
+    QUIT 10
+ENDIF
+IF NOT EXISTS tests/fixtures/flac.ini
+    ECHO "ERROR: valid FLAC INI fixture is missing."
+    QUIT 10
+ENDIF
+IF NOT EXISTS tests/fixtures/flac-corrected.ini
+    ECHO "ERROR: corrected FLAC INI fixture is missing."
+    QUIT 10
+ENDIF
+
+SET ROOT "test-output/BR-{RUNID}"
+SET LOG "$ROOT/progress.log"
+SET CLI "build/DefIconsCLI"
+SET HARNESS "build/test_backup_restore_amiga"
+SET ORIGINAL "tests/DefIconsSetting"
+SET ADDEDDB "tests/fixtures/68000/deficons-125-flac.prefs"
+SET REPLACEDDB "tests/fixtures/68000/deficons-125-flac-corrected.prefs"
+SET FLACINI "tests/fixtures/flac.ini"
+SET FLACFIXED "tests/fixtures/flac-corrected.ini"
+IF EXISTS "$ROOT"
+    ECHO "ERROR: run directory already exists: $ROOT"
+    QUIT 10
+ENDIF
+MakeDir "$ROOT"
+MakeDir "$ROOT/Other"
+MakeDir "$ROOT/Backups"
+MakeDir "$ROOT/Work"
+MakeDir "$ROOT/Loops"
+C:Version >"$ROOT/environment-version.txt" *><
+C:Version LIBS:workbench.library FULL >>"$ROOT/environment-version.txt" *><
+C:Version LIBS:dos.library FULL >>"$ROOT/environment-version.txt" *><
+C:Version LIBS:icon.library FULL >>"$ROOT/environment-version.txt" *><
+C:Info >"$ROOT/environment-info.txt" *><
+C:Assign >"$ROOT/assignments.txt"
+C:Avail >"$ROOT/avail-start.txt"
+C:Assign ENV: EXISTS >>"$ROOT/assignments.txt"
+C:Assign ENVARC: EXISTS >>"$ROOT/assignments.txt"
+ECHO "DefIconsCLI BACKUP/RESTORE native validation {RUNID}" >"$LOG"
+Date >>"$LOG"
+ECHO "BEGIN ENVIRONMENT" >>"$LOG"
+ECHO "Assignments and version data recorded before any test command." >>"$LOG"
+
+; Establish clean source fixtures.
+Copy "$ORIGINAL" "$ROOT/Work/original.prefs" >"$ROOT/setup.txt" *><
+Copy "$ADDEDDB" "$ROOT/Work/added.prefs" >>"$ROOT/setup.txt" *><
+Copy "$REPLACEDDB" "$ROOT/Work/replaced.prefs" >>"$ROOT/setup.txt" *><
+Copy tests/fixtures/68000/truncated.prefs "$ROOT/Work/truncated.prefs" >>"$ROOT/setup.txt" *><
+Copy tests/fixtures/68000/malformed-hunk.prefs "$ROOT/Work/malformed.prefs" >>"$ROOT/setup.txt" *><
+
+; BACKUP functional and filesystem cases.
+ECHO "TEST BACKUP-01 original" >>"$LOG"
+build/DefIconsCLI BACKUP FILE="$ROOT/Backups/original.prefs" DATABASE="$ROOT/Work/original.prefs" >"$ROOT/B01.txt" *><
+ECHO "RC=$RC EXPECTED=0 B01" >>"$LOG"
+
+$CLI DELETE TYPE=flac DATABASE="$ROOT/Work/added.prefs" OUTPUT="$ROOT/Work/deleted.prefs" >"$ROOT/setup-delete.txt" *><
+ECHO "TEST BACKUP-02 added definitions" >>"$LOG"
+build/DefIconsCLI BACKUP FILE="$ROOT/Backups/added.prefs" DATABASE="$ROOT/Work/added.prefs" >"$ROOT/B02.txt" *><
+ECHO "RC=$RC EXPECTED=0 B02" >>"$LOG"
+ECHO "TEST BACKUP-03 replaced rule" >>"$LOG"
+build/DefIconsCLI BACKUP FILE="$ROOT/Backups/replaced.prefs" DATABASE="$ROOT/Work/replaced.prefs" >"$ROOT/B03.txt" *><
+ECHO "RC=$RC EXPECTED=0 B03" >>"$LOG"
+ECHO "TEST BACKUP-04 deleted definition" >>"$LOG"
+build/DefIconsCLI BACKUP FILE="$ROOT/Backups/deleted.prefs" DATABASE="$ROOT/Work/deleted.prefs" >"$ROOT/B04.txt" *><
+ECHO "RC=$RC EXPECTED=0 B04" >>"$LOG"
+ECHO "TEST BACKUP-05 no extension" >>"$LOG"
+build/DefIconsCLI BACKUP FILE="$ROOT/Backups/no-extension" DATABASE="$ROOT/Work/original.prefs" >"$ROOT/B05.txt" *><
+ECHO "RC=$RC EXPECTED=0 B05" >>"$LOG"
+ECHO "TEST BACKUP-06 spaces" >>"$LOG"
+build/DefIconsCLI BACKUP FILE="$ROOT/Backups/database backup.prefs" DATABASE="$ROOT/Work/original.prefs" >"$ROOT/B06.txt" *><
+ECHO "RC=$RC EXPECTED=0 B06" >>"$LOG"
+ECHO "TEST BACKUP-07 other directory" >>"$LOG"
+build/DefIconsCLI BACKUP FILE="$ROOT/Other/other.prefs" DATABASE="$ROOT/Work/original.prefs" >"$ROOT/B07.txt" *><
+ECHO "RC=$RC EXPECTED=0 B07" >>"$LOG"
+ECHO "TEST BACKUP-08 existing" >>"$LOG"
+build/DefIconsCLI BACKUP FILE="$ROOT/Backups/original.prefs" DATABASE="$ROOT/Work/original.prefs" >"$ROOT/B08.txt" *><
+ECHO "RC=$RC EXPECTED=10 B08" >>"$LOG"
+ECHO "TEST BACKUP-09 missing source" >>"$LOG"
+build/DefIconsCLI BACKUP FILE="$ROOT/Backups/missing.prefs" DATABASE="$ROOT/Work/missing.prefs" >"$ROOT/B09.txt" *><
+ECHO "RC=$RC EXPECTED=10 B09" >>"$LOG"
+ECHO "TEST BACKUP-10 malformed" >>"$LOG"
+build/DefIconsCLI BACKUP FILE="$ROOT/Backups/malformed.prefs" DATABASE="$ROOT/Work/malformed.prefs" >"$ROOT/B10.txt" *><
+ECHO "RC=$RC EXPECTED=10 B10" >>"$LOG"
+ECHO "TEST BACKUP-11 truncated" >>"$LOG"
+build/DefIconsCLI BACKUP FILE="$ROOT/Backups/truncated.prefs" DATABASE="$ROOT/Work/truncated.prefs" >"$ROOT/B11.txt" *><
+ECHO "RC=$RC EXPECTED=10 B11" >>"$LOG"
+ECHO "TEST BACKUP-12 missing directory" >>"$LOG"
+build/DefIconsCLI BACKUP FILE="$ROOT/Missing/out.prefs" DATABASE="$ROOT/Work/original.prefs" >"$ROOT/B12.txt" *><
+ECHO "RC=$RC EXPECTED=10 B12" >>"$LOG"
+ECHO "TEST BACKUP-13 write-protected practical case" >>"$LOG"
+Copy "$ROOT/Work/original.prefs" "$ROOT/Work/protected.prefs" >NIL: *><
+Protect "$ROOT/Work/protected.prefs" -W
+build/DefIconsCLI BACKUP FILE="$ROOT/Work/protected.prefs" DATABASE="$ROOT/Work/original.prefs" >"$ROOT/B13.txt" *><
+ECHO "RC=$RC EXPECTED=10 B13" >>"$LOG"
+Protect "$ROOT/Work/protected.prefs" +W
+ECHO "TEST BACKUP-14 same path" >>"$LOG"
+build/DefIconsCLI BACKUP FILE="$ROOT/Work/original.prefs" DATABASE="$ROOT/Work/original.prefs" >"$ROOT/B14.txt" *><
+ECHO "RC=$RC EXPECTED=10 B14" >>"$LOG"
+ECHO "TEST BACKUP-15 physical alias" >>"$LOG"
+MakeLink "$ROOT/Work/original-alias.prefs" TO "$ROOT/Work/original.prefs" SOFT >"$ROOT/B15-link.txt" *><
+ECHO "LINKRC=$RC B15" >>"$LOG"
+IF EXISTS "$ROOT/Work/original-alias.prefs"
+    build/DefIconsCLI BACKUP FILE="$ROOT/Work/original-alias.prefs" DATABASE="$ROOT/Work/original.prefs" >"$ROOT/B15.txt" *><
+    ECHO "RC=$RC EXPECTED=10 B15" >>"$LOG"
+ELSE
+    ECHO "BLOCKED MakeLink did not create an alias B15" >>"$LOG"
+ENDIF
+
+; RESTORE functional and filesystem cases.
+Copy "$ROOT/Work/original.prefs" "$ROOT/Work/restore-backup.prefs" >NIL:
+ECHO "TEST RESTORE-01 existing valid" >>"$LOG"
+Copy "$ROOT/Work/added.prefs" "$ROOT/Work/restore-dest.prefs" >NIL:
+build/DefIconsCLI RESTORE FILE="$ROOT/Work/restore-backup.prefs" DATABASE="$ROOT/Work/restore-dest.prefs" >"$ROOT/R01.txt" *><
+ECHO "RC=$RC EXPECTED=0 R01" >>"$LOG"
+ECHO "TEST RESTORE-02 missing" >>"$LOG"
+Delete "$ROOT/Work/restore-missing.prefs" QUIET
+$CLI RESTORE FILE="$ROOT/Work/restore-backup.prefs" DATABASE="$ROOT/Work/restore-missing.prefs" >"$ROOT/R02.txt" *><
+ECHO "RC=$RC EXPECTED=0 R02" >>"$LOG"
+ECHO "TEST RESTORE-03 corrupt" >>"$LOG"
+ECHO "corrupt destination" >"$ROOT/Work/restore-corrupt.prefs"
+$CLI RESTORE FILE="$ROOT/Work/restore-backup.prefs" DATABASE="$ROOT/Work/restore-corrupt.prefs" >"$ROOT/R03.txt" *><
+ECHO "RC=$RC EXPECTED=0 R03" >>"$LOG"
+ECHO "TEST RESTORE-04 truncated" >>"$LOG"
+Copy "$ROOT/Work/truncated.prefs" "$ROOT/Work/restore-truncated.prefs" >NIL:
+$CLI RESTORE FILE="$ROOT/Work/restore-backup.prefs" DATABASE="$ROOT/Work/restore-truncated.prefs" >"$ROOT/R04.txt" *><
+ECHO "RC=$RC EXPECTED=0 R04" >>"$LOG"
+ECHO "TEST RESTORE-05 additional definitions" >>"$LOG"
+Copy "$ROOT/Work/added.prefs" "$ROOT/Work/restore-added.prefs" >NIL:
+build/DefIconsCLI RESTORE FILE="$ROOT/Work/restore-backup.prefs" DATABASE="$ROOT/Work/restore-added.prefs" >"$ROOT/R05.txt" *><
+ECHO "RC=$RC EXPECTED=0 R05" >>"$LOG"
+ECHO "TEST RESTORE-06 fewer definitions" >>"$LOG"
+Copy "$ROOT/Work/deleted.prefs" "$ROOT/Work/restore-fewer.prefs" >NIL:
+build/DefIconsCLI RESTORE FILE="$ROOT/Work/restore-backup.prefs" DATABASE="$ROOT/Work/restore-fewer.prefs" >"$ROOT/R06.txt" *><
+ECHO "RC=$RC EXPECTED=0 R06" >>"$LOG"
+ECHO "TEST RESTORE-07 modified rules" >>"$LOG"
+Copy "$ROOT/Work/replaced.prefs" "$ROOT/Work/restore-modified.prefs" >NIL:
+$CLI RESTORE FILE="$ROOT/Work/restore-backup.prefs" DATABASE="$ROOT/Work/restore-modified.prefs" >"$ROOT/R07.txt" *><
+ECHO "RC=$RC EXPECTED=0 R07" >>"$LOG"
+ECHO "TEST RESTORE-08 already matches" >>"$LOG"
+Copy "$ROOT/Work/original.prefs" "$ROOT/Work/restore-same.prefs" >NIL:
+build/DefIconsCLI RESTORE FILE="$ROOT/Work/restore-backup.prefs" DATABASE="$ROOT/Work/restore-same.prefs" >"$ROOT/R08.txt" *><
+ECHO "RC=$RC EXPECTED=0 R08" >>"$LOG"
+ECHO "TEST RESTORE-09 repeated" >>"$LOG"
+build/DefIconsCLI RESTORE FILE="$ROOT/Work/restore-backup.prefs" DATABASE="$ROOT/Work/restore-same.prefs" >"$ROOT/R09A.txt" *><
+ECHO "RC=$RC EXPECTED=0 R09A" >>"$LOG"
+build/DefIconsCLI RESTORE FILE="$ROOT/Work/restore-backup.prefs" DATABASE="$ROOT/Work/restore-same.prefs" >"$ROOT/R09B.txt" *><
+ECHO "RC=$RC EXPECTED=0 R09B" >>"$LOG"
+ECHO "TEST RESTORE-10 spaces" >>"$LOG"
+$CLI RESTORE FILE="$ROOT/Work/restore-backup.prefs" DATABASE="$ROOT/Work/database with spaces.prefs" >"$ROOT/R10.txt" *><
+ECHO "RC=$RC EXPECTED=0 R10" >>"$LOG"
+ECHO "TEST RESTORE-11 missing backup" >>"$LOG"
+build/DefIconsCLI RESTORE FILE="$ROOT/Work/missing-backup.prefs" DATABASE="$ROOT/Work/restore-dest.prefs" >"$ROOT/R11.txt" *><
+ECHO "RC=$RC EXPECTED=10 R11" >>"$LOG"
+ECHO "TEST RESTORE-12 malformed backup" >>"$LOG"
+build/DefIconsCLI RESTORE FILE="$ROOT/Work/malformed.prefs" DATABASE="$ROOT/Work/restore-dest.prefs" >"$ROOT/R12.txt" *><
+ECHO "RC=$RC EXPECTED=10 R12" >>"$LOG"
+ECHO "TEST RESTORE-13 truncated backup" >>"$LOG"
+build/DefIconsCLI RESTORE FILE="$ROOT/Work/truncated.prefs" DATABASE="$ROOT/Work/restore-dest.prefs" >"$ROOT/R13.txt" *><
+ECHO "RC=$RC EXPECTED=10 R13" >>"$LOG"
+ECHO "TEST RESTORE-14 write-protected destination" >>"$LOG"
+Protect "$ROOT/Work/restore-dest.prefs" -D -W
+build/DefIconsCLI RESTORE FILE="$ROOT/Work/restore-backup.prefs" DATABASE="$ROOT/Work/restore-dest.prefs" >"$ROOT/R14.txt" *><
+ECHO "RC=$RC EXPECTED=10_OR_FILESYSTEM_SPECIFIC R14" >>"$LOG"
+Protect "$ROOT/Work/restore-dest.prefs" +D +W
+ECHO "TEST RESTORE-15 source alias" >>"$LOG"
+build/DefIconsCLI RESTORE FILE="$ROOT/Work/restore-dest.prefs" DATABASE="$ROOT/Work/restore-dest.prefs" >"$ROOT/R15.txt" *><
+ECHO "RC=$RC EXPECTED=10 R15" >>"$LOG"
+
+; Complete offline edit and recovery workflow.
+ECHO "TEST WORKFLOW-01 backup original" >>"$LOG"
+build/DefIconsCLI BACKUP FILE="$ROOT/Work/workflow-backup.prefs" DATABASE="$ROOT/Work/original.prefs" >"$ROOT/W01.txt" *><
+ECHO "RC=$RC EXPECTED=0 W01" >>"$LOG"
+$CLI IMPORT INI FILE="$FLACINI" DATABASE="$ROOT/Work/original.prefs" OUTPUT="$ROOT/Work/a.prefs" >"$ROOT/W02.txt" *><
+ECHO "RC=$RC EXPECTED=0 W02" >>"$LOG"
+$CLI IMPORT INI FILE="$FLACFIXED" REPLACE DATABASE="$ROOT/Work/a.prefs" OUTPUT="$ROOT/Work/r.prefs" >"$ROOT/W03.txt" *><
+ECHO "RC=$RC EXPECTED=0 W03" >>"$LOG"
+$CLI DELETE TYPE=flac DATABASE="$ROOT/Work/r.prefs" OUTPUT="$ROOT/Work/d.prefs" >"$ROOT/W04.txt" *><
+ECHO "RC=$RC EXPECTED=0 W04" >>"$LOG"
+$CLI CHECK DATABASE="$ROOT/Work/d.prefs" >"$ROOT/W05.txt" *><
+ECHO "RC=$RC W05" >>"$LOG"
+$CLI EXPORT INI DATABASE="$ROOT/Work/d.prefs" >"$ROOT/Work/wf-modified.ini" *><
+ECHO "RC=$RC EXPECTED=0 W06" >>"$LOG"
+$CLI RESTORE FILE="$ROOT/Work/workflow-backup.prefs" DATABASE="$ROOT/Work/d.prefs" >"$ROOT/W07.txt" *><
+ECHO "RC=$RC EXPECTED=0 W07" >>"$LOG"
+$CLI CHECK DATABASE="$ROOT/Work/d.prefs" >"$ROOT/W08.txt" *><
+ECHO "RC=$RC W08" >>"$LOG"
+$CLI EXPORT INI DATABASE="$ROOT/Work/d.prefs" >"$ROOT/Work/wf-restored.ini" *><
+ECHO "RC=$RC EXPECTED=0 W09" >>"$LOG"
+$CLI RESTORE FILE="$ROOT/Work/workflow-backup.prefs" DATABASE="$ROOT/Work/d.prefs" >"$ROOT/W10.txt" *><
+ECHO "RC=$RC EXPECTED=0 W10" >>"$LOG"
+
+; Default installed-database BACKUP is read-only and writes only into the run.
+ECHO "TEST DEFAULT-BACKUP" >>"$LOG"
+build/DefIconsCLI BACKUP FILE="$ROOT/InstalledBackup.prefs" >"$ROOT/default-backup.txt" *><
+ECHO "RC=$RC EXPECTED=0_OR_CONTROLLED_NOT_FOUND DEFAULT-BACKUP" >>"$LOG"
+
+; Native rollback and fault injection uses the same production transaction.
+ECHO "TEST NATIVE-ROLLBACK-HARNESS" >>"$LOG"
+$HARNESS "$ORIGINAL" "$REPLACEDDB" >"$ROOT/native-harness.txt" *><
+ECHO "RC=$RC EXPECTED=0 NATIVE-HARNESS" >>"$LOG"
+
+C:Avail >"$ROOT/avail-before-stress.txt"
+ECHO "TEST STRESS-10" >>"$LOG"
+RX tests/DefIconsCLI_Backup_Restore_Stress.rexx $ROOT 10 >"$ROOT/stress-10.txt" *><
+ECHO "RC=$RC EXPECTED=0 STRESS-10" >>"$LOG"
+ECHO "TEST STRESS-50" >>"$LOG"
+RX tests/DefIconsCLI_Backup_Restore_Stress.rexx $ROOT 50 >"$ROOT/stress-50.txt" *><
+ECHO "RC=$RC EXPECTED=0 STRESS-50" >>"$LOG"
+ECHO "TEST STRESS-300" >>"$LOG"
+RX tests/DefIconsCLI_Backup_Restore_Stress.rexx $ROOT 300 >"$ROOT/stress-300.txt" *><
+ECHO "RC=$RC EXPECTED=0 STRESS-300" >>"$LOG"
+C:Avail >"$ROOT/avail-after-stress.txt"
+
+C:Avail >"$ROOT/avail-end.txt"
+Date >>"$LOG"
+ECHO "COMPLETED" >>"$LOG"

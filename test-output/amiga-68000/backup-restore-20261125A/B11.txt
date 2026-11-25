@@ -1,0 +1,1 @@
+DefIconsCLI: invalid source database: truncated DefIcons database at byte 2748

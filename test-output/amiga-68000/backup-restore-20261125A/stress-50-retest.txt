@@ -1,0 +1,702 @@
+stress cycles=50 root=test-output/BR-BR-20261125A
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: test-output/BR-BR-20261125A/Loops/original.prefs
+Backup: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: test-output/BR-BR-20261125A/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+stress completed cycles=50

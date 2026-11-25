@@ -1,0 +1,49 @@
+Volumes:
+RAM Disk [Mounted]
+Work [Mounted]
+PC [Mounted]
+Workbench [Mounted]
+
+Directories:
+AmiSSL         Workbench:Programs/AmiSSL
+DPaintIV       Workbench:Programs/DPaintIV/DPaintIV
+RapaGUI        Workbench:Programs/RapaGUI
+MUI            Workbench:Programs/MUI
+Picasso96      Workbench:Picasso96
+MagicWB        Workbench:Prefs/MagicWB-Images
+Eagleplayer2   Workbench:Programs/Eagleplayer2
+cxxinclude     Workbench:sc/cxxinclude
+include        Workbench:sc/include
+lib            Workbench:sc/lib
+sc             Workbench:sc
+DOpus          Workbench:Programs/DOpus
+HELP           Workbench:Locale/Help
+             + Workbench:Programs/MUI/Docs
+LOCALE         Workbench:Locale
+             + Workbench:Programs/MUI/Locale
+KEYMAPS        Workbench:Devs/Keymaps
+PRINTERS       Workbench:Devs/Printers
+REXX           Workbench:S
+CLIPS          RAM Disk:Clipboards
+T              RAM Disk:T
+ENV            RAM Disk:ENV
+ENVARC         Workbench:Prefs/Env-Archive
+SYS            Workbench:
+C              Workbench:C
+S              Workbench:S
+LIBS           Workbench:Libs
+             + Workbench:Classes
+             + Workbench:Programs/MUI/Libs
+             + Workbench:Programs/AmiSSL/Libs
+DEVS           Workbench:Devs
+FONTS          Workbench:Fonts
+L              Workbench:L
+
+Devices:
+RAM CON RAW PIPE SER
+PAR PRT DH0 DF0 CC0
+PC0 DH1 
+
+Denied volume requests:
+ENV            RAM Disk:ENV
+ENVARC         Workbench:Prefs/Env-Archive

@@ -1,0 +1,1 @@
+DefIconsCLI: invalid backup database: truncated DefIcons database at byte 2748

@@ -25,6 +25,8 @@ HOST_EDITOR_COMPAT_TEST = tests/test_compatibility.exe
 HOST_DATABASE_SEARCH_TEST = tests/test_database_search.exe
 HOST_CHECK_TEST = tests/test_check.exe
 HOST_WORKBENCH_TEST = tests/test_workbench.exe
+HOST_BACKUP_ARGS_TEST = tests/test_backup_args.exe
+HOST_BACKUP_RESTORE_TEST = tests/test_backup_restore.exe
 HOST_JSON_EXPORTER = build/deficons_export_json.exe
 HOST_JSON_VALIDATOR = build/deficons_validate_json.exe
 HOST_MERGE_UTILITY = build/deficons_merge_json.exe
@@ -38,6 +40,8 @@ HOST_CFLAGS = -std=c99 -Wall -Wextra -Werror -pedantic -Isrc
 
 AMIGA_OBJECTS = \
 	$(BUILD_DIR)/main.o \
+	$(BUILD_DIR)/deficons_backup_amiga.o \
+	$(BUILD_DIR)/deficons_backup_args.o \
 	$(BUILD_DIR)/deficons_diagnostics.o \
 	$(BUILD_DIR)/deficons_database.o \
 	$(BUILD_DIR)/deficons_parser.o \
@@ -58,7 +62,7 @@ AMIGA_OBJECTS = \
 	$(BUILD_DIR)/icon_mutation.o \
 	$(BUILD_DIR)/icon_clone_amiga.o
 
-.PHONY: all clean test test-ini test-json test-json-import test-merge test-sample prepare-68000-test-fixtures test-icon-format-manifest test-icon-format-native-results test-amiga-clone test-amiga-icon-formats test-amiga-serializer test-amiga-ini test-amiga-json test-amiga-json-import test-amiga-merge analyze-amiga-regression
+.PHONY: all clean test test-backup-restore test-ini test-json test-json-import test-merge test-sample prepare-68000-test-fixtures test-icon-format-manifest test-icon-format-native-results test-amiga-clone test-amiga-icon-formats test-amiga-serializer test-amiga-ini test-amiga-json test-amiga-json-import test-amiga-merge analyze-amiga-regression
 
 all: $(TARGET)
 
@@ -68,7 +72,13 @@ $(BUILD_DIR):
 $(TARGET): $(AMIGA_OBJECTS)
 	$(CC) $(AMIGA_LDFLAGS) -o $@ $(AMIGA_OBJECTS)
 
-$(BUILD_DIR)/main.o: src/main.c src/commands.h src/deficons_check_amiga.h src/deficons_database.h src/deficons_diagnostics.h src/deficons_import_args.h src/deficons_import_amiga.h src/deficons_ini.h src/deficons_parser.h src/deficons_types.h src/deficons_workbench.h src/icon_resolver.h src/icon_resolver_amiga.h src/icon_clone.h src/icon_clone_amiga.h src/icon_mutation.h | $(BUILD_DIR)
+$(BUILD_DIR)/main.o: src/main.c src/commands.h src/deficons_backup_args.h src/deficons_backup_amiga.h src/deficons_check_amiga.h src/deficons_database.h src/deficons_diagnostics.h src/deficons_import_args.h src/deficons_import_amiga.h src/deficons_ini.h src/deficons_parser.h src/deficons_types.h src/deficons_workbench.h src/icon_resolver.h src/icon_resolver_amiga.h src/icon_clone.h src/icon_clone_amiga.h src/icon_mutation.h | $(BUILD_DIR)
+	$(CC) $(AMIGA_CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/deficons_backup_amiga.o: src/deficons_backup_amiga.c src/deficons_backup_amiga.h src/deficons_database.h src/deficons_diagnostics.h src/deficons_parser.h | $(BUILD_DIR)
+	$(CC) $(AMIGA_CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/deficons_backup_args.o: src/deficons_backup_args.c src/deficons_backup_args.h | $(BUILD_DIR)
 	$(CC) $(AMIGA_CFLAGS) -c $< -o $@
 
 $(BUILD_DIR)/deficons_diagnostics.o: src/deficons_diagnostics.c src/deficons_diagnostics.h | $(BUILD_DIR)
@@ -135,6 +145,20 @@ $(BUILD_DIR)/test_icon_clone_amiga: $(BUILD_DIR)/test_icon_clone_amiga.o $(BUILD
 	$(CC) $(AMIGA_LDFLAGS) -o $@ $^
 
 test-amiga-clone: $(BUILD_DIR)/test_icon_clone_amiga
+
+$(BUILD_DIR)/deficons_backup_amiga_native.o: src/deficons_backup_amiga.c src/deficons_backup_amiga.h src/deficons_database.h src/deficons_diagnostics.h src/deficons_parser.h tests/native_dos/native_dos_faults.h tests/native_dos/native_backup_paths.h | $(BUILD_DIR)
+	$(CC) $(AMIGA_CFLAGS) -DDEFICONS_BACKUP_NATIVE_TEST -Itests/native_dos -c $< -o $@
+
+$(BUILD_DIR)/native_dos_faults.o: tests/native_dos/native_dos_faults.c tests/native_dos/native_dos_faults.h | $(BUILD_DIR)
+	$(CC) $(AMIGA_CFLAGS) -Itests/native_dos -c $< -o $@
+
+$(BUILD_DIR)/test_backup_restore_amiga.o: tests/test_backup_restore_amiga.c tests/native_dos/native_dos_faults.h src/deficons_backup_amiga.h | $(BUILD_DIR)
+	$(CC) $(AMIGA_CFLAGS) -DDEFICONS_BACKUP_NATIVE_TEST -Itests/native_dos -c $< -o $@
+
+$(BUILD_DIR)/test_backup_restore_amiga: $(BUILD_DIR)/test_backup_restore_amiga.o $(BUILD_DIR)/native_dos_faults.o $(BUILD_DIR)/deficons_backup_amiga_native.o $(BUILD_DIR)/deficons_database.o $(BUILD_DIR)/deficons_parser.o
+	$(CC) $(AMIGA_LDFLAGS) -o $@ $^
+
+test-amiga-backup-restore: $(BUILD_DIR)/test_backup_restore_amiga
 
 $(BUILD_DIR)/test_icon_formats_amiga: $(BUILD_DIR)/test_icon_clone_amiga.o $(BUILD_DIR)/icon_clone_amiga.o $(BUILD_DIR)/icon_clone.o $(BUILD_DIR)/icon_mutation.o $(BUILD_DIR)/icon_resolver.o $(BUILD_DIR)/icon_resolver_amiga.o
 	$(CC) $(AMIGA_LDFLAGS) -o $@ $^
@@ -224,6 +248,15 @@ $(HOST_CHECK_TEST): tests/test_check.c src/commands.c src/commands.h src/deficon
 $(HOST_WORKBENCH_TEST): tests/test_workbench.c src/deficons_workbench.c src/deficons_workbench.h
 	$(HOST_CC) $(HOST_CFLAGS) -o $@ tests/test_workbench.c src/deficons_workbench.c
 
+$(HOST_BACKUP_ARGS_TEST): tests/test_backup_args.c src/deficons_backup_args.c src/deficons_backup_args.h
+	$(HOST_CC) $(HOST_CFLAGS) -o $@ tests/test_backup_args.c src/deficons_backup_args.c
+
+$(HOST_BACKUP_RESTORE_TEST): tests/test_backup_restore.c tests/host_dos/host_dos_backend.c tests/host_dos/host_dos_backend.h src/deficons_backup_amiga.c src/deficons_backup_amiga.h src/deficons_database.c src/deficons_parser.c
+	$(HOST_CC) $(HOST_CFLAGS) -Itests/host_dos -o $@ tests/test_backup_restore.c tests/host_dos/host_dos_backend.c src/deficons_backup_amiga.c src/deficons_database.c src/deficons_parser.c
+
+test-backup-restore: $(HOST_BACKUP_RESTORE_TEST)
+	$(HOST_BACKUP_RESTORE_TEST) tests\DefIconsSetting tests\fixtures\68000\deficons-125-flac-corrected.prefs
+
 $(HOST_JSON_VALIDATOR): src/deficons_validate_json.c src/deficons_json_import.c src/deficons_json_import.h src/deficons_types.h | $(BUILD_DIR)
 	$(HOST_CC) $(HOST_CFLAGS) -o $@ src/deficons_validate_json.c src/deficons_json_import.c
 
@@ -250,10 +283,12 @@ test-json-import: $(HOST_JSON_IMPORT_TEST) $(HOST_JSON_VALIDATOR) $(HOST_JSON_EX
 test-merge: $(HOST_MERGE_TEST)
 	$(HOST_MERGE_TEST) tests\DefIconsSetting tests\fixtures\flac.ini
 
-test: $(HOST_TEST) $(HOST_RESOLVER_TEST) $(HOST_CLONE_TEST) $(HOST_MUTATION_TEST) $(HOST_SERIALIZER_TEST) $(HOST_INI_TEST) $(HOST_INI_MERGE_TEST) $(HOST_INI_EXPORTER) $(HOST_INI_VALIDATOR) $(HOST_MERGE_TEST) $(HOST_IMPORT_ARGS_TEST) $(HOST_COMPAT_TEST) $(HOST_RULE_LENGTH_TEST) $(HOST_EDITOR_COMPAT_TEST) $(HOST_DATABASE_SEARCH_TEST) $(HOST_CHECK_TEST) $(HOST_WORKBENCH_TEST)
+test: $(HOST_TEST) $(HOST_RESOLVER_TEST) $(HOST_CLONE_TEST) $(HOST_MUTATION_TEST) $(HOST_SERIALIZER_TEST) $(HOST_INI_TEST) $(HOST_INI_MERGE_TEST) $(HOST_INI_EXPORTER) $(HOST_INI_VALIDATOR) $(HOST_MERGE_TEST) $(HOST_IMPORT_ARGS_TEST) $(HOST_COMPAT_TEST) $(HOST_RULE_LENGTH_TEST) $(HOST_EDITOR_COMPAT_TEST) $(HOST_DATABASE_SEARCH_TEST) $(HOST_CHECK_TEST) $(HOST_WORKBENCH_TEST) $(HOST_BACKUP_ARGS_TEST) $(HOST_BACKUP_RESTORE_TEST)
 	$(HOST_CHECK_TEST) tests\DefIconsSetting
 	$(HOST_WORKBENCH_TEST)
 	$(HOST_IMPORT_ARGS_TEST)
+	$(HOST_BACKUP_ARGS_TEST)
+	$(HOST_BACKUP_RESTORE_TEST) tests\DefIconsSetting tests\fixtures\68000\deficons-125-flac-corrected.prefs
 	$(HOST_TEST)
 	$(HOST_COMPAT_TEST)
 	$(HOST_RULE_LENGTH_TEST)
@@ -303,6 +338,8 @@ clean:
 	@if exist "tests\test_database_search.exe" del /Q "tests\test_database_search.exe"
 	@if exist "tests\test_check.exe" del /Q "tests\test_check.exe"
 	@if exist "tests\test_workbench.exe" del /Q "tests\test_workbench.exe"
+	@if exist "tests\test_backup_args.exe" del /Q "tests\test_backup_args.exe"
+	@if exist "tests\test_backup_restore.exe" del /Q "tests\test_backup_restore.exe"
 	@if exist "build\deficons_export_json.exe" del /Q "build\deficons_export_json.exe"
 	@if exist "build\deficons_validate_json.exe" del /Q "build\deficons_validate_json.exe"
 	@if exist "build\deficons_merge_json.exe" del /Q "build\deficons_merge_json.exe"

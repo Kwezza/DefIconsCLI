@@ -1,4 +1,6 @@
 #include "commands.h"
+#include "deficons_backup_amiga.h"
+#include "deficons_backup_args.h"
 #include "deficons_check_amiga.h"
 #include "deficons_database.h"
 #include "deficons_diagnostics.h"
@@ -31,6 +33,8 @@ static void print_usage(void)
 {
     deficons_diagnostic_printf(
             "Usage:\n"
+            "  DefIconsCLI BACKUP FILE=<backup-file> [DATABASE=<path>]\n"
+            "  DefIconsCLI RESTORE FILE=<backup-file> [DATABASE=<path>]\n"
             "  DefIconsCLI EXPORT INI [TYPE=<name>] [DATABASE=<path>]\n"
             "  DefIconsCLI IMPORT INI FILE=<ini-file> "
             "[DATABASE=<prefs-file>] [REPLACE|FIRST|LAST|BEFORE=<type>|AFTER=<type>] "
@@ -43,6 +47,8 @@ static void print_usage(void)
             "  DefIconsCLI CLONEICON TYPE=<name> [DRYRUN|APPLY|SAVE]\n"
             "  DefIconsCLI SETICON TYPE=<name> ICON=<path> [DRYRUN|APPLY|SAVE] [REPLACE] [USESOURCE]\n"
             "  DefIconsCLI SETTOOL TYPE=<name> TOOL=<path> [DRYRUN|APPLY|SAVE] [REPLACE]\n"
+            "  BACKUP           Copy the selected binary database to an existing-free file\n"
+            "  RESTORE          Restore a validated binary backup into a destination\n"
             "  EXPORT INI       Export the full database or one portable type as INI\n"
             "                   TYPE selects one definition; DATABASE selects the input\n"
             "  IMPORT INI       Merge one portable type into a separate output database\n"
@@ -242,6 +248,7 @@ int main(void)
     const char *tool_path_text;
     const char *database_path_text;
     const char *ini_path_text;
+    const char *file_path_text;
     const char *output_path_text;
     const char *reference_type_text = NULL;
     const char *raw_command_line;
@@ -250,6 +257,7 @@ int main(void)
     char tool_path_copy[DEFICONS_ICON_PATH_MAX];
     char database_path_copy[DEFICONS_ICON_PATH_MAX];
     char ini_path_copy[DEFICONS_ICON_PATH_MAX];
+    char file_path_copy[DEFICONS_ICON_PATH_MAX];
     char output_path_copy[DEFICONS_ICON_PATH_MAX];
     char reference_type_copy[DEFICONS_MAX_TYPE_NAME];
     DeficonsListMode mode = DEFICONS_LIST_TREE;
@@ -259,6 +267,8 @@ int main(void)
     int is_export_command = 0;
     int is_import_command = 0;
     int is_delete_command = 0;
+    int is_backup_command = 0;
+    int is_restore_command = 0;
     int is_check_command = 0;
     int uses_icon_resolver = 0;
     IconCloneMode clone_mode = ICON_CLONE_DRYRUN;
@@ -353,6 +363,7 @@ int main(void)
     tool_path_text = (const char *)(ULONG)arguments[4];
     database_path_text = (const char *)(ULONG)arguments[10];
     ini_path_text = (const char *)(ULONG)arguments[11];
+    file_path_text = (const char *)(ULONG)arguments[11];
     output_path_text = (const char *)(ULONG)arguments[12];
     selected_clone_modes = (arguments[5] != 0) +
                            (arguments[6] != 0) +
@@ -450,6 +461,76 @@ int main(void)
             deficons_diagnostic_printf( "DefIconsCLI: %s\n",
                     deficons_delete_args_status_message(
                         delete_args_status));
+            print_usage();
+            FreeArgs(read_args);
+            return RETURN_ERROR;
+        }
+    }
+    else if (icon_resolver_name_equal(command, "BACKUP"))
+    {
+        is_backup_command = 1;
+        {
+            DeficonsBackupArgs backup_arguments;
+            DeficonsBackupArgsStatus backup_args_status;
+            backup_arguments.file = file_path_text;
+            backup_arguments.database = database_path_text;
+            backup_arguments.raw_command_line = raw_command_line;
+            backup_args_status =
+                deficons_backup_validate_args(&backup_arguments);
+            if (backup_args_status != DEFICONS_BACKUP_ARGS_OK)
+            {
+                deficons_diagnostic_printf("DefIconsCLI: %s\n",
+                    deficons_backup_args_status_message(
+                        backup_args_status));
+                print_usage();
+                FreeArgs(read_args);
+                return RETURN_ERROR;
+            }
+        }
+        if (file_path_text == NULL ||
+            mode_text != NULL || type_text != NULL ||
+            icon_path_text != NULL || tool_path_text != NULL ||
+            selected_clone_modes != 0 || arguments[8] != 0 ||
+            arguments[9] != 0 || output_path_text != NULL ||
+            selected_position_args != 0)
+        {
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: BACKUP requires FILE=<backup-file> and accepts only DATABASE=<path>\n");
+            print_usage();
+            FreeArgs(read_args);
+            return RETURN_ERROR;
+        }
+    }
+    else if (icon_resolver_name_equal(command, "RESTORE"))
+    {
+        is_restore_command = 1;
+        {
+            DeficonsBackupArgs restore_arguments;
+            DeficonsBackupArgsStatus restore_args_status;
+            restore_arguments.file = file_path_text;
+            restore_arguments.database = database_path_text;
+            restore_arguments.raw_command_line = raw_command_line;
+            restore_args_status =
+                deficons_backup_validate_args(&restore_arguments);
+            if (restore_args_status != DEFICONS_BACKUP_ARGS_OK)
+            {
+                deficons_diagnostic_printf("DefIconsCLI: %s\n",
+                    deficons_backup_args_status_message(
+                        restore_args_status));
+                print_usage();
+                FreeArgs(read_args);
+                return RETURN_ERROR;
+            }
+        }
+        if (file_path_text == NULL ||
+            mode_text != NULL || type_text != NULL ||
+            icon_path_text != NULL || tool_path_text != NULL ||
+            selected_clone_modes != 0 || arguments[8] != 0 ||
+            arguments[9] != 0 || output_path_text != NULL ||
+            selected_position_args != 0)
+        {
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: RESTORE requires FILE=<backup-file> and accepts only DATABASE=<path>\n");
             print_usage();
             FreeArgs(read_args);
             return RETURN_ERROR;
@@ -672,6 +753,11 @@ int main(void)
         }
         memcpy(ini_path_copy, ini_path_text, path_length + 1);
         ini_path_text = ini_path_copy;
+        if (is_backup_command || is_restore_command)
+        {
+            memcpy(file_path_copy, ini_path_text, path_length + 1);
+            file_path_text = file_path_copy;
+        }
     }
     if (output_path_text != NULL)
     {
@@ -702,6 +788,24 @@ int main(void)
     }
     FreeArgs(read_args);
 
+    if (is_backup_command)
+    {
+        DeficonsBackupStatus backup_status =
+            deficons_backup_run(file_path_text, database_path_text);
+        return backup_status == DEFICONS_BACKUP_OK
+            ? RETURN_OK
+            : backup_status == DEFICONS_BACKUP_OUT_OF_MEMORY
+                ? RETURN_FAIL : RETURN_ERROR;
+    }
+    if (is_restore_command)
+    {
+        DeficonsBackupStatus restore_status =
+            deficons_restore_run(file_path_text, database_path_text);
+        return restore_status == DEFICONS_BACKUP_OK
+            ? RETURN_OK
+            : restore_status == DEFICONS_BACKUP_OUT_OF_MEMORY
+                ? RETURN_FAIL : RETURN_ERROR;
+    }
     if (is_import_command)
     {
         import_status = deficons_import_amiga_run(

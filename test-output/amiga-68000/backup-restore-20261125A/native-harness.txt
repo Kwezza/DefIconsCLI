@@ -1,0 +1,9 @@
+0 of 8 native rollback tests passed
+FAIL failure preserving original: fixture setup
+FAIL failure creating replacement stage: fixture setup
+FAIL failure verifying replacement stage: fixture setup
+FAIL failure replacing destination: fixture setup
+FAIL failure verifying committed destination: fixture setup
+FAIL rollback newly-created destination: fixture setup
+FAIL failure updating ENV after ENVARC: fixture setup
+FAIL rollback failure retains recovery: fixture setup
