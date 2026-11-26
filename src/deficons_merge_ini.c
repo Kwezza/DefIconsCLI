@@ -2,6 +2,7 @@
 #include "deficons_merge.h"
 #include "deficons_parser.h"
 #include "deficons_serializer.h"
+#include "deficons_version.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -31,12 +32,14 @@ static int read_file(const char *path,
         {
             fclose(file);
         }
-        fprintf(stderr, "Cannot read input '%s'.\n", path);
+        fprintf(stderr, "DefIconsCLI: Error: Cannot read input '%s'.\n", path);
         return 0;
     }
     if ((unsigned long)length > maximum_size)
     {
-        fprintf(stderr, "Input '%s' exceeds its size limit.\n", path);
+        fprintf(stderr,
+                "DefIconsCLI: Error: Input '%s' exceeds the supported size limit.\n",
+                path);
         fclose(file);
         return 0;
     }
@@ -47,7 +50,9 @@ static int read_file(const char *path,
         fclose(file) != 0)
     {
         free(data);
-        fprintf(stderr, "Cannot read complete input '%s'.\n", path);
+        fprintf(stderr,
+                "DefIconsCLI: Error: Cannot read complete input '%s'.\n",
+                path);
         return 0;
     }
     result->data = data;
@@ -71,16 +76,34 @@ static int serialize_database(const DeficonsDatabase *database,
                               size_t *size_out)
 {
     DeficonsSerializeError error;
+    DeficonsSerializeStatus status;
     size_t size;
     unsigned char *data = NULL;
 
-    if (deficons_serialize_size(database, &size, &error) !=
-            DEFICONS_SERIALIZE_OK ||
-        (data = (unsigned char *)malloc(size)) == NULL ||
-        deficons_serialize(database, data, size, &size, &error) !=
-            DEFICONS_SERIALIZE_OK)
+    status = deficons_serialize_size(database, &size, &error);
+    if (status != DEFICONS_SERIALIZE_OK)
+    {
+        fprintf(stderr,
+                "DefIconsCLI: Error: Cannot determine the output database size.\n"
+                "  Reason: %s.\n",
+                deficons_serialize_status_message(status));
+        return 0;
+    }
+    data = (unsigned char *)malloc(size);
+    if (data == NULL)
+    {
+        fprintf(stderr,
+                "DefIconsCLI: Error: Insufficient memory for the output database.\n");
+        return 0;
+    }
+    status = deficons_serialize(database, data, size, &size, &error);
+    if (status != DEFICONS_SERIALIZE_OK)
     {
         free(data);
+        fprintf(stderr,
+                "DefIconsCLI: Error: Cannot serialize the output database.\n"
+                "  Reason: %s.\n",
+                deficons_serialize_status_message(status));
         return 0;
     }
     *data_out = data;
@@ -104,6 +127,8 @@ int main(int argc, char **argv)
     DeficonsParseError parse_error;
     DeficonsImportedType imported;
     DeficonsIniError ini_error;
+    DeficonsParseStatus parse_status;
+    DeficonsIniStatus import_status;
     DeficonsMergePosition position = DEFICONS_MERGE_LAST_CHILD;
     DeficonsMergeError merge_error;
     DeficonsMergeResult merged;
@@ -175,31 +200,59 @@ int main(int argc, char **argv)
     }
     if (replace && selected_position != 0)
     {
-        fprintf(stderr, "REPLACE cannot be combined with positioning.\n");
+        fprintf(stderr,
+                "DefIconsCLI: Error: REPLACE cannot be combined with positioning.\n");
         goto cleanup;
     }
     if (!overwrite && path_exists(argv[3]))
     {
-        fprintf(stderr, "Output '%s' already exists.\n", argv[3]);
+        fprintf(stderr,
+                "DefIconsCLI: Error: Output '%s' already exists.\n", argv[3]);
         goto cleanup;
     }
     if (strcmp(argv[1], argv[3]) == 0 ||
         strcmp(argv[2], argv[3]) == 0)
     {
-        fprintf(stderr, "Output aliases an input.\n");
+        fprintf(stderr, "DefIconsCLI: Error: Output aliases an input.\n");
         goto cleanup;
     }
     if (!read_file(argv[1], DEFICONS_MAX_DATABASE_SIZE,
                    &database_input) ||
         !read_file(argv[2], DEFICONS_INI_MAX_FILE_SIZE,
-                   &definition_input) ||
-        deficons_parse_database(
-            database_input.data, database_input.size,
-            &database, &parse_error) != DEFICONS_PARSE_OK ||
-        deficons_ini_import_type(
-            definition_input.data, definition_input.size,
-            &imported, &ini_error) != DEFICONS_INI_OK)
+                   &definition_input))
     {
+        goto cleanup;
+    }
+    parse_status = deficons_parse_database(
+        database_input.data, database_input.size,
+        &database, &parse_error);
+    if (parse_status != DEFICONS_PARSE_OK)
+    {
+        fprintf(stderr,
+                "DefIconsCLI: Error: Cannot parse the DefIcons database.\n"
+                "  File: %s\n"
+                "  Reason: %s\n"
+                "  Byte: %lu.\n",
+                argv[1], deficons_parse_status_message(parse_status),
+                (unsigned long)parse_error.offset);
+        goto cleanup;
+    }
+    import_status = deficons_ini_import_type(
+        definition_input.data, definition_input.size,
+        &imported, &ini_error);
+    if (import_status != DEFICONS_INI_OK)
+    {
+        fprintf(stderr,
+                "DefIconsCLI: Error: Cannot import the type definition.\n"
+                "  File: %s\n"
+                "  Field: %s\n"
+                "  Reason: %s\n"
+                "  Line: %lu\n"
+                "  Byte: %lu.\n",
+                argv[2], ini_error.field,
+                deficons_ini_status_message(import_status),
+                (unsigned long)ini_error.line,
+                (unsigned long)ini_error.offset);
         goto cleanup;
     }
     if (replace)
@@ -208,6 +261,12 @@ int main(int argc, char **argv)
                 database, &imported, &replaced, &merge_error) !=
             DEFICONS_MERGE_OK)
         {
+            fprintf(stderr,
+                    "DefIconsCLI: Error: Cannot replace the type definition.\n"
+                    "  Type: %s\n"
+                    "  Reason: %s.\n",
+                    imported.type_name,
+                    deficons_merge_status_message(merge_error.status));
             goto cleanup;
         }
         generated = replaced.database;
@@ -218,13 +277,20 @@ int main(int argc, char **argv)
                 database, &imported, position, reference,
                 &merged, &merge_error) != DEFICONS_MERGE_OK)
         {
+            fprintf(stderr,
+                    "DefIconsCLI: Error: Cannot insert the type definition.\n"
+                    "  Type: %s\n"
+                    "  Reason: %s.\n",
+                    imported.type_name,
+                    deficons_merge_status_message(merge_error.status));
             goto cleanup;
         }
         generated = merged.database;
     }
     if (!serialize_database(generated, &serialized, &serialized_size))
     {
-        fprintf(stderr, "Cannot serialize generated database.\n");
+        fprintf(stderr,
+                "DefIconsCLI: Error: Cannot write the generated database.\n");
         goto cleanup;
     }
     output = fopen(argv[3], "wb");
@@ -236,12 +302,17 @@ int main(int argc, char **argv)
     {
         output = NULL;
         remove(argv[3]);
-        fprintf(stderr, "Cannot finish output '%s'.\n", argv[3]);
+        fprintf(stderr, "DefIconsCLI: Error: Cannot finish output '%s'.\n",
+                argv[3]);
         goto cleanup;
     }
     output = NULL;
-    printf("%s: %s\n", replace ? "Replaced" : "Inserted",
-           imported.type_name);
+    printf("DefIconsCLI %s - Import Type Definition\n"
+           "Type: %s\n"
+           "Operation: %s\n"
+           "Status: Completed successfully\n",
+           DEFICONS_CLI_VERSION, imported.type_name,
+           replace ? "REPLACE" : "INSERT");
     result = 0;
 
 cleanup:

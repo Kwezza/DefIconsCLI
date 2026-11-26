@@ -3,6 +3,7 @@
 #include "deficons_merge.h"
 #include "deficons_parser.h"
 #include "deficons_serializer.h"
+#include "deficons_version.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -143,20 +144,23 @@ static int read_file(const char *path,
     file = fopen(path, "rb");
     if (file == NULL)
     {
-        fprintf(stderr, "Cannot open input '%s'.\n", path);
+        fprintf(stderr, "DefIconsCLI: Error: Cannot open input '%s'.\n", path);
         return 0;
     }
     if (fseek(file, 0, SEEK_END) != 0 ||
         (length = ftell(file)) < 0 ||
         fseek(file, 0, SEEK_SET) != 0)
     {
-        fprintf(stderr, "Cannot determine input size for '%s'.\n", path);
+        fprintf(stderr,
+                "DefIconsCLI: Error: Cannot determine input size for '%s'.\n",
+                path);
         fclose(file);
         return 0;
     }
     if ((unsigned long)length > maximum_size)
     {
-        fprintf(stderr, "Input '%s' exceeds the supported size limit.\n",
+        fprintf(stderr,
+                "DefIconsCLI: Error: Input '%s' exceeds the supported size limit.\n",
                 path);
         fclose(file);
         return 0;
@@ -164,21 +168,25 @@ static int read_file(const char *path,
     data = (unsigned char *)malloc(length == 0 ? 1 : (size_t)length);
     if (data == NULL)
     {
-        fprintf(stderr, "Insufficient memory while reading '%s'.\n", path);
+        fprintf(stderr,
+                "DefIconsCLI: Error: Insufficient memory while reading '%s'.\n",
+                path);
         fclose(file);
         return 0;
     }
     if (length != 0 &&
         fread(data, 1, (size_t)length, file) != (size_t)length)
     {
-        fprintf(stderr, "Cannot read complete input '%s'.\n", path);
+        fprintf(stderr,
+                "DefIconsCLI: Error: Cannot read complete input '%s'.\n",
+                path);
         free(data);
         fclose(file);
         return 0;
     }
     if (fclose(file) != 0)
     {
-        fprintf(stderr, "Cannot close input '%s'.\n", path);
+        fprintf(stderr, "DefIconsCLI: Error: Cannot close input '%s'.\n", path);
         free(data);
         return 0;
     }
@@ -268,48 +276,57 @@ static int write_output(const char *output,
     if (!make_temporary_path(output, temporary, sizeof(temporary)))
     {
         fprintf(stderr,
-                "Cannot create a temporary output for '%s'.\n", output);
+                "DefIconsCLI: Error: Cannot create a temporary output for '%s'.\n",
+                output);
         return 0;
     }
     file = fopen(temporary, "wb");
     if (file == NULL)
     {
-        fprintf(stderr, "Cannot open temporary output '%s'.\n",
+        fprintf(stderr,
+                "DefIconsCLI: Error: Cannot open temporary output '%s'.\n",
                 temporary);
         goto cleanup;
     }
     if (size != 0 && fwrite(data, 1, size, file) != size)
     {
-        fprintf(stderr, "Cannot write complete output '%s'.\n", output);
+        fprintf(stderr,
+                "DefIconsCLI: Error: Cannot write complete output '%s'.\n",
+                output);
         goto cleanup;
     }
     if (fflush(file) != 0)
     {
-        fprintf(stderr, "Cannot flush output '%s'.\n", output);
+        fprintf(stderr, "DefIconsCLI: Error: Cannot flush output '%s'.\n",
+                output);
         goto cleanup;
     }
 #ifdef _WIN32
     if (_commit(_fileno(file)) != 0)
     {
-        fprintf(stderr, "Cannot commit output '%s'.\n", output);
+        fprintf(stderr, "DefIconsCLI: Error: Cannot commit output '%s'.\n",
+                output);
         goto cleanup;
     }
 #endif
     if (fclose(file) != 0)
     {
         file = NULL;
-        fprintf(stderr, "Cannot close output '%s'.\n", output);
+        fprintf(stderr, "DefIconsCLI: Error: Cannot close output '%s'.\n",
+                output);
         goto cleanup;
     }
     file = NULL;
     if (same_path(output, temporary))
     {
-        fprintf(stderr, "Refusing an unsafe output replacement.\n");
+        fprintf(stderr,
+                "DefIconsCLI: Error: Refusing an unsafe output replacement.\n");
         goto cleanup;
     }
     if (!finish_output(temporary, output, overwrite))
     {
-        fprintf(stderr, "Cannot install output '%s'.\n", output);
+        fprintf(stderr, "DefIconsCLI: Error: Cannot install output '%s'.\n",
+                output);
         goto cleanup;
     }
     temporary[0] = '\0';
@@ -322,7 +339,12 @@ cleanup:
     }
     if (temporary[0] != '\0')
     {
-        remove(temporary);
+        if (remove(temporary) != 0)
+        {
+            fprintf(stderr,
+                    "DefIconsCLI: Warning: Cannot remove the temporary output '%s'.\n",
+                    temporary);
+        }
     }
     return result;
 }
@@ -334,7 +356,7 @@ static void report_compatibility_violation(
     const char *description = (const char *)context;
 
     fprintf(stderr,
-            "Compatibility violation in '%s': type '%s', opcode %u "
+            "DefIconsCLI: Error: Compatibility violation in '%s': type '%s', opcode %u "
             "at byte %lu has an escaped length of %lu characters "
             "(limit %lu).\n",
             description, report->type_name, report->opcode,
@@ -446,32 +468,34 @@ int main(int argc, char **argv)
     }
     if (replace_count > 1)
     {
-        fprintf(stderr, "REPLACE must not be repeated.\n");
+        fprintf(stderr,
+                "DefIconsCLI: Error: REPLACE must not be repeated.\n");
         return 2;
     }
     if (position_count > 1 ||
         (replace_count != 0 && position_count != 0))
     {
         fprintf(stderr,
-                "REPLACE and insertion modes are mutually exclusive.\n");
+                "DefIconsCLI: Error: REPLACE and insertion modes are mutually exclusive.\n");
         return 2;
     }
     if (same_path(argv[1], argv[3]) ||
         same_path(argv[2], argv[3]))
     {
-        fprintf(stderr, "Refusing to overwrite an input file.\n");
+        fprintf(stderr,
+                "DefIconsCLI: Error: Refusing to overwrite an input file.\n");
         goto cleanup;
     }
     if (is_live_preferences_path(argv[3]))
     {
         fprintf(stderr,
-                "Refusing to write into ENV: or ENVARC:.\n");
+                "DefIconsCLI: Error: Refusing to write into ENV: or ENVARC:.\n");
         goto cleanup;
     }
     if (!overwrite && path_exists(argv[3]))
     {
         fprintf(stderr,
-                "Output '%s' already exists; use --overwrite to replace it.\n",
+                "DefIconsCLI: Error: Output '%s' already exists; use --overwrite to replace it.\n",
                 argv[3]);
         goto cleanup;
     }
@@ -491,9 +515,6 @@ int main(int argc, char **argv)
         if (compatibility_status ==
                 DEFICONS_COMPATIBILITY_UNSAFE_EDITOR_RULE)
         {
-            fprintf(stderr, "Cannot edit '%s': %lu incompatible operand%s.\n",
-                    argv[1], (unsigned long)violation_count,
-                    violation_count == 1 ? "" : "s");
             goto cleanup;
         }
     }
@@ -502,7 +523,8 @@ int main(int argc, char **argv)
         &destination, &parse_error);
     if (parse_status != DEFICONS_PARSE_OK)
     {
-        fprintf(stderr, "Cannot parse '%s': %s at offset %lu.\n",
+        fprintf(stderr,
+                "DefIconsCLI: Error: Cannot parse '%s': %s at offset %lu.\n",
                 argv[1], deficons_parse_status_message(parse_status),
                 (unsigned long)parse_error.offset);
         goto cleanup;
@@ -512,7 +534,7 @@ int main(int argc, char **argv)
     if (import_status != DEFICONS_JSON_IMPORT_OK)
     {
         fprintf(stderr,
-                "Cannot import '%s': %s at offset %lu (%s).\n",
+                "DefIconsCLI: Error: Cannot import '%s': %s at offset %lu (%s).\n",
                 argv[2],
                 deficons_json_import_status_message(import_status),
                 (unsigned long)import_error.offset,
@@ -526,9 +548,6 @@ int main(int argc, char **argv)
     if (compatibility_status ==
             DEFICONS_COMPATIBILITY_UNSAFE_EDITOR_RULE)
     {
-        fprintf(stderr, "Cannot import '%s': %lu incompatible operand%s.\n",
-                argv[2], (unsigned long)violation_count,
-                violation_count == 1 ? "" : "s");
         goto cleanup;
     }
     merge_status = replace_count != 0
@@ -543,18 +562,20 @@ int main(int argc, char **argv)
             reference_type != NULL)
         {
             fprintf(stderr,
-                    "Cannot insert '%s' %s '%s': imported parent '%s'; "
+                    "DefIconsCLI: Error: Cannot insert '%s' %s '%s': imported parent '%s'; "
                     "the reference must be an immediate sibling.\n",
                     imported.type_name,
                     position == DEFICONS_MERGE_BEFORE_TYPE
                         ? "BEFORE" : "AFTER",
                     reference_type, imported.parent_name);
         }
-        fprintf(stderr, "Cannot %s '%s': %s (detail %lu).\n",
+        fprintf(stderr,
+                "DefIconsCLI: Error: Cannot %s the type definition.\n"
+                "  Type: %s\n"
+                "  Reason: %s.\n",
                 replace_count != 0 ? "replace" : "merge",
                 imported.type_name,
-                deficons_merge_status_message(merge_status),
-                merge_error.detail);
+                deficons_merge_status_message(merge_status));
         goto cleanup;
     }
     serialize_status = deficons_serialize_size(
@@ -562,14 +583,16 @@ int main(int argc, char **argv)
         &output_size, &serialize_error);
     if (serialize_status != DEFICONS_SERIALIZE_OK)
     {
-        fprintf(stderr, "Cannot size merged database: %s.\n",
+        fprintf(stderr,
+                "DefIconsCLI: Error: Cannot size merged database: %s.\n",
                 deficons_serialize_status_message(serialize_status));
         goto cleanup;
     }
     output_data = (unsigned char *)malloc(output_size);
     if (output_data == NULL)
     {
-        fprintf(stderr, "Insufficient memory for merged output.\n");
+        fprintf(stderr,
+                "DefIconsCLI: Error: Insufficient memory for merged output.\n");
         goto cleanup;
     }
     serialize_status = deficons_serialize(
@@ -578,7 +601,8 @@ int main(int argc, char **argv)
         &serialize_error);
     if (serialize_status != DEFICONS_SERIALIZE_OK)
     {
-        fprintf(stderr, "Cannot serialize merged database: %s.\n",
+        fprintf(stderr,
+                "DefIconsCLI: Error: Cannot serialize merged database: %s.\n",
                 deficons_serialize_status_message(serialize_status));
         goto cleanup;
     }
@@ -586,6 +610,8 @@ int main(int argc, char **argv)
     {
         goto cleanup;
     }
+    printf("DefIconsCLI %s - Import Type Definition\n\n",
+           DEFICONS_CLI_VERSION);
     if (replace_count != 0)
     {
         printf("Replaced: %s\n",

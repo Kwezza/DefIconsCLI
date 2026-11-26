@@ -1,4 +1,5 @@
 #include "deficons_ini.h"
+#include "deficons_version.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -80,13 +81,14 @@ int main(int argc, char **argv)
     memset(&imported, 0, sizeof(imported));
     if (!read_file(path, &data, &size))
     {
-        fprintf(stderr, "Cannot read input '%s'.\n", path);
+        fprintf(stderr, "DefIconsCLI: Error: Cannot read input '%s'.\n", path);
         return 1;
     }
     status = deficons_ini_import_type(data, size, &imported, &error);
     if (status != DEFICONS_INI_OK)
     {
-        fprintf(stderr, "INVALID: %s at line %lu, byte %lu (%s).\n",
+        fprintf(stderr,
+                "DefIconsCLI: Error: Validation failed: %s at line %lu, byte %lu (%s).\n",
                 error.field, (unsigned long)error.line,
                 (unsigned long)error.offset,
                 deficons_ini_status_message(status));
@@ -94,13 +96,16 @@ int main(int argc, char **argv)
         deficons_ini_import_free(&imported);
         return 1;
     }
-    printf("VALID: DefIcons INI v1\n");
-    printf("Type: %s\n", imported.type_name);
+    printf("DefIconsCLI %s - Type Definition Validation\n",
+           DEFICONS_CLI_VERSION);
+    printf("Format: DefIcons INI v1\n");
+    printf("Type definition: %s\n", imported.type_name);
     printf("Parent: %s\n",
            imported.has_parent ? imported.parent_name : "null");
-    printf("Actions: %lu\n", (unsigned long)imported.action_count);
+    printf("Recognition rules: %lu\n", (unsigned long)imported.action_count);
     printf("Record bytes: %lu\n",
            (unsigned long)imported.record_size);
+    printf("Status: Validation passed\n");
     if (show_hex)
     {
         print_hex(imported.record, imported.record_size);

@@ -22,12 +22,14 @@ static int read_file(const char *path,
         {
             fclose(file);
         }
-        fprintf(stderr, "Cannot read input '%s'.\n", path);
+        fprintf(stderr, "DefIconsCLI: Error: Cannot read input '%s'.\n", path);
         return 0;
     }
     if ((unsigned long)length > DEFICONS_MAX_DATABASE_SIZE)
     {
-        fprintf(stderr, "Input '%s' exceeds the supported limit.\n", path);
+        fprintf(stderr,
+                "DefIconsCLI: Error: Input '%s' exceeds the supported size limit.\n",
+                path);
         fclose(file);
         return 0;
     }
@@ -38,7 +40,9 @@ static int read_file(const char *path,
         fclose(file) != 0)
     {
         free(data);
-        fprintf(stderr, "Cannot read complete input '%s'.\n", path);
+        fprintf(stderr,
+                "DefIconsCLI: Error: Cannot read complete input '%s'.\n",
+                path);
         return 0;
     }
     *data_out = data;
@@ -110,12 +114,15 @@ int main(int argc, char **argv)
     }
     if (strcmp(argv[1], argv[2]) == 0)
     {
-        fprintf(stderr, "Refusing to overwrite the input file.\n");
+        fprintf(stderr,
+                "DefIconsCLI: Error: Refusing to overwrite the input file.\n");
         goto cleanup;
     }
     if (!overwrite && exists(argv[2]))
     {
-        fprintf(stderr, "Output '%s' already exists.\n", argv[2]);
+        fprintf(stderr,
+                "DefIconsCLI: Error: Output '%s' already exists.\n",
+                argv[2]);
         goto cleanup;
     }
     if (!read_file(argv[1], &input, &input_size) ||
@@ -131,7 +138,7 @@ int main(int argc, char **argv)
             type_name, &type_index);
         if (found != 1)
         {
-            fprintf(stderr, "%s DefIcons type '%s'.\n",
+            fprintf(stderr, "DefIconsCLI: Error: %s DefIcons type '%s'.\n",
                     found == 0 ? "Unknown" : "Ambiguous", type_name);
             goto cleanup;
         }
@@ -139,7 +146,8 @@ int main(int argc, char **argv)
     output = fopen(argv[2], "wb");
     if (output == NULL)
     {
-        fprintf(stderr, "Cannot open output '%s'.\n", argv[2]);
+        fprintf(stderr, "DefIconsCLI: Error: Cannot open output '%s'.\n",
+                argv[2]);
         goto cleanup;
     }
     writer.write = file_write;
@@ -152,8 +160,10 @@ int main(int argc, char **argv)
         fflush(output) != 0 || fclose(output) != 0)
     {
         output = NULL;
-        fprintf(stderr, "Cannot export INI '%s': %s.\n",
-                argv[2], deficons_ini_status_message(ini_status));
+        fprintf(stderr,
+                "DefIconsCLI: Error: Cannot complete INI export '%s': %s at offset %lu.\n",
+                argv[2], deficons_ini_status_message(ini_status),
+                (unsigned long)ini_error.offset);
         remove(argv[2]);
         goto cleanup;
     }

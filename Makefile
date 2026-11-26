@@ -138,7 +138,7 @@ $(TARGET): $(AMIGA_OBJECTS)
 $(BUILD_DIR)/main.o: src/main.c src/commands.h src/deficons_backup_args.h src/deficons_backup_amiga.h src/deficons_check_amiga.h src/deficons_database.h src/deficons_diagnostics.h src/deficons_import_args.h src/deficons_import_amiga.h src/deficons_ini.h src/deficons_parser.h src/deficons_types.h src/deficons_workbench.h src/deficons_test.h src/deficons_test_amiga.h src/icon_resolver.h src/icon_resolver_amiga.h src/icon_clone.h src/icon_clone_amiga.h src/icon_mutation.h | $(BUILD_DIR)
 	$(CC) $(AMIGA_CFLAGS) -c $< -o $@
 
-$(BUILD_DIR)/deficons_backup_amiga.o: src/deficons_backup_amiga.c src/deficons_backup_amiga.h src/deficons_database.h src/deficons_diagnostics.h src/deficons_output_protection.h src/deficons_parser.h | $(BUILD_DIR)
+$(BUILD_DIR)/deficons_backup_amiga.o: src/deficons_backup_amiga.c src/deficons_backup_amiga.h src/deficons_database.h src/deficons_diagnostics.h src/deficons_output_protection.h src/deficons_parser.h src/deficons_version.h | $(BUILD_DIR)
 	$(CC) $(AMIGA_CFLAGS) -c $< -o $@
 
 $(BUILD_DIR)/deficons_backup_args.o: src/deficons_backup_args.c src/deficons_backup_args.h | $(BUILD_DIR)
@@ -156,7 +156,7 @@ $(BUILD_DIR)/deficons_database.o: src/deficons_database.c src/deficons_database.
 $(BUILD_DIR)/deficons_import_args.o: src/deficons_import_args.c src/deficons_import_args.h | $(BUILD_DIR)
 	$(CC) $(AMIGA_CFLAGS) -c $< -o $@
 
-$(BUILD_DIR)/deficons_import_amiga.o: src/deficons_import_amiga.c src/deficons_import_amiga.h src/deficons_database.h src/deficons_compatibility.h src/deficons_diagnostics.h src/deficons_output_protection.h src/deficons_ini.h src/deficons_merge.h src/deficons_serializer.h src/deficons_parser.h src/deficons_types.h | $(BUILD_DIR)
+$(BUILD_DIR)/deficons_import_amiga.o: src/deficons_import_amiga.c src/deficons_import_amiga.h src/deficons_database.h src/deficons_compatibility.h src/deficons_diagnostics.h src/deficons_output_protection.h src/deficons_ini.h src/deficons_merge.h src/deficons_serializer.h src/deficons_parser.h src/deficons_types.h src/deficons_version.h | $(BUILD_DIR)
 	$(CC) $(AMIGA_CFLAGS) -c $< -o $@
 
 $(BUILD_DIR)/icon_resolver.o: src/icon_resolver.c src/icon_resolver.h src/deficons_types.h | $(BUILD_DIR)
@@ -192,7 +192,7 @@ $(BUILD_DIR)/deficons_workbench_amiga.o: src/deficons_workbench_amiga.c src/defi
 $(BUILD_DIR)/deficons_merge.o: src/deficons_merge.c src/deficons_merge.h src/deficons_compatibility.h src/deficons_serializer.h src/deficons_imported_type.h src/deficons_parser.h src/icon_resolver.h | $(BUILD_DIR)
 	$(CC) $(AMIGA_CFLAGS) -c $< -o $@
 
-$(BUILD_DIR)/commands.o: src/commands.c src/commands.h src/deficons_types.h src/deficons_test.h src/icon_resolver.h src/icon_clone.h src/icon_mutation.h | $(BUILD_DIR)
+$(BUILD_DIR)/commands.o: src/commands.c src/commands.h src/deficons_types.h src/deficons_test.h src/icon_resolver.h src/icon_clone.h src/icon_mutation.h src/deficons_version.h | $(BUILD_DIR)
 	$(CC) $(AMIGA_CFLAGS) -c $< -o $@
 
 $(BUILD_DIR)/deficons_check.o: src/deficons_check.c src/deficons_check.h src/deficons_compatibility.h src/deficons_parser.h src/icon_resolver.h | $(BUILD_DIR)
@@ -207,7 +207,7 @@ $(BUILD_DIR)/icon_clone.o: src/icon_clone.c src/icon_clone.h src/icon_resolver.h
 $(BUILD_DIR)/icon_mutation.o: src/icon_mutation.c src/icon_mutation.h src/icon_clone.h src/icon_resolver.h src/deficons_types.h | $(BUILD_DIR)
 	$(CC) $(AMIGA_CFLAGS) -c $< -o $@
 
-$(BUILD_DIR)/icon_clone_amiga.o: src/icon_clone_amiga.c src/icon_clone_amiga.h src/icon_clone.h src/icon_mutation.h src/icon_resolver.h | $(BUILD_DIR)
+$(BUILD_DIR)/icon_clone_amiga.o: src/icon_clone_amiga.c src/icon_clone_amiga.h src/icon_clone.h src/icon_mutation.h src/icon_resolver.h src/deficons_diagnostics.h | $(BUILD_DIR)
 	$(CC) $(AMIGA_CFLAGS) -c $< -o $@
 
 $(BUILD_DIR)/test_icon_clone_amiga.o: tests/test_icon_clone_amiga.c src/icon_clone_amiga.h src/icon_clone.h src/icon_mutation.h src/icon_resolver.h | $(BUILD_DIR)
@@ -261,7 +261,7 @@ $(HOST_TEST): tests/test_parser.c src/deficons_parser.c src/deficons_parser.h sr
 	$(HOST_CC) $(HOST_CFLAGS) -o $@ tests/test_parser.c src/deficons_parser.c
 
 $(HOST_RESOLVER_TEST): tests/test_icon_resolver.c src/commands.c src/commands.h src/deficons_check.c src/deficons_check.h src/deficons_compatibility.c src/deficons_compatibility.h src/deficons_parser.c src/deficons_parser.h src/icon_clone.c src/icon_clone.h src/icon_mutation.c src/icon_mutation.h src/icon_resolver.c src/icon_resolver.h src/deficons_types.h src/deficons_test.c src/deficons_test.h
-	$(HOST_CC) $(HOST_CFLAGS) -o $@ tests/test_icon_resolver.c src/commands.c src/deficons_check.c src/deficons_compatibility.c src/deficons_parser.c src/icon_clone.c src/icon_mutation.c src/icon_resolver.c src/deficons_test.c
+	$(HOST_CC) $(HOST_CFLAGS) -o $@ tests/test_icon_resolver.c src/commands.c src/deficons_check.c src/deficons_compatibility.c src/deficons_parser.c src/icon_clone.c src/icon_mutation.c src/icon_resolver.c src/deficons_test.c src/deficons_diagnostics.c
 
 $(HOST_CLONE_TEST): tests/test_icon_clone.c src/icon_clone.c src/icon_clone.h src/icon_resolver.c src/icon_resolver.h src/deficons_types.h
 	$(HOST_CC) $(HOST_CFLAGS) -o $@ tests/test_icon_clone.c src/icon_clone.c src/icon_resolver.c
@@ -315,7 +315,7 @@ $(HOST_DATABASE_SEARCH_TEST): tests/test_database_search.c src/deficons_database
 	$(HOST_CC) $(HOST_CFLAGS) -o $@ tests/test_database_search.c src/deficons_database.c
 
 $(HOST_CHECK_TEST): tests/test_check.c src/commands.c src/commands.h src/deficons_check.c src/deficons_check.h src/deficons_compatibility.c src/deficons_compatibility.h src/deficons_parser.c src/deficons_parser.h src/icon_resolver.c src/icon_resolver.h src/icon_clone.c src/icon_clone.h src/icon_mutation.c src/icon_mutation.h src/deficons_types.h src/deficons_test.c src/deficons_test.h
-	$(HOST_CC) $(HOST_CFLAGS) -o $@ tests/test_check.c src/commands.c src/deficons_check.c src/deficons_compatibility.c src/deficons_parser.c src/icon_resolver.c src/icon_clone.c src/icon_mutation.c src/deficons_test.c
+	$(HOST_CC) $(HOST_CFLAGS) -o $@ tests/test_check.c src/commands.c src/deficons_check.c src/deficons_compatibility.c src/deficons_parser.c src/icon_resolver.c src/icon_clone.c src/icon_mutation.c src/deficons_test.c src/deficons_diagnostics.c
 
 $(HOST_WORKBENCH_TEST): tests/test_workbench.c src/deficons_workbench.c src/deficons_workbench.h
 	$(HOST_CC) $(HOST_CFLAGS) -o $@ tests/test_workbench.c src/deficons_workbench.c

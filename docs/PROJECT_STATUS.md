@@ -141,8 +141,12 @@ and icon conditions satisfied; it does not treat an empty identification
 buffer as a successful `project` result. BACKUP/RESTORE map their ordinary
 transaction errors to 10 and their explicit out-of-memory status to 20;
 not every internal parser failure necessarily receives the latter mapping.
-Normal command output is stdout and diagnostics are stderr; EXPORT INI
-keeps stdout free of banners. BACKUP/RESTORE status is printed on stderr.
+Normal command output uses the DOS output handle and diagnostics use the
+separate DOS V47 error handle when available, with a C `stderr` fallback on
+older DOS. EXPORT INI keeps its generated data free of banners. On the tested
+AmigaOS 3.2 Shell, ordinary `>` redirects both command output and diagnostics;
+use `>data *>errors` when a machine-readable export must keep pre-export errors
+separate. BACKUP/RESTORE status is also diagnostic output.
 
 ## 4. Recognition database architecture
 

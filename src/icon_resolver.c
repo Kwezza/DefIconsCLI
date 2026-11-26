@@ -587,22 +587,22 @@ const char *icon_status_name(IconStatus status)
     switch (status)
     {
         case ICON_STATUS_OWN:
-            return "OWN";
+            return "Own";
         case ICON_STATUS_INHERITED:
-            return "INHERITED";
+            return "Inherited";
         case ICON_STATUS_FALLBACK:
-            return "FALLBACK";
+            return "Fallback";
         case ICON_STATUS_MISSING:
-            return "MISSING";
+            return "Missing";
         case ICON_STATUS_ERROR:
         default:
-            return "ERROR";
+            return "Error";
     }
 }
 
 const char *icon_scope_name(IconScope scope)
 {
-    return scope == ICON_SCOPE_ACTIVE ? "ACTIVE" : "PERSISTENT";
+    return scope == ICON_SCOPE_ACTIVE ? "Active" : "Persistent";
 }
 
 const char *icon_scope_directory(IconScope scope)

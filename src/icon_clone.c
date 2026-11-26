@@ -599,15 +599,15 @@ const char *icon_clone_target_state_name(IconCloneTargetState state)
     switch (state)
     {
         case ICON_CLONE_TARGET_NOT_PRESENT:
-            return "NOT PRESENT";
+            return "Not present";
         case ICON_CLONE_TARGET_PRESENT:
-            return "PRESENT";
+            return "Present";
         case ICON_CLONE_TARGET_CREATED:
-            return "CREATED";
+            return "Created";
         case ICON_CLONE_TARGET_ERROR:
-            return "ERROR";
+            return "Error";
         case ICON_CLONE_TARGET_UNKNOWN:
         default:
-            return "NOT CHECKED";
+            return "Not checked";
     }
 }

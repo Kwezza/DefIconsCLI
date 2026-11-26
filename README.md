@@ -409,8 +409,10 @@ DefIconsCLI EXPORT INI DATABASE=RAM:DefIconsSetting >RAM:DefIcons.ini
 DefIconsCLI EXPORT INI TYPE=mp3 DATABASE=RAM:DefIconsSetting >RAM:mp3.ini
 ```
 
-On AmigaOS shells, `>` redirects the normal output stream; use the shell's
-`*>` operator as well when a separate diagnostic file is required.
+On the tested AmigaOS 3.2 Shell, ordinary `>` redirects both command output and
+diagnostics. Use `>RAM:mp3.ini *>RAM:errors.txt` when a failed export must leave
+its data stream empty and send diagnostics to a separate file. `2>` is not
+equivalent on that Shell.
 
 `LIST` prints the indented hierarchy; `FLAT` prints one type name per line;
 `VERBOSE` includes parent, one-based generation, and child status. These three

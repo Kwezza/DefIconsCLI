@@ -1,15 +1,29 @@
 #include "commands.h"
+#include "deficons_diagnostics.h"
+#include "deficons_version.h"
 
 #include <stdio.h>
 #include <string.h>
 
-#define DEFICONS_CLI_VERSION "0.8.0"
 
 typedef struct CheckOutputContext {
     int failed;
     int findings_printed;
     int verbose;
 } CheckOutputContext;
+
+static int print_dos_error(long error_code, const char *label)
+{
+    char description[96];
+
+    if (deficons_dos_error_text(error_code, description,
+                                (unsigned long)sizeof(description)))
+    {
+        return printf("%s%ld (%s)\n", label, error_code,
+                      description) >= 0;
+    }
+    return printf("%s%ld\n", label, error_code) >= 0;
+}
 
 static void print_check_finding(const DeficonsCheckFinding *finding,
                                 void *context)
@@ -30,10 +44,10 @@ static void print_check_finding(const DeficonsCheckFinding *finding,
             return;
         }
     }
-    if (printf("  %s TYPE=%s\n"
-               "    Source: %s\n"
-               "    Path: %s\n"
-               "    %s",
+    if (printf("  %s: TYPE=%s\n"
+           "    Source: %s\n"
+           "    Path:   %s\n"
+           "    Detail: %s\n",
                deficons_check_severity_name(finding->severity),
                finding->type_name != NULL ? finding->type_name : "(none)",
                finding->source_type != NULL
@@ -45,14 +59,10 @@ static void print_check_finding(const DeficonsCheckFinding *finding,
         return;
     }
     if (finding->error_code != 0 &&
-        printf(" (DOS error %ld)", finding->error_code) < 0)
+        !print_dos_error(finding->error_code, "    DOS error: "))
     {
         output->failed = 1;
         return;
-    }
-    if (putchar('\n') == EOF)
-    {
-        output->failed = 1;
     }
 }
 
@@ -74,9 +84,9 @@ int command_check(const DeficonsDatabase *database,
     if (printf("DefIconsCLI %s - Configuration Check\n\n"
                "Database: %s\n\n"
                "DATABASE\n"
-               "  Structure:             OK (production parser)\n"
-               "  Recognition types:    %lu\n"
-               "  Hierarchy:             OK (production parser)\n\n",
+               "  Structure:             Valid\n"
+               "  Recognition types:     %lu\n"
+               "  Type hierarchy:        Valid\n\n",
                DEFICONS_CLI_VERSION, database_source,
                (unsigned long)database->type_count) < 0)
     {
@@ -180,8 +190,11 @@ static int print_test_icon(const char *label, const DeficonsTestIcon *icon)
     }
     if (!icon->available)
     {
-        return printf("  Available:     No (DOS error %ld)\n",
-                      icon->error_code) >= 0;
+        if (printf("  Available:     No\n") < 0)
+        {
+            return 0;
+        }
+        return print_dos_error(icon->error_code, "  DOS error:     ");
     }
     if (printf("  Available:     Yes\n"
                "  Kind:          %s\n"
@@ -220,20 +233,20 @@ static const char *test_status_text(
     switch (status)
     {
         case DEFICONS_TEST_IDENTIFIED:
-            return "OK";
+            return "Identified";
         case DEFICONS_TEST_MISSING:
-            return "MISSING FILE";
+            return "Missing file";
         case DEFICONS_TEST_NOT_FILE:
-            return "NOT A FILE";
+            return "Not a file";
         case DEFICONS_TEST_UNSUPPORTED_LIBRARY:
-            return "UNSUPPORTED ICON.LIBRARY";
+            return "Unsupported icon.library";
         case DEFICONS_TEST_UNSUPPORTED_PROVIDER:
-            return "UNSUPPORTED IDENTIFICATION PROVIDER";
+            return "Unsupported identification provider";
         case DEFICONS_TEST_OUT_OF_MEMORY:
-            return "OUT OF MEMORY";
+            return "Out of memory";
         case DEFICONS_TEST_IDENTIFICATION_FAILED:
         default:
-            return "IDENTIFICATION FAILED";
+            return "Identification failed";
     }
 }
 
@@ -304,7 +317,7 @@ int command_test(const DeficonsTestReport *report,
         }
     }
 
-    if (printf("DefIconsCLI %s - Native identification test\n\n"
+    if (printf("DefIconsCLI %s - File Identification Test\n\n"
                "File:              %s\n"
                "Identification:    %s\n"
                "Identification hook: %s\n"
@@ -317,12 +330,12 @@ int command_test(const DeficonsTestReport *report,
                report->file_path,
                test_status_text(report->status),
                report->identification_hook_available
-                   ? "available" : "unavailable",
+                   ? "Available" : "Unavailable",
                report->identified_type[0] != '\0'
                    ? report->identified_type : "(none)",
                found_type ? parent : "(not in parsed database)",
                found_type ? root : "(not in parsed database)",
-               report->real_info_present ? "YES" : "NO",
+               report->real_info_present ? "Yes" : "No",
                database_source) < 0)
     {
         return COMMAND_OUTPUT_ERROR;
@@ -330,14 +343,14 @@ int command_test(const DeficonsTestReport *report,
     if (report->status != DEFICONS_TEST_IDENTIFIED)
     {
         if (report->file_error_code != 0 &&
-            printf("DOS error:         %ld\n",
-                   report->file_error_code) < 0)
+            !print_dos_error(report->file_error_code,
+                             "DOS error:         "))
         {
             return COMMAND_OUTPUT_ERROR;
         }
         if (report->identification_error_code != 0 &&
-            printf("Identification error: %ld\n",
-                   report->identification_error_code) < 0)
+            !print_dos_error(report->identification_error_code,
+                             "Identification error: "))
         {
             return COMMAND_OUTPUT_ERROR;
         }
@@ -373,10 +386,10 @@ int command_test(const DeficonsTestReport *report,
         !print_test_icon("NATIVE DEFAULT TEMPLATE", &report->template_icon) ||
         putchar('\n') == EOF ||
         printf("INFERRED TEMPLATE CANDIDATES\n"
-               "  Provenance: filesystem/hierarchy inference only; "
-               "not the runtime icon source.\n") < 0 ||
-        !print_test_resolution("Active ENV:Sys", active_resolution) ||
-        !print_test_resolution("Persistent ENVARC:Sys",
+               "  Basis: Filesystem and hierarchy inference only.\n"
+               "  Runtime icon source: Not established by this section.\n") < 0 ||
+        !print_test_resolution("Active (ENV:Sys)", active_resolution) ||
+        !print_test_resolution("Persistent (ENVARC:Sys)",
                                persistent_resolution))
     {
         return COMMAND_OUTPUT_ERROR;
@@ -412,7 +425,7 @@ int command_test(const DeficonsTestReport *report,
 static const char *resolution_data_scope(const IconResolution *resolution)
 {
     return resolution->used_fallback
-        ? "PERSISTENT FALLBACK"
+        ? "Persistent fallback"
         : icon_scope_name(resolution->source_scope);
 }
 
@@ -426,28 +439,26 @@ static int print_resolution_line(const char *label,
         ? resolution->icon_path
         : "(none)";
 
-    if (printf("%s: %s\n", label,
+    if (printf("%s - %s\n", label,
                icon_status_name(resolution->status)) < 0 ||
-        printf("  Source: %s\n", source) < 0 ||
+        printf("  Source type:  %s\n", source) < 0 ||
         printf("  Logical path: %s\n", resolution->logical_path[0] != '\0'
                    ? resolution->logical_path
                    : "(none)") < 0 ||
-        printf("  Physical path: %s\n", path) < 0 ||
-        printf("  Physical scope: %s\n",
-               icon_scope_name(resolution->source_scope)) < 0)
+        printf("  Physical path: %s\n", path) < 0)
     {
         return 0;
     }
     if (resolution->used_fallback &&
-        printf("  Data source: SYS:Prefs/Env-Archive fallback\n") < 0)
+        printf("  Data source:  SYS:Prefs/Env-Archive fallback\n") < 0)
     {
         return 0;
     }
 
     if (resolution->status == ICON_STATUS_ERROR)
     {
-        if (printf("  Error: DOS error %ld\n",
-                   resolution->error_code) < 0)
+        if (!print_dos_error(resolution->error_code,
+                             "  DOS error:    "))
         {
             return 0;
         }
@@ -473,8 +484,7 @@ static int print_compact_resolution(const IconResolution *resolution)
         ? resolution->icon_path
         : "(none)";
 
-    if (printf("%s data=%s %s source=%s logical=%s physical=%s tool=%s",
-               icon_scope_name(resolution->scope),
+    if (printf("data=%s %s | source=%s | logical=%s | physical=%s | Default Tool=%s",
                resolution_data_scope(resolution),
                icon_status_name(resolution->status),
                source,
@@ -485,21 +495,36 @@ static int print_compact_resolution(const IconResolution *resolution)
     {
         return 0;
     }
-    if (resolution->status == ICON_STATUS_ERROR &&
-        printf(" dos-error=%ld", resolution->error_code) < 0)
+    if (resolution->status == ICON_STATUS_ERROR)
     {
-        return 0;
+        char description[96];
+        if (deficons_dos_error_text(
+                resolution->error_code, description,
+                (unsigned long)sizeof(description)))
+        {
+            if (printf(" | DOS error=%ld (%s)",
+                       resolution->error_code, description) < 0)
+            {
+                return 0;
+            }
+        }
+        else if (printf(" | DOS error=%ld",
+                        resolution->error_code) < 0)
+        {
+            return 0;
+        }
     }
     return 1;
 }
 
 static int print_icon_list_header(const char *database_source)
 {
-    return printf("DefIconsCLI %s\n"
+    return printf("DefIconsCLI %s - Default Icon Inventory\n"
                   "Database: %s\n"
-                  "Resolution: filesystem-derived; not the live Workbench cache\n"
-                  "Inventory: PERSISTENT=ENVARC:Sys; ENV: is not probed\n"
-                  "Active metadata can be inspected with INFO TYPE=<name>.\n\n",
+                  "Scope: Persistent default icons (ENVARC:Sys)\n"
+                  "Basis: Filesystem-derived; not the live Workbench cache\n"
+                  "Active icons: Not inspected\n"
+                  "Use INFO TYPE=<name> to inspect active icon metadata.\n\n",
                   DEFICONS_CLI_VERSION, database_source) >= 0;
 }
 
@@ -527,7 +552,7 @@ int command_list(const DeficonType *types,
 
     if (mode != DEFICONS_LIST_FLAT)
     {
-        if (printf("DefIconsCLI %s\nSource: %s\n\n",
+        if (printf("DefIconsCLI %s - Type Hierarchy\nDatabase: %s\n\n",
                    DEFICONS_CLI_VERSION, database_source) < 0)
         {
             return 0;
@@ -611,7 +636,7 @@ int command_list_icons(IconResolver *resolver,
 
         if (printf("%s | ", types[index].type_name) < 0 ||
             !print_compact_resolution(&persistent) ||
-            printf(" | ACTIVE=NOT INSPECTED\n") < 0)
+            putchar('\n') == EOF)
         {
             return COMMAND_OUTPUT_ERROR;
         }
@@ -635,10 +660,11 @@ int command_list_inherited(IconResolver *resolver,
     size_t listed = 0;
     size_t errors = 0;
 
-    if (printf("DefIconsCLI %s\n"
+    if (printf("DefIconsCLI %s - Inherited Default Icons\n"
                "Database: %s\n"
-               "Scope: PERSISTENT (ENVARC:Sys; filesystem-derived)\n"
-               "Types without a verified direct persistent icon:\n\n",
+               "Scope: Persistent default icons (ENVARC:Sys)\n"
+               "Basis: Filesystem-derived; not the live Workbench cache\n"
+               "Types without a verified dedicated persistent icon:\n\n",
                DEFICONS_CLI_VERSION, database_source) < 0)
     {
         return COMMAND_OUTPUT_ERROR;
@@ -671,7 +697,7 @@ int command_list_inherited(IconResolver *resolver,
         }
     }
 
-    if (printf("\nTotal without verified direct persistent icons: %lu\n",
+    if (printf("\nTotal without verified dedicated persistent icons: %lu\n",
                (unsigned long)listed) < 0 ||
         fflush(stdout) != 0 || ferror(stdout))
     {
@@ -712,7 +738,7 @@ int command_info(IconResolver *resolver,
     }
     comparison = icon_resolutions_equivalent(&active, &persistent);
 
-    if (printf("DefIconsCLI %s\n\n"
+    if (printf("DefIconsCLI %s - Type Information\n\n"
                "Database:       %s\n"
                "Type:           %s\n"
                "Parent:         %s\n"
@@ -722,18 +748,16 @@ int command_info(IconResolver *resolver,
                DEFICONS_CLI_VERSION, database_source, type->type_name, parent_name,
                type->generation,
                type->has_children ? "Yes" : "No") < 0 ||
-        !print_resolution_line("ACTIVE icon status", &active) ||
-        printf("  Scope: ACTIVE (%s)\n\n",
-               icon_scope_directory(ICON_SCOPE_ACTIVE)) < 0 ||
-        !print_resolution_line("PERSISTENT icon status", &persistent) ||
-        printf("  Scope: PERSISTENT (%s)\n\n",
-               icon_scope_directory(ICON_SCOPE_PERSISTENT)) < 0 ||
+        !print_resolution_line("ACTIVE (ENV:Sys)", &active) ||
+        putchar('\n') == EOF ||
+        !print_resolution_line("PERSISTENT (ENVARC:Sys)", &persistent) ||
+        putchar('\n') == EOF ||
         printf("Active/persistent association: %s\n",
                comparison > 0
-                   ? "SAME"
+                   ? "Same"
                    : (comparison == 0
-                          ? "DIFFERENT"
-                          : "NOT COMPARABLE")) < 0 ||
+                          ? "Different"
+                          : "Not comparable")) < 0 ||
         fflush(stdout) != 0 || ferror(stdout))
     {
         return COMMAND_OUTPUT_ERROR;
@@ -767,43 +791,70 @@ static int print_clone_error(const IconCloneReport *report)
     if (destination != NULL)
     {
         return fprintf(stderr,
-                       "DefIconsCLI: %s.\nDestination: %s\nNo changes made.\n",
+                       "DefIconsCLI: Error: %s.\n"
+                       "  Destination: %s\n"
+                       "No icon files changed.\n",
                        icon_clone_reason_name(report->reason),
                        destination) >= 0;
     }
     if (report->error_code != 0)
     {
-        return fprintf(stderr,
-                       "DefIconsCLI: %s (DOS error %ld).\n",
-                       icon_clone_reason_name(report->reason),
-                       report->error_code) >= 0;
+        int result = fprintf(stderr,
+                              "DefIconsCLI: Error: %s.\n",
+                              icon_clone_reason_name(report->reason));
+        return result >= 0 &&
+            deficons_diagnostic_dos_error(report->error_code) >= 0;
     }
     if (report->active_error != 0 || report->persistent_error != 0)
     {
         long error_code = report->active_error != 0
             ? report->active_error
             : report->persistent_error;
-        return fprintf(stderr,
-                       "DefIconsCLI: %s (DOS error %ld).\n",
-                       icon_clone_reason_name(report->reason),
-                       error_code) >= 0;
+        int result = fprintf(stderr,
+                              "DefIconsCLI: Error: %s.\n",
+                              icon_clone_reason_name(report->reason));
+        return result >= 0 &&
+            deficons_diagnostic_dos_error(error_code) >= 0;
     }
     if (report->status == ICON_CLONE_REFUSED ||
         (report->active_state != ICON_CLONE_TARGET_CREATED &&
          report->persistent_state != ICON_CLONE_TARGET_CREATED))
     {
-        return fprintf(stderr, "DefIconsCLI: %s.\nNo changes made.\n",
+        return fprintf(stderr,
+                       "DefIconsCLI: Error: %s.\nNo icon files changed.\n",
                        icon_clone_reason_name(report->reason)) >= 0;
     }
-    return fprintf(stderr, "DefIconsCLI: %s.\n",
+    return fprintf(stderr, "DefIconsCLI: Error: %s.\n",
                    icon_clone_reason_name(report->reason)) >= 0;
+}
+
+static const char *clone_report_status(const IconCloneReport *report)
+{
+    if (report->status == ICON_CLONE_SUCCESS)
+    {
+        return report->mode == ICON_CLONE_DRYRUN
+            ? "Validation passed" : "Completed successfully";
+    }
+    if (report->status == ICON_CLONE_PARTIAL)
+    {
+        return "Partially completed";
+    }
+    if (report->status == ICON_CLONE_REFUSED)
+    {
+        return "Refused";
+    }
+    if (report->mode == ICON_CLONE_DRYRUN)
+    {
+        return "Validation failed";
+    }
+    return "Failed";
 }
 
 int command_cloneicon(const IconCloneReport *report,
                       const char *database_source)
 {
     if (report == NULL ||
-        printf("DefIconsCLI %s\n\n"
+        printf("DefIconsCLI %s - Clone Default Icon\n\n"
                "Database:        %s\n"
                "Operation:       CLONEICON\n"
                "Type:            %s\n"
@@ -818,14 +869,13 @@ int command_cloneicon(const IconCloneReport *report,
                DEFICONS_CLI_VERSION, database_source,
                report != NULL ? report->type_name : "(none)",
                report != NULL ? icon_clone_mode_name(report->mode) : "(none)",
-               report != NULL
-                   ? icon_clone_status_name(report->status) : "(none)",
+               report != NULL ? clone_report_status(report) : "(none)",
                report != NULL && report->source_type[0] != '\0'
                    ? report->source_type : "(none)",
                report != NULL && report->source_path[0] != '\0'
                    ? report->source_path : "(none)",
                report != NULL && report->source_validated
-                   ? "VALID" : "NOT VALIDATED",
+                   ? "Valid" : "Not validated",
                report != NULL
                    ? icon_scope_name(report->source_scope) : "(none)",
                report != NULL && report->source_used_fallback
@@ -849,21 +899,25 @@ int command_cloneicon(const IconCloneReport *report,
     {
         if (report->mode == ICON_CLONE_DRYRUN)
         {
-            if (printf("Action:          Would create a dedicated icon\n"
-                       "No changes made.\n") < 0)
+            if (printf("Action:          Would create a dedicated default icon\n"
+                       "No icon files changed.\n") < 0)
             {
                 return COMMAND_OUTPUT_ERROR;
             }
         }
         else if (report->mode == ICON_CLONE_APPLY)
         {
-            if (printf("Action:          Created for this session only\n"
-                       "The active icon may be lost after a restart.\n") < 0)
+            if (printf("\nResults\n"
+                       "  Active (ENV:):        Created and verified\n"
+                       "  Persistent (ENVARC:): Not changed\n\n"
+                       "This active icon may be lost after a restart.\n") < 0)
             {
                 return COMMAND_OUTPUT_ERROR;
             }
         }
-        else if (printf("Action:          Saved and activated\n") < 0)
+        else if (printf("\nResults\n"
+                        "  Persistent (ENVARC:): Saved and verified\n"
+                        "  Active (ENV:):        Updated and verified\n\n") < 0)
         {
             return COMMAND_OUTPUT_ERROR;
         }
@@ -872,15 +926,18 @@ int command_cloneicon(const IconCloneReport *report,
     {
         if (report->persistent_state == ICON_CLONE_TARGET_CREATED)
         {
-            if (printf("Action:          Persistent copy committed; active update did not complete\n"
-                       "The archived icon remains in place.\n") < 0)
+            if (printf("\nResults\n"
+                       "  Persistent (ENVARC:): Saved and verified\n"
+                       "  Active (ENV:):        Update failed\n\n") < 0)
             {
                 return COMMAND_OUTPUT_ERROR;
             }
         }
         else
         {
-            if (printf("Action:          Active copy committed but the operation did not complete cleanly\n") < 0)
+            if (printf("\nResults\n"
+                       "  Persistent (ENVARC:): Update failed\n"
+                       "  Active (ENV:):        Updated and verified\n\n") < 0)
             {
                 return COMMAND_OUTPUT_ERROR;
             }
@@ -890,7 +947,7 @@ int command_cloneicon(const IconCloneReport *report,
             return COMMAND_OUTPUT_ERROR;
         }
     }
-    else if (printf("Action:          Refused or failed; no existing icon was overwritten\n") < 0)
+    else if (printf("Action:          No existing icon was overwritten\n") < 0)
     {
         return COMMAND_OUTPUT_ERROR;
     }
@@ -918,6 +975,28 @@ static const char *mutation_mode_name(IconMutationMode mode)
     }
 }
 
+static const char *mutation_report_status(const IconMutationReport *report)
+{
+    if (report->status == ICON_MUTATION_SUCCESS)
+    {
+        return report->mode == ICON_MUTATION_DRYRUN
+            ? "Validation passed" : "Completed successfully";
+    }
+    if (report->status == ICON_MUTATION_PARTIAL)
+    {
+        return "Partially completed";
+    }
+    if (report->status == ICON_MUTATION_REFUSED)
+    {
+        return "Refused";
+    }
+    if (report->mode == ICON_MUTATION_DRYRUN)
+    {
+        return "Validation failed";
+    }
+    return "Failed";
+}
+
 int command_icon_mutation(const IconMutationReport *report,
                           const char *database_source)
 {
@@ -935,7 +1014,7 @@ int command_icon_mutation(const IconMutationReport *report,
         : (report->policy == ICON_MUTATION_USE_SOURCE
                ? "USESOURCE" : "PRESERVETOOL");
 
-    if (printf("DefIconsCLI %s\n\n"
+    if (printf("DefIconsCLI %s - %s\n\n"
                "Database:          %s\n"
                "Operation:         %s\n"
                "Type:              %s\n"
@@ -948,9 +1027,12 @@ int command_icon_mutation(const IconMutationReport *report,
                "Policy:            %s\n"
                "Active target:     %s (%s)\n"
                "Persistent target: %s (%s)\n",
-               DEFICONS_CLI_VERSION, database_source, operation,
+               DEFICONS_CLI_VERSION,
+               report->kind == ICON_MUTATION_SETICON
+                   ? "Set Default Icon" : "Set Default Tool",
+               database_source, operation,
                report->type_name, mutation_mode_name(report->mode),
-               icon_mutation_status_name(report->status),
+               mutation_report_status(report),
                report->source_path[0] != '\0'
                    ? report->source_path : "(none)",
                report->effective_source_type[0] != '\0'
@@ -981,48 +1063,69 @@ int command_icon_mutation(const IconMutationReport *report,
         return COMMAND_OUTPUT_ERROR;
     }
     if (report->mode == ICON_MUTATION_DRYRUN &&
-        printf("No changes made.\n") < 0)
+        report->status == ICON_MUTATION_SUCCESS &&
+        printf("\nAction: Would update the %s.\n",
+               report->kind == ICON_MUTATION_SETICON
+                   ? "default icon" : "Default Tool") < 0)
+    {
+        return COMMAND_OUTPUT_ERROR;
+    }
+    if (report->mode == ICON_MUTATION_DRYRUN &&
+        printf("No icon files or Default Tools changed.\n") < 0)
     {
         return COMMAND_OUTPUT_ERROR;
     }
     if (report->mode == ICON_MUTATION_APPLY &&
         report->status == ICON_MUTATION_SUCCESS &&
-        printf("Only the active ENV: icon is changed.\n") < 0)
+        printf("\nResults\n"
+               "  Active (ENV:):        Updated and verified\n"
+               "  Persistent (ENVARC:): Not changed\n\n"
+               "This active change may be lost after a restart.\n") < 0)
     {
         return COMMAND_OUTPUT_ERROR;
     }
     if (report->mode == ICON_MUTATION_SAVE &&
-        report->status == ICON_MUTATION_PARTIAL &&
-        printf("Persistent result is retained; active activation failed.\n"
-               "Restore from the reported backup, or rerun SAVE after fixing the active destination.\n") < 0)
+        report->status == ICON_MUTATION_PARTIAL)
     {
-        return COMMAND_OUTPUT_ERROR;
+        if (printf("\nResults\n"
+                   "  Persistent (ENVARC:): Saved and verified\n"
+                   "  Active (ENV:):        Update failed\n") < 0)
+        {
+            return COMMAND_OUTPUT_ERROR;
+        }
+        if (report->active_backup[0] != '\0' &&
+            printf("\nRestore the active icon from the reported backup, or rerun SAVE "
+                   "after fixing the active destination.\n") < 0)
+        {
+            return COMMAND_OUTPUT_ERROR;
+        }
     }
     if (report->mode == ICON_MUTATION_SAVE &&
         report->status == ICON_MUTATION_SUCCESS &&
-        printf("Persistent and active results verified.\n") < 0)
+        printf("\nResults\n"
+               "  Persistent (ENVARC:): Saved and verified\n"
+               "  Active (ENV:):        Updated and verified\n") < 0)
     {
         return COMMAND_OUTPUT_ERROR;
     }
     if (report->program_missing)
     {
         fprintf(stderr,
-                "DefIconsCLI: warning: Default Tool path does not currently resolve to a file: %s\n",
+                "DefIconsCLI: Warning: The Default Tool path does not currently resolve to a file: %s.\n",
                 report->resulting_default_tool);
     }
     if (report->status != ICON_MUTATION_SUCCESS)
     {
-        fprintf(stderr, "DefIconsCLI: %s failed", operation);
+        fprintf(stderr, "DefIconsCLI: Error: %s failed.\n", operation);
         if (report->reason != ICON_CLONE_REASON_NONE)
         {
-            fprintf(stderr, ": %s",
+            fprintf(stderr, "  Reason: %s.\n",
                     icon_clone_reason_name(report->reason));
         }
         if (report->error_code != 0)
         {
-            fprintf(stderr, " (DOS error %ld)", report->error_code);
+            deficons_diagnostic_dos_error(report->error_code);
         }
-        fprintf(stderr, ".\n");
     }
     if (fflush(stdout) != 0 || ferror(stdout))
     {

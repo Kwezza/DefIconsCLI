@@ -19,9 +19,10 @@ This is not a VBCC C-stdio defect in the tested operations:
   `workbench.library`.
 - A DOS V47 guard skips `ErrorOutput()` on V40 as intended.
 
-DefIconsCLI therefore no longer calls `ErrorOutput()`. Its diagnostic output
-is centralized through C `stderr`, while stdout continues to use `Output()`
-or C stdout for actual command data.
+The 24 November corrected build therefore no longer called `ErrorOutput()`.
+Its diagnostic output used C `stderr`, while stdout continued to use
+`Output()` or C stdout for actual command data. The later guarded V47 use is
+recorded in the 26 November follow-up below.
 
 ## Probe build
 
@@ -318,3 +319,12 @@ Remaining limits:
   instruction-level root cause.
 - Features and icon formats requiring the intentional V44/V47 policies remain
   governed by those checks.
+
+## 26 November 2026 production follow-up
+
+DefIconsCLI 0.8.0 now guards the diagnostic use of `ErrorOutput()` by DOS V47.
+On the configured AmigaOS 3.2 Shell, the native call and separate `*>` error
+redirection were verified: failed exports produced an empty `>` data file and
+a complete `*>` error file with return 10. Ordinary `>` alone redirected both
+channels into one file, which is deliberate Shell behavior. DOS V40 retains
+the flushed C `stderr` fallback and never enters the V47 vector.

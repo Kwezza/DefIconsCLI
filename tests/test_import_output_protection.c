@@ -46,6 +46,22 @@ int deficons_diagnostic_printf(const char *format, ...)
     return length;
 }
 
+int deficons_dos_error_text(long error_code, char *buffer,
+                            unsigned long buffer_size)
+{
+    (void)error_code;
+    if (buffer != NULL && buffer_size != 0)
+    {
+        buffer[0] = '\0';
+    }
+    return 0;
+}
+
+int deficons_diagnostic_dos_error(long error_code)
+{
+    return deficons_diagnostic_printf("  DOS error: %ld.\n", error_code);
+}
+
 BPTR Output(void)
 {
     return NULL;

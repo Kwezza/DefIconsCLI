@@ -92,12 +92,12 @@ int deficons_workbench_print_diagnostic(
     {
         if (fprintf(
                 stderr_stream,
-                "DefIconsCLI: ERROR: unsupported installed Workbench; "
+                "DefIconsCLI: Error: Unsupported installed Workbench; "
                 "V%lu or later is required.\n",
                 DEFICONS_MIN_WORKBENCH_VERSION) < 0 ||
             !print_detected_versions(stderr_stream, versions) ||
             fprintf(stderr_stream,
-                    "DefIconsCLI: no database or application operation "
+                    "DefIconsCLI: Info: No database or application operation "
                     "was attempted.\n") < 0)
         {
             return 0;
@@ -107,14 +107,14 @@ int deficons_workbench_print_diagnostic(
 
     if (fprintf(
             stderr_stream,
-            "DefIconsCLI: WARNING: UNSAFE compatibility override enabled.\n"
-            "DefIconsCLI: WARNING: the installed Workbench is below the "
+            "DefIconsCLI: Warning: UNSAFE compatibility override enabled.\n"
+            "DefIconsCLI: Warning: The installed Workbench is below the "
             "supported V%lu minimum.\n",
             DEFICONS_MIN_WORKBENCH_VERSION) < 0 ||
         !print_detected_versions(stderr_stream, versions) ||
         fprintf(stderr_stream,
-                "DefIconsCLI: WARNING: continuing may crash or reset "
-                "the Amiga; this override applies only to this "
+                "DefIconsCLI: Warning: Continuing may crash or reset "
+                "the Amiga. This override applies only to this "
                 "invocation.\n") < 0)
     {
         return 0;

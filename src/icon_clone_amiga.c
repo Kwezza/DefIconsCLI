@@ -1,5 +1,7 @@
 #include "icon_clone_amiga.h"
 
+#include "deficons_diagnostics.h"
+
 #include <dos/dos.h>
 #include <dos/dosextens.h>
 #include <exec/libraries.h>
@@ -11,14 +13,6 @@
 
 #define CLONE_BUFFER_SIZE 512
 #define CLONE_TEMP_ATTEMPTS 32
-
-static void report_dos_error(const char *operation, const char *path,
-                             long error_code)
-{
-    fprintf(stderr,
-            "DefIconsCLI: DOS operation=%s path=%s error=%ld fallback-attempted=no\n",
-            operation, path, error_code);
-}
 
 static int is_missing_error(long error_code)
 {
@@ -35,7 +29,6 @@ static int name_from_lock(BPTR lock,
     if (!NameFromLock(lock, (STRPTR)path, (LONG)path_size))
     {
         *error_code_out = (long)IoErr();
-        report_dos_error("NameFromLock", logical_path, *error_code_out);
         return 0;
     }
     return 1;
@@ -72,7 +65,6 @@ static IconClonePathStatus amiga_inspect(
         *error_code_out = (long)IoErr();
         if (!is_missing_error(*error_code_out))
         {
-            report_dos_error("Lock", path, *error_code_out);
             return *error_code_out == ERROR_NO_FREE_STORE
                 ? ICON_CLONE_PATH_OUT_OF_MEMORY
                 : ICON_CLONE_PATH_ERROR;
@@ -172,21 +164,18 @@ static int find_directory_entry(const char *path,
     if (lock == 0)
     {
         *error_code_out = (long)IoErr();
-        report_dos_error("Lock", parent, *error_code_out);
         return -1;
     }
     file_info = (struct FileInfoBlock *)AllocDosObject(DOS_FIB, NULL);
     if (file_info == NULL)
     {
         *error_code_out = (long)IoErr();
-        report_dos_error("AllocDosObject", parent, *error_code_out);
         UnLock(lock);
         return -1;
     }
     if (!Examine(lock, file_info))
     {
         *error_code_out = (long)IoErr();
-        report_dos_error("Examine", parent, *error_code_out);
         FreeDosObject(DOS_FIB, file_info);
         UnLock(lock);
         return -1;
@@ -202,7 +191,6 @@ static int find_directory_entry(const char *path,
     if (!found && IoErr() != ERROR_NO_MORE_ENTRIES)
     {
         *error_code_out = (long)IoErr();
-        report_dos_error("ExNext", parent, *error_code_out);
         FreeDosObject(DOS_FIB, file_info);
         UnLock(lock);
         return -1;
@@ -278,7 +266,6 @@ static IconCloneOperationStatus canonicalize_target(
     if (lock == 0)
     {
         *error_code_out = (long)IoErr();
-        report_dos_error("Lock", parent, *error_code_out);
         return *error_code_out == ERROR_NO_FREE_STORE
             ? ICON_CLONE_OPERATION_OUT_OF_MEMORY
             : ICON_CLONE_OPERATION_ERROR;
@@ -368,7 +355,6 @@ static IconClonePathRelation inspect_path_identity(
         if (!is_missing_error(error_code))
         {
             *error_code_out = error_code;
-            report_dos_error("Lock", path, error_code);
             return error_code == ERROR_NO_FREE_STORE
                 ? ICON_CLONE_PATH_RELATION_OUT_OF_MEMORY
                 : ICON_CLONE_PATH_INDETERMINATE;
@@ -386,7 +372,6 @@ static IconClonePathRelation inspect_path_identity(
             return ICON_CLONE_PATH_DISTINCT;
         }
         *error_code_out = error_code;
-        report_dos_error("Lock", identity->parent, error_code);
         release_path_identity(identity);
         return error_code == ERROR_NO_FREE_STORE
             ? ICON_CLONE_PATH_RELATION_OUT_OF_MEMORY
@@ -460,7 +445,6 @@ static int close_checked(BPTR file, const char *path, long *error_code_out)
         {
             close_error = ERROR_DISK_FULL;
         }
-        report_dos_error("Close", path, close_error);
         if (*error_code_out == 0)
             *error_code_out = close_error;
         return 0;
@@ -484,7 +468,6 @@ static int read_chunk(BPTR file,
         if (bytes_read < 0)
         {
             *error_code_out = (long)IoErr();
-            report_dos_error("Read", path, *error_code_out);
             return 0;
         }
         if (bytes_read == 0)
@@ -511,14 +494,12 @@ static int copy_file_bytes(const char *source_path,
     if (source == 0)
     {
         *error_code_out = (long)IoErr();
-        report_dos_error("Open", source_path, *error_code_out);
         return 0;
     }
     destination = Open((STRPTR)destination_path, MODE_NEWFILE);
     if (destination == 0)
     {
         *error_code_out = (long)IoErr();
-        report_dos_error("Open", destination_path, *error_code_out);
         close_checked(source, source_path, error_code_out);
         return 0;
     }
@@ -530,7 +511,6 @@ static int copy_file_bytes(const char *source_path,
         if (bytes_read < 0)
         {
             *error_code_out = (long)IoErr();
-            report_dos_error("Read", source_path, *error_code_out);
             goto cleanup;
         }
         if (bytes_read == 0)
@@ -544,7 +524,6 @@ static int copy_file_bytes(const char *source_path,
             {
                 *error_code_out = ERROR_DISK_FULL;
             }
-            report_dos_error("Write", destination_path, *error_code_out);
             goto cleanup;
         }
     }
@@ -556,7 +535,6 @@ static int copy_file_bytes(const char *source_path,
         {
             *error_code_out = ERROR_DISK_FULL;
         }
-        report_dos_error("Flush", destination_path, *error_code_out);
         goto cleanup;
     }
     success = 1;
@@ -590,14 +568,12 @@ static int files_equal(const char *left_path,
     if (left == 0)
     {
         *error_code_out = (long)IoErr();
-        report_dos_error("Open", left_path, *error_code_out);
         return 0;
     }
     right = Open((STRPTR)right_path, MODE_OLDFILE);
     if (right == 0)
     {
         *error_code_out = (long)IoErr();
-        report_dos_error("Open", right_path, *error_code_out);
         close_checked(left, left_path, error_code_out);
         return 0;
     }
@@ -642,7 +618,11 @@ cleanup:
 
 static void report_cleanup_error(const char *path, long error_code)
 {
-    report_dos_error("DeleteFile", path, error_code);
+    deficons_diagnostic_printf(
+        "DefIconsCLI: Warning: Cannot complete icon transaction cleanup.\n"
+        "  Path: %s\n",
+        path);
+    deficons_diagnostic_dos_error(error_code);
 }
 
 static int create_temp_directory(const char *parent,
@@ -683,7 +663,6 @@ static int create_temp_directory(const char *parent,
         lock = Lock((STRPTR)temp_directory, ACCESS_READ);
         if (lock == 0)
         {
-            report_dos_error("CreateDir", temp_directory, *error_code_out);
             return 0;
         }
         UnLock(lock);
@@ -755,7 +734,6 @@ static IconCloneCopyStatus copy_verified(
     error_code = (long)IoErr();
     if (!is_missing_error(error_code))
     {
-        report_dos_error("Lock", temp_file, error_code);
         goto cleanup;
     }
     error_code = 0;
@@ -773,7 +751,6 @@ static IconCloneCopyStatus copy_verified(
     if (!Rename((STRPTR)temp_file, (STRPTR)destination_path))
     {
         error_code = (long)IoErr();
-        report_dos_error("Rename", destination_path, error_code);
         goto cleanup;
     }
     temp_file_created = 0;
@@ -1190,7 +1167,6 @@ IconMutationInstallStatus icon_clone_amiga_install_icon(
         if (!Rename((STRPTR)destination_path, (STRPTR)held_original))
         {
             error_code = (long)IoErr();
-            report_dos_error("Rename", destination_path, error_code);
             goto cleanup;
         }
         destination_held = 1;
@@ -1199,7 +1175,6 @@ IconMutationInstallStatus icon_clone_amiga_install_icon(
     if (!Rename((STRPTR)stage_file, (STRPTR)destination_path))
     {
         error_code = (long)IoErr();
-        report_dos_error("Rename", destination_path, error_code);
         goto rollback;
     }
     destination_committed = 1;
@@ -1239,8 +1214,7 @@ rollback:
         if (!Rename((STRPTR)held_original, (STRPTR)destination_path))
         {
             long rollback_error = (long)IoErr();
-            report_dos_error("rollback Rename", destination_path,
-                             rollback_error);
+            report_cleanup_error(destination_path, rollback_error);
             error_code = rollback_error;
         }
         else

@@ -129,9 +129,10 @@ output contained no compatibility warning. Native JSON files parsed cleanly,
 and no `UNSAFE`, warning, or `DefIconsCLI:` diagnostic text appeared in any
 successful JSON artifact.
 
-Production source still contains no `ErrorOutput()` or `SelectErrorOutput()`
-references. The native run found no Guru, reset, hang, or incomplete command
-marker.
+At that tested revision, production source contained no `ErrorOutput()` or
+`SelectErrorOutput()` references. The 26 November release follow-up later added
+a guarded DOS V47 `ErrorOutput()` call for separate native diagnostic routing.
+The run found no Guru, reset, hang, or incomplete command marker.
 
 ## Host-versus-native comparisons
 

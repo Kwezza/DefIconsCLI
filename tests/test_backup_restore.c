@@ -37,6 +37,7 @@ int deficons_diagnostic_printf(const char *format, ...)
     {
         return -1;
     }
+
     if ((size_t)length >= sizeof(buffer))
     {
         length = (int)sizeof(buffer) - 1;
@@ -50,6 +51,22 @@ int deficons_diagnostic_printf(const char *format, ...)
     diagnostic_size += (size_t)length;
     diagnostics[diagnostic_size] = '\0';
     return length;
+}
+
+int deficons_dos_error_text(long error_code, char *buffer,
+                            unsigned long buffer_size)
+{
+    (void)error_code;
+    if (buffer != NULL && buffer_size != 0)
+    {
+        buffer[0] = '\0';
+    }
+    return 0;
+}
+
+int deficons_diagnostic_dos_error(long error_code)
+{
+    return deficons_diagnostic_printf("  DOS error: %ld.\n", error_code);
 }
 
 static int fail_at(const char *file, int line, const char *condition)
@@ -1049,6 +1066,10 @@ static int test_explicit_destination_only(void)
                       sizeof(active_bytes) - 1));
     CHECK(file_equals(envarc_path, persistent_bytes,
                       sizeof(persistent_bytes) - 1));
+    CHECK(strstr(diagnostics, explicit) != NULL);
+    CHECK(strstr(diagnostics, "Restored and verified") != NULL);
+    CHECK(strstr(diagnostics, "ENV:deficons.prefs: Restored") == NULL);
+    CHECK(strstr(diagnostics, "ENVARC:deficons.prefs: Restored") == NULL);
     return 1;
 }
 
@@ -1073,6 +1094,8 @@ static int fault_prepare_test(HostDosFaultOperation operation,
     CHECK(host_dos_fault_was_triggered(fault));
     CHECK(file_equals(destination, alternate.data, alternate.size));
     CHECK(file_equals(backup, valid.data, valid.size));
+    CHECK(strstr(diagnostics, "Status: Failed") != NULL);
+    CHECK(strstr(diagnostics, "Not changed") != NULL);
     path_user("", user, sizeof(user));
     CHECK(assert_clean_temp(user));
     return 1;
@@ -1148,6 +1171,8 @@ static int test_fault_final_verify(void)
     CHECK(host_dos_fault_was_triggered(fault));
     CHECK(file_equals(destination, alternate.data, alternate.size));
     CHECK(file_equals(backup, valid.data, valid.size));
+    CHECK(strstr(diagnostics, "Original restored") != NULL);
+    CHECK(strstr(diagnostics, "Rollback completed") != NULL);
     return 1;
 }
 
@@ -1244,8 +1269,10 @@ static int test_rollback_existing_failure(void)
     CHECK(host_dos_fault_was_triggered(rollback_fault));
     CHECK(file_missing(destination));
     CHECK(file_equals(backup, valid.data, valid.size));
-    CHECK(strstr(diagnostics, "rollback failed") != NULL);
-    CHECK(strstr(diagnostics, "recovery files for") != NULL);
+    CHECK(strstr(diagnostics, "Rollback failed") != NULL);
+    CHECK(strstr(diagnostics, "Manual recovery is required") != NULL);
+    CHECK(strstr(diagnostics, "Recovery required") != NULL);
+    CHECK(strstr(diagnostics, "Held original:") != NULL);
     join_path(TEST_ROOT "/User", "DBK*", pattern, sizeof(pattern));
     search = FindFirstFileA(pattern, &found);
     CHECK(search != INVALID_HANDLE_VALUE);
@@ -1284,8 +1311,8 @@ static int test_rollback_new_failure(void)
     CHECK(host_dos_fault_was_triggered(rollback_fault));
     CHECK(file_equals(destination, valid.data, valid.size));
     CHECK(file_equals(backup, valid.data, valid.size));
-    CHECK(strstr(diagnostics, "rollback failed") != NULL);
-    CHECK(strstr(diagnostics, "did not originally exist") != NULL);
+    CHECK(strstr(diagnostics, "Rollback failed") != NULL);
+    CHECK(strstr(diagnostics, "newly created file") != NULL);
     return 1;
 }
 

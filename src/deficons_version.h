@@ -1,0 +1,6 @@
+#ifndef DEFICONS_VERSION_H
+#define DEFICONS_VERSION_H
+
+#define DEFICONS_CLI_VERSION "0.8.0"
+
+#endif

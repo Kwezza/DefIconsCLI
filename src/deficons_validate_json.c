@@ -1,4 +1,5 @@
 #include "deficons_json_import.h"
+#include "deficons_version.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -22,20 +23,23 @@ static int read_file(const char *path,
     file = fopen(path, "rb");
     if (file == NULL)
     {
-        fprintf(stderr, "Cannot open input '%s'.\n", path);
+        fprintf(stderr, "DefIconsCLI: Error: Cannot open input '%s'.\n", path);
         return 0;
     }
     if (fseek(file, 0, SEEK_END) != 0 ||
         (length = ftell(file)) < 0 ||
         fseek(file, 0, SEEK_SET) != 0)
     {
-        fprintf(stderr, "Cannot determine input size for '%s'.\n", path);
+        fprintf(stderr,
+                "DefIconsCLI: Error: Cannot determine input size for '%s'.\n",
+                path);
         fclose(file);
         return 0;
     }
     if ((unsigned long)length > DEFICONS_JSON_IMPORT_MAX_FILE_SIZE)
     {
-        fprintf(stderr, "Input '%s' exceeds the supported size limit.\n",
+        fprintf(stderr,
+                "DefIconsCLI: Error: Input '%s' exceeds the supported size limit.\n",
                 path);
         fclose(file);
         return 0;
@@ -43,21 +47,25 @@ static int read_file(const char *path,
     data = (unsigned char *)malloc(length == 0 ? 1 : (size_t)length);
     if (data == NULL)
     {
-        fprintf(stderr, "Insufficient memory while reading '%s'.\n", path);
+        fprintf(stderr,
+                "DefIconsCLI: Error: Insufficient memory while reading '%s'.\n",
+                path);
         fclose(file);
         return 0;
     }
     if (length != 0 &&
         fread(data, 1, (size_t)length, file) != (size_t)length)
     {
-        fprintf(stderr, "Cannot read complete input '%s'.\n", path);
+        fprintf(stderr,
+                "DefIconsCLI: Error: Cannot read complete input '%s'.\n",
+                path);
         free(data);
         fclose(file);
         return 0;
     }
     if (fclose(file) != 0)
     {
-        fprintf(stderr, "Cannot close input '%s'.\n", path);
+        fprintf(stderr, "DefIconsCLI: Error: Cannot close input '%s'.\n", path);
         free(data);
         return 0;
     }
@@ -113,18 +121,21 @@ int main(int argc, char **argv)
     if (status != DEFICONS_JSON_IMPORT_OK)
     {
         fprintf(stderr,
-                "INVALID: %s at byte %lu (%s).\n",
+                "DefIconsCLI: Error: Validation failed: %s at byte %lu (%s).\n",
                 error.field[0] == '\0' ? "$" : error.field,
                 (unsigned long)error.offset,
                 deficons_json_import_status_message(status));
         goto cleanup;
     }
-    printf("VALID: DefIconsType v1\n");
-    printf("Type: %s\n", imported.type_name);
+    printf("DefIconsCLI %s - Type Definition Validation\n",
+           DEFICONS_CLI_VERSION);
+    printf("Format: DefIconsType JSON v1\n");
+    printf("Type definition: %s\n", imported.type_name);
     printf("Parent: %s\n",
            imported.has_parent ? imported.parent_name : "null");
-    printf("Actions: %lu\n", (unsigned long)imported.action_count);
+    printf("Recognition rules: %lu\n", (unsigned long)imported.action_count);
     printf("Record bytes: %lu\n", (unsigned long)imported.record_size);
+    printf("Status: Validation passed\n");
     if (show_hex)
     {
         print_hex(imported.record, imported.record_size);

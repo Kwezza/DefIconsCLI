@@ -16,11 +16,11 @@ The production executable uses `dos.library`, `exec.library` and
 `icon.library`. It opens `workbench.library` only to inspect public
 `struct Library` version fields; it calls no Workbench function-table entry.
 
-The accidental `dos.library/ErrorOutput()` dependency has been removed.
-Diagnostics now use the central C `stderr` adapter in
-`deficons_diagnostics.c`. `Output()` remains limited to command data and
-human-readable stdout reports. `ErrorOutput()` was the only used DOS vector
-requiring V47.
+The accidental unconditional `dos.library/ErrorOutput()` dependency has been
+removed. The central adapter in `deficons_diagnostics.c` now calls
+`ErrorOutput()` only when the loaded DOS library is V47 or newer, falls back to
+flushed C `stderr` otherwise, and never closes a borrowed Shell handle.
+`Output()` remains limited to command data and human-readable stdout reports.
 
 The other DOS vectors require V30 or V36. The icon calls are present in the
 Kick 1.3-era `icon.library` prototypes (V34-era API); the application opens
@@ -83,11 +83,17 @@ remain intentional.
 | `GetArgStr` | V36 | AmigaOS 2.0 | `main.c:311` | Intentional parser input lifetime support. |
 | `ReadArgs` | V36 | AmigaOS 2.0 | `main.c:312` | Intentional CLI parser; all allocated arguments are freed. |
 | `FreeArgs` | V36 | AmigaOS 2.0 | `main.c` all parser exits and `:701` | Paired with successful `ReadArgs`. |
-| `ErrorOutput` | V47 | AmigaOS 3.2 | None after this change; previously `main.c:29` and `deficons_import_amiga.c:30` | Confirmed accidental dependency. It caused a Guru on DOS V40.3 before `FPrintf` was entered. Replaced centrally by `vfprintf(stderr, ...)`. |
+| `ErrorOutput` | V47 | AmigaOS 3.2 | `deficons_diagnostics.c` behind a DOS V47 guard | Native diagnostics. The unguarded historical dependency caused a Guru on DOS V40.3 before `FPrintf` was entered. Supported DOS uses the process error-output handle; older DOS falls back to C `stderr`. |
 
 `SelectErrorOutput` does not occur in the production source, the VBCC NDK
 prototype set, or the DOS pragma vector table. There is no compatibility
 action for that name.
+
+On the tested AmigaOS 3.2 Shell, ordinary `>` redirection is applied to both
+`Output()` and `ErrorOutput()`. Separate data and diagnostics require Shell
+syntax such as `>data *>errors`. The `*>` spelling was natively verified; Unix
+`2>` is not equivalent. This is Shell behavior rather than an INI serialization
+defect.
 
 ## Exec library inventory
 

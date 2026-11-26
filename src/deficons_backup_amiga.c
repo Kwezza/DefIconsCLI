@@ -3,6 +3,7 @@
 #include "deficons_diagnostics.h"
 #include "deficons_output_protection.h"
 #include "deficons_parser.h"
+#include "deficons_version.h"
 
 #include <dos/dos.h>
 #include <proto/dos.h>
@@ -42,6 +43,8 @@ typedef struct RestoreDestination {
     int staged;
     int held_original;
     int directory_created;
+    int commit_attempted;
+    int rollback_complete;
 } RestoreDestination;
 
 static int split_path(const char *path,
@@ -114,13 +117,18 @@ static int missing_error(LONG error_code)
            error_code == ERROR_DIR_NOT_FOUND;
 }
 
-static int close_checked(BPTR file, const char *path)
+static int close_checked(BPTR file, const char *path, LONG *dos_error_out)
 {
     if (!Close(file))
     {
+        LONG close_error = IoErr();
+        if (dos_error_out != NULL)
+        {
+            *dos_error_out = close_error;
+        }
         deficons_diagnostic_printf(
-                "DefIconsCLI: failed closing %s (DOS error %ld)\n",
-                path, (long)IoErr());
+                "DefIconsCLI: Error: Cannot close %s.\n", path);
+        deficons_diagnostic_dos_error((long)close_error);
         return 0;
     }
     return 1;
@@ -197,9 +205,8 @@ static int read_input(const char *path,
             return -3;
         }
     }
-    if (!close_checked(file, path))
+    if (!close_checked(file, path, dos_error_out))
     {
-        *dos_error_out = IoErr();
         free(data);
         return -2;
     }
@@ -563,15 +570,11 @@ static int validate_database(const BackupInput *input,
         return 1;
     }
     deficons_diagnostic_printf(
-            "DefIconsCLI: invalid %s: %s at byte %lu",
+            "DefIconsCLI: Error: Invalid %s.\n"
+            "  Reason: %s\n"
+            "  Byte: %lu.\n",
             description, deficons_parse_status_message(status),
             (unsigned long)parse_error.offset);
-    if (parse_error.detail != 0)
-    {
-        deficons_diagnostic_printf( " (detail %lu)",
-                (unsigned long)parse_error.detail);
-    }
-    deficons_diagnostic_printf( "\n");
     return 0;
 }
 
@@ -590,52 +593,52 @@ static int check_backup_destination(const char *backup,
     {
         case DEFICONS_OUTPUT_PROTECTION_INVALID:
             deficons_diagnostic_printf(
-                    "DefIconsCLI: invalid backup path: %s\n", backup);
+                    "DefIconsCLI: Error: Invalid backup path: %s.\n", backup);
             break;
         case DEFICONS_OUTPUT_PROTECTION_PROTECTED:
             deficons_diagnostic_printf(
-                    "DefIconsCLI: backup destination is protected: %s\n",
+                    "DefIconsCLI: Error: The backup destination is protected: %s.\n",
                     backup);
             break;
         case DEFICONS_OUTPUT_PROTECTION_EXISTS:
             deficons_diagnostic_printf(
-                    "DefIconsCLI: backup file already exists: %s\n",
+                    "DefIconsCLI: Error: The backup file already exists: %s.\n",
                     backup);
             break;
         case DEFICONS_OUTPUT_PROTECTION_SOURCE_ALIAS:
             deficons_diagnostic_printf(
-                    "DefIconsCLI: backup destination aliases the "
-                    "source database\n");
+                    "DefIconsCLI: Error: The backup destination aliases the "
+                    "source database.\n");
             break;
         case DEFICONS_OUTPUT_PROTECTION_DESTINATION_INSPECTION_FAILED:
             deficons_diagnostic_printf(
-                    "DefIconsCLI: cannot inspect backup destination %s "
-                    "(DOS error %ld)\n",
+                    "DefIconsCLI: Error: Cannot inspect the backup destination %s.\n"
+                    "  DOS error: %ld.\n",
                     result.problem_path, (long)result.dos_error);
             break;
         case DEFICONS_OUTPUT_PROTECTION_PARENT_INSPECTION_FAILED:
             deficons_diagnostic_printf(
-                    "DefIconsCLI: cannot access backup directory %s "
-                    "(DOS error %ld)\n",
-                    result.problem_path, (long)result.dos_error);
+                    "DefIconsCLI: Error: Cannot access the backup directory %s.\n",
+                    result.problem_path);
+            deficons_diagnostic_dos_error((long)result.dos_error);
             break;
         case DEFICONS_OUTPUT_PROTECTION_PROTECTED_PARENT_INSPECTION_FAILED:
             deficons_diagnostic_printf(
-                    "DefIconsCLI: cannot inspect protected directory %s "
-                    "(DOS error %ld)\n",
+                    "DefIconsCLI: Error: Cannot inspect the protected directory %s.\n"
+                    "  DOS error: %ld.\n",
                     result.problem_path, (long)result.dos_error);
             break;
         case DEFICONS_OUTPUT_PROTECTION_ALIAS_INSPECTION_FAILED:
             deficons_diagnostic_printf(
-                    "DefIconsCLI: cannot inspect source alias %s "
-                    "(DOS error %ld)\n",
+                    "DefIconsCLI: Error: Cannot inspect the source alias %s.\n"
+                    "  DOS error: %ld.\n",
                     result.problem_path, (long)result.dos_error);
             break;
         case DEFICONS_OUTPUT_PROTECTION_SECONDARY_ALIAS:
         case DEFICONS_OUTPUT_PROTECTION_OK:
         default:
             deficons_diagnostic_printf(
-                    "DefIconsCLI: backup destination validation failed\n");
+                    "DefIconsCLI: Error: Backup destination validation failed.\n");
             break;
     }
     return 0;
@@ -682,27 +685,30 @@ DeficonsBackupStatus deficons_backup_run(
             if (search.result == -1)
             {
                 deficons_diagnostic_printf(
-                        "DefIconsCLI: insufficient memory to read source database\n");
+                        "DefIconsCLI: Error: Insufficient memory to read the source database.\n");
                 free(search.input);
                 return DEFICONS_BACKUP_OUT_OF_MEMORY;
             }
             deficons_diagnostic_printf(
-                    "DefIconsCLI: cannot read source database %s "
-                    "(DOS error %ld)\n", selected != NULL ? selected : "",
+                    "DefIconsCLI: Error: Cannot read the source database.\n"
+                    "  File: %s\n"
+                    "  DOS error: %ld.\n", selected != NULL ? selected : "(unknown)",
                     (long)search.dos_error);
         }
         else if (explicit_database_path != NULL)
         {
             deficons_diagnostic_printf(
-                    "DefIconsCLI: cannot open specified database %s "
-                    "(DOS error %ld)\n", explicit_database_path,
+                    "DefIconsCLI: Error: Cannot open the specified database.\n"
+                    "  File: %s\n"
+                    "  DOS error: %ld.\n", explicit_database_path,
                     (long)search.dos_error);
         }
         else
         {
             deficons_diagnostic_printf(
-                    "DefIconsCLI: no DefIcons database found in ENV:, "
-                    "ENVARC:, or %s\n", DATABASE_DEFAULT_PATH);
+                    "DefIconsCLI: Error: No DefIcons database was found.\n"
+                    "  Searched: ENV:, ENVARC:, %s.\n",
+                    DATABASE_DEFAULT_PATH);
         }
         free(search.input);
         return DEFICONS_BACKUP_ERROR;
@@ -733,8 +739,11 @@ DeficonsBackupStatus deficons_backup_run(
                                &dos_error))
     {
         deficons_diagnostic_printf(
-                "DefIconsCLI: cannot create backup staging directory "
-                "(DOS error %ld)\n", (long)dos_error);
+                "DefIconsCLI: Error: Cannot prepare the backup destination.\n"
+                "  Operation: Create staging directory\n"
+                "  Destination: %s\n"
+                "  DOS error: %ld.\n",
+                backup_path, (long)dos_error);
         deficons_free_types(types);
         free(search.input->data);
         free(search.input);
@@ -744,7 +753,19 @@ DeficonsBackupStatus deficons_backup_run(
     if (!append_component(directory, "backup.prefs", staged,
                            sizeof(staged)))
     {
-        DeleteFile((STRPTR)directory);
+        deficons_diagnostic_printf(
+                "DefIconsCLI: Error: Cannot prepare the staged backup path.\n"
+                "  Destination: %s.\n",
+                backup_path);
+        if (!DeleteFile((STRPTR)directory))
+        {
+            LONG cleanup_error = IoErr();
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: Warning: Cannot remove the backup staging directory.\n"
+                    "  Directory: %s\n",
+                    directory);
+            deficons_diagnostic_dos_error((long)cleanup_error);
+        }
         deficons_free_types(types);
         free(search.input->data);
         free(search.input);
@@ -755,8 +776,10 @@ DeficonsBackupStatus deficons_backup_run(
     {
         dos_error = IoErr();
         deficons_diagnostic_printf(
-                "DefIconsCLI: cannot create staged backup "
-                "(DOS error %ld)\n", (long)dos_error);
+                "DefIconsCLI: Error: Cannot create the staged backup.\n"
+                "  Destination: %s\n"
+                "  DOS error: %ld.\n",
+                backup_path, (long)dos_error);
         goto backup_cleanup;
     }
     staged_created = 1;
@@ -768,14 +791,15 @@ DeficonsBackupStatus deficons_backup_run(
             dos_error = IoErr();
         }
         deficons_diagnostic_printf(
-                "DefIconsCLI: failed writing staged backup "
-                "(DOS error %ld)\n", (long)dos_error);
+                "DefIconsCLI: Error: Cannot write the staged backup.\n"
+                "  Destination: %s\n"
+                "  DOS error: %ld.\n",
+                backup_path, (long)dos_error);
         goto backup_cleanup;
     }
-    if (!close_checked(file, staged))
+    if (!close_checked(file, staged, &dos_error))
     {
         file = 0;
-        dos_error = IoErr();
         goto backup_cleanup;
     }
     file = 0;
@@ -783,16 +807,19 @@ DeficonsBackupStatus deficons_backup_run(
                             search.input->size, &dos_error))
     {
         deficons_diagnostic_printf(
-                "DefIconsCLI: staged backup failed verification "
-                "(DOS error %ld)\n", (long)dos_error);
+                "DefIconsCLI: Error: The staged backup failed verification.\n"
+                "  Destination: %s\n"
+                "  DOS error: %ld.\n",
+                backup_path, (long)dos_error);
         goto backup_cleanup;
     }
     if (!Rename((STRPTR)staged, (STRPTR)backup_path))
     {
         dos_error = IoErr();
         deficons_diagnostic_printf(
-                "DefIconsCLI: cannot create backup %s "
-                "(DOS error %ld)\n", backup_path, (long)dos_error);
+                "DefIconsCLI: Error: Cannot create the backup.\n"
+                "  Destination: %s\n"
+                "  DOS error: %ld.\n", backup_path, (long)dos_error);
         goto backup_cleanup;
     }
     staged_created = 0;
@@ -800,19 +827,22 @@ DeficonsBackupStatus deficons_backup_run(
                             search.input->size, &dos_error))
     {
         deficons_diagnostic_printf(
-                "DefIconsCLI: completed backup failed verification "
-                "(DOS error %ld)\n", (long)dos_error);
+                "DefIconsCLI: Error: The completed backup failed verification.\n"
+                "  Destination: %s\n"
+                "  DOS error: %ld.\n",
+                backup_path, (long)dos_error);
         DeleteFile((STRPTR)backup_path);
         goto backup_cleanup;
     }
     deficons_diagnostic_printf(
-            "Source: %s\n"
-            "Backup: %s\n"
+            "DefIconsCLI %s - Database Backup\n\n"
+            "Source:       %s\n"
+            "Destination:  %s\n"
             "Types: %lu\n"
             "Bytes copied: %lu\n"
-            "Backup verification: PASS\n\n"
-            "Backup completed successfully.\n",
-            selected, backup_path,
+            "Verification: Passed\n\n"
+            "Status: Completed successfully\n",
+            DEFICONS_CLI_VERSION, selected, backup_path,
             (unsigned long)type_count,
             (unsigned long)search.input->size);
     deficons_free_types(types);
@@ -820,7 +850,15 @@ DeficonsBackupStatus deficons_backup_run(
     free(search.input);
     if (directory_created)
     {
-        DeleteFile((STRPTR)directory);
+        if (!DeleteFile((STRPTR)directory))
+        {
+            LONG cleanup_error = IoErr();
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: Warning: The backup completed, but its staging directory could not be removed.\n"
+                    "  Directory: %s\n",
+                    directory);
+            deficons_diagnostic_dos_error((long)cleanup_error);
+        }
     }
     return DEFICONS_BACKUP_OK;
 
@@ -835,7 +873,15 @@ backup_cleanup:
     }
     if (directory_created)
     {
-        DeleteFile((STRPTR)directory);
+        if (!DeleteFile((STRPTR)directory))
+        {
+            LONG cleanup_error = IoErr();
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: Warning: Cannot remove the backup staging directory.\n"
+                    "  Directory: %s\n",
+                    directory);
+            deficons_diagnostic_dos_error((long)cleanup_error);
+        }
     }
     deficons_free_types(types);
     free(search.input->data);
@@ -857,7 +903,8 @@ static int prepare_destination(RestoreDestination *destination,
     if (strlen(path) >= sizeof(path_copy))
     {
         deficons_diagnostic_printf(
-                "DefIconsCLI: restore destination path is too long: %s\n",
+                "DefIconsCLI: Error: The restore destination path is too long.\n"
+                "  Destination: %s.\n",
                 path);
         return 0;
     }
@@ -867,7 +914,8 @@ static int prepare_destination(RestoreDestination *destination,
     if (!split_path(destination->path, parent, sizeof(parent), NULL))
     {
         deficons_diagnostic_printf(
-                "DefIconsCLI: invalid restore destination: %s\n",
+                "DefIconsCLI: Error: Invalid restore destination.\n"
+                "  Destination: %s.\n",
                 destination->path);
         return 0;
     }
@@ -876,8 +924,9 @@ static int prepare_destination(RestoreDestination *destination,
         if (parent_lock == 0)
         {
             deficons_diagnostic_printf(
-                    "DefIconsCLI: cannot access restore directory %s "
-                    "(DOS error %ld)\n", parent, (long)IoErr());
+                    "DefIconsCLI: Error: Cannot access the restore directory.\n"
+                    "  Directory: %s\n"
+                    "  DOS error: %ld.\n", parent, (long)IoErr());
             return 0;
         }
         UnLock(parent_lock);
@@ -892,8 +941,10 @@ static int prepare_destination(RestoreDestination *destination,
                                sizeof(destination->directory), &dos_error))
     {
         deficons_diagnostic_printf(
-                "DefIconsCLI: cannot create restore staging directory "
-                "(DOS error %ld)\n", (long)dos_error);
+                "DefIconsCLI: Error: Cannot create the restore staging directory.\n"
+                "  Destination: %s\n"
+                "  DOS error: %ld.\n",
+                destination->path, (long)dos_error);
         return 0;
     }
     destination->directory_created = 1;
@@ -907,6 +958,10 @@ static int prepare_destination(RestoreDestination *destination,
                           destination->held,
                           sizeof(destination->held)))
     {
+        deficons_diagnostic_printf(
+                "DefIconsCLI: Error: Cannot prepare the restore staging paths.\n"
+                "  Destination: %s.\n",
+                destination->path);
         return 0;
     }
 
@@ -915,8 +970,9 @@ static int prepare_destination(RestoreDestination *destination,
     {
         dos_error = IoErr();
         deficons_diagnostic_printf(
-                "DefIconsCLI: cannot create staged restore for %s "
-                "(DOS error %ld)\n", destination->path,
+                "DefIconsCLI: Error: Cannot create the staged restore.\n"
+                "  Destination: %s\n"
+                "  DOS error: %ld.\n", destination->path,
                 (long)dos_error);
         return 0;
     }
@@ -929,9 +985,14 @@ static int prepare_destination(RestoreDestination *destination,
         }
         Close(file);
         DeleteFile((STRPTR)destination->stage);
+        deficons_diagnostic_printf(
+                "DefIconsCLI: Error: Cannot write the staged restore.\n"
+                "  Destination: %s\n",
+                destination->path);
+        deficons_diagnostic_dos_error((long)dos_error);
         return 0;
     }
-    if (!close_checked(file, destination->stage))
+    if (!close_checked(file, destination->stage, &dos_error))
     {
         return 0;
     }
@@ -940,8 +1001,9 @@ static int prepare_destination(RestoreDestination *destination,
                             &dos_error))
     {
         deficons_diagnostic_printf(
-                "DefIconsCLI: staged restore failed verification for %s "
-                "(DOS error %ld)\n", path, (long)dos_error);
+                "DefIconsCLI: Error: The staged restore failed verification.\n"
+                "  Destination: %s\n"
+                "  DOS error: %ld.\n", path, (long)dos_error);
         return 0;
     }
 
@@ -949,8 +1011,9 @@ static int prepare_destination(RestoreDestination *destination,
         !copy_file(destination->path, destination->recovery, &dos_error))
     {
         deficons_diagnostic_printf(
-                "DefIconsCLI: cannot preserve destination %s "
-                "(DOS error %ld)\n", destination->path,
+                "DefIconsCLI: Error: Cannot preserve the restore destination.\n"
+                "  Destination: %s\n"
+                "  DOS error: %ld.\n", destination->path,
                 (long)dos_error);
         return 0;
     }
@@ -959,8 +1022,9 @@ static int prepare_destination(RestoreDestination *destination,
                      &dos_error))
     {
         deficons_diagnostic_printf(
-                "DefIconsCLI: recovery copy failed verification for %s "
-                "(DOS error %ld)\n", destination->path,
+                "DefIconsCLI: Error: The recovery copy failed verification.\n"
+                "  Destination: %s\n"
+                "  DOS error: %ld.\n", destination->path,
                 (long)dos_error);
         return 0;
     }
@@ -971,6 +1035,7 @@ static int commit_destination(RestoreDestination *destination)
 {
     LONG dos_error = 0;
 
+    destination->commit_attempted = 1;
     if (destination->exists)
     {
         if (!Rename((STRPTR)destination->path,
@@ -978,8 +1043,9 @@ static int commit_destination(RestoreDestination *destination)
         {
             dos_error = IoErr();
             deficons_diagnostic_printf(
-                    "DefIconsCLI: cannot preserve existing destination %s "
-                    "(DOS error %ld)\n", destination->path,
+                    "DefIconsCLI: Error: Cannot preserve the existing destination.\n"
+                    "  Destination: %s\n"
+                    "  DOS error: %ld.\n", destination->path,
                     (long)dos_error);
             return 0;
         }
@@ -990,8 +1056,9 @@ static int commit_destination(RestoreDestination *destination)
     {
         dos_error = IoErr();
         deficons_diagnostic_printf(
-                "DefIconsCLI: cannot install restored destination %s "
-                "(DOS error %ld)\n", destination->path,
+                "DefIconsCLI: Error: Cannot install the restored destination.\n"
+                "  Destination: %s\n"
+                "  DOS error: %ld.\n", destination->path,
                 (long)dos_error);
         return 0;
     }
@@ -1013,8 +1080,8 @@ static int rollback_destination(RestoreDestination *destination)
         else
         {
             deficons_diagnostic_printf(
-                    "DefIconsCLI: rollback could not remove %s "
-                    "(DOS error %ld)\n", destination->path,
+                    "DefIconsCLI: Error: Rollback could not remove %s.\n"
+                    "  DOS error: %ld.\n", destination->path,
                     (long)IoErr());
             result = 0;
         }
@@ -1025,8 +1092,8 @@ static int rollback_destination(RestoreDestination *destination)
                     (STRPTR)destination->path))
         {
             deficons_diagnostic_printf(
-                    "DefIconsCLI: rollback could not restore %s "
-                    "(DOS error %ld)\n", destination->path,
+                    "DefIconsCLI: Error: Rollback could not restore %s.\n"
+                    "  DOS error: %ld.\n", destination->path,
                     (long)IoErr());
             result = 0;
         }
@@ -1044,8 +1111,9 @@ static int rollback_destination(RestoreDestination *destination)
             if (!DeleteFile((STRPTR)destination->path))
             {
                 deficons_diagnostic_printf(
-                        "DefIconsCLI: rollback could not remove newly "
-                        "created %s (DOS error %ld)\n",
+                        "DefIconsCLI: Error: Rollback could not remove the newly "
+                        "created file %s.\n"
+                        "  DOS error: %ld.\n",
                         destination->path, (long)IoErr());
                 result = 0;
             }
@@ -1074,8 +1142,8 @@ static void cleanup_destination(RestoreDestination *destination)
         if (!DeleteFile((STRPTR)destination->directory))
         {
             deficons_diagnostic_printf(
-                    "DefIconsCLI: cannot remove recovery directory %s "
-                    "(DOS error %ld)\n", destination->directory,
+                    "DefIconsCLI: Warning: Cannot remove the recovery directory %s.\n"
+                    "  DOS error: %ld.\n", destination->directory,
                     (long)IoErr());
         }
     }
@@ -1104,7 +1172,9 @@ DeficonsBackupStatus deficons_restore_run(
             return DEFICONS_BACKUP_OUT_OF_MEMORY;
         }
         deficons_diagnostic_printf(
-                "DefIconsCLI: cannot read backup %s (DOS error %ld)\n",
+                "DefIconsCLI: Error: Cannot read the backup.\n"
+                "  File: %s\n"
+                "  DOS error: %ld.\n",
                 backup_path, (long)dos_error);
         return DEFICONS_BACKUP_ERROR;
     }
@@ -1127,7 +1197,7 @@ DeficonsBackupStatus deficons_restore_run(
         if (same_lock_paths(backup_path, explicit_database_path))
         {
             deficons_diagnostic_printf(
-                    "DefIconsCLI: restore source aliases destination\n");
+                    "DefIconsCLI: Error: The restore source aliases the destination.\n");
             free(backup.data);
             return DEFICONS_BACKUP_ERROR;
         }
@@ -1160,7 +1230,7 @@ DeficonsBackupStatus deficons_restore_run(
             same_physical_path(backup_path, destinations[index].path))
         {
             deficons_diagnostic_printf(
-                    "DefIconsCLI: restore source aliases destination %s\n",
+                    "DefIconsCLI: Error: The restore source aliases destination %s.\n",
                     destinations[index].path);
             free(backup.data);
             return DEFICONS_BACKUP_ERROR;
@@ -1179,6 +1249,14 @@ DeficonsBackupStatus deficons_restore_run(
     }
     if (!success)
     {
+        deficons_diagnostic_printf("\nResults\n");
+        for (index = 0; index < destination_count; index++)
+        {
+            deficons_diagnostic_printf(
+                    "  %s: Not changed\n",
+                    destinations[index].path);
+        }
+        deficons_diagnostic_printf("Status: Failed\n");
         for (index = 0; index < destination_count; index++)
         {
             cleanup_destination(&destinations[index]);
@@ -1198,8 +1276,9 @@ DeficonsBackupStatus deficons_restore_run(
                                 backup.data, backup.size, &dos_error))
         {
             deficons_diagnostic_printf(
-                    "DefIconsCLI: restored destination failed verification "
-                    "%s (DOS error %ld)\n",
+                    "DefIconsCLI: Error: The restored destination failed verification.\n"
+                    "  Destination: %s\n"
+                    "  DOS error: %ld.\n",
                     destinations[index].path, (long)dos_error);
             success = 0;
             break;
@@ -1209,15 +1288,43 @@ DeficonsBackupStatus deficons_restore_run(
     if (!success)
     {
         int rollback_ok = 1;
+        deficons_diagnostic_printf(
+                "DefIconsCLI: Error: Restore failed.\n\n"
+                "Results\n");
         for (index = destination_count - 1; index >= 0; index--)
         {
             if (!rollback_destination(&destinations[index]))
             {
                 rollback_ok = 0;
             }
+            else
+            {
+                destinations[index].rollback_complete = 1;
+            }
+        }
+        for (index = 0; index < destination_count; index++)
+        {
+            const char *state;
+            if (!destinations[index].commit_attempted)
+            {
+                state = "Not changed";
+            }
+            else if (destinations[index].rollback_complete)
+            {
+                state = destinations[index].exists
+                    ? "Original restored" : "Created file removed";
+            }
+            else
+            {
+                state = "Recovery required";
+            }
+            deficons_diagnostic_printf(
+                    "  %s: %s\n",
+                    destinations[index].path, state);
         }
         deficons_diagnostic_printf(
-                "DefIconsCLI: restore failed; rollback %s\n",
+                "\nStatus: Failed\n"
+                "Rollback %s.\n",
                 rollback_ok ? "completed" : "failed");
         if (!rollback_ok)
         {
@@ -1225,18 +1332,35 @@ DeficonsBackupStatus deficons_restore_run(
             {
                 if (destinations[index].exists)
                 {
-                    deficons_diagnostic_printf(
-                            "DefIconsCLI: recovery files for %s are %s "
-                            "and %s\n",
-                            destinations[index].path,
-                            destinations[index].held,
-                            destinations[index].recovery);
+                    if (destinations[index].held_original)
+                    {
+                        deficons_diagnostic_printf(
+                                "DefIconsCLI: Warning: Manual recovery is required.\n"
+                                "  Destination: %s\n"
+                                "  Held original: %s\n"
+                                "  Recovery copy: %s\n"
+                                "Do not delete the recovery files.\n",
+                                destinations[index].path,
+                                destinations[index].held,
+                                destinations[index].recovery);
+                    }
+                    else
+                    {
+                        deficons_diagnostic_printf(
+                                "DefIconsCLI: Warning: Manual recovery is required.\n"
+                                "  Destination: %s\n"
+                                "  Recovery copy: %s\n"
+                                "Do not delete the recovery file.\n",
+                                destinations[index].path,
+                                destinations[index].recovery);
+                    }
                 }
                 else if (destinations[index].committed)
                 {
                     deficons_diagnostic_printf(
-                            "DefIconsCLI: %s did not originally exist; "
-                            "the failed rollback left the new file at %s\n",
+                            "DefIconsCLI: Warning: Manual recovery is required.\n"
+                            "  Destination: %s\n"
+                            "The failed rollback left the newly created file at %s.\n",
                             destinations[index].path,
                             destinations[index].path);
                 }
@@ -1262,14 +1386,22 @@ DeficonsBackupStatus deficons_restore_run(
         cleanup_destination(&destinations[index]);
     }
     deficons_diagnostic_printf(
-            "Restore source: %s\n"
+            "DefIconsCLI %s - Database Restore\n\n"
+            "Source:       %s\n"
             "Types: %lu\n"
             "Bytes restored: %lu\n"
-            "Destination verification: PASS\n\n"
-            "Database files restored successfully.\n"
+            "Verification: Passed\n\n"
+            "Status: Completed successfully\n"
             "DefIcons may require a restart to load the restored rules.\n",
-            backup_path, (unsigned long)type_count,
+            DEFICONS_CLI_VERSION, backup_path, (unsigned long)type_count,
             (unsigned long)backup.size);
+    deficons_diagnostic_printf("\nDestinations\n");
+    for (index = 0; index < destination_count; index++)
+    {
+        deficons_diagnostic_printf(
+                "  %s: Restored and verified\n",
+                destinations[index].path);
+    }
     free(backup.data);
     return DEFICONS_BACKUP_OK;
 }

@@ -43,11 +43,13 @@ def main():
         directory = Path(temporary_name)
         result = run(validator, "--show-hex", flac_path)
         assert result.stdout.splitlines() == [
-            "VALID: DefIconsType v1",
-            "Type: flac",
+            "DefIconsCLI 0.8.0 - Type Definition Validation",
+            "Format: DefIconsType JSON v1",
+            "Type definition: flac",
             "Parent: sound",
-            "Actions: 4",
+            "Recognition rules: 4",
             "Record bytes: 24",
+            "Status: Validation passed",
             FLAC_HEX,
         ]
 
@@ -184,7 +186,8 @@ def main():
             path = write_json(directory, f"{label}.json", value)
             failure = run(validator, path, success=False)
             assert failure.stdout == ""
-            assert failure.stderr.startswith("INVALID:")
+            assert failure.stderr.startswith(
+                "DefIconsCLI: Error: Validation failed:")
 
         raw_invalid = [
             ("empty", b""),
