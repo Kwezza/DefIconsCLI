@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define TEST_ROOT "RAM:DefIconsBackupNative-20261125"
+#define TEST_ROOT "RAM:DefIconsBackupNative-20261125B"
 #define PATH_MAX 512
 
 static const char *valid_path;

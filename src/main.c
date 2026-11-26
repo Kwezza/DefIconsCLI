@@ -9,6 +9,7 @@
 #include "deficons_ini.h"
 #include "deficons_merge.h"
 #include "deficons_parser.h"
+#include "deficons_test_amiga.h"
 #include "deficons_workbench.h"
 #include "icon_clone.h"
 #include "icon_clone_amiga.h"
@@ -22,7 +23,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define DATABASE_ACTIVE_PATH "ENV:deficons.prefs"
+#define DATABASE_ACTIVE_PATH "ENV:DefIcons.prefs"
 #define DATABASE_PERSISTENT_PATH "ENVARC:deficons.prefs"
 #define DATABASE_DEFAULT_PATH "SYS:Prefs/Env-Archive/deficons.prefs"
 #define DATABASE_BUFFER_SIZE (DEFICONS_MAX_DATABASE_SIZE + 1UL)
@@ -44,6 +45,7 @@ static void print_usage(void)
             "  DefIconsCLI LIST [FLAT|VERBOSE|ICONS|INHERITED] [DATABASE=<path>]\n"
             "  DefIconsCLI CHECK [VERBOSE] [TYPE=<name>] [DATABASE=<path>]\n"
             "  DefIconsCLI INFO TYPE=<name> [DATABASE=<path>]\n"
+            "  DefIconsCLI TEST <filename> [EXPECT <type>]\n"
             "  DefIconsCLI CLONEICON TYPE=<name> [DRYRUN|APPLY|SAVE]\n"
             "  DefIconsCLI SETICON TYPE=<name> ICON=<path> [DRYRUN|APPLY|SAVE] [REPLACE] [USESOURCE]\n"
             "  DefIconsCLI SETTOOL TYPE=<name> TOOL=<path> [DRYRUN|APPLY|SAVE] [REPLACE]\n"
@@ -60,6 +62,7 @@ static void print_usage(void)
             "  LIST INHERITED   List types without a direct active icon\n"
             "  CHECK            Validate database, icons, inheritance, and tools\n"
             "  INFO TYPE=<name> Inspect one type; DATABASE selects the hierarchy\n"
+            "  TEST             Identify a file with the active native provider\n"
             "  CLONEICON        Copy an inherited icon; default mode is DRYRUN\n"
             "  SETICON          Install a supplied icon; default mode is DRYRUN\n"
             "  SETTOOL          Set an icon Default Tool; default mode is DRYRUN\n"
@@ -236,9 +239,9 @@ static int read_database(unsigned char **data_out,
 
 int main(void)
 {
-    LONG arguments[18] = {
+    LONG arguments[19] = {
         0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0
     };
     struct RDArgs *read_args;
     const char *command;
@@ -250,6 +253,7 @@ int main(void)
     const char *ini_path_text;
     const char *file_path_text;
     const char *output_path_text;
+    const char *expected_type_text;
     const char *reference_type_text = NULL;
     const char *raw_command_line;
     char type_text_copy[DEFICONS_MAX_TYPE_NAME];
@@ -259,6 +263,7 @@ int main(void)
     char ini_path_copy[DEFICONS_ICON_PATH_MAX];
     char file_path_copy[DEFICONS_ICON_PATH_MAX];
     char output_path_copy[DEFICONS_ICON_PATH_MAX];
+    char expected_type_copy[DEFICONS_MAX_TYPE_NAME];
     char reference_type_copy[DEFICONS_MAX_TYPE_NAME];
     DeficonsListMode mode = DEFICONS_LIST_TREE;
     int is_info_command = 0;
@@ -270,6 +275,7 @@ int main(void)
     int is_backup_command = 0;
     int is_restore_command = 0;
     int is_check_command = 0;
+    int is_test_command = 0;
     int uses_icon_resolver = 0;
     IconCloneMode clone_mode = ICON_CLONE_DRYRUN;
     IconMutationMode mutation_mode = ICON_MUTATION_DRYRUN;
@@ -310,6 +316,7 @@ int main(void)
     DeficonsWorkbenchDecision workbench_decision;
     static IconCloneReport clone_report;
     static IconMutationReport mutation_report;
+    static DeficonsTestReport test_report;
     IconMutationRequest mutation_request;
     static const IconMutationRoots mutation_roots = {
         "ENV:Sys",
@@ -318,6 +325,7 @@ int main(void)
     IconResolver resolver;
     int resolver_initialized = 0;
     int icon_library_open = 0;
+    int database_available = 1;
 
     memset(&resolver, 0, sizeof(resolver));
     raw_command_line = (const char *)GetArgStr();
@@ -330,7 +338,7 @@ int main(void)
     }
 
     command = (const char *)(ULONG)arguments[0];
-    unsafe_enabled = arguments[17] != 0;
+    unsafe_enabled = arguments[18] != 0;
     if (unsafe_enabled && !deficons_command_accepts_unsafe(command))
     {
         deficons_diagnostic_printf( "DefIconsCLI: unsupported command: %s\n",
@@ -365,6 +373,7 @@ int main(void)
     ini_path_text = (const char *)(ULONG)arguments[11];
     file_path_text = (const char *)(ULONG)arguments[11];
     output_path_text = (const char *)(ULONG)arguments[12];
+    expected_type_text = (const char *)(ULONG)arguments[17];
     selected_clone_modes = (arguments[5] != 0) +
                            (arguments[6] != 0) +
                            (arguments[7] != 0);
@@ -373,6 +382,15 @@ int main(void)
                              (arguments[14] != 0) +
                              (arguments[15] != 0) +
                              (arguments[16] != 0);
+    if (expected_type_text != NULL &&
+        !icon_resolver_name_equal(command, "TEST"))
+    {
+        deficons_diagnostic_printf(
+                "DefIconsCLI: EXPECT is only valid with TEST\n");
+        print_usage();
+        FreeArgs(read_args);
+        return RETURN_ERROR;
+    }
     if (icon_resolver_name_equal(command, "EXPORT"))
     {
         is_export_command = 1;
@@ -535,6 +553,55 @@ int main(void)
             FreeArgs(read_args);
             return RETURN_ERROR;
         }
+    }
+    else if (icon_resolver_name_equal(command, "TEST"))
+    {
+        is_test_command = 1;
+        if (database_path_text != NULL)
+        {
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: Error: DATABASE cannot be used with TEST.\n"
+                    "TEST operates exclusively on the active DefIcons database.\n");
+            FreeArgs(read_args);
+            return RETURN_ERROR;
+        }
+        if (mode_text == NULL || type_text != NULL ||
+            icon_path_text != NULL || tool_path_text != NULL ||
+            selected_clone_modes != 0 || arguments[8] != 0 ||
+            arguments[9] != 0 || ini_path_text != NULL ||
+            output_path_text != NULL || selected_position_args != 0)
+        {
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: TEST requires <filename> and optionally EXPECT <type>\n");
+            print_usage();
+            FreeArgs(read_args);
+            return RETURN_ERROR;
+        }
+        if (strlen(mode_text) >= sizeof(file_path_copy))
+        {
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: file path exceeds %u characters\n",
+                    (unsigned int)(sizeof(file_path_copy) - 1));
+            FreeArgs(read_args);
+            return RETURN_ERROR;
+        }
+        if (expected_type_text != NULL &&
+            strlen(expected_type_text) >= DEFICONS_MAX_TYPE_NAME)
+        {
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: EXPECT type exceeds %u characters\n",
+                    (unsigned int)(DEFICONS_MAX_TYPE_NAME - 1));
+            FreeArgs(read_args);
+            return RETURN_ERROR;
+        }
+        if (expected_type_text != NULL)
+        {
+            strcpy(expected_type_copy, expected_type_text);
+            expected_type_text = expected_type_copy;
+        }
+        strcpy(file_path_copy, mode_text);
+        mode_text = NULL;
+        uses_icon_resolver = 1;
     }
     else if (icon_resolver_name_equal(command, "INFO"))
     {
@@ -827,7 +894,14 @@ int main(void)
                 ? RETURN_FAIL : RETURN_ERROR;
     }
 
-    if (database_path_text != NULL)
+    if (is_test_command)
+    {
+        database_source = DATABASE_ACTIVE_PATH;
+        read_result = read_database_path(database_source,
+                                         &database, &database_size,
+                                         &dos_error);
+    }
+    else if (database_path_text != NULL)
     {
         database_source = database_path_text;
         read_result = read_database_path(database_path_text,
@@ -841,7 +915,14 @@ int main(void)
     }
     if (read_result == 0)
     {
-        if (database_path_text != NULL)
+        if (is_test_command)
+        {
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: active DefIcons database %s is unavailable "
+                    "(DOS error %ld); hierarchy information omitted\n",
+                    DATABASE_ACTIVE_PATH, (long)dos_error);
+        }
+        else if (database_path_text != NULL)
         {
             deficons_diagnostic_printf(
                     "DefIconsCLI: cannot open DefIcons database %s (DOS error %ld)\n",
@@ -860,27 +941,44 @@ int main(void)
                     "DefIconsCLI: cannot open DefIcons database in ENV:, ENVARC:, or %s (DOS error %ld)\n",
                     DATABASE_DEFAULT_PATH, dos_error);
         }
-        return RETURN_ERROR;
+        if (!is_test_command)
+        {
+            return RETURN_ERROR;
+        }
+        database_available = 0;
     }
     if (read_result == -1)
     {
         deficons_diagnostic_printf( "DefIconsCLI: insufficient memory to read database\n");
-        return RETURN_FAIL;
+        if (!is_test_command)
+        {
+            return RETURN_FAIL;
+        }
+        database_available = 0;
     }
     if (read_result == -2)
     {
         deficons_diagnostic_printf( "DefIconsCLI: database exceeds the %lu-byte limit\n",
                 (unsigned long)DEFICONS_MAX_DATABASE_SIZE);
-        return RETURN_ERROR;
+        if (!is_test_command)
+        {
+            return RETURN_ERROR;
+        }
+        database_available = 0;
     }
     if (read_result == -3)
     {
         deficons_diagnostic_printf(
                 "DefIconsCLI: read failed for %s (DOS error %ld)\n",
                 database_source, dos_error);
-        return RETURN_ERROR;
+        if (!is_test_command)
+        {
+            return RETURN_ERROR;
+        }
+        database_available = 0;
     }
-    if (database_path_text == NULL &&
+    if (database_available && !is_test_command &&
+        database_path_text == NULL &&
         strcmp(database_source, DATABASE_ACTIVE_PATH) != 0)
     {
         deficons_diagnostic_printf(
@@ -888,7 +986,12 @@ int main(void)
                 database_source);
     }
 
-    if (is_export_command || is_check_command)
+    if (!database_available)
+    {
+        parse_status = DEFICONS_PARSE_OK;
+        database_source = "(DefIcons database unavailable; hierarchy omitted)";
+    }
+    else if (is_export_command || is_check_command)
     {
         parse_status = deficons_parse_database(database, database_size,
                                                &parsed_database,
@@ -917,11 +1020,22 @@ int main(void)
             deficons_diagnostic_printf( " (detail %lu)", parse_error.detail);
         }
         deficons_diagnostic_printf( "\n");
-        if (parse_status == DEFICONS_PARSE_OUT_OF_MEMORY)
+        if (is_test_command)
+        {
+            type_count = 0;
+            types = NULL;
+            parse_status = DEFICONS_PARSE_OK;
+            database_source =
+                "(DefIcons database unreadable; hierarchy omitted)";
+        }
+        else if (parse_status == DEFICONS_PARSE_OUT_OF_MEMORY)
         {
             return RETURN_FAIL;
         }
-        return RETURN_ERROR;
+        else
+        {
+            return RETURN_ERROR;
+        }
     }
 
     if (is_export_command)
@@ -1067,7 +1181,65 @@ int main(void)
         else
         {
             resolver_initialized = 1;
-            if (is_info_command)
+            if (is_test_command)
+            {
+                IconResolution active;
+                IconResolution persistent;
+                size_t identified_type_index = 0;
+                int identified_type_found;
+
+                deficons_test_report_init(&test_report);
+                deficons_test_identify_amiga(file_path_copy, &test_report);
+                identified_type_found = icon_resolver_find_type(
+                    types, type_count, test_report.identified_type,
+                    &identified_type_index);
+                if (test_report.status == DEFICONS_TEST_IDENTIFIED &&
+                    identified_type_found > 0)
+                {
+                    if (!icon_resolver_resolve(
+                            &resolver, identified_type_index,
+                            ICON_SCOPE_ACTIVE, &active) ||
+                        !icon_resolver_resolve(
+                            &resolver, identified_type_index,
+                            ICON_SCOPE_PERSISTENT, &persistent))
+                    {
+                        command_result = COMMAND_OUT_OF_MEMORY;
+                    }
+                    else
+                    {
+                        const char *template_type =
+                            active.source_type[0] != '\0'
+                                ? active.source_type
+                                : test_report.identified_type;
+
+                        if (deficons_test_load_template_amiga(
+                                template_type,
+                                &test_report.template_icon) < 0)
+                        {
+                            test_report.status =
+                                DEFICONS_TEST_OUT_OF_MEMORY;
+                        }
+                        command_result = command_test(
+                            &test_report, expected_type_text,
+                            types, type_count, &active, &persistent,
+                            database_source);
+                    }
+                }
+                else
+                {
+                    if (test_report.status == DEFICONS_TEST_IDENTIFIED &&
+                        deficons_test_load_template_amiga(
+                            test_report.identified_type,
+                            &test_report.template_icon) < 0)
+                    {
+                        test_report.status = DEFICONS_TEST_OUT_OF_MEMORY;
+                    }
+                    command_result = command_test(
+                        &test_report, expected_type_text,
+                        types, type_count, NULL, NULL, database_source);
+                }
+            }
+            else if (is_info_command)
             {
                 command_result = command_info(&resolver, types, type_count,
                                               info_type_index, database_source);
@@ -1169,6 +1341,10 @@ int main(void)
                 deficons_diagnostic_printf( "DefIconsCLI: insufficient memory during icon inspection\n");
                 exit_code = RETURN_FAIL;
             }
+            else if (command_result == COMMAND_UNSUPPORTED)
+            {
+                exit_code = RETURN_FAIL;
+            }
             else if (command_result == COMMAND_OUTPUT_ERROR)
             {
                 deficons_diagnostic_printf( "DefIconsCLI: failed writing inspection output\n");
@@ -1177,7 +1353,7 @@ int main(void)
             else if (command_result == COMMAND_RESOLUTION_ERROR)
             {
                 if (!is_clone_command && !is_mutation_command &&
-                    !is_check_command)
+                    !is_check_command && !is_test_command)
                 {
                     deficons_diagnostic_printf(
                             "DefIconsCLI: one or more icon files could not be inspected reliably\n");
@@ -1190,7 +1366,10 @@ int main(void)
             }
             else
             {
-                exit_code = type_count == 0 ? RETURN_WARN : RETURN_OK;
+                exit_code =
+                    type_count == 0 && !is_test_command
+                        ? RETURN_WARN
+                        : RETURN_OK;
             }
         }
     }
@@ -1202,6 +1381,10 @@ int main(void)
     if (icon_library_open)
     {
         icon_resolver_close_library();
+    }
+    if (is_test_command)
+    {
+        deficons_test_report_dispose(&test_report);
     }
     if (is_check_command)
     {

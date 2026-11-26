@@ -1,5 +1,10 @@
 # Offline leaf-entry deletion
 
+**Historical design context:** This describes the JSON-era deletion workflow
+and its then-current compatibility checks. Current production exchange uses
+INI; see [project status](PROJECT_STATUS.md) and production source for the
+implemented behavior.
+
 ## Scope and command
 
 `DELETE` removes exactly one existing leaf recognition definition and writes
@@ -47,10 +52,12 @@ reparsing complete before the shared output writer is called.
 
 ## Output safety
 
-DELETE reuses IMPORT JSON's output-path policy and staged writer. It refuses
-existing outputs, source aliases, `ENV:` and `ENVARC:` destinations,
-physical aliases of those protected assignments, and known installed
-`deficons.prefs` locations. It creates a private temporary directory beside
+DELETE reuses the shared BACKUP/IMPORT create-only output validator and staged
+writer. It refuses existing outputs, source aliases, all logical `ENV:` and
+`ENVARC:` filenames, exact physical aliases of those protected parents, and
+the known installed `deficons.prefs` location in the SYS archive parent. It
+distinguishes genuinely missing protected roots from unexpected inspection
+errors and fails closed for the latter. It creates a private temporary directory beside
 the destination, writes and verifies the bytes, renames to the absent final
 path, verifies the committed file, and removes temporary files on failure.
 No output is attempted until input, compatibility, target, hierarchy,

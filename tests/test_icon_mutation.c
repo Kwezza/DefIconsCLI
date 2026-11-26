@@ -11,6 +11,9 @@ typedef struct FakeMutationFs {
     int active_error;
     int persistent_error;
     int alias_destinations;
+    int identity_alias_destinations;
+    int archive_alias;
+    int classify_indeterminate;
     int alias_source_to_active;
     int fail_active_install;
     int fail_persistent_install;
@@ -265,6 +268,38 @@ static IconMutationIconStatus fake_inspect_icon(
     return ICON_MUTATION_ICON_VALID;
 }
 
+static IconClonePathRelation fake_classify_paths(
+    const char *left,
+    const char *right,
+    long *error_code_out,
+    void *context)
+{
+    FakeMutationFs *fs = (FakeMutationFs *)context;
+    int archive_pair = strstr(left, "SYS:Prefs/Env-Archive/Sys/") != NULL ||
+        strstr(right, "SYS:Prefs/Env-Archive/Sys/") != NULL;
+
+    *error_code_out = 0;
+    if (fs->classify_indeterminate)
+    {
+        *error_code_out = 224;
+        return ICON_CLONE_PATH_INDETERMINATE;
+    }
+    if ((fs->identity_alias_destinations &&
+         strcmp(left, active_target) == 0 &&
+         strcmp(right, persistent_target) == 0) ||
+        (fs->archive_alias && archive_pair) ||
+        fs->alias_destinations ||
+        (fs->alias_source_to_active &&
+         ((strcmp(left, source_icon) == 0 &&
+           strcmp(right, active_target) == 0) ||
+          (strcmp(right, source_icon) == 0 &&
+           strcmp(left, active_target) == 0))))
+    {
+        return ICON_CLONE_PATH_ALIAS;
+    }
+    return ICON_CLONE_PATH_DISTINCT;
+}
+
 static int fake_program_exists(const char *path,
                                long *error_code_out,
                                void *context)
@@ -336,6 +371,7 @@ static IconMutationInstallStatus fake_install(
 static const IconMutationFileOps fake_file_ops = {
     fake_inspect,
     fake_canonicalize,
+    fake_classify_paths,
     fake_inspect_icon,
     fake_program_exists,
     fake_install
@@ -541,6 +577,57 @@ int main(void)
     dispose_fixture(&fixture);
 
     initialize_fixture(&fixture);
+    fixture.fs.identity_alias_destinations = 1;
+    fixture.fs.active_present = 1;
+    fixture.fs.persistent_present = 1;
+    request.kind = ICON_MUTATION_SETICON;
+    request.mode = ICON_MUTATION_APPLY;
+    request.policy = ICON_MUTATION_USE_SOURCE;
+    request.replace = 1;
+    request.type_name = "mod";
+    request.icon_path = source_icon;
+    failed += !expect(run_mutation(&fixture, &request, &report) ==
+                          ICON_MUTATION_REFUSED &&
+                      fixture.fs.install_calls == 0,
+                      "Existing distinct destination paths with one identity are refused");
+    dispose_fixture(&fixture);
+
+    initialize_fixture(&fixture);
+    fixture.fs.archive_alias = 1;
+    failed += !expect(run_mutation(&fixture, &request, &report) ==
+                          ICON_MUTATION_REFUSED &&
+                      fixture.fs.install_calls == 0,
+                      "APPLY target aliasing physical archive is refused");
+    dispose_fixture(&fixture);
+
+    initialize_fixture(&fixture);
+    fixture.fs.classify_indeterminate = 1;
+    failed += !expect(run_mutation(&fixture, &request, &report) ==
+                          ICON_MUTATION_ERROR &&
+                      fixture.fs.install_calls == 0,
+                      "Indeterminate destination identity blocks APPLY");
+    dispose_fixture(&fixture);
+
+    initialize_fixture(&fixture);
+    memset(&request, 0, sizeof(request));
+    request.kind = ICON_MUTATION_SETTOOL;
+    request.mode = ICON_MUTATION_APPLY;
+    request.type_name = "mod";
+    request.tool_path = "Work:Programs/Player/Player";
+    fixture.fs.identity_alias_destinations = 1;
+    failed += !expect(run_mutation(&fixture, &request, &report) ==
+                          ICON_MUTATION_REFUSED &&
+                      report.reason == ICON_CLONE_REASON_ALIAS &&
+                      fixture.fs.install_calls == 0,
+                      "SETTOOL refuses identity-aliased targets");
+    dispose_fixture(&fixture);
+
+    initialize_fixture(&fixture);
+    memset(&request, 0, sizeof(request));
+    request.kind = ICON_MUTATION_SETICON;
+    request.policy = ICON_MUTATION_USE_SOURCE;
+    request.type_name = "mod";
+    request.icon_path = source_icon;
     fixture.fs.alias_source_to_active = 1;
     request.mode = ICON_MUTATION_APPLY;
     failed += !expect(run_mutation(&fixture, &request, &report) ==

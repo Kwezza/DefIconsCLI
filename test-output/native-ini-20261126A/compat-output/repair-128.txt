@@ -1,0 +1,17 @@
+DefIconsCLI - DELETE
+
+Database: compat/I-escaped-128.prefs
+Type: crashI128
+Children: 0
+
+Original types: 125
+Remaining types: 124
+Recognition records preserved: 124
+Hierarchy validation: PASSED
+OutDefIconsCLI: using database compat/I-escaped-128.prefs
+put verification: PASSED
+
+Output: compat/repaired-128.prefs
+Original database unchanged.
+Installed preferences unchanged.
+Default icons unchanged.

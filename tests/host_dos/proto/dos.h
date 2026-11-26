@@ -16,5 +16,7 @@ LONG DeleteFile(STRPTR path);
 LONG Rename(STRPTR source, STRPTR destination);
 void DateStamp(struct DateStamp *stamp);
 LONG IoErr(void);
+BPTR Output(void);
+LONG FPrintf(BPTR file, const char *format, ...);
 
 #endif

@@ -1,5 +1,10 @@
 # DefIcons binary format investigation
 
+**Historical investigation:** The fixture measurements and confidence
+labels record the investigation at the time. Proposed future rule editing
+and limitations are not a current implementation inventory; see
+[project status](PROJECT_STATUS.md) and production source.
+
 ## Scope and confidence
 
 This is a read-only investigation of the supplied preferences database. The

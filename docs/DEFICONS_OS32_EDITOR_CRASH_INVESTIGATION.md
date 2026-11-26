@@ -1,5 +1,10 @@
 # AmigaOS 3.2 DefaultIcons editor crash investigation
 
+**Historical investigation:** JSON examples and test outcomes describe the
+builds and sessions investigated here. Current production uses INI; consult
+[project status](PROJECT_STATUS.md) for the current guard and validation
+boundaries.
+
 ## Scope and status
 
 This was a host-side investigation of the eight historical fixtures in

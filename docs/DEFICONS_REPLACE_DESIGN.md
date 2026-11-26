@@ -1,5 +1,9 @@
 # DefIcons offline recognition replacement
 
+**Historical design context:** This records JSON-era replacement design and
+evidence. Production now uses INI; see [project status](PROJECT_STATUS.md)
+and production source for current syntax and behavior.
+
 ## Scope
 
 `IMPORT JSON ... REPLACE` substitutes the recognition action data of one

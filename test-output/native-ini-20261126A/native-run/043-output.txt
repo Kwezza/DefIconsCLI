@@ -1,0 +1,1 @@
+DefIconsCLI: invalid INI at Rules.END: INI does not match the DefIcons definition schema (line 6, byte 45)

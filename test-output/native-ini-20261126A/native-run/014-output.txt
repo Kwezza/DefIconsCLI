@@ -1,0 +1,1 @@
+DefIconsCLI: malformed DefIcons hierarchy or data in tests/fixtures/68000/invalid-hierarchy.prefs at byte 41 (detail 2)

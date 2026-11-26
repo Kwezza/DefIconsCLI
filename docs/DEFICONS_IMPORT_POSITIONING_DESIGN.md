@@ -1,5 +1,10 @@
 # DefIcons import positioning
 
+**Historical design context:** The positioning rules and results here use
+the v0.5.1 JSON implementation. Current production uses INI; consult
+[project status](PROJECT_STATUS.md) and production source for current syntax
+and validation.
+
 ## Status and command syntax
 
 Version 0.5.1 extends offline `IMPORT JSON` with four mutually exclusive
@@ -76,7 +81,11 @@ verifies:
 All modes retain the existing offline path protections. They never overwrite an
 existing output, modify either input, activate generated preferences, or write
 to installed preferences or default icons. Protected, aliased and existing
-destinations fail before the shared staged writer is called.
+destinations fail before the shared staged writer is called. The validator is
+shared with BACKUP and DELETE: ENV/ENVARC protect their entire logical and
+matched physical roots, while the SYS archive protects only
+`deficons.prefs`. Missing protected roots are distinguished from unexpected
+inspection failures; the latter fail closed.
 
 ## Delete/reimport correction workflow
 

@@ -1,5 +1,9 @@
 # DefIcons JSON import validation design
 
+**Historical design context:** The JSON import commands, module link and
+validation described here belong to the earlier JSON implementation.
+Current production uses INI; see [project status](PROJECT_STATUS.md).
+
 ## Status and scope
 
 The `DefIconsType` importer validates one portable type definition exported by

@@ -1,5 +1,10 @@
 # DefIconsCLI 0.7.0 manual 68000 crash tests
 
+**Historical context:** The title refers to the original 0.7.0 milestone;
+the script and fixture workflow have since evolved. Consult
+[project status](PROJECT_STATUS.md) for current compatibility policy and
+build-specific validation before using these instructions.
+
 This suite investigates application failures separately from Amigent by
 running the production `build/DefIconsCLI` executable directly in AmigaShell.
 It is intended for a genuine or emulated Motorola 68000 with AmigaOS 3.2 and

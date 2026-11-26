@@ -16,6 +16,8 @@ Version 0.8.0 implements:
 - `CHECK [VERBOSE] [TYPE=<name>] [DATABASE=<path>]` for a read-only
   database, persistent icon, inheritance, DiskObject, ToolTypes, and Default
   Tool diagnostic.
+- `TEST <filename> [EXPECT <type>]` for native, active
+  DefIcons identification and effective icon metadata inspection.
 - `LIST`, `LIST FLAT`, and `LIST VERBOSE` for the DefIcons hierarchy.
 - `EXPORT INI` for a deterministic, read-only INI representation of the
   complete database or one portable type definition, with optional
@@ -50,13 +52,70 @@ an existing destination. `SETICON` and `SETTOOL` use icon.library DiskObjects
 and staged replacement; they never edit pixels or generate artwork.
 `IMPORT INI`, `REPLACE`, and `DELETE` write only an explicitly named output database.
 They do not install or activate it and never overwrite an existing output.
-No command installs recognition rules or changes Workbench settings.
+`RESTORE` can replace installed database files; it does not establish that the
+running DefIcons engine has reloaded them. No command changes Workbench settings.
+
+`BACKUP` creates a recovery copy only. It refuses all logical destinations
+under `ENV:` and `ENVARC:`, direct physical outputs whose parent is the ENV or
+ENVARC root, alternative assignments resolving to those roots, and the
+installed `SYS:Prefs/Env-Archive/deficons.prefs` file (including physical
+parent/name aliases). A file named `DefIcons.prefs` in an unrelated directory
+and another filename in the unrelated SYS archive parent remain valid. Store
+ordinary recovery copies outside ENV/ENVARC. `RESTORE` deliberately retains its
+separate ability to create or replace installed destinations.
+
+### BACKUP/RESTORE status
+
+The project classification is **READY WITH KNOWN LIMITATIONS**.
+
+| Area | Classification |
+|---|---|
+| BACKUP functionality | Verified |
+| RESTORE functionality on disposable databases | Verified |
+| Transaction integrity | Verified for tested scenarios |
+| Rollback mechanisms | Verified for tested scenarios |
+| Native stability with JIT disabled | Verified for tested workload |
+| Native stability with JIT enabled | Unresolved intermittent exception |
+| Resource leak assessment | Inconclusive |
+| Live installed database restoration | Awaiting verification |
+| DefIcons recognition-rule activation | Awaiting verification |
+
+The normal workload is expected to be much smaller than the stress test: one
+backup, several definition imports, a few icon or Default Tool changes,
+validation, and an occasional restore. The native test completed 600 BACKUP
+and RESTORE commands in 42 seconds and is therefore substantially more
+intensive than typical interactive use. This context affects investigation
+priority but does not excuse or hide the intermittent exception.
+
+See `docs/BACKUP_RESTORE_JIT_COMPARISON_REPORT.md` for the controlled result
+and `docs/BACKUP_RESTORE_CRASH_INVESTIGATION.md` for the retained unresolved
+evidence.
+
+## Known issues
+
+During extended automated testing under WinUAE with JIT enabled and
+fastest-possible CPU emulation, one intermittent illegal-instruction exception
+(`80000004`) was observed.
+
+Extensive host regression testing and isolated native component testing did
+not reproduce the failure. The identical production executable subsequently
+completed 300 consecutive BACKUP and RESTORE cycles with JIT disabled, with no
+crashes or binary verification failures.
+
+The underlying cause has not been established. Users experiencing unexpected
+instability under WinUAE are advised to try disabling JIT compilation. No JIT
+restriction, artificial delay or compiler-setting change has been introduced;
+such changes require evidence that they are necessary. The issue remains
+documented for future investigation if further evidence becomes available.
 
 ## Requirements and build
 
 - Workbench with `workbench.library` version 47 or newer, with a DefIcons
   database available through
   `ENV:`, `ENVARC:`, or `SYS:Prefs/Env-Archive`.
+- `TEST` additionally requires `icon.library` V47 and a V47-compatible
+  identification hook. DefIcons 47.8 or newer is the minimum documented
+  provider version that handles the identification tags.
 - VBCC configured for the `aos68k` target and AmigaOS NDK headers/libraries.
 - `make`; `gcc` is used for host tests.
 
@@ -73,7 +132,8 @@ Workbench V47 is officially supported. A future installed Workbench major above
 tested or verified. The older `icon.library` v44 floor for `SETICON` and
 `SETTOOL` remains a separate requirement.
 
-Every command accepts the invocation-local `UNSAFE` switch:
+Database and icon-management commands accept the invocation-local `UNSAFE`
+switch where explicitly supported:
 
 ```text
 DefIconsCLI LIST UNSAFE
@@ -81,6 +141,9 @@ DefIconsCLI CHECK DATABASE=RAM:test.prefs UNSAFE
 DefIconsCLI EXPORT INI DATABASE=RAM:test.prefs UNSAFE
 DefIconsCLI IMPORT INI FILE=RAM:flac.ini OUTPUT=RAM:new.prefs UNSAFE
 ```
+
+`TEST` does not accept `UNSAFE`: identification itself depends on the V47
+`icon.library` API and a supporting provider.
 
 Without `UNSAFE`, an unsupported or missing Workbench library is diagnosed on
 stderr and the command returns 10 before loading a database, resolving an icon,
@@ -216,10 +279,23 @@ DefIconsCLI CHECK TYPE=<name>
 DefIconsCLI CHECK VERBOSE TYPE=<name> DATABASE=<path>
 DefIconsCLI INFO TYPE=<name>
 DefIconsCLI INFO TYPE=<name> DATABASE=<path>
+DefIconsCLI TEST <filename>
+DefIconsCLI TEST <filename> EXPECT <type>
 DefIconsCLI CLONEICON TYPE=<name> [DRYRUN|APPLY|SAVE]
 DefIconsCLI SETICON TYPE=<name> ICON=<path> [DRYRUN|APPLY|SAVE] [REPLACE] [USESOURCE]
 DefIconsCLI SETTOOL TYPE=<name> TOOL=<path> [DRYRUN|APPLY|SAVE] [REPLACE]
 ```
+
+`TEST` accepts absolute and relative AmigaDOS paths. Quote paths containing
+spaces. It queries the currently installed global identification hook on each
+invocation; it does not evaluate the parsed recognition rules, infer a type
+from an extension, start an ARexx process, refresh Workbench, or apply unsaved
+rules. `DATABASE` is rejected because native classification always comes from
+the running DefIcons engine. Hierarchy information is read only from
+`ENV:DefIcons.prefs`; TEST never falls back to `ENVARC:DefIcons.prefs` for that
+snapshot. If the active preferences cannot be accessed or parsed, native
+identification and available icon metadata continue, with hierarchy marked
+unavailable.
 
 `IMPORT INI` validates one recognition definition, reads and validates a source
 database, resolves its parent, and inserts the type at the selected direct-child
@@ -281,6 +357,14 @@ type may change its sibling position because `IMPORT INI` inserts it as the
 last child; recognition precedence is therefore not guaranteed to remain
 unchanged unless the original position is restored with FIRST, LAST, BEFORE,
 or AFTER.
+
+BACKUP uses the same protected-output classifier. Direct `ENV:` and `ENVARC:`
+outputs are rejected even when their assignment or file is absent. For
+physical and assignment aliases, the destination parent is compared with the
+protected parents by DOS object identity; only an exact `SameLock(LOCK_SAME)`
+match is protected. A genuinely missing protected root does not block an
+unrelated backup, while an unexpected inspection error refuses the operation
+because the necessary identity decision could not be established.
 
 `IMPORT INI` produces no installed-preferences change, does not activate the
 result, and implements no APPLY, SAVE, or automatic replacement.
@@ -366,12 +450,13 @@ bytes, ToolTypes, stack size, image data, or other icon contents. Missing,
 uninspectable, or fallback-backed results are `NOT COMPARABLE`, not evidence
 that two icons are identical or that the active scope was available.
 
-The ACTIVE database is preferred. If it is unavailable, the selected saved
-snapshot is printed and a diagnostic is sent to standard error. Icon lookup
-similarly falls back to `SYS:Prefs/Env-Archive/Sys/` when the requested scope
-root is unavailable. Any result supplied by that saved directory is
-explicitly marked `PERSISTENT FALLBACK`; it is not evidence of the live
-Workbench icon.
+Except for TEST, the ACTIVE database is preferred. If it is unavailable, the
+selected saved snapshot is printed and a diagnostic is sent to standard error.
+TEST uses only `ENV:DefIcons.prefs` and does not select an ENVARC or SYS saved
+snapshot. Icon lookup similarly falls back to `SYS:Prefs/Env-Archive/Sys/`
+when the requested scope root is unavailable. Any result supplied by that
+saved directory is explicitly marked `PERSISTENT FALLBACK`; it is not
+evidence of the live Workbench icon.
 
 ### DATABASE command matrix
 
@@ -384,6 +469,7 @@ Workbench icon.
 | `LIST INHERITED` | Supported; hierarchy comes from the selected database | Same fallback |
 | `INFO TYPE=<name>` | Supported; both active and persistent icon scopes remain available | Same fallback |
 | `CHECK` | Supported | Same fallback |
+| `TEST` | Rejected with return code 10 | Active `ENV:DefIcons.prefs` only; native identification continues if hierarchy is unavailable |
 | `EXPORT INI` | Supported | Same fallback |
 | `IMPORT INI` / `DELETE` | Supported as the offline source database | Same fallback; output is separate |
 | `CLONEICON`, `SETICON`, `SETTOOL` | Not supported in this version | Installed database selection only |
@@ -443,9 +529,11 @@ emulator and on the tested real Amiga RAM filesystem. A concurrent external
 writer cannot be made fully transactional on all filesystems. If a path is
 inaccessible, an existing
 destination is found (including active-only icons), or `ENV:` and `ENVARC:`
-resolve to the same target, the command refuses to write. APPLY also requires
-both destinations to resolve, so that an aliased persistent target cannot be
-modified through the active path.
+have the same DOS object identity, the command refuses to write. Identity is
+checked with both file locks (when files exist) and parent locks plus the
+case-insensitive final name (including absent files). APPLY additionally
+checks the physical `SYS:Prefs/Env-Archive/Sys` fallback location. Required
+identity that cannot be established is treated conservatively as an error.
 
 Database reads, icon-root resolution and clone-backend DOS access failures
 report operation, path, numeric error and fallback attempts where available.
@@ -479,8 +567,10 @@ materialize that icon in the active RAM cache. `APPLY` writes only to the active
 `ENV:Sys/def_<type>.info`; `SAVE` writes and verifies `ENVARC:Sys` first,
 then activates the icon in `ENV:Sys`, preserving each scope's Default Tool
 independently when `PRESERVETOOL` is selected. Both roots are checked
-before writes, and aliased active/persistent roots are refused. A partial
-SAVE is reported as an error with the two stage results shown separately.
+before writes. Existing-file identity aliases, same-parent/name aliases for
+absent targets, and active aliases of the physical SYS archive are refused.
+Indeterminate required identity also refuses the operation. A partial SAVE is
+reported as an error with the two stage results shown separately.
 
 If either target already exists, both commands refuse unless `REPLACE` is
 explicit. Before replacement, the old `.info` is copied into a uniquely
@@ -557,6 +647,58 @@ lharc | PERSISTENT data=PERSISTENT OWN source=lharc
 
 ## Resolution and status meanings
 
+### Native identification
+
+`TEST` first calls V47 `GetIconTagList()` with a 256-byte
+`ICONGETA_IdentifyBuffer` and `ICONGETA_IdentifyOnly=TRUE`. This returns the
+raw provider type without loading an icon; an empty buffer is an
+identification failure, not a successful generic `project` result.
+DefIconsCLI separately verifies that the object is a file and that the global
+identification hook exists.
+
+A second `GetIconTagList()` retrieves the file-associated DiskObject with
+`ICONGETA_FailIfUnavailable=FALSE`. That call returns a real DiskObject for a
+file with an existing `.info` file, or a generated/default DiskObject when the
+global hook supplies one. `ICONGETA_IsDefaultIcon` reports that distinction.
+Palette remapping and mask generation are disabled for this CLI-only
+inspection. Every returned DiskObject is released with `FreeDiskObject()`.
+
+For a file that already has a real icon, the original filename call cannot
+also return its hypothetical default icon. DefIconsCLI therefore resolves the
+recognized type through its hierarchy and makes a separate named-default
+request with `ICONGETA_GetDefaultName`. The result is labeled as native
+default-template metadata. Active/persistent `ENV:Sys` and `ENVARC:Sys`
+paths remain filesystem-derived candidates; they are not claimed as the
+runtime source unless the native API itself returned that evidence.
+
+Example:
+
+```text
+File:              Workbench:Temp/amigent.lha
+Identification:    OK
+Identified type:   lharc
+Parent type:       archive
+Root category:     project
+Real .info file:   NO
+
+Expected type:   lharc
+Identified type: lharc
+Result:          PASS
+```
+
+If `DATABASE` is supplied with TEST, DefIconsCLI returns 10 before reading
+the alternative path, identifying the file, or resolving icons.
+
+The report includes the file-associated icon kind, Workbench DiskObject type,
+Default Tool, all bounded ToolTypes including empty entries, stack size, and
+classic icon dimensions where present. Missing Default Tools and empty
+ToolType arrays are reported directly from the DiskObject. No Default Tool is
+executed and no `.info` or preferences file is changed. Recognition and
+metadata come from the active provider; the parsed database only supplies
+parent/root and active/persistent template-inheritance context. If that
+snapshot is unavailable or malformed, native identification still runs and
+the hierarchy is marked omitted.
+
 Each requested scope is resolved independently. The resolver checks the
 requested type, then walks its parsed parents to the nearest usable icon.
 The ACTIVE scope uses `ENV:Sys`; the PERSISTENT scope uses `ENVARC:Sys`.
@@ -598,6 +740,14 @@ walking the active copy unnecessarily.
   output error. It is also used when the installed Workbench is below V47
   (or `workbench.library` cannot be opened) and `UNSAFE` was not supplied.
 - `20` (`RETURN_FAIL`): insufficient memory.
+
+For `TEST`, `0` means identification succeeded (including a matching EXPECT),
+`5` means the expected type did not match or successful identification could
+not be accompanied by an associated/default icon, `10` means a missing file,
+non-file object, identification failure, invalid arguments, or output error,
+and `20` means insufficient memory or unsupported V47 icon/provider support.
+Thus a successful `project` classification is distinct from unavailable
+identification, while icon unavailability is non-fatal to the classification.
 
 For `CLONEICON`, `0` means DRYRUN preflight, APPLY, or SAVE completed;
 `10` means an existing destination, invalid/missing source, path/I/O error,
@@ -738,8 +888,10 @@ results and remaining integration limitations.
 
 The parser accepts one Amiga hunk containing a single `HUNK_DATA` or
 `HUNK_CODE` segment followed by `HUNK_END`. Recognized rule payloads are
-validated and skipped, not retained, interpreted, or evaluated. Unknown
-actions and unsupported framing are rejected.
+validated and retained in the owned database representation for serialization
+and INI exchange. DefIconsCLI does not independently evaluate those rules to
+classify files; `TEST` uses the active native provider. Unknown actions and
+unsupported framing are rejected.
 
 Current limits are 128 KiB per database, 512 types, 128 generations, and 255
 bytes per type name. Results represent the parsed database snapshot, not

@@ -5,10 +5,10 @@
 #include "deficons_diagnostics.h"
 #include "deficons_ini.h"
 #include "deficons_merge.h"
+#include "deficons_output_protection.h"
 #include "deficons_serializer.h"
 
 #include <dos/dos.h>
-#include <exec/types.h>
 #include <proto/dos.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -25,41 +25,6 @@ typedef struct ImportInput {
     unsigned char *data;
     size_t size;
 } ImportInput;
-
-static int ascii_upper(char value)
-{
-    return value >= 'a' && value <= 'z'
-        ? value - 'a' + 'A'
-        : (int)(unsigned char)value;
-}
-
-static int name_equal(const char *left, const char *right)
-{
-    while (*left != '\0' && *right != '\0')
-    {
-        if (ascii_upper(*left) != ascii_upper(*right))
-        {
-            return 0;
-        }
-        left++;
-        right++;
-    }
-    return *left == *right;
-}
-
-static int starts_with(const char *text, const char *prefix)
-{
-    while (*prefix != '\0')
-    {
-        if (ascii_upper(*text) != ascii_upper(*prefix))
-        {
-            return 0;
-        }
-        text++;
-        prefix++;
-    }
-    return 1;
-}
 
 static int is_missing_error(LONG error)
 {
@@ -213,137 +178,76 @@ static int append_component(const char *parent,
     return 1;
 }
 
-static int same_lock_paths(const char *left, const char *right)
-{
-    BPTR left_lock = Lock((STRPTR)left, ACCESS_READ);
-    BPTR right_lock;
-    LONG relation;
-
-    if (left_lock == 0)
-    {
-        return 0;
-    }
-    right_lock = Lock((STRPTR)right, ACCESS_READ);
-    if (right_lock == 0)
-    {
-        UnLock(left_lock);
-        return 0;
-    }
-    relation = SameLock(left_lock, right_lock);
-    UnLock(right_lock);
-    UnLock(left_lock);
-    return relation == LOCK_SAME;
-}
-
 static int check_output_path(const char *output,
                              const char *definition,
                              const char *database,
                              LONG *dos_error_out)
 {
-    static const char *protected_paths[] = {
-        DATABASE_ACTIVE_PATH,
-        DATABASE_PERSISTENT_PATH,
-        DATABASE_DEFAULT_PATH
-    };
-    char output_parent[IMPORT_PATH_MAX];
-    char protected_parent[IMPORT_PATH_MAX];
-    const char *output_name;
-    const char *protected_name;
-    BPTR output_lock;
-    BPTR parent_lock;
-    size_t index;
+    DeficonsOutputProtectionResult result;
 
     *dos_error_out = 0;
-    if (starts_with(output, "ENV:") ||
-        starts_with(output, "ENVARC:"))
+    if (deficons_validate_create_only_output(
+            output, database, definition,
+            DEFICONS_OUTPUT_PARENT_CURRENT, &result) ==
+        DEFICONS_OUTPUT_PROTECTION_OK)
     {
-        deficons_diagnostic_printf(
-                "DefIconsCLI: output path is protected: %s\n", output);
-        return 0;
+        return 1;
     }
-    if (output[0] == '\0' ||
-        !split_path(output, output_parent, sizeof(output_parent),
-                    &output_name))
+    *dos_error_out = result.dos_error;
+    switch (result.status)
     {
-        deficons_diagnostic_printf(
-                "DefIconsCLI: invalid output path: %s\n", output);
-        return 0;
-    }
-    output_lock = Lock((STRPTR)output, ACCESS_READ);
-    if (output_lock != 0)
-    {
-        BPTR definition_lock = definition != NULL
-            ? Lock((STRPTR)definition, ACCESS_READ) : 0;
-        BPTR database_lock = Lock((STRPTR)database, ACCESS_READ);
-        int definition_alias = 0;
-        int database_alias = 0;
-
-        if (definition_lock != 0)
-        {
-            definition_alias =
-                SameLock(output_lock, definition_lock) == LOCK_SAME;
-            UnLock(definition_lock);
-        }
-        if (database_lock != 0)
-        {
-            database_alias =
-                SameLock(output_lock, database_lock) == LOCK_SAME;
-            UnLock(database_lock);
-        }
-        UnLock(output_lock);
-        if (database_alias)
-        {
+        case DEFICONS_OUTPUT_PROTECTION_INVALID:
             deficons_diagnostic_printf(
-                    "DefIconsCLI: output aliases the source database\n");
-        }
-        else if (definition_alias)
-        {
+                    "DefIconsCLI: invalid output path: %s\n", output);
+            break;
+        case DEFICONS_OUTPUT_PROTECTION_PROTECTED:
             deficons_diagnostic_printf(
-                    "DefIconsCLI: output aliases the INI definition\n");
-        }
-        else
-        {
+                    "DefIconsCLI: output path is protected: %s\n", output);
+            break;
+        case DEFICONS_OUTPUT_PROTECTION_EXISTS:
             deficons_diagnostic_printf(
                     "DefIconsCLI: output file already exists: %s\n",
                     output);
-        }
-        return 0;
-    }
-    *dos_error_out = IoErr();
-    if (!is_missing_error(*dos_error_out))
-    {
-        deficons_diagnostic_printf(
-                "DefIconsCLI: cannot inspect output %s (DOS error %ld)\n",
-                output, (long)*dos_error_out);
-        return 0;
-    }
-    parent_lock = Lock((STRPTR)output_parent, ACCESS_READ);
-    if (parent_lock == 0)
-    {
-        *dos_error_out = IoErr();
-        deficons_diagnostic_printf(
-                "DefIconsCLI: cannot access output directory %s "
-                "(DOS error %ld)\n",
-                output_parent, (long)*dos_error_out);
-        return 0;
-    }
-    UnLock(parent_lock);
-    for (index = 0;
-         index < sizeof(protected_paths) / sizeof(protected_paths[0]);
-         index++)
-    {
-        if (split_path(protected_paths[index], protected_parent,
-                       sizeof(protected_parent), &protected_name) &&
-            same_lock_paths(output_parent, protected_parent) &&
-            (index < 2 || name_equal(output_name, protected_name)))
-        {
+            break;
+        case DEFICONS_OUTPUT_PROTECTION_SOURCE_ALIAS:
             deficons_diagnostic_printf(
-                    "DefIconsCLI: output path is protected: %s\n",
-                    output);
-            return 0;
-        }
+                    "DefIconsCLI: output aliases the source database\n");
+            break;
+        case DEFICONS_OUTPUT_PROTECTION_SECONDARY_ALIAS:
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: output aliases the INI definition\n");
+            break;
+        case DEFICONS_OUTPUT_PROTECTION_DESTINATION_INSPECTION_FAILED:
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: cannot inspect output %s "
+                    "(DOS error %ld)\n",
+                    result.problem_path, (long)result.dos_error);
+            break;
+        case DEFICONS_OUTPUT_PROTECTION_PARENT_INSPECTION_FAILED:
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: cannot access output directory %s "
+                    "(DOS error %ld)\n",
+                    result.problem_path, (long)result.dos_error);
+            break;
+        case DEFICONS_OUTPUT_PROTECTION_PROTECTED_PARENT_INSPECTION_FAILED:
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: cannot inspect protected directory %s "
+                    "(DOS error %ld)\n",
+                    result.problem_path, (long)result.dos_error);
+            break;
+        case DEFICONS_OUTPUT_PROTECTION_ALIAS_INSPECTION_FAILED:
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: cannot inspect input alias %s "
+                    "(DOS error %ld)\n",
+                    result.problem_path, (long)result.dos_error);
+            break;
+        case DEFICONS_OUTPUT_PROTECTION_OK:
+        default:
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: output validation failed\n");
+            break;
     }
-    return 1;
+    return 0;
 }
 
 typedef struct ImportDatabaseReadContext {

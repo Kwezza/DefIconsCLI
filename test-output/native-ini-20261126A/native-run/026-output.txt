@@ -1,0 +1,22 @@
+DefIconsCLI - IMPORT INI
+
+Database: tests/fixtures/68000/deficons-124.prefs
+Imported type: flac
+Parent: sound
+
+Insertion mode: LAST
+
+Previous sibling: wav
+Next sibling: (none)
+
+Original types: 124
+Resulting types: 125
+Recognition records preserved: 124
+Hierarchy validation: PASSED
+Position validation: PASSED
+Output verification: PASSED
+
+Output: test-output/amiga-68000/NativeINI20261126A/02DefIconsCLI: using database tests/fixtures/68000/deficons-124.prefs
+6-imported.prefs
+Original database unchanged.
+Installed preferences unchanged.

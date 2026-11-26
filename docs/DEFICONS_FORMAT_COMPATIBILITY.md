@@ -1,5 +1,10 @@
 # Historical DefIcons format compatibility investigation
 
+**Historical context:** Fixture observations and test results are preserved,
+but the source and build descriptions are a snapshot: the serializer and INI
+exchange are now production-linked. See [project status](PROJECT_STATUS.md)
+and current source for present architecture and support.
+
 ## Scope and conclusion
 
 This investigation used only the eight fixtures in

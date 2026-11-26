@@ -1,5 +1,10 @@
 # DefIcons offline merge design
 
+**Historical design context:** The JSON commands, type boundary and
+validation evidence describe an earlier implementation. Production now uses
+INI; consult [project status](PROJECT_STATUS.md) and production source for
+the current merge architecture and verification.
+
 ## Status and scope
 
 The merge engine inserts one validated portable `DefIconsType` at a selected

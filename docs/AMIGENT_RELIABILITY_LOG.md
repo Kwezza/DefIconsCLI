@@ -5,6 +5,41 @@ infrastructure results. A communication failure is not classified as a
 DefIconsCLI crash or test failure unless independent command, screen, task or
 output evidence establishes one.
 
+## 2026-11-26 native INI and editor milestone
+
+| Tool | Operation | Result | Classification / recovery |
+|---|---|---|---|
+| `amiga_status` | WinUAE identity before testing and final state | Identified `WinUAE` at `127.0.0.1`, AmigaOS 3.2, Kickstart 47.111, Workbench 47.5 and 68030/68882; final status remained running. | Reliable identity and final CPU state. |
+| `amiga_put` / `amiga_get` | Executable, fixtures and result transfer | Executable and source database copies matched host SHA-256; completed result trees downloaded. | Reliable transfer evidence. |
+| `amiga_exec` | 44-case extended suite and follow-up batches | 44/44, 124/124 individual exports, all supported positions, leaf replacement/deletion and five compatibility-policy operations completed with expected outcomes. | DefIconsCLI native evidence passed. |
+| `amiga_exec` | CRLF positioned-import script | First invocation reported an AmigaDOS line-ending command failure before the script tests ran. | Test-script format failure. A disposable LF copy completed; this was not a DefIconsCLI result. |
+| `amiga_screen_text` / `amiga_ui_tree` / GUI input | Official editor Open, Save As and reopen | Nine database variants opened; original, combined and exact-80 outputs saved and reopened. Downloaded outputs matched source and host INI. | Editor compatibility passed. |
+| `amiga_screenshot` / `amiga_ui_tree(pictures=True)` | Visual capture | MCP failed to serialize the returned image type. `pictures=False`, screen text and downloaded binary/INI evidence remained available. | Tool-interface failure; no screenshot-based claim made. |
+| ASL requester interaction | Initial malformed Drawer control attempt | Retained text formed an invalid volume name and produced a 48-byte control file after a Volume Request/Program Error. | Excluded from database compatibility evidence. Visible-drawer navigation produced valid 2,752/2,776/2,788-byte files. |
+
+No installed preferences, default icons, recognition rules, assignments,
+startup files, guest memory or emulator configuration were modified. Unsafe
+128-character editor content was deliberately not opened. Full functional
+evidence is in `docs/NATIVE_INI_REGRESSION_REPORT.md`.
+
+## 2026-11-25 BACKUP/RESTORE JIT comparison
+
+| Tool | Operation | Result | Classification / recovery |
+|---|---|---|---|
+| `amiga_status` | Identify WinUAE before the experiment | Positively identified WinUAE at `127.0.0.1`, AmigaOS 3.2, Kickstart 47.111, Workbench 47.5 and 68030/68882. | Reliable identity; no physical A600 or fleet-wide call. |
+| `amiga_loaded` | Pre-run loaded-object inventory | Timed out, then the Amiga daemon became unavailable and the emulator was restarted by the user. | Infrastructure failure; no stress command or disposable write had started. No library-count claim is made. |
+| `amiga_status` | Reidentify after restart | Returned the intended clean WinUAE target and configuration. | Reliable post-restart identity. |
+| `amiga_job` | CRLF launch script | Execute failed with `bad number` before invoking ARexx or DefIconsCLI. | Script line-ending failure. Rewrote the disposable wrapper with LF and reran. |
+| `amiga_job` | 300-cycle ARexx stress job | Native phase log, shell completion marker and output transcript completed at cycle 300 with `RXRC=0`. | DefIconsCLI run passed; 300/300 BACKUP and RESTORE operations. |
+| `amiga_get` | Live progress log read | AmigaDOS correctly refused to read the file while ARexx held it for writing. | Expected file-lock behavior. Monitored tasks, screen and job state instead; downloaded the complete log after close. |
+| `amiga_screenshot` | Crash-monitoring capture | MCP failed to serialize the returned image type. | Tool-interface failure; no screenshot inspection claimed. Screen-text and Software Failure checks remained available. |
+| `amiga_jobs` / `amiga_tasks` | Post-completion state | Job tracker retained job 2 as `running` and one `PIPE` process, but the completion files were closed and no `DefIconsCLI` task remained. Ctrl-C did not clear the stale tracker. | Amigent job/output-pipe cleanup issue, separate from the completed native stress result. |
+
+No installed ENV/ENVARC database, icon, startup file, assignment or emulator
+setting was changed by Amigent. The complete evidence is retained under
+`test-output/amiga-68000/backup-restore-jit-off-20261125/` and summarized in
+`docs/BACKUP_RESTORE_JIT_COMPARISON_REPORT.md`.
+
 ## 2026-11-20 positioned-import run
 
 | Tool | Operation | Symptom | Recovery / classification | Outcome |

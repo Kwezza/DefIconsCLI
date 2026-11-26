@@ -2,14 +2,33 @@
 
 Investigation started: 25 November 2026
 
-## Classification
+## Issue classification
 
-`PARTIALLY RESOLVED`
+`UNRESOLVED / DOCUMENTED`
 
 The original native failure remains unexplained. The exact executable and the
 reported offsets have been mapped, and several proposed causes have been
 disproved or substantially weakened. No production correction has been made
 because the available evidence does not yet identify a safe, justified fix.
+The project is classified **READY WITH KNOWN LIMITATIONS** because the tested
+BACKUP/RESTORE functionality, transaction integrity and rollback scenarios are
+verified, while the JIT-enabled exception remains unresolved and live
+installation and activation remain separately unverified.
+
+The subsequent native component-isolation milestone is recorded in
+`docs/NATIVE_COMPONENT_DIAGNOSTICS_REPORT.md`. Isolated runtime startup,
+allocation, 512-byte DOS Read/Write, `memcmp`, the actual production verifier
+and copier, parser cleanup, file operations and the existing transaction
+rollback harness all passed. This substantially narrows the investigation but
+does not explain or fix the original whole-application exception.
+
+The controlled 25 November 2026 JIT-disabled rerun is recorded in
+`docs/BACKUP_RESTORE_JIT_COMPARISON_REPORT.md`. The byte-identical production
+executable completed all 300 alternating BACKUP and RESTORE cycles, with every
+production return code and verification check passing. Its final source,
+backup and destination databases all matched the original 2,752-byte hash.
+No Software Failure was observed. JIT disabled is user-confirmed because the
+available Amigent diagnostics did not expose the live emulator flag.
 
 ## Original evidence
 
@@ -172,32 +191,29 @@ The stress ARexx harness now records a persistent marker before and after each
 BACKUP, RESTORE and cleanup phase. This narrows the failing operation in a
 future controlled run without changing DefIconsCLI behavior.
 
-## Required controlled reproduction
+## Controlled reproduction retained
 
-Once the current suspended state has been preserved by an authorized
-maintainer and the WinUAE target can be positively identified again:
+The requested clean-boot alternating-workflow reproduction was completed with
+JIT disabled. The original executable hash, cycle workflow and per-operation
+phase markers were preserved. It completed 300/300 cycles without recurrence.
 
-1. save the existing requester, task, screen, cycle file and debug evidence;
-2. obtain a clean AmigaOS 3.2 WinUAE boot;
-3. verify the production SHA-256 on the guest;
-4. run BACKUP-only, RESTORE-only and alternating workflows separately;
-5. preserve a phase marker before and after every command;
-6. stop after the first recurrence and capture the actual fault PC, registers,
-   exception frame and task stack before restarting;
-7. compare tasks, ports, open libraries and memory at controlled intervals;
-8. rerun the original 300-cycle workflow twice only after the exact operation
-   has been isolated.
+No further production investigation is active. Should new evidence appear,
+change only the emulator condition under investigation and independently
+record the live JIT/speed state where possible. Any recurrence should be used
+to capture the actual exception PC, registers, frame and task stack before
+restarting.
 
 ## Remaining work
 
-- Recover live task/debugger state if Amigent connectivity is restored.
+- The original task evidence was lost when the emulator was restarted by the
+  user before the controlled rerun.
 - Capture the actual fault PC and exception frame if the crash recurs.
-- Complete BACKUP-only and RESTORE-only native stress tests.
 - Complete distinct-original dual-destination native rollback.
 - Complete resource comparison after an extended clean run.
 - Complete write-protection and physical alias tests.
 - Run the official preferences-editor compatibility checks.
-- Verify the final correction with 10, 50, 300 and 1,000 cycles.
+- Establish whether JIT or timing is necessary for the original exception.
 
-Do not classify the defect as fixed until a root cause is identified and the
-corrected exact executable passes the mandatory native progression.
+Do not classify the defect as fixed: no root-cause correction exists. The
+successful JIT-disabled result is comparative evidence only. The diagnostic
+programs, reports and native evidence are retained for future investigation.

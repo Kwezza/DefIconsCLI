@@ -1,0 +1,9 @@
+; Controlled 300-cycle BACKUP/RESTORE run with WinUAE JIT disabled.
+FAILAT 21
+CD "RAM:DefIconsJITOff-20261125"
+Date >"stress-run-start.txt"
+RX tests/DefIconsCLI_Backup_Restore_Stress.rexx "RAM:DefIconsJITOff-20261125" 300 >"stress-300.txt" *><
+SET TESTRC $RC
+ECHO "RXRC=$TESTRC" >"stress-run-status.txt"
+Date >"stress-run-end.txt"
+QUIT $TESTRC

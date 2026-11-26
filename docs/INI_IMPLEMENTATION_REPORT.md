@@ -1,5 +1,10 @@
 # DefIconsCLI INI implementation report
 
+**Historical milestone report:** Native validation below describes this
+particular 24 November build and session. Later partial INI workflow evidence
+is tracked separately in [project status](PROJECT_STATUS.md); it does not
+retroactively change this report's results.
+
 Date: 24 November 2026  
 Target: Motorola 68000, VBCC 2022-04-28 toolchain, production `-O2 -size`
 settings.

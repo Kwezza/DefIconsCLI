@@ -10,6 +10,31 @@ typedef struct IconCloneWork {
     char persistent_canonical[DEFICONS_ICON_PATH_MAX];
 } IconCloneWork;
 
+static int append_archive_path(const char *destination,
+                               char *path,
+                               size_t path_size)
+{
+    const char *name = strrchr(destination, '/');
+    static const char prefix[] =
+        "SYS:Prefs/Env-Archive/Sys/";
+    size_t prefix_size = sizeof(prefix) - 1;
+    size_t name_size;
+
+    if (name == NULL || name[1] == '\0')
+    {
+        return 0;
+    }
+    name++;
+    name_size = strlen(name);
+    if (prefix_size + name_size + 1 > path_size)
+    {
+        return 0;
+    }
+    memcpy(path, prefix, prefix_size);
+    memcpy(path + prefix_size, name, name_size + 1);
+    return 1;
+}
+
 static int copy_text(char *destination,
                      size_t destination_size,
                      const char *source)
@@ -133,6 +158,60 @@ static IconCloneStatus inspect_destination(
         ? ICON_CLONE_OUT_OF_MEMORY : ICON_CLONE_ERROR;
 }
 
+static IconCloneStatus classify_pair(
+    const IconCloneFileOps *file_ops,
+    const char *left,
+    const char *right,
+    IconCloneReport *report,
+    void *context)
+{
+    IconClonePathRelation relation;
+    long error_code = 0;
+
+    relation = file_ops->classify_paths(
+        left, right, &error_code, context);
+    if (relation == ICON_CLONE_PATH_DISTINCT)
+    {
+        return ICON_CLONE_SUCCESS;
+    }
+    if (relation == ICON_CLONE_PATH_ALIAS)
+    {
+        set_reason(report, ICON_CLONE_REFUSED,
+                   ICON_CLONE_REASON_ALIAS, 0);
+        return report->status;
+    }
+    set_reason(report,
+               relation == ICON_CLONE_PATH_RELATION_OUT_OF_MEMORY
+                   ? ICON_CLONE_OUT_OF_MEMORY : ICON_CLONE_ERROR,
+               ICON_CLONE_REASON_PATH_ERROR, error_code);
+    return report->status;
+}
+
+static IconCloneStatus classify_destinations(
+    const IconCloneFileOps *file_ops,
+    const char *active,
+    const char *persistent,
+    IconCloneReport *report,
+    void *context)
+{
+    char archive[DEFICONS_ICON_PATH_MAX];
+    IconCloneStatus status;
+
+    status = classify_pair(
+        file_ops, active, persistent, report, context);
+    if (status != ICON_CLONE_SUCCESS)
+    {
+        return status;
+    }
+    if (!append_archive_path(active, archive, sizeof(archive)))
+    {
+        set_reason(report, ICON_CLONE_ERROR,
+                   ICON_CLONE_REASON_PATH_ERROR, 0);
+        return report->status;
+    }
+    return classify_pair(file_ops, active, archive, report, context);
+}
+
 IconCloneStatus icon_clone_run_with_roots(
     IconResolver *resolver,
     const DeficonType *types,
@@ -169,6 +248,7 @@ IconCloneStatus icon_clone_run_with_roots(
         file_ops == NULL ||
         file_ops->inspect == NULL ||
         file_ops->canonicalize_target == NULL ||
+        file_ops->classify_paths == NULL ||
         file_ops->copy_verified == NULL ||
         type_index >= type_count ||
         (mode != ICON_CLONE_DRYRUN &&
@@ -218,6 +298,14 @@ IconCloneStatus icon_clone_run_with_roots(
     {
         set_reason(report, clone_status,
                    ICON_CLONE_REASON_PATH_ERROR, report->active_error);
+        goto cleanup;
+    }
+
+    clone_status = classify_destinations(
+        file_ops, report->active_destination,
+        report->persistent_destination, report, file_context);
+    if (clone_status != ICON_CLONE_SUCCESS)
+    {
         goto cleanup;
     }
 
@@ -317,6 +405,13 @@ IconCloneStatus icon_clone_run_with_roots(
                    ICON_CLONE_REASON_ALIAS, 0);
         goto cleanup;
     }
+    clone_status = classify_pair(
+        file_ops, work->source.icon_path, report->active_destination,
+        report, file_context);
+    if (clone_status != ICON_CLONE_SUCCESS)
+    {
+        goto cleanup;
+    }
 
     operation_status = file_ops->canonicalize_target(
         report->persistent_destination,
@@ -340,11 +435,26 @@ IconCloneStatus icon_clone_run_with_roots(
                    ICON_CLONE_REASON_ALIAS, 0);
         goto cleanup;
     }
+    clone_status = classify_pair(
+        file_ops, work->source.icon_path,
+        report->persistent_destination, report, file_context);
+    if (clone_status != ICON_CLONE_SUCCESS)
+    {
+        goto cleanup;
+    }
 
     if (mode == ICON_CLONE_DRYRUN)
     {
         set_reason(report, ICON_CLONE_SUCCESS,
                    ICON_CLONE_REASON_NONE, 0);
+        goto cleanup;
+    }
+
+    clone_status = classify_destinations(
+        file_ops, report->active_destination,
+        report->persistent_destination, report, file_context);
+    if (clone_status != ICON_CLONE_SUCCESS)
+    {
         goto cleanup;
     }
 

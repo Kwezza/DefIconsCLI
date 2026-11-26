@@ -1,5 +1,11 @@
 # DefIconsCli: ENV:, ENVARC: and Persistent Default Icons
 
+**Historical design context:** This records the 18 November 2026 investigation
+and later observations. Its proposals, checklist and compatibility
+expectations reflect their time; consult [project status](PROJECT_STATUS.md)
+and production source for current behavior and outstanding work. The
+startup and storage evidence remains relevant.
+
 **Technical design note**  
 **Date:** 18 November 2026  
 **Applies to:** Classic AmigaOS, particularly the AmigaOS 3.2-style startup configuration examined here  
@@ -166,6 +172,10 @@ A useful user-facing status model is:
 and `SETTOOL` are the replacement-capable commands: they require `REPLACE`,
 make and verify a unique backup, stage the new DiskObject through
 `PutIconTagList`, and attempt rollback if installation or verification fails.
+All three commands also preflight DOS object identity: existing file locks,
+parent locks plus final filenames for absent targets, and the active target
+against the physical SYS archive fallback. Indeterminate required identity is
+a refusal rather than evidence that ENV and ENVARC are independent.
 
 Conceptual CLI example (use a real icon source and test command semantics on the target system):
 
@@ -264,6 +274,16 @@ The implemented commands are `SETICON TYPE=<type> ICON=<file> [DRYRUN|APPLY|SAVE
 | `ENVARC:` missing or read-only | No normal persistent target | Apply may still work; Save must fail visibly or use a documented alternative |
 
 Avoid deciding capabilities from the Workbench version string alone. Where practical, test real file-system behaviour on a disposable test path.
+
+For preference-database recovery, BACKUP/IMPORT/DELETE share an offline
+destination policy: every logical output beneath `ENV:` or `ENVARC:` is refused,
+as is a direct output whose parent lock exactly matches either protected root.
+The SYS archive parent protects `deficons.prefs` but not unrelated filenames.
+This is `LOCK_SAME` object-identity protection, not a claim that every custom
+handler, link or unavailable assignment can be enumerated. A genuinely missing
+protected parent does not block a separate ordinary output; any other
+inspection error causes refusal. RESTORE is intentionally exempt because it is
+the command authorized to install preference files.
 
 ## 6. Verification and regression test plan
 

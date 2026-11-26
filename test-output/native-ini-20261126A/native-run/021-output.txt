@@ -1,0 +1,567 @@
+DefIconsCLI 0.8.0 - Configuration Check
+
+Database: tests/fixtures/68000/deficons-124.prefs
+
+DATABASE
+  Structure:             OK (production parser)
+  Recognition types:    124
+  Hierarchy:             OK (production parser)
+
+FINDINGS
+  UNVERIFIED TYPE=project
+    Source: project
+    Path: MultiView
+    bare or relative Default Tool requires shell command-path resolution
+  OK TYPE=project
+    Source: project
+    Path: Workbench:Prefs/Env-Archive/Sys/def_project.info
+    OWN
+  OK TYPE=sound
+    Source: sound
+    Path: SYS:Utilities/MultiView
+    Default Tool path exists
+  OK TYPE=sound
+    Source: sound
+    Path: Workbench:Prefs/Env-Archive/Sys/def_sound.info
+    OWN
+  OK TYPE=8svx
+    Source: sound
+    Path: Workbench:Prefs/Env-Archive/Sys/def_sound.info
+    INHERITED
+  OK TYPE=mp3
+    Source: sound
+    Path: Workbench:Prefs/Env-Archive/Sys/def_sound.info
+    INHERITED
+  OK TYPE=AIFF
+    Source: sound
+    Path: Workbench:Prefs/Env-Archive/Sys/def_sound.info
+    INHERITED
+  OK TYPE=mp2
+    Source: sound
+    Path: Workbench:Prefs/Env-Archive/Sys/def_sound.info
+    INHERITED
+  OK TYPE=hsnd
+    Source: sound
+    Path: Workbench:Prefs/Env-Archive/Sys/def_sound.info
+    INHERITED
+  OK TYPE=realaudio
+    Source: sound
+    Path: Workbench:Prefs/Env-Archive/Sys/def_sound.info
+    INHERITED
+  OK TYPE=riff
+    Source: sound
+    Path: Workbench:Prefs/Env-Archive/Sys/def_sound.info
+    INHERITED
+  OK TYPE=sunau
+    Source: sound
+    Path: Workbench:Prefs/Env-Archive/Sys/def_sound.info
+    INHERITED
+  OK TYPE=voc
+    Source: sound
+    Path: Workbench:Prefs/Env-Archive/Sys/def_sound.info
+    INHERITED
+  OK TYPE=wav
+    Source: sound
+    Path: Workbench:Prefs/Env-Archive/Sys/def_sound.info
+    INHERITED
+  OK TYPE=picture
+    Source: picture
+    Path: Workbench:Prefs/Env-Archive/Sys/def_picture.info
+    OWN
+  OK TYPE=bmp
+    Source: picture
+    Path: Workbench:Prefs/Env-Archive/Sys/def_picture.info
+    INHERITED
+  OK TYPE=brush
+    Source: picture
+    Path: Workbench:Prefs/Env-Archive/Sys/def_picture.info
+    INHERITED
+  OK TYPE=gif
+    Source: picture
+    Path: Workbench:Prefs/Env-Archive/Sys/def_picture.info
+    INHERITED
+  OK TYPE=ico
+    Source: picture
+    Path: Workbench:Prefs/Env-Archive/Sys/def_picture.info
+    INHERITED
+  OK TYPE=ilbm
+    Source: picture
+    Path: Workbench:Prefs/Env-Archive/Sys/def_picture.info
+    INHERITED
+  OK TYPE=acbm
+    Source: picture
+    Path: Workbench:Prefs/Env-Archive/Sys/def_picture.info
+    INHERITED
+  OK TYPE=jpeg
+    Source: picture
+    Path: Workbench:Prefs/Env-Archive/Sys/def_picture.info
+    INHERITED
+  OK TYPE=pcx
+    Source: picture
+    Path: Workbench:Prefs/Env-Archive/Sys/def_picture.info
+    INHERITED
+  OK TYPE=PicView
+    Source: picture
+    Path: Workbench:Prefs/Env-Archive/Sys/def_picture.info
+    INHERITED
+  OK TYPE=png
+    Source: picture
+    Path: Workbench:Prefs/Env-Archive/Sys/def_picture.info
+    INHERITED
+  OK TYPE=reko
+    Source: picture
+    Path: Workbench:Prefs/Env-Archive/Sys/def_picture.info
+    INHERITED
+  OK TYPE=sunraster
+    Source: picture
+    Path: Workbench:Prefs/Env-Archive/Sys/def_picture.info
+    INHERITED
+  OK TYPE=targa
+    Source: picture
+    Path: Workbench:Prefs/Env-Archive/Sys/def_picture.info
+    INHERITED
+  OK TYPE=tiff
+    Source: picture
+    Path: Workbench:Prefs/Env-Archive/Sys/def_picture.info
+    INHERITED
+  WARNING TYPE=diskarchive
+    Source: diskarchive
+    Path: Workbench:Prefs/Env-Archive/Sys/def_diskarchive.info
+    project icon has no Default Tool; associated files may not open
+  OK TYPE=diskarchive
+    Source: diskarchive
+    Path: Workbench:Prefs/Env-Archive/Sys/def_diskarchive.info
+    OWN
+  OK TYPE=adz
+    Source: diskarchive
+    Path: Workbench:Prefs/Env-Archive/Sys/def_diskarchive.info
+    INHERITED
+  OK TYPE=dms
+    Source: diskarchive
+    Path: Workbench:Prefs/Env-Archive/Sys/def_diskarchive.info
+    INHERITED
+  OK TYPE=lhwarp
+    Source: diskarchive
+    Path: Workbench:Prefs/Env-Archive/Sys/def_diskarchive.info
+    INHERITED
+  OK TYPE=warp
+    Source: diskarchive
+    Path: Workbench:Prefs/Env-Archive/Sys/def_diskarchive.info
+    INHERITED
+  OK TYPE=zoom
+    Source: diskarchive
+    Path: Workbench:Prefs/Env-Archive/Sys/def_diskarchive.info
+    INHERITED
+  OK TYPE=adf
+    Source: adf
+    Path: C:DAControl
+    Default Tool path exists
+  OK TYPE=adf
+    Source: adf
+    Path: Workbench:Prefs/Env-Archive/Sys/def_adf.info
+    OWN
+  OK TYPE=hdf
+    Source: diskarchive
+    Path: Workbench:Prefs/Env-Archive/Sys/def_diskarchive.info
+    INHERITED
+  OK TYPE=iso
+    Source: diskarchive
+    Path: Workbench:Prefs/Env-Archive/Sys/def_diskarchive.info
+    INHERITED
+  WARNING TYPE=archive
+    Source: archive
+    Path: Workbench:Prefs/Env-Archive/Sys/def_archive.info
+    project icon has no Default Tool; associated files may not open
+  OK TYPE=archive
+    Source: archive
+    Path: Workbench:Prefs/Env-Archive/Sys/def_archive.info
+    OWN
+  OK TYPE=arc
+    Source: archive
+    Path: Workbench:Prefs/Env-Archive/Sys/def_archive.info
+    INHERITED
+  OK TYPE=arj
+    Source: archive
+    Path: Workbench:Prefs/Env-Archive/Sys/def_archive.info
+    INHERITED
+  OK TYPE=gzip
+    Source: archive
+    Path: Workbench:Prefs/Env-Archive/Sys/def_archive.info
+    INHERITED
+  OK TYPE=lharc
+    Source: lharc
+    Path: SYS:Programs/Voodoo-X/Voodoo-X
+    Default Tool path exists
+  OK TYPE=lharc
+    Source: lharc
+    Path: Workbench:Prefs/Env-Archive/Sys/def_lharc.info
+    OWN
+  OK TYPE=lzx
+    Source: archive
+    Path: Workbench:Prefs/Env-Archive/Sys/def_archive.info
+    INHERITED
+  OK TYPE=rar
+    Source: archive
+    Path: Workbench:Prefs/Env-Archive/Sys/def_archive.info
+    INHERITED
+  OK TYPE=tar
+    Source: archive
+    Path: Workbench:Prefs/Env-Archive/Sys/def_archive.info
+    INHERITED
+  OK TYPE=zip
+    Source: archive
+    Path: Workbench:Prefs/Env-Archive/Sys/def_archive.info
+    INHERITED
+  OK TYPE=zoo
+    Source: archive
+    Path: Workbench:Prefs/Env-Archive/Sys/def_archive.info
+    INHERITED
+  OK TYPE=compress
+    Source: archive
+    Path: Workbench:Prefs/Env-Archive/Sys/def_archive.info
+    INHERITED
+  OK TYPE=imploder
+    Source: archive
+    Path: Workbench:Prefs/Env-Archive/Sys/def_archive.info
+    INHERITED
+  OK TYPE=powerpacker
+    Source: archive
+    Path: Workbench:Prefs/Env-Archive/Sys/def_archive.info
+    INHERITED
+  OK TYPE=rnc
+    Source: archive
+    Path: Workbench:Prefs/Env-Archive/Sys/def_archive.info
+    INHERITED
+  OK TYPE=uuencode
+    Source: archive
+    Path: Workbench:Prefs/Env-Archive/Sys/def_archive.info
+    INHERITED
+  OK TYPE=xpacker
+    Source: archive
+    Path: Workbench:Prefs/Env-Archive/Sys/def_archive.info
+    INHERITED
+  OK TYPE=ascii
+    Source: ascii
+    Path: Workbench:Prefs/Env-Archive/Sys/def_ascii.info
+    OWN
+  OK TYPE=amigaguide
+    Source: amigaguide
+    Path: Workbench:Prefs/Env-Archive/Sys/def_amigaguide.info
+    OWN
+  OK TYPE=asm
+    Source: asm
+    Path: SYS:Tools/TextEdit
+    Default Tool path exists
+  OK TYPE=asm
+    Source: asm
+    Path: Workbench:Prefs/Env-Archive/Sys/def_asm.info
+    OWN
+  OK TYPE=basic
+    Source: ascii
+    Path: Workbench:Prefs/Env-Archive/Sys/def_ascii.info
+    INHERITED
+  OK TYPE=bbasic
+    Source: ascii
+    Path: Workbench:Prefs/Env-Archive/Sys/def_ascii.info
+    INHERITED
+  OK TYPE=c
+    Source: c
+    Path: Workbench:Prefs/Env-Archive/Sys/def_c.info
+    OWN
+  OK TYPE=cpp
+    Source: cpp
+    Path: Workbench:Prefs/Env-Archive/Sys/def_cpp.info
+    OWN
+  OK TYPE=e
+    Source: ascii
+    Path: Workbench:Prefs/Env-Archive/Sys/def_ascii.info
+    INHERITED
+  OK TYPE=h
+    Source: h
+    Path: Workbench:Prefs/Env-Archive/Sys/def_h.info
+    OWN
+  OK TYPE=i
+    Source: i
+    Path: Workbench:Prefs/Env-Archive/Sys/def_i.info
+    OWN
+  OK TYPE=java
+    Source: ascii
+    Path: Workbench:Prefs/Env-Archive/Sys/def_ascii.info
+    INHERITED
+  OK TYPE=m
+    Source: ascii
+    Path: Workbench:Prefs/Env-Archive/Sys/def_ascii.info
+    INHERITED
+  OK TYPE=make
+    Source: ascii
+    Path: Workbench:Prefs/Env-Archive/Sys/def_ascii.info
+    INHERITED
+  OK TYPE=p
+    Source: ascii
+    Path: Workbench:Prefs/Env-Archive/Sys/def_ascii.info
+    INHERITED
+  OK TYPE=prolog
+    Source: ascii
+    Path: Workbench:Prefs/Env-Archive/Sys/def_ascii.info
+    INHERITED
+  OK TYPE=rexx
+    Source: rexx
+    Path: Workbench:Prefs/Env-Archive/Sys/def_rexx.info
+    OWN
+  OK TYPE=script
+    Source: script
+    Path: Workbench:Prefs/Env-Archive/Sys/def_script.info
+    OWN
+  OK TYPE=doc
+    Source: ascii
+    Path: Workbench:Prefs/Env-Archive/Sys/def_ascii.info
+    INHERITED
+  OK TYPE=email
+    Source: ascii
+    Path: Workbench:Prefs/Env-Archive/Sys/def_ascii.info
+    INHERITED
+  OK TYPE=fd
+    Source: ascii
+    Path: Workbench:Prefs/Env-Archive/Sys/def_ascii.info
+    INHERITED
+  OK TYPE=html
+    Source: ascii
+    Path: Workbench:Prefs/Env-Archive/Sys/def_ascii.info
+    INHERITED
+  OK TYPE=install
+    Source: ascii
+    Path: Workbench:Prefs/Env-Archive/Sys/def_ascii.info
+    INHERITED
+  OK TYPE=mountlist
+    Source: ascii
+    Path: Workbench:Prefs/Env-Archive/Sys/def_ascii.info
+    INHERITED
+  OK TYPE=postscript
+    Source: ascii
+    Path: Workbench:Prefs/Env-Archive/Sys/def_ascii.info
+    INHERITED
+  OK TYPE=tex
+    Source: ascii
+    Path: Workbench:Prefs/Env-Archive/Sys/def_ascii.info
+    INHERITED
+  OK TYPE=font
+    Source: font
+    Path: Workbench:Prefs/Env-Archive/Sys/def_font.info
+    OWN
+  OK TYPE=bitmapfont
+    Source: font
+    Path: Workbench:Prefs/Env-Archive/Sys/def_font.info
+    INHERITED
+  OK TYPE=outlinefont
+    Source: font
+    Path: Workbench:Prefs/Env-Archive/Sys/def_font.info
+    INHERITED
+  OK TYPE=video
+    Source: video
+    Path: Workbench:Prefs/Env-Archive/Sys/def_video.info
+    OWN
+  OK TYPE=anim
+    Source: video
+    Path: Workbench:Prefs/Env-Archive/Sys/def_video.info
+    INHERITED
+  OK TYPE=avi
+    Source: video
+    Path: Workbench:Prefs/Env-Archive/Sys/def_video.info
+    INHERITED
+  OK TYPE=cdxl
+    Source: video
+    Path: Workbench:Prefs/Env-Archive/Sys/def_video.info
+    INHERITED
+  OK TYPE=fli
+    Source: video
+    Path: Workbench:Prefs/Env-Archive/Sys/def_video.info
+    INHERITED
+  OK TYPE=mjpeg
+    Source: video
+    Path: Workbench:Prefs/Env-Archive/Sys/def_video.info
+    INHERITED
+  OK TYPE=mpeg
+    Source: video
+    Path: Workbench:Prefs/Env-Archive/Sys/def_video.info
+    INHERITED
+  OK TYPE=quicktime
+    Source: video
+    Path: Workbench:Prefs/Env-Archive/Sys/def_video.info
+    INHERITED
+  OK TYPE=ssa
+    Source: video
+    Path: Workbench:Prefs/Env-Archive/Sys/def_video.info
+    INHERITED
+  OK TYPE=music
+    Source: music
+    Path: Workbench:Utilities/MultiView
+    Default Tool path exists
+  OK TYPE=music
+    Source: music
+    Path: Workbench:Prefs/Env-Archive/Sys/def_music.info
+    OWN
+  OK TYPE=cakewalk
+    Source: music
+    Path: Workbench:Prefs/Env-Archive/Sys/def_music.info
+    INHERITED
+  OK TYPE=cmod
+    Source: music
+    Path: Workbench:Prefs/Env-Archive/Sys/def_music.info
+    INHERITED
+  OK TYPE=cmus
+    Source: music
+    Path: Workbench:Prefs/Env-Archive/Sys/def_music.info
+    INHERITED
+  OK TYPE=dmcs
+    Source: music
+    Path: Workbench:Prefs/Env-Archive/Sys/def_music.info
+    INHERITED
+  OK TYPE=med
+    Source: music
+    Path: Workbench:Prefs/Env-Archive/Sys/def_music.info
+    INHERITED
+  OK TYPE=midi
+    Source: music
+    Path: Workbench:Prefs/Env-Archive/Sys/def_music.info
+    INHERITED
+  OK TYPE=mod
+    Source: mod
+    Path: Workbench:Programs/Eagleplayer2/Eagleplayer
+    Default Tool path exists
+  OK TYPE=mod
+    Source: mod
+    Path: Workbench:Prefs/Env-Archive/Sys/def_mod.info
+    OWN
+  OK TYPE=s3m
+    Source: music
+    Path: Workbench:Prefs/Env-Archive/Sys/def_music.info
+    INHERITED
+  OK TYPE=smus
+    Source: music
+    Path: Workbench:Prefs/Env-Archive/Sys/def_music.info
+    INHERITED
+  OK TYPE=xm
+    Source: music
+    Path: Workbench:Prefs/Env-Archive/Sys/def_music.info
+    INHERITED
+  OK TYPE=officedocs
+    Source: officedocs
+    Path: Workbench:Prefs/Env-Archive/Sys/def_officedocs.info
+    OWN
+  OK TYPE=ftxt
+    Source: officedocs
+    Path: Workbench:Prefs/Env-Archive/Sys/def_officedocs.info
+    INHERITED
+  OK TYPE=pdf
+    Source: pdf
+    Path: Workbench:Prefs/Env-Archive/Sys/def_pdf.info
+    OWN
+  OK TYPE=tcd
+    Source: officedocs
+    Path: Workbench:Prefs/Env-Archive/Sys/def_officedocs.info
+    INHERITED
+  OK TYPE=Word6
+    Source: officedocs
+    Path: Workbench:Prefs/Env-Archive/Sys/def_officedocs.info
+    INHERITED
+  OK TYPE=WordPerfect
+    Source: officedocs
+    Path: Workbench:Prefs/Env-Archive/Sys/def_officedocs.info
+    INHERITED
+  OK TYPE=tool
+    Source: tool
+    Path: Workbench:Prefs/Env-Archive/Sys/def_tool.info
+    OWN
+  OK TYPE=device
+    Source: tool
+    Path: Workbench:Prefs/Env-Archive/Sys/def_tool.info
+    INHERITED
+  OK TYPE=filesystem
+    Source: tool
+    Path: Workbench:Prefs/Env-Archive/Sys/def_tool.info
+    INHERITED
+  OK TYPE=handler
+    Source: tool
+    Path: Workbench:Prefs/Env-Archive/Sys/def_tool.info
+    INHERITED
+  OK TYPE=keymap
+    Source: tool
+    Path: Workbench:Prefs/Env-Archive/Sys/def_tool.info
+    INHERITED
+  OK TYPE=library
+    Source: tool
+    Path: Workbench:Prefs/Env-Archive/Sys/def_tool.info
+    INHERITED
+  OK TYPE=loadmodule
+    Source: tool
+    Path: Workbench:Prefs/Env-Archive/Sys/def_tool.info
+    INHERITED
+  OK TYPE=printer
+    Source: tool
+    Path: Workbench:Prefs/Env-Archive/Sys/def_tool.info
+    INHERITED
+  UNVERIFIED TYPE=prefs
+    Source: prefs
+    Path: System:Prefs/Pointer
+    Default Tool location could not be accessed (DOS error 218)
+  OK TYPE=prefs
+    Source: prefs
+    Path: Workbench:Prefs/Env-Archive/Sys/def_prefs.info
+    OWN
+  OK TYPE=iff
+    Source: iff
+    Path: Workbench:Prefs/Env-Archive/Sys/def_iff.info
+    OWN
+  OK TYPE=ctlg
+    Source: iff
+    Path: Workbench:Prefs/Env-Archive/Sys/def_iff.info
+    INHERITED
+  OK TYPE=dtyp
+    Source: iff
+    Path: Workbench:Prefs/Env-Archive/Sys/def_iff.info
+    INHERITED
+  OK TYPE=fax
+    Source: iff
+    Path: Workbench:Prefs/Env-Archive/Sys/def_iff.info
+    INHERITED
+  OK TYPE=fwd
+    Source: iff
+    Path: Workbench:Prefs/Env-Archive/Sys/def_iff.info
+    INHERITED
+  OK TYPE=ptch
+    Source: iff
+    Path: Workbench:Prefs/Env-Archive/Sys/def_iff.info
+    INHERITED
+  OK TYPE=wwd
+    Source: iff
+    Path: Workbench:Prefs/Env-Archive/Sys/def_iff.info
+    INHERITED
+  OK TYPE=key
+    Source: key
+    Path: Workbench:Prefs/Env-Archive/Sys/def_key.info
+    OWN
+  OK TYPE=kickstart
+    Source: kickstart
+    Path: Workbench:Prefs/Env-Archive/Sys/def_kickstart.info
+    OWN
+ICONS
+  Types checked:         124
+  Direct icons:          27
+  Inherited types:       97
+  Generic fallbacks:     0
+  Missing icons:         0
+  Invalid icons:         0
+  Unique icons inspected: 27
+
+DEFAULT TOOLS
+  Unique tools checked:  8
+  Tools found:           6
+  Missing tools:         0
+  Unverified tools:      2
+
+RESULT
+  Errors:                0
+  Warnings:              2
+  Unverified:            2
+
+No files modified.

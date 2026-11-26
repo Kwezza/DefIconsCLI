@@ -59,3 +59,21 @@ save failed with a GDB packet error and left status `stopped (E16)`; explicit
 resume and a final status check returned `running`. Treat GDB memory reads and
 checkpoint saves as unreliable until retested; after any GDB error, check
 status and resume if needed.
+
+## Project status maintenance
+
+`docs/PROJECT_STATUS.md` is a living description of the current authoritative
+project state, not an append-only development diary. When completing a
+milestone, update the affected existing sections and revise or remove
+superseded statements instead of merely appending new information.
+
+Check for contradictions in command references, architecture, safety
+contracts, validation results, and known limitations. Move historical
+results and resolved defects to appropriate test reports, investigations,
+archives, or changelog entries. Never transfer historical validation to a
+newer implementation without supporting evidence.
+
+Verify documented command syntax against production source, keep outstanding
+issues and unverified behavior accurate, and perform a documentation
+consistency review before declaring a milestone complete. Do not modify
+production behavior merely to reconcile documentation.

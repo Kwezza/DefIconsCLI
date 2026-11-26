@@ -1,5 +1,10 @@
 # DefIcons JSON export design
 
+**Historical design context:** The production-linked JSON exporter and
+commands described here belong to the earlier JSON implementation. Current
+production uses INI; see [project status](PROJECT_STATUS.md). Historical
+JSON tests are not evidence of native INI validation.
+
 ## Status and scope
 
 The JSON exporter is a production-linked, read-only representation of a

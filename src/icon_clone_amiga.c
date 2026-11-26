@@ -301,6 +301,153 @@ static IconCloneOperationStatus canonicalize_target(
     return ICON_CLONE_OPERATION_SUCCESS;
 }
 
+static int path_is_archive_fallback(const char *path)
+{
+    static const char prefix[] = "SYS:Prefs/Env-Archive/Sys/";
+    const char *position = prefix;
+
+    while (*position != '\0')
+    {
+        if (ascii_upper(*path) != ascii_upper(*position))
+        {
+            return 0;
+        }
+        path++;
+        position++;
+    }
+    return 1;
+}
+
+typedef struct IconPathIdentity {
+    BPTR object_lock;
+    BPTR parent_lock;
+    char parent[DEFICONS_ICON_PATH_MAX];
+    const char *name;
+    int object_present;
+    int parent_missing;
+} IconPathIdentity;
+
+static void release_path_identity(IconPathIdentity *identity)
+{
+    if (identity->object_lock != 0)
+    {
+        UnLock(identity->object_lock);
+        identity->object_lock = 0;
+    }
+    if (identity->parent_lock != 0)
+    {
+        UnLock(identity->parent_lock);
+        identity->parent_lock = 0;
+    }
+}
+
+static IconClonePathRelation inspect_path_identity(
+    const char *path,
+    IconPathIdentity *identity,
+    int allow_missing_parent,
+    long *error_code_out)
+{
+    long error_code;
+
+    memset(identity, 0, sizeof(*identity));
+    if (!split_path(path, identity->parent, sizeof(identity->parent),
+                    &identity->name))
+    {
+        *error_code_out = ERROR_INVALID_COMPONENT_NAME;
+        return ICON_CLONE_PATH_INDETERMINATE;
+    }
+
+    identity->object_lock = Lock((STRPTR)path, ACCESS_READ);
+    if (identity->object_lock != 0)
+    {
+        identity->object_present = 1;
+    }
+    else
+    {
+        error_code = (long)IoErr();
+        if (!is_missing_error(error_code))
+        {
+            *error_code_out = error_code;
+            report_dos_error("Lock", path, error_code);
+            return error_code == ERROR_NO_FREE_STORE
+                ? ICON_CLONE_PATH_RELATION_OUT_OF_MEMORY
+                : ICON_CLONE_PATH_INDETERMINATE;
+        }
+    }
+
+    identity->parent_lock = Lock((STRPTR)identity->parent, ACCESS_READ);
+    if (identity->parent_lock == 0)
+    {
+        error_code = (long)IoErr();
+        if (allow_missing_parent && is_missing_error(error_code))
+        {
+            identity->parent_missing = 1;
+            *error_code_out = 0;
+            return ICON_CLONE_PATH_DISTINCT;
+        }
+        *error_code_out = error_code;
+        report_dos_error("Lock", identity->parent, error_code);
+        release_path_identity(identity);
+        return error_code == ERROR_NO_FREE_STORE
+            ? ICON_CLONE_PATH_RELATION_OUT_OF_MEMORY
+            : ICON_CLONE_PATH_INDETERMINATE;
+    }
+    return ICON_CLONE_PATH_DISTINCT;
+}
+
+static IconClonePathRelation classify_paths(
+    const char *left,
+    const char *right,
+    long *error_code_out,
+    void * /*context*/)
+{
+    IconPathIdentity left_identity;
+    IconPathIdentity right_identity;
+    IconClonePathRelation left_status;
+    IconClonePathRelation right_status;
+    IconClonePathRelation result = ICON_CLONE_PATH_DISTINCT;
+
+    *error_code_out = 0;
+    left_status = inspect_path_identity(
+        left, &left_identity, path_is_archive_fallback(left),
+        error_code_out);
+    if (left_status != ICON_CLONE_PATH_DISTINCT)
+    {
+        return left_status;
+    }
+    right_status = inspect_path_identity(
+        right, &right_identity, path_is_archive_fallback(right),
+        error_code_out);
+    if (right_status != ICON_CLONE_PATH_DISTINCT)
+    {
+        release_path_identity(&left_identity);
+        return right_status;
+    }
+
+    if (left_identity.parent_missing || right_identity.parent_missing)
+    {
+        goto cleanup;
+    }
+    if (left_identity.object_present && right_identity.object_present &&
+        SameLock(left_identity.object_lock,
+                 right_identity.object_lock) == LOCK_SAME)
+    {
+        result = ICON_CLONE_PATH_ALIAS;
+        goto cleanup;
+    }
+    if (SameLock(left_identity.parent_lock,
+                 right_identity.parent_lock) == LOCK_SAME &&
+        names_equal(left_identity.name, right_identity.name))
+    {
+        result = ICON_CLONE_PATH_ALIAS;
+    }
+
+cleanup:
+    release_path_identity(&right_identity);
+    release_path_identity(&left_identity);
+    return result;
+}
+
 static int close_checked(BPTR file, const char *path, long *error_code_out)
 {
     LONG close_result = Close(file);
@@ -1155,6 +1302,7 @@ static int mutation_program_exists(const char *path,
 static const IconMutationFileOps mutation_file_ops = {
     amiga_inspect,
     canonicalize_target,
+    classify_paths,
     icon_clone_amiga_inspect_icon,
     mutation_program_exists,
     icon_clone_amiga_install_icon
@@ -1170,6 +1318,7 @@ const IconCloneFileOps *icon_clone_amiga_file_ops(void)
     static const IconCloneFileOps file_ops = {
         amiga_inspect,
         canonicalize_target,
+        classify_paths,
         copy_verified
     };
     return &file_ops;

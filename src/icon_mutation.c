@@ -12,6 +12,31 @@ typedef struct IconMutationWork {
     char persistent_selected_tool[DEFICONS_ICON_PATH_MAX];
 } IconMutationWork;
 
+static int append_archive_path(const char *destination,
+                               char *path,
+                               size_t path_size)
+{
+    const char *name = strrchr(destination, '/');
+    static const char prefix[] =
+        "SYS:Prefs/Env-Archive/Sys/";
+    size_t prefix_size = sizeof(prefix) - 1;
+    size_t name_size;
+
+    if (name == NULL || name[1] == '\0')
+    {
+        return 0;
+    }
+    name++;
+    name_size = strlen(name);
+    if (prefix_size + name_size + 1 > path_size)
+    {
+        return 0;
+    }
+    memcpy(path, prefix, prefix_size);
+    memcpy(path + prefix_size, name, name_size + 1);
+    return 1;
+}
+
 int icon_mutation_library_version_supported(unsigned int version)
 {
     return version >= 44;
@@ -147,6 +172,7 @@ static IconMutationStatus inspect_target(
         *state = ICON_CLONE_TARGET_PRESENT;
         return ICON_MUTATION_SUCCESS;
     }
+
     if (status == ICON_CLONE_PATH_MISSING)
     {
         *state = ICON_CLONE_TARGET_NOT_PRESENT;
@@ -155,6 +181,58 @@ static IconMutationStatus inspect_target(
     *state = ICON_CLONE_TARGET_ERROR;
     return status == ICON_CLONE_PATH_OUT_OF_MEMORY
         ? ICON_MUTATION_OUT_OF_MEMORY : ICON_MUTATION_ERROR;
+}
+
+static IconMutationStatus classify_pair(
+    const IconMutationFileOps *file_ops,
+    const char *left,
+    const char *right,
+    IconMutationReport *report,
+    void *context)
+{
+    IconClonePathRelation relation;
+    long error_code = 0;
+
+    relation = file_ops->classify_paths(left, right, &error_code, context);
+    if (relation == ICON_CLONE_PATH_DISTINCT)
+    {
+        return ICON_MUTATION_SUCCESS;
+    }
+    if (relation == ICON_CLONE_PATH_ALIAS)
+    {
+        report->reason = ICON_CLONE_REASON_ALIAS;
+        set_status(report, ICON_MUTATION_REFUSED, 0);
+        return report->status;
+    }
+    set_status(report,
+               relation == ICON_CLONE_PATH_RELATION_OUT_OF_MEMORY
+                   ? ICON_MUTATION_OUT_OF_MEMORY : ICON_MUTATION_ERROR,
+               error_code);
+    report->reason = ICON_CLONE_REASON_PATH_ERROR;
+    return report->status;
+}
+
+static IconMutationStatus classify_destinations(
+    const IconMutationFileOps *file_ops,
+    const char *active,
+    const char *persistent,
+    IconMutationReport *report,
+    void *context)
+{
+    char archive[DEFICONS_ICON_PATH_MAX];
+    IconMutationStatus status;
+
+    status = classify_pair(file_ops, active, persistent, report, context);
+    if (status != ICON_MUTATION_SUCCESS)
+    {
+        return status;
+    }
+    if (!append_archive_path(active, archive, sizeof(archive)))
+    {
+        set_status(report, ICON_MUTATION_ERROR, 0);
+        return report->status;
+    }
+    return classify_pair(file_ops, active, archive, report, context);
 }
 
 static IconMutationStatus resolve_icon(IconResolver *resolver,
@@ -285,6 +363,7 @@ IconMutationStatus icon_mutation_run(
         request == NULL || roots == NULL || roots->active == NULL ||
         roots->persistent == NULL || file_ops == NULL ||
         file_ops->inspect == NULL || file_ops->canonicalize_target == NULL ||
+        file_ops->classify_paths == NULL ||
         file_ops->inspect_icon == NULL || file_ops->install_icon == NULL ||
         request->kind < ICON_MUTATION_SETICON ||
         request->kind > ICON_MUTATION_SETTOOL ||
@@ -341,6 +420,14 @@ IconMutationStatus icon_mutation_run(
         return report->status;
     }
 
+    status = classify_destinations(
+        file_ops, report->active_destination,
+        report->persistent_destination, report, file_context);
+    if (status != ICON_MUTATION_SUCCESS)
+    {
+        return status;
+    }
+
     operation_status = file_ops->canonicalize_target(
         report->active_destination, work.active_canonical,
         sizeof(work.active_canonical), &error_code, file_context);
@@ -363,6 +450,7 @@ IconMutationStatus icon_mutation_run(
     }
     if (paths_equal(work.active_canonical, work.persistent_canonical))
     {
+        report->reason = ICON_CLONE_REASON_ALIAS;
         set_status(report, ICON_MUTATION_REFUSED, 0);
         return report->status;
     }
@@ -383,8 +471,23 @@ IconMutationStatus icon_mutation_run(
         if (paths_equal(work.source_canonical, work.active_canonical) ||
             paths_equal(work.source_canonical, work.persistent_canonical))
         {
+            report->reason = ICON_CLONE_REASON_ALIAS;
             set_status(report, ICON_MUTATION_REFUSED, 0);
             return report->status;
+        }
+        status = classify_pair(
+            file_ops, source_path, report->active_destination,
+            report, file_context);
+        if (status != ICON_MUTATION_SUCCESS)
+        {
+            return status;
+        }
+        status = classify_pair(
+            file_ops, source_path, report->persistent_destination,
+            report, file_context);
+        if (status != ICON_MUTATION_SUCCESS)
+        {
+            return status;
         }
     }
     else
@@ -535,6 +638,14 @@ IconMutationStatus icon_mutation_run(
     {
         set_status(report, ICON_MUTATION_SUCCESS, 0);
         return report->status;
+    }
+
+    status = classify_destinations(
+        file_ops, report->active_destination,
+        report->persistent_destination, report, file_context);
+    if (status != ICON_MUTATION_SUCCESS)
+    {
+        return status;
     }
 
     writes_persistent = request->mode == ICON_MUTATION_SAVE;

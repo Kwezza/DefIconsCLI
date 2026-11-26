@@ -1,0 +1,4203 @@
+stress cycles=300 root=RAM:DefIconsJITOff-20261125
+No file to delete
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+Source: RAM:DefIconsJITOff-20261125/Loops/original.prefs
+Backup: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes copied: 2752
+Backup verification: PASS
+
+Backup completed successfully.
+Restore source: RAM:DefIconsJITOff-20261125/Loops/backup.prefs
+Types: 124
+Bytes restored: 2752
+Destination verification: PASS
+
+Database files restored successfully.
+DefIcons may require a restart to load the restored rules.
+stress completed cycles=300

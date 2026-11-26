@@ -16,6 +16,17 @@ at `127.0.0.1`, with AmigaOS 3.2, Kickstart 47.111, Workbench 47.5, and a
 `screen_paused: 0`, and `poke: 0`. No fleet-wide operation or contact with the
 physical A600 occurred.
 
+The 26 November 2026 current-0.8.0 run is recorded separately in
+[NATIVE_INI_REGRESSION_REPORT.md](NATIVE_INI_REGRESSION_REPORT.md). It
+positively identified the same WinUAE target, completed 44/44 extended native
+cases, exported and host-validated all 124 archived definitions, verified all
+supported insertion positions and leaf replacement/deletion, and completed
+official-editor Open/Save As/reopen checks. Exact-80 compatibility content
+round-tripped byte-for-byte; unsafe 128-character content was not opened in
+the editor and was correctly warned/refused/repaired by native commands.
+Native parent replacement and broader custom-handler alias matrices remain
+outside that completed scope.
+
 The 0.6.0 replacement retest did not reach the guest: `amiga_status` was
 refused, bounded rediscovery still identified WinUAE at `127.0.0.1`, and one
 reconnect also failed. REPLACE native, GUI and resource results remain
@@ -79,6 +90,34 @@ After a communication failure:
    comparison over advanced debugger features.
 6. Do not restart WinUAE, change its configuration, or modify assignments or
    startup files merely to restore an Amigent transport.
+
+### Mandatory automatic crash detection
+
+Every automated native test must flush progress markers sufficiently often to
+identify its last successful operation. Establish the normal duration of the
+test before increasing iteration counts. A long-running command is not assumed
+to be healthy merely because the Amigent request remains pending.
+
+When progress stops unexpectedly or a bounded operation exceeds its measured
+duration:
+
+1. capture an Amiga screenshot;
+2. inspect it for Software Failure, Guru Meditation, illegal-instruction,
+   Suspend/Reboot, disk/volume and other modal requesters;
+3. check whether the progress log still advances;
+4. inspect the relevant task, wait state and stack;
+5. preserve the last completed and current expected operation;
+6. collect job output and debugger/task evidence without changing state.
+
+If a screenshot tool fails, record the failure and do not claim that the
+screen was visually inspected. Use screen text only as complementary evidence
+because it cannot represent picture-drawn requesters or buttons.
+
+On a detected crash, stop starting further tests. Preserve screenshots, logs,
+the requester and task state. Do not dismiss, Suspend, Reboot or recover the
+emulator without explicit authorisation. If Amigent is unavailable, use an
+independent WinUAE host-side screenshot/debug mechanism if one is safely
+available; otherwise document that the crash state could not be inspected.
 
 Classify and document Amigent incidents separately from functional failures in
 [AMIGENT_RELIABILITY_LOG.md](AMIGENT_RELIABILITY_LOG.md). Record the tool,

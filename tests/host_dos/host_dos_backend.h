@@ -24,6 +24,7 @@ typedef enum HostDosFaultBehavior {
 void host_dos_configure(const char *env_root,
                         const char *envarc_root,
                         const char *sys_root);
+int host_dos_add_assignment(const char *name, const char *root);
 void host_dos_reset_faults(void);
 void host_dos_reset_activity(void);
 int host_dos_add_fault(HostDosFaultOperation operation,
@@ -34,6 +35,8 @@ int host_dos_add_fault(HostDosFaultOperation operation,
                        HostDosFaultBehavior behavior);
 int host_dos_fault_was_triggered(int fault_id);
 int host_dos_rename_rank(const char *destination);
+size_t host_dos_create_dir_count(void);
+size_t host_dos_live_lock_count(void);
 void host_dos_resolve_path(const char *path,
                            char *resolved,
                            size_t resolved_size);

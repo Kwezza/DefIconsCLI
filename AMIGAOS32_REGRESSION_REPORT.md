@@ -1,5 +1,9 @@
 # AmigaOS 3.2 regression report
 
+**Historical validation:** This report covers the identified 0.7.0 JSON
+build and its test environment, not the current INI production implementation.
+See [project status](docs/PROJECT_STATUS.md) for current validation boundaries.
+
 Date: 24 November 2026
 
 ## Executive summary

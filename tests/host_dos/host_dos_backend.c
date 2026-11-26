@@ -23,6 +23,7 @@
 #define HOST_PATH_MAX 4096
 #define HOST_FAULT_LIMIT 16
 #define HOST_RENAME_LIMIT 64
+#define HOST_ASSIGNMENT_LIMIT 16
 
 typedef struct HostFile {
     FILE *stream;
@@ -32,6 +33,7 @@ typedef struct HostFile {
 
 typedef struct HostLock {
     char path[HOST_PATH_MAX];
+    int counted;
 } HostLock;
 
 typedef struct HostFault {
@@ -48,10 +50,15 @@ typedef struct HostFault {
 static char env_root[HOST_PATH_MAX];
 static char envarc_root[HOST_PATH_MAX];
 static char sys_root[HOST_PATH_MAX];
+static char assignment_names[HOST_ASSIGNMENT_LIMIT][HOST_PATH_MAX];
+static char assignment_roots[HOST_ASSIGNMENT_LIMIT][HOST_PATH_MAX];
+static size_t assignment_count;
 static HostFault faults[HOST_FAULT_LIMIT];
 static size_t fault_count;
 static char rename_destinations[HOST_RENAME_LIMIT][HOST_PATH_MAX];
 static size_t rename_count;
+static size_t create_dir_count;
+static size_t live_lock_count;
 static LONG last_error;
 
 static void copy_text(char *destination, size_t destination_size,
@@ -126,21 +133,59 @@ void host_dos_resolve_path(const char *path,
 {
     const char *root = NULL;
     const char *tail = path;
+    size_t index;
+    size_t prefix_length = 0;
 
-    if (strncmp(path, "ENVARC:", 7) == 0)
+#ifdef _WIN32
+    if (_strnicmp(path, "ENVARC:", 7) == 0)
     {
         root = envarc_root;
         tail = path + 7;
     }
-    else if (strncmp(path, "ENV:", 4) == 0)
+    else if (_strnicmp(path, "ENV:", 4) == 0)
     {
         root = env_root;
         tail = path + 4;
     }
-    else if (strncmp(path, "SYS:", 4) == 0)
+    else if (_strnicmp(path, "SYS:", 4) == 0)
     {
         root = sys_root;
         tail = path + 4;
+    }
+#else
+    if (strncasecmp(path, "ENVARC:", 7) == 0)
+    {
+        root = envarc_root;
+        tail = path + 7;
+    }
+    else if (strncasecmp(path, "ENV:", 4) == 0)
+    {
+        root = env_root;
+        tail = path + 4;
+    }
+    else if (strncasecmp(path, "SYS:", 4) == 0)
+    {
+        root = sys_root;
+        tail = path + 4;
+    }
+#endif
+    for (index = 0; index < assignment_count; index++)
+    {
+        size_t name_length = strlen(assignment_names[index]);
+#ifdef _WIN32
+        int matches = _strnicmp(path, assignment_names[index],
+                                name_length) == 0;
+#else
+        int matches = strncasecmp(path, assignment_names[index],
+                                  name_length) == 0;
+#endif
+        if (matches && path[name_length] == ':' &&
+            name_length > prefix_length)
+        {
+            root = assignment_roots[index];
+            tail = path + name_length + 1;
+            prefix_length = name_length;
+        }
     }
     if (root != NULL)
     {
@@ -148,7 +193,17 @@ void host_dos_resolve_path(const char *path,
     }
     else
     {
+        size_t resolved_length;
+
         copy_text(resolved, resolved_size, path);
+        resolved_length = strlen(resolved);
+        for (index = 0; index < resolved_length; index++)
+        {
+            if (resolved[index] == '/')
+            {
+                resolved[index] = '\\';
+            }
+        }
     }
 }
 
@@ -159,6 +214,25 @@ void host_dos_configure(const char *env_assignment,
     copy_text(env_root, sizeof(env_root), env_assignment);
     copy_text(envarc_root, sizeof(envarc_root), envarc_assignment);
     copy_text(sys_root, sizeof(sys_root), sys_assignment);
+    memset(assignment_names, 0, sizeof(assignment_names));
+    memset(assignment_roots, 0, sizeof(assignment_roots));
+    assignment_count = 0;
+}
+
+int host_dos_add_assignment(const char *name, const char *root)
+{
+    if (name == NULL || root == NULL || name[0] == '\0' ||
+        strchr(name, ':') != NULL ||
+        assignment_count >= HOST_ASSIGNMENT_LIMIT)
+    {
+        return 0;
+    }
+    copy_text(assignment_names[assignment_count],
+              sizeof(assignment_names[assignment_count]), name);
+    copy_text(assignment_roots[assignment_count],
+              sizeof(assignment_roots[assignment_count]), root);
+    assignment_count++;
+    return 1;
 }
 
 void host_dos_reset_faults(void)
@@ -171,6 +245,8 @@ void host_dos_reset_activity(void)
 {
     memset(rename_destinations, 0, sizeof(rename_destinations));
     rename_count = 0;
+    create_dir_count = 0;
+    live_lock_count = 0;
 }
 
 int host_dos_add_fault(HostDosFaultOperation operation,
@@ -222,6 +298,16 @@ int host_dos_rename_rank(const char *destination)
         }
     }
     return -1;
+}
+
+size_t host_dos_create_dir_count(void)
+{
+    return create_dir_count;
+}
+
+size_t host_dos_live_lock_count(void)
+{
+    return live_lock_count;
 }
 
 static int text_matches(const char *path,
@@ -488,12 +574,19 @@ BPTR Lock(STRPTR path, LONG mode)
         return 0;
     }
     copy_text(lock->path, sizeof(lock->path), resolved);
+    lock->counted = 1;
+    live_lock_count++;
     set_last_error(0);
     return lock;
 }
 
 void UnLock(BPTR handle)
 {
+    HostLock *lock = (HostLock *)handle;
+    if (lock != NULL && lock->counted && live_lock_count != 0)
+    {
+        live_lock_count--;
+    }
     free(handle);
     set_last_error(0);
 }
@@ -522,13 +615,14 @@ BPTR CreateDir(STRPTR path)
         set_last_error(ERROR_WRITE_PROTECTED);
         return 0;
     }
+    create_dir_count++;
     host_dos_resolve_path(path, resolved, sizeof(resolved));
     if (HOST_MKDIR(resolved) != 0)
     {
         set_last_error(errno_error());
         return 0;
     }
-    return calloc(1, 1);
+    return calloc(1, sizeof(HostLock));
 }
 
 static int remove_path(const char *path)

@@ -1,5 +1,10 @@
 # DefIconsCLI command-level AmigaOS compatibility
 
+**Historical audit:** The command matrix and JSON syntax reflect the
+24 November 2026 implementation, before later INI and TEST changes. Its
+theoretical older-OS analysis is not current support policy or validation;
+see [project status](PROJECT_STATUS.md) and production source.
+
 Date: 24 November 2026
 
 ## Scope

@@ -1,0 +1,22 @@
+DefIconsCLI - IMPORT INI
+
+Database: compat/I-escaped-080.prefs
+Imported type: flac
+Parent: sound
+
+Insertion mode: LAST
+
+Previous sibling: wav
+Next sibling: (none)
+
+Original types: 125
+Resulting types: 126
+Recognition records preserved: 125
+Hierarchy validation: PASSED
+Position validation: PASSED
+Output verification: PASSED
+
+Output: compat/written-080.prefs
+Original database unchanged.
+InstDefIconsCLI: using database compat/I-escaped-080.prefs
+alled preferences unchanged.

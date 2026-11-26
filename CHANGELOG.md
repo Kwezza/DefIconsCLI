@@ -2,6 +2,24 @@
 
 ## 0.8.0
 
+- Strengthen CLONEICON, SETICON and SETTOOL destination safety with Amiga
+  backend `SameLock` identity checks for existing files and parent/name
+  checks for absent targets. Refuse active aliases of the physical SYS
+  archive and fail closed when required identity is indeterminate. Repeat
+  destination classification before writing while retaining DRYRUN, REPLACE,
+  backup, persistent-first SAVE and partial-SAVE behavior.
+- Add shared create-only output protection for BACKUP, IMPORT and DELETE.
+  Refuse logical and physical ENV/ENVARC outputs, alternative assignment
+  aliases, and the installed SYS archive preferences file even when the target
+  file or protected assignment is absent. Unexpected protected-parent
+  inspection failures now fail closed, while genuinely missing protected roots
+  do not block unrelated recovery outputs. RESTORE installation behavior is
+  unchanged.
+- Add read-only native `TEST <filename> [EXPECT <type>]` rule testing through
+  the AmigaOS 3.2 V47 `icon.library` identification API, with DiskObject
+  metadata, real-versus-default icon reporting, hierarchy context, and
+  active/persistent template candidates. TEST uses only the active
+  `ENV:DefIcons.prefs` hierarchy and rejects DATABASE before any access.
 - Replace JSON with a versioned, line-oriented INI recognition-definition
   exchange format in the production executable.
 - Add portable single-type and ordered full-database INI export with lossless

@@ -66,6 +66,11 @@ typedef struct IconMutationFileOps {
         size_t canonical_path_size,
         long *error_code_out,
         void *context);
+    IconClonePathRelation (*classify_paths)(
+        const char *left,
+        const char *right,
+        long *error_code_out,
+        void *context);
     IconMutationIconStatus (*inspect_icon)(const char *path,
                                            char *default_tool,
                                            size_t default_tool_size,
@@ -88,6 +93,7 @@ typedef struct IconMutationFileOps {
 
 typedef struct IconMutationReport {
     IconMutationStatus status;
+    IconCloneReason reason;
     IconMutationKind kind;
     IconMutationMode mode;
     IconMutationPolicy policy;

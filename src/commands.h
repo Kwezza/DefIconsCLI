@@ -7,6 +7,7 @@
 #include "icon_clone.h"
 #include "icon_mutation.h"
 #include "deficons_check.h"
+#include "deficons_test.h"
 
 typedef enum DeficonsListMode {
     DEFICONS_LIST_TREE = 0,
@@ -20,6 +21,7 @@ typedef enum DeficonsListMode {
 #define COMMAND_SUCCESS 1
 #define COMMAND_RESOLUTION_ERROR 2
 #define COMMAND_OUT_OF_MEMORY -1
+#define COMMAND_UNSUPPORTED -2
 #define COMMAND_WARNINGS 3
 
 int command_list(const DeficonType *types,
@@ -51,5 +53,12 @@ int command_check(const DeficonsDatabase *database,
                   DeficonsCheckToolProbeFn tool_probe,
                   void *tool_probe_context,
                   const char *database_source);
+int command_test(const DeficonsTestReport *report,
+                 const char *expected_type,
+                 const DeficonType *types,
+                 size_t type_count,
+                 const IconResolution *active_resolution,
+                 const IconResolution *persistent_resolution,
+                 const char *database_source);
 
 #endif

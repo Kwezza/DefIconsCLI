@@ -324,6 +324,25 @@ static int put_backup(char *path, size_t path_size)
     return write_file(path, valid.data, valid.size);
 }
 
+static int assert_protected_backup_refused(const char *backup,
+                                           const char *source,
+                                           const char *destination_path,
+                                           const char *parent_path)
+{
+    CHECK(deficons_backup_run(backup, source) == DEFICONS_BACKUP_ERROR);
+    CHECK(destination_path == NULL || file_missing(destination_path));
+    CHECK(file_equals(source, valid.data, valid.size));
+    CHECK(host_dos_create_dir_count() == 0);
+    CHECK(host_dos_live_lock_count() == 0);
+    CHECK(strstr(diagnostics, "protected") != NULL ||
+          strstr(diagnostics, "cannot inspect protected") != NULL);
+    if (parent_path != NULL)
+    {
+        CHECK(assert_clean_temp(parent_path));
+    }
+    return 1;
+}
+
 static int test_backup_success(void)
 {
     char source[TEST_PATH_MAX];
@@ -338,6 +357,238 @@ static int test_backup_success(void)
     CHECK(file_equals(source, valid.data, valid.size));
     path_user("", user, sizeof(user));
     CHECK(assert_clean_temp(user));
+    return 1;
+}
+
+static int test_backup_protected_logical_paths(void)
+{
+    char source[TEST_PATH_MAX];
+    char env_path[TEST_PATH_MAX];
+    char envarc_path[TEST_PATH_MAX];
+    char archive_path[TEST_PATH_MAX];
+
+    reset_fixture();
+    CHECK(put_source(source, sizeof(source)));
+    path_env(env_path, sizeof(env_path));
+    CHECK(assert_protected_backup_refused(
+              "ENV:deficons.prefs", source, env_path,
+              TEST_ROOT "/ENV"));
+
+    reset_fixture();
+    CHECK(put_source(source, sizeof(source)));
+    path_envarc(envarc_path, sizeof(envarc_path));
+    CHECK(assert_protected_backup_refused(
+              "EnVaRc:DeFiCoNs.PrEfS", source, envarc_path,
+              TEST_ROOT "/ENVARC"));
+
+    reset_fixture();
+    CHECK(put_source(source, sizeof(source)));
+    join_path(TEST_ROOT, "SYS/Prefs/Env-Archive/deficons.prefs",
+              archive_path, sizeof(archive_path));
+    CHECK(assert_protected_backup_refused(
+              "sYs:Prefs/Env-Archive/DEFICONS.PREFS", source,
+              archive_path, TEST_ROOT "/SYS/Prefs/Env-Archive"));
+    return 1;
+}
+
+static int test_backup_protected_logical_any_filename(void)
+{
+    char source[TEST_PATH_MAX];
+    char destination[TEST_PATH_MAX];
+
+    reset_fixture();
+    CHECK(put_source(source, sizeof(source)));
+    join_path(TEST_ROOT, "ENV/recovery-other.prefs",
+              destination, sizeof(destination));
+    CHECK(assert_protected_backup_refused(
+              "ENV:recovery-other.prefs", source, destination,
+              TEST_ROOT "/ENV"));
+
+    reset_fixture();
+    CHECK(put_source(source, sizeof(source)));
+    join_path(TEST_ROOT, "ENVARC/recovery-other.prefs",
+              destination, sizeof(destination));
+    CHECK(assert_protected_backup_refused(
+              "envarc:RECOVERY-OTHER.PREFS", source, destination,
+              TEST_ROOT "/ENVARC"));
+    return 1;
+}
+
+static int test_backup_protected_existing_file(void)
+{
+    static const unsigned char installed[] = "existing installed database";
+    char source[TEST_PATH_MAX];
+    char env_path[TEST_PATH_MAX];
+
+    reset_fixture();
+    CHECK(put_source(source, sizeof(source)));
+    path_env(env_path, sizeof(env_path));
+    CHECK(write_file(env_path, installed, sizeof(installed) - 1));
+    CHECK(deficons_backup_run("ENV:deficons.prefs", source) ==
+          DEFICONS_BACKUP_ERROR);
+    CHECK(file_equals(env_path, installed, sizeof(installed) - 1));
+    CHECK(file_equals(source, valid.data, valid.size));
+    CHECK(strstr(diagnostics, "protected") != NULL);
+    CHECK(host_dos_create_dir_count() == 0);
+    CHECK(host_dos_live_lock_count() == 0);
+    return 1;
+}
+
+static int test_backup_protected_physical_parents(void)
+{
+    char source[TEST_PATH_MAX];
+    char destination[TEST_PATH_MAX];
+    char env_parent[TEST_PATH_MAX];
+    char envarc_parent[TEST_PATH_MAX];
+
+    reset_fixture();
+    CHECK(put_source(source, sizeof(source)));
+    join_path(TEST_ROOT, "ENV", env_parent, sizeof(env_parent));
+    join_path(env_parent, "physical-copy.prefs",
+              destination, sizeof(destination));
+    CHECK(assert_protected_backup_refused(
+              destination, source, destination, env_parent));
+
+    reset_fixture();
+    CHECK(put_source(source, sizeof(source)));
+    join_path(TEST_ROOT, "ENVARC", envarc_parent,
+              sizeof(envarc_parent));
+    join_path(envarc_parent, "physical-copy.prefs",
+              destination, sizeof(destination));
+    CHECK(assert_protected_backup_refused(
+              destination, source, destination, envarc_parent));
+    return 1;
+}
+
+static int test_backup_protected_assignment_aliases(void)
+{
+    char source[TEST_PATH_MAX];
+    char env_parent[TEST_PATH_MAX];
+    char destination[TEST_PATH_MAX];
+
+    reset_fixture();
+    CHECK(put_source(source, sizeof(source)));
+    join_path(TEST_ROOT, "ENV", env_parent, sizeof(env_parent));
+    join_path(env_parent, "alias-copy.prefs",
+              destination, sizeof(destination));
+    CHECK(host_dos_add_assignment("ACTIVE-COPY", env_parent));
+    CHECK(host_dos_add_assignment("NESTED-ACTIVE", env_parent));
+    CHECK(assert_protected_backup_refused(
+              "ACTIVE-COPY:alias-copy.prefs", source,
+              destination, env_parent));
+
+    reset_fixture();
+    CHECK(put_source(source, sizeof(source)));
+    join_path(TEST_ROOT, "ENVARC", env_parent, sizeof(env_parent));
+    join_path(env_parent, "nested-copy.prefs",
+              destination, sizeof(destination));
+    CHECK(host_dos_add_assignment("NESTED-ACTIVE", env_parent));
+    CHECK(assert_protected_backup_refused(
+              "NESTED-ACTIVE:nested-copy.prefs", source,
+              destination, env_parent));
+    return 1;
+}
+
+static int test_backup_shared_protected_roots(void)
+{
+    char shared[TEST_PATH_MAX];
+    char source[TEST_PATH_MAX];
+    char destination[TEST_PATH_MAX];
+
+    reset_fixture();
+    join_path(TEST_ROOT, "SHARED", shared, sizeof(shared));
+    CHECK(ensure_directory(shared));
+    host_dos_configure(shared, shared, TEST_ROOT "/SYS");
+    CHECK(put_source(source, sizeof(source)));
+    join_path(shared, "another-name.prefs",
+              destination, sizeof(destination));
+    CHECK(assert_protected_backup_refused(
+              "ENV:another-name.prefs", source, destination, shared));
+    return 1;
+}
+
+static int test_backup_protected_sys_alias(void)
+{
+    char source[TEST_PATH_MAX];
+    char archive_parent[TEST_PATH_MAX];
+    char destination[TEST_PATH_MAX];
+
+    reset_fixture();
+    CHECK(put_source(source, sizeof(source)));
+    join_path(TEST_ROOT, "SYS/Prefs/Env-Archive",
+              archive_parent, sizeof(archive_parent));
+    join_path(archive_parent, "DefIcons.prefs",
+              destination, sizeof(destination));
+    CHECK(assert_protected_backup_refused(
+              destination, source, destination, archive_parent));
+    return 1;
+}
+
+static int test_backup_unrelated_destinations(void)
+{
+    char source[TEST_PATH_MAX];
+    char backup[TEST_PATH_MAX];
+    char archive_backup[TEST_PATH_MAX];
+
+    reset_fixture();
+    CHECK(put_source(source, sizeof(source)));
+    path_user("DefIcons.prefs", backup, sizeof(backup));
+    CHECK(deficons_backup_run(backup, source) == DEFICONS_BACKUP_OK);
+    CHECK(file_equals(backup, valid.data, valid.size));
+
+    reset_fixture();
+    CHECK(put_source(source, sizeof(source)));
+    join_path(TEST_ROOT, "SYS/Prefs/Env-Archive/recovery.prefs",
+              archive_backup, sizeof(archive_backup));
+    CHECK(deficons_backup_run(archive_backup, source) ==
+          DEFICONS_BACKUP_OK);
+    CHECK(file_equals(archive_backup, valid.data, valid.size));
+    CHECK(file_equals(source, valid.data, valid.size));
+    return 1;
+}
+
+static int test_backup_missing_protected_parent(void)
+{
+    char source[TEST_PATH_MAX];
+    char backup[TEST_PATH_MAX];
+    char missing_env[TEST_PATH_MAX];
+    char missing_envarc[TEST_PATH_MAX];
+    char missing_sys[TEST_PATH_MAX];
+
+    reset_fixture();
+    CHECK(put_source(source, sizeof(source)));
+    path_user("ordinary-copy.prefs", backup, sizeof(backup));
+    join_path(TEST_ROOT, "MissingENV", missing_env,
+              sizeof(missing_env));
+    join_path(TEST_ROOT, "MissingENVARC", missing_envarc,
+              sizeof(missing_envarc));
+    join_path(TEST_ROOT, "MissingSYS", missing_sys,
+              sizeof(missing_sys));
+    host_dos_configure(missing_env, missing_envarc, missing_sys);
+    CHECK(deficons_backup_run(backup, source) == DEFICONS_BACKUP_OK);
+    CHECK(file_equals(backup, valid.data, valid.size));
+    CHECK(file_equals(source, valid.data, valid.size));
+    return 1;
+}
+
+static int test_backup_uninspectable_protected_parent(void)
+{
+    char source[TEST_PATH_MAX];
+    char backup[TEST_PATH_MAX];
+    char env_parent[TEST_PATH_MAX];
+    int fault;
+
+    reset_fixture();
+    CHECK(put_source(source, sizeof(source)));
+    path_user("ordinary-copy.prefs", backup, sizeof(backup));
+    join_path(TEST_ROOT, "ENV", env_parent, sizeof(env_parent));
+    fault = host_dos_add_fault(HOST_DOS_FAULT_LOCK, "ENV:", NULL,
+                               1, 1, HOST_DOS_FAULT_FAIL);
+    CHECK(fault >= 0);
+    CHECK(assert_protected_backup_refused(
+              backup, source, backup, TEST_ROOT "/User"));
+    CHECK(host_dos_fault_was_triggered(fault));
+    (void)env_parent;
     return 1;
 }
 
@@ -1066,6 +1317,26 @@ int main(int argc, char **argv)
 
     run_test("BACKUP success, equality and source preservation",
              test_backup_success);
+    run_test("BACKUP protects absent logical installed paths",
+             test_backup_protected_logical_paths);
+    run_test("BACKUP protects every logical ENV and ENVARC filename",
+             test_backup_protected_logical_any_filename);
+    run_test("BACKUP preserves existing protected preferences",
+             test_backup_protected_existing_file);
+    run_test("BACKUP protects physical ENV and ENVARC parents",
+             test_backup_protected_physical_parents);
+    run_test("BACKUP protects alternative assignment aliases",
+             test_backup_protected_assignment_aliases);
+    run_test("BACKUP protects shared ENV and ENVARC roots",
+             test_backup_shared_protected_roots);
+    run_test("BACKUP protects physical SYS archive preference",
+             test_backup_protected_sys_alias);
+    run_test("BACKUP permits unrelated recovery destinations",
+             test_backup_unrelated_destinations);
+    run_test("BACKUP permits ordinary output with missing protected roots",
+             test_backup_missing_protected_parent);
+    run_test("BACKUP refuses uninspectable protected parents",
+             test_backup_uninspectable_protected_parent);
     run_test("BACKUP rejects existing destination",
              test_backup_existing);
     run_test("BACKUP rejects missing source",

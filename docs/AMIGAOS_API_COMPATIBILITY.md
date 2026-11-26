@@ -1,5 +1,10 @@
 # AmigaOS API compatibility audit
 
+**Historical audit:** This is the 24 November 2026 API inventory; later
+commands, including native TEST, add dependencies not covered here. Consult
+[project status](PROJECT_STATUS.md) and production source for current policy
+and API requirements.
+
 Date: 24 November 2026
 
 ## Scope and conclusion

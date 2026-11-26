@@ -30,6 +30,9 @@ typedef struct FakeCloneFs {
     int active_error;
     int persistent_error;
     int alias_destinations;
+    int identity_alias_destinations;
+    int archive_alias;
+    int classify_indeterminate;
     int alias_active_to_source;
     unsigned int copy_calls;
 } FakeCloneFs;
@@ -298,6 +301,38 @@ static IconCloneOperationStatus fake_canonicalize_target(
     return ICON_CLONE_OPERATION_SUCCESS;
 }
 
+static IconClonePathRelation fake_classify_paths(
+    const char *left,
+    const char *right,
+    long *error_code_out,
+    void *context)
+{
+    FakeCloneFs *fs = (FakeCloneFs *)context;
+    int archive_pair = strstr(left, "SYS:Prefs/Env-Archive/Sys/") != NULL ||
+        strstr(right, "SYS:Prefs/Env-Archive/Sys/") != NULL;
+
+    *error_code_out = 0;
+    if (fs->classify_indeterminate)
+    {
+        *error_code_out = 224;
+        return ICON_CLONE_PATH_INDETERMINATE;
+    }
+    if ((fs->identity_alias_destinations &&
+         strncmp(left, "ENV:", 4) == 0 &&
+         strncmp(right, "ENVARC:", 7) == 0) ||
+        (fs->archive_alias && archive_pair) ||
+        fs->alias_destinations ||
+        (fs->alias_active_to_source &&
+         ((strncmp(left, "ENV:", 4) == 0 &&
+           strstr(right, "Env-Archive") != NULL) ||
+          (strncmp(right, "ENV:", 4) == 0 &&
+           strstr(left, "Env-Archive") != NULL))))
+    {
+        return ICON_CLONE_PATH_ALIAS;
+    }
+    return ICON_CLONE_PATH_DISTINCT;
+}
+
 static IconCloneCopyStatus fake_copy_verified(
     const char *source_path,
     const char *destination_path,
@@ -341,6 +376,7 @@ static IconCloneCopyStatus fake_copy_verified(
 static const IconCloneFileOps fake_file_ops = {
     fake_inspect,
     fake_canonicalize_target,
+    fake_classify_paths,
     fake_copy_verified
 };
 
@@ -614,6 +650,36 @@ int main(void)
                       report.reason == ICON_CLONE_REASON_ALIAS &&
                       fixture.fs.copy_calls == 0,
                       "APPLY refuses aliased destinations without writes");
+    dispose_fixture(&fixture);
+
+    initialize_fixture(&fixture);
+    add_archive_source(&fixture.fs);
+    fixture.fs.identity_alias_destinations = 1;
+    failed += !expect(run_clone(&fixture, 2, ICON_CLONE_APPLY, &report) ==
+                          ICON_CLONE_REFUSED &&
+                      report.reason == ICON_CLONE_REASON_ALIAS &&
+                      fixture.fs.copy_calls == 0,
+                      "APPLY refuses equal parent identity behind distinct paths");
+    dispose_fixture(&fixture);
+
+    initialize_fixture(&fixture);
+    add_archive_source(&fixture.fs);
+    fixture.fs.archive_alias = 1;
+    failed += !expect(run_clone(&fixture, 2, ICON_CLONE_APPLY, &report) ==
+                          ICON_CLONE_REFUSED &&
+                      report.reason == ICON_CLONE_REASON_ALIAS &&
+                      fixture.fs.copy_calls == 0,
+                      "APPLY refuses active alias of physical archive fallback");
+    dispose_fixture(&fixture);
+
+    initialize_fixture(&fixture);
+    add_archive_source(&fixture.fs);
+    fixture.fs.classify_indeterminate = 1;
+    failed += !expect(run_clone(&fixture, 2, ICON_CLONE_APPLY, &report) ==
+                          ICON_CLONE_ERROR &&
+                      report.reason == ICON_CLONE_REASON_PATH_ERROR &&
+                      fixture.fs.copy_calls == 0,
+                      "APPLY refuses indeterminate destination identity");
     dispose_fixture(&fixture);
 
     initialize_fixture(&fixture);

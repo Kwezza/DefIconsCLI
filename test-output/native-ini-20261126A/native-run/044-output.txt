@@ -1,0 +1,1 @@
+DefIconsCLI: invalid INI at DefIcons.Version: invalid DefIcons recognition definition (line 2, byte 12)

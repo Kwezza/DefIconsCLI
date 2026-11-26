@@ -1,6 +1,7 @@
 #include "deficons_backup_amiga.h"
 #include "deficons_database.h"
 #include "deficons_diagnostics.h"
+#include "deficons_output_protection.h"
 #include "deficons_parser.h"
 
 #include <dos/dos.h>
@@ -577,69 +578,67 @@ static int validate_database(const BackupInput *input,
 static int check_backup_destination(const char *backup,
                                     const char *source)
 {
-    BPTR lock;
-    LONG error_code;
-    char parent[BACKUP_PATH_MAX];
-    static const char *protected[] = {
-        DATABASE_ACTIVE_PATH,
-        DATABASE_PERSISTENT_PATH,
-        DATABASE_DEFAULT_PATH
-    };
-    size_t index;
+    DeficonsOutputProtectionResult result;
 
-    lock = Lock((STRPTR)backup, ACCESS_READ);
-    if (lock != 0)
+    if (deficons_validate_create_only_output(
+            backup, source, NULL, DEFICONS_OUTPUT_PARENT_EXPLICIT,
+            &result) == DEFICONS_OUTPUT_PROTECTION_OK)
     {
-        deficons_diagnostic_printf(
-                "DefIconsCLI: backup file already exists: %s\n", backup);
-        UnLock(lock);
-        return 0;
+        return 1;
     }
-    error_code = (LONG)IoErr();
-    if (!missing_error(error_code))
+    switch (result.status)
     {
-        deficons_diagnostic_printf(
-                "DefIconsCLI: cannot inspect backup destination %s "
-                "(DOS error %ld)\n", backup, (long)error_code);
-        return 0;
-    }
-    if (!split_path(backup, parent, sizeof(parent), NULL))
-    {
-        deficons_diagnostic_printf(
-                "DefIconsCLI: invalid backup path: %s\n", backup);
-        return 0;
-    }
-    {
-        BPTR parent_lock = Lock((STRPTR)parent, ACCESS_READ);
-        if (parent_lock == 0)
-        {
+        case DEFICONS_OUTPUT_PROTECTION_INVALID:
             deficons_diagnostic_printf(
-                    "DefIconsCLI: cannot access backup directory %s "
-                    "(DOS error %ld)\n", parent, (long)IoErr());
-            return 0;
-        }
-        UnLock(parent_lock);
-    }
-    if (source != NULL &&
-        (same_lock_paths(backup, source) ||
-         same_physical_path(backup, source)))
-    {
-        deficons_diagnostic_printf(
-                "DefIconsCLI: backup destination aliases the source database\n");
-        return 0;
-    }
-    for (index = 0;
-         index < sizeof(protected) / sizeof(protected[0]); index++)
-    {
-        if (same_lock_paths(backup, protected[index]))
-        {
+                    "DefIconsCLI: invalid backup path: %s\n", backup);
+            break;
+        case DEFICONS_OUTPUT_PROTECTION_PROTECTED:
             deficons_diagnostic_printf(
                     "DefIconsCLI: backup destination is protected: %s\n",
                     backup);
-            return 0;
-        }
+            break;
+        case DEFICONS_OUTPUT_PROTECTION_EXISTS:
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: backup file already exists: %s\n",
+                    backup);
+            break;
+        case DEFICONS_OUTPUT_PROTECTION_SOURCE_ALIAS:
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: backup destination aliases the "
+                    "source database\n");
+            break;
+        case DEFICONS_OUTPUT_PROTECTION_DESTINATION_INSPECTION_FAILED:
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: cannot inspect backup destination %s "
+                    "(DOS error %ld)\n",
+                    result.problem_path, (long)result.dos_error);
+            break;
+        case DEFICONS_OUTPUT_PROTECTION_PARENT_INSPECTION_FAILED:
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: cannot access backup directory %s "
+                    "(DOS error %ld)\n",
+                    result.problem_path, (long)result.dos_error);
+            break;
+        case DEFICONS_OUTPUT_PROTECTION_PROTECTED_PARENT_INSPECTION_FAILED:
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: cannot inspect protected directory %s "
+                    "(DOS error %ld)\n",
+                    result.problem_path, (long)result.dos_error);
+            break;
+        case DEFICONS_OUTPUT_PROTECTION_ALIAS_INSPECTION_FAILED:
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: cannot inspect source alias %s "
+                    "(DOS error %ld)\n",
+                    result.problem_path, (long)result.dos_error);
+            break;
+        case DEFICONS_OUTPUT_PROTECTION_SECONDARY_ALIAS:
+        case DEFICONS_OUTPUT_PROTECTION_OK:
+        default:
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: backup destination validation failed\n");
+            break;
     }
-    return 1;
+    return 0;
 }
 
 DeficonsBackupStatus deficons_backup_run(
@@ -1274,3 +1273,28 @@ DeficonsBackupStatus deficons_restore_run(
     free(backup.data);
     return DEFICONS_BACKUP_OK;
 }
+
+#ifdef DEFICONS_NATIVE_DIAGNOSTICS
+int deficons_diagnostic_write_all(BPTR file,
+                                  const unsigned char *data,
+                                  size_t size,
+                                  LONG *dos_error)
+{
+    return write_all(file, data, size, dos_error);
+}
+
+int deficons_diagnostic_copy_file(const char *source,
+                                  const char *destination,
+                                  LONG *dos_error)
+{
+    return copy_file(source, destination, dos_error);
+}
+
+int deficons_diagnostic_output_bytes_equal(const char *path,
+                                           const unsigned char *data,
+                                           size_t size,
+                                           LONG *dos_error)
+{
+    return output_bytes_equal(path, data, size, dos_error);
+}
+#endif

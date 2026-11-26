@@ -1,5 +1,10 @@
 # DefIcons lossless serializer design
 
+**Historical design context:** This records the serializer's earlier
+JSON-based use and editing boundary. Production now uses INI alongside
+offline editing and separate RESTORE; consult
+[project status](PROJECT_STATUS.md) and production source for current scope.
+
 ## Status and scope
 
 The serializer is a production-linked foundation for offline DefIcons

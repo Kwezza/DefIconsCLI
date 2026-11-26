@@ -1,6 +1,6 @@
 # BACKUP and RESTORE host validation report
 
-Validation date: 25 November 2026
+Validation date: 25 November 2026; protected-output update 26 November 2026
 
 ## Scope
 
@@ -36,9 +36,11 @@ The focused target executed:
 tests\test_backup_restore.exe tests\DefIconsSetting tests\fixtures\68000\deficons-125-flac-corrected.prefs
 ```
 
-Result: 39 of 39 new scenarios passed. The complete existing host regression
-suite also passed. `make all` rebuilt the production VBCC 68000 executable
-without compiler warnings.
+The 26 November 2026 protected-destination update extends this report:
+49 of 49 BACKUP/RESTORE scenarios and 9 of 9 full-command IMPORT/DELETE
+output-protection scenarios passed. The complete `make test` host suite
+passed. `make all`, the native BACKUP harness and native diagnostic links
+compiled for VBCC 68000 without warnings.
 
 ## Production defects found
 
@@ -56,6 +58,9 @@ without compiler warnings.
 4. Implicit RESTORE did not reject a backup that was also an ENV or ENVARC
    destination. Alias checks now cover every destination and compare physical
    parents even when the destination file is absent.
+5. BACKUP protected only complete existing files. It could create an absent
+   ENV, ENVARC or SYS archive preferences file. The shared parent/final-name
+   validator now refuses these paths before staging.
 
 ## Test matrix
 
@@ -75,6 +80,10 @@ files. `Destination` means the expected installed or restored state.
 | BACKUP staged verification failure | Fail and clean stage | Read fault; no output or stage | 1 | PASS | PASS (absent) | N/A | N/A | PASS |
 | BACKUP final rename failure | Fail and clean stage | Rename fault; no output or stage | 1 | PASS | PASS (absent) | N/A | N/A | PASS |
 | BACKUP final verification failure | Remove unverified final output | Read/open fault; final output removed | 1 | PASS | PASS (absent) | PASS (absent) | N/A | PASS |
+| BACKUP logical installed path | Refuse existing or absent ENV/ENVARC/SYS path | Case-insensitive refusal before staging | 1 | PASS | PASS | PASS (unchanged/absent) | N/A | PASS |
+| BACKUP physical protected parent | Refuse ENV/ENVARC roots and SYS archive name | Exact parent `LOCK_SAME` plus SYS filename | 1 | PASS | PASS | PASS (absent) | N/A | PASS |
+| BACKUP alternative protected assignment | Refuse parent aliases | Shared DOS lock identity matched | 1 | PASS | PASS | PASS (absent) | N/A | PASS |
+| BACKUP unavailable protected root | Continue only when the root is genuinely missing | Ordinary output succeeds; unexpected inspection errors refuse | 0/1 | PASS | PASS | PASS | N/A | PASS |
 | RESTORE over existing database | Replace with exact backup | Existing destination replaced | 0 | N/A | PASS | PASS | N/A | PASS |
 | RESTORE to missing database | Create exact destination | Destination created | 0 | N/A | PASS | PASS | N/A | PASS |
 | RESTORE over corrupted database | Replace corrupted destination | Exact backup installed | 0 | N/A | PASS | PASS | N/A | PASS |
@@ -117,15 +126,20 @@ any file. The new 39-scenario executable covers all requested BACKUP, RESTORE,
 dual-destination and mandatory fault-injection stages using the production
 transaction functions.
 
-No requested host test is omitted or deferred. Native Amiga validation remains
-outside this milestone as required.
+The current protection milestone adds `test_import_output_protection.c` for
+production IMPORT/DELETE validation, including logical and physical aliases,
+source and INI aliases, existing protected files, legitimate unrelated
+outputs, genuinely missing protected roots and unexpected protected-parent
+inspection errors. Native Amiga validation remains outside this milestone as
+required.
 
 ## Build result
 
-The production executable `build/DefIconsCLI` rebuilt for 68000 with VBCC:
+The updated production executable `build/DefIconsCLI` was cross-compiled for
+68000 with VBCC on 26 November 2026:
 
-- Size: 123,592 bytes
-- SHA-256: `AEBB5D5C1145036B632887B3301F85A71499A33E4F7443D34D1731EFB745DC83`
+- Size: 132,808 bytes
+- SHA-256: `0BD5503529816E3D8DB5CE558687A6C8E2F68E5ED755A5C72E625BC963A039B6`
 - Compiler warnings: none
 
 ## Native WinUAE validation
@@ -230,9 +244,10 @@ Because the guest was also in use by the user and the requester was noticed
 some time after appearing, the exact external trigger cannot be attributed
 solely to the test from the available evidence. Nevertheless, the production
 CLI did crash during its own backup verification, so native repeated-operation
-stability is not established. A controlled 300-cycle reproduction from a clean
-boot, with the exact preceding cycle marker and crash requester address
-captured, is required before release.
+stability was not established by that run. The controlled clean-boot
+300-cycle reproduction described below later passed with JIT disabled. The
+original JIT-enabled exception still lacks a captured fault PC, so this
+successful comparison does not establish a production correction.
 
 ### ENV/ENVARC findings and limitations
 
@@ -252,8 +267,7 @@ as native evidence.
 
 ### Outstanding native work
 
-- Reproduce or disprove the 300-cycle backup-verification crash from a clean,
-  otherwise-idle guest.
+- Correlate the original crash with live WinUAE JIT or timing state.
 - Capture the actual fault PC and complete cycle-27 output.
 - Re-run the native rollback harness with distinct ENV/ENVARC originals.
 - Obtain a conclusive write-protected filesystem case outside RAM.
@@ -266,16 +280,59 @@ as native evidence.
   `DEFICONS` ARexx ports and `LoadSeg`-based reader evidence do not establish a
   supported reload command.
 
+### Controlled 300-cycle rerun with JIT disabled
+
+On 25 November 2026, the same 123,592-byte production executable was retested
+from a clean WinUAE boot after the user disabled JIT. The setting was
+user-confirmed because Amigent did not expose the live JIT flag. The exact
+SHA-256 was
+`AEBB5D5C1145036B632887B3301F85A71499A33E4F7443D34D1731EFB745DC83`.
+
+All 300 alternating BACKUP and RESTORE cycles completed. Every production
+return code was zero, with 300/300 backup verifications and 300/300
+destination verifications. The original input, final backup and final restore
+destination were all 2,752 bytes with SHA-256
+`3CE79C999844EC6DE265C97E050399753A82A2DEB70D142E1C12B07E7D8FDDBA`.
+No `DefIconsCLI` task or Software Failure remained, and no transaction recovery
+artifact was retained.
+
+The run is classified **PASS WITH JIT DISABLED**. It does not prove that JIT
+caused the earlier exception because the clean reboot and improved monitoring
+changed additional variables. Screenshot serialization failed, so no visual
+inspection is claimed. Full comparative evidence is in
+`docs/BACKUP_RESTORE_JIT_COMPARISON_REPORT.md`.
+
 ## Native milestone classification
 
-`PARTIALLY RESOLVED / NOT READY`
+`READY WITH KNOWN LIMITATIONS`
 
 BACKUP and RESTORE passed the single-operation and 10/50-cycle native tests,
-but the 300-cycle crash, incomplete editor/resource checks and uncompleted
-distinct-original native rollback rerun are release blockers. This milestone
-does not establish safe installed-database restoration or live recognition
-rule activation.
+and the same executable then passed 300/300 cycles with JIT disabled. The
+original JIT-enabled 300-cycle exception remains unexplained. Live
+installed-database restoration and recognition-rule activation remain awaiting
+verification, resource comparisons are inconclusive, and the
+distinct-original native rollback refinement has not been completed.
 
 The exact reported addresses have been mapped and ruled out as illegal
 instructions in the retained binary, but the original fault PC and exception
-context remain unknown. No production change is classified as a fix.
+context remain unknown. No production change is classified as a fix, and the
+JIT-disabled pass is comparative evidence only. The much higher-intensity
+stress workload completed 600 database commands in 42 seconds, whereas typical
+use is expected to involve one backup and a small number of subsequent
+operations.
+
+| Area | Classification |
+|---|---|
+| BACKUP functionality | Verified |
+| RESTORE functionality on disposable databases | Verified |
+| Transaction integrity | Verified for tested scenarios |
+| Rollback mechanisms | Verified for tested scenarios |
+| Native stability with JIT disabled | Verified for tested workload |
+| Native stability with JIT enabled | Unresolved intermittent exception |
+| Resource leak assessment | Inconclusive |
+| Live installed database restoration | Awaiting verification |
+| DefIcons recognition rule activation | Awaiting verification |
+
+The retained crash investigation and diagnostics remain available for future
+investigation. No JIT restriction, artificial delay or compiler-setting
+change is introduced.

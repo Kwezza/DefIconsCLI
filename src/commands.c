@@ -147,6 +147,268 @@ static const char *default_tool_text(const char *default_tool)
     return default_tool != NULL ? default_tool : "(not set)";
 }
 
+static const char *workbench_type_name(int icon_type)
+{
+    switch (icon_type)
+    {
+        case 1:
+            return "WBDISK";
+        case 2:
+            return "WBDRAWER";
+        case 3:
+            return "WBTOOL";
+        case 4:
+            return "WBPROJECT";
+        case 5:
+            return "WBGARBAGE";
+        case 6:
+            return "WBDEVICE";
+        case 7:
+            return "WBKICK";
+        default:
+            return "UNKNOWN";
+    }
+}
+
+static int print_test_icon(const char *label, const DeficonsTestIcon *icon)
+{
+    size_t index;
+
+    if (printf("%s\n", label) < 0)
+    {
+        return 0;
+    }
+    if (!icon->available)
+    {
+        return printf("  Available:     No (DOS error %ld)\n",
+                      icon->error_code) >= 0;
+    }
+    if (printf("  Available:     Yes\n"
+               "  Kind:          %s\n"
+               "  Workbench:     %s (%d)\n"
+               "  Default Tool:  %s\n"
+               "  Stack:         %lu\n"
+               "  Dimensions:    %ux%u\n"
+               "  ToolTypes:     %lu\n",
+               icon->generated_default
+                   ? "generated/default DiskObject"
+                   : "real icon DiskObject",
+               workbench_type_name(icon->workbench_type),
+               icon->workbench_type,
+               default_tool_text(icon->default_tool),
+               icon->stack_size, icon->width, icon->height,
+               (unsigned long)icon->tooltype_count) < 0)
+    {
+        return 0;
+    }
+    for (index = 0; index < icon->tooltype_count; index++)
+    {
+        const char *tooltype = icon->tooltypes[index];
+
+        if (printf("    [%lu] %s\n", (unsigned long)(index + 1),
+                   tooltype[0] != '\0' ? tooltype : "(empty)") < 0)
+        {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+static const char *test_status_text(
+    DeficonsTestIdentificationStatus status)
+{
+    switch (status)
+    {
+        case DEFICONS_TEST_IDENTIFIED:
+            return "OK";
+        case DEFICONS_TEST_MISSING:
+            return "MISSING FILE";
+        case DEFICONS_TEST_NOT_FILE:
+            return "NOT A FILE";
+        case DEFICONS_TEST_UNSUPPORTED_LIBRARY:
+            return "UNSUPPORTED ICON.LIBRARY";
+        case DEFICONS_TEST_UNSUPPORTED_PROVIDER:
+            return "UNSUPPORTED IDENTIFICATION PROVIDER";
+        case DEFICONS_TEST_OUT_OF_MEMORY:
+            return "OUT OF MEMORY";
+        case DEFICONS_TEST_IDENTIFICATION_FAILED:
+        default:
+            return "IDENTIFICATION FAILED";
+    }
+}
+
+static int print_test_resolution(const char *label,
+                                 const IconResolution *resolution)
+{
+    if (resolution == NULL)
+    {
+        return printf("  %s: unavailable (type absent from database)\n",
+                      label) >= 0;
+    }
+    return printf("  %s: %s; source=%s; logical=%s; candidate=%s\n",
+                  label,
+                  icon_status_name(resolution->status),
+                  resolution->source_type[0] != '\0'
+                      ? resolution->source_type : "(none)",
+                  resolution->logical_path[0] != '\0'
+                      ? resolution->logical_path : "(none)",
+                  resolution->icon_path[0] != '\0'
+                      ? resolution->icon_path : "(none)") >= 0;
+}
+
+int command_test(const DeficonsTestReport *report,
+                 const char *expected_type,
+                 const DeficonType *types,
+                 size_t type_count,
+                 const IconResolution *active_resolution,
+                 const IconResolution *persistent_resolution,
+                 const char *database_source)
+{
+    size_t type_index = 0;
+    int found_type = 0;
+    int expected_matches = 1;
+    const char *parent = "(none)";
+    const char *root = "(none)";
+    const DeficonType *type = NULL;
+
+    if (report == NULL)
+    {
+        return COMMAND_OUTPUT_ERROR;
+    }
+    if (report->status == DEFICONS_TEST_IDENTIFIED)
+    {
+        found_type = icon_resolver_find_type(
+            types, type_count, report->identified_type, &type_index) > 0;
+        if (found_type)
+        {
+            int current = (int)type_index;
+            size_t visited = 0;
+
+            type = &types[type_index];
+            if (type->parent_index >= 0 &&
+                (size_t)type->parent_index < type_count)
+            {
+                parent = types[type->parent_index].type_name;
+            }
+            while (current >= 0 && (size_t)current < type_count &&
+                   visited++ < type_count)
+            {
+                const DeficonType *entry = &types[current];
+                root = entry->type_name;
+                if (entry->parent_index < 0)
+                {
+                    break;
+                }
+                current = entry->parent_index;
+            }
+        }
+    }
+
+    if (printf("DefIconsCLI %s - Native identification test\n\n"
+               "File:              %s\n"
+               "Identification:    %s\n"
+               "Identification hook: %s\n"
+               "Identified type:   %s\n"
+               "Parent type:       %s\n"
+               "Root category:     %s\n"
+               "Real .info file:   %s\n"
+               "Hierarchy source:  %s\n",
+               DEFICONS_CLI_VERSION,
+               report->file_path,
+               test_status_text(report->status),
+               report->identification_hook_available
+                   ? "available" : "unavailable",
+               report->identified_type[0] != '\0'
+                   ? report->identified_type : "(none)",
+               found_type ? parent : "(not in parsed database)",
+               found_type ? root : "(not in parsed database)",
+               report->real_info_present ? "YES" : "NO",
+               database_source) < 0)
+    {
+        return COMMAND_OUTPUT_ERROR;
+    }
+    if (report->status != DEFICONS_TEST_IDENTIFIED)
+    {
+        if (report->file_error_code != 0 &&
+            printf("DOS error:         %ld\n",
+                   report->file_error_code) < 0)
+        {
+            return COMMAND_OUTPUT_ERROR;
+        }
+        if (report->identification_error_code != 0 &&
+            printf("Identification error: %ld\n",
+                   report->identification_error_code) < 0)
+        {
+            return COMMAND_OUTPUT_ERROR;
+        }
+        if (expected_type != NULL &&
+            printf("\nExpected type:   %s\n"
+                   "Identified type: %s\n"
+                   "Result:          FAIL\n",
+                   expected_type,
+                   report->identified_type[0] != '\0'
+                       ? report->identified_type : "(none)") < 0)
+        {
+            return COMMAND_OUTPUT_ERROR;
+        }
+        if (fflush(stdout) != 0 || ferror(stdout))
+        {
+            return COMMAND_OUTPUT_ERROR;
+        }
+        if (report->status == DEFICONS_TEST_UNSUPPORTED_LIBRARY ||
+            report->status == DEFICONS_TEST_UNSUPPORTED_PROVIDER)
+        {
+            return COMMAND_UNSUPPORTED;
+        }
+        if (report->status == DEFICONS_TEST_OUT_OF_MEMORY)
+        {
+            return COMMAND_OUT_OF_MEMORY;
+        }
+        return COMMAND_RESOLUTION_ERROR;
+    }
+
+    if (putchar('\n') == EOF ||
+        !print_test_icon("FILE-ASSOCIATED ICON", &report->file_icon) ||
+        putchar('\n') == EOF ||
+        !print_test_icon("NATIVE DEFAULT TEMPLATE", &report->template_icon) ||
+        putchar('\n') == EOF ||
+        printf("INFERRED TEMPLATE CANDIDATES\n"
+               "  Provenance: filesystem/hierarchy inference only; "
+               "not the runtime icon source.\n") < 0 ||
+        !print_test_resolution("Active ENV:Sys", active_resolution) ||
+        !print_test_resolution("Persistent ENVARC:Sys",
+                               persistent_resolution))
+    {
+        return COMMAND_OUTPUT_ERROR;
+    }
+
+    if (expected_type != NULL)
+    {
+        expected_matches =
+            deficons_test_expected_matches(report->identified_type,
+                                           expected_type);
+        if (printf("\nExpected type:   %s\n"
+                   "Identified type: %s\n"
+                   "Result:          %s\n",
+                   expected_type, report->identified_type,
+                   expected_matches ? "PASS" : "FAIL") < 0)
+        {
+            return COMMAND_OUTPUT_ERROR;
+        }
+    }
+    if (printf("\nNo files modified.\n") < 0 ||
+        fflush(stdout) != 0 || ferror(stdout))
+    {
+        return COMMAND_OUTPUT_ERROR;
+    }
+    if (!expected_matches || !report->file_icon.available ||
+        !report->template_icon.available)
+    {
+        return COMMAND_WARNINGS;
+    }
+    return COMMAND_SUCCESS;
+}
+
 static const char *resolution_data_scope(const IconResolution *resolution)
 {
     return resolution->used_fallback
@@ -724,6 +986,7 @@ int command_icon_mutation(const IconMutationReport *report,
         return COMMAND_OUTPUT_ERROR;
     }
     if (report->mode == ICON_MUTATION_APPLY &&
+        report->status == ICON_MUTATION_SUCCESS &&
         printf("Only the active ENV: icon is changed.\n") < 0)
     {
         return COMMAND_OUTPUT_ERROR;
@@ -749,8 +1012,12 @@ int command_icon_mutation(const IconMutationReport *report,
     }
     if (report->status != ICON_MUTATION_SUCCESS)
     {
-        fprintf(stderr, "DefIconsCLI: %s failed",
-                operation);
+        fprintf(stderr, "DefIconsCLI: %s failed", operation);
+        if (report->reason != ICON_CLONE_REASON_NONE)
+        {
+            fprintf(stderr, ": %s",
+                    icon_clone_reason_name(report->reason));
+        }
         if (report->error_code != 0)
         {
             fprintf(stderr, " (DOS error %ld)", report->error_code);
