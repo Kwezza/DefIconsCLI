@@ -1,0 +1,59 @@
+FAILAT 21
+
+Echo "A-ARCHIVED" >Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/LinkOps/A.txt
+Echo "A active read:" >Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Results/link-ops.log
+Type RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active/LinkOps/A.txt >>Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Results/link-ops.log
+
+Echo "C-OLD" >Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/LinkOps/C.txt
+Echo "C-NEW" >Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/LinkOps/C.txt
+Echo "C active after archive replacement before first access:" >>Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Results/link-ops.log
+Type RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active/LinkOps/C.txt >>Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Results/link-ops.log
+
+Echo "D-OLD" >Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/LinkOps/D.txt
+Echo "D active before archive replacement:" >>Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Results/link-ops.log
+Type RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active/LinkOps/D.txt >>Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Results/link-ops.log
+Echo "D-NEW" >Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/LinkOps/D.txt
+Echo "D archive after replacement:" >>Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Results/link-ops.log
+Type Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/LinkOps/D.txt >>Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Results/link-ops.log
+Echo "D active after archive replacement:" >>Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Results/link-ops.log
+Type RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active/LinkOps/D.txt >>Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Results/link-ops.log
+
+Echo "E-ARCHIVE" >Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/LinkOps/E.txt
+Type RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active/LinkOps/E.txt >NIL:
+Echo "E-ACTIVE" >RAM:link-ops-E.txt
+Copy RAM:link-ops-E.txt RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active/LinkOps/E.txt
+Echo "E archive:" >>Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Results/link-ops.log
+Type Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/LinkOps/E.txt >>Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Results/link-ops.log
+Echo "E active:" >>Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Results/link-ops.log
+Type RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active/LinkOps/E.txt >>Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Results/link-ops.log
+
+Echo "F-ARCHIVE" >Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/LinkOps/F.txt
+Type RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active/LinkOps/F.txt >NIL:
+Rename RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active/LinkOps/F.txt RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active/LinkOps/F-renamed.txt
+Echo "F original active after rename:" >>Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Results/link-ops.log
+Type RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active/LinkOps/F.txt >>Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Results/link-ops.log
+Echo "F renamed active:" >>Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Results/link-ops.log
+Type RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active/LinkOps/F-renamed.txt >>Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Results/link-ops.log
+
+Echo "G-ARCHIVE" >Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/LinkOps/G.txt
+Type RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active/LinkOps/G.txt >NIL:
+Delete RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active/LinkOps/G.txt
+Echo "G active after delete:" >>Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Results/link-ops.log
+Type RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active/LinkOps/G.txt >>Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Results/link-ops.log
+Echo "G archive after active delete:" >>Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Results/link-ops.log
+Type Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/LinkOps/G.txt >>Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Results/link-ops.log
+
+Echo "H-ARCHIVE" >Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/LinkOps/H.txt
+Type RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active/LinkOps/H.txt >NIL:
+Echo "H-STAGED" >RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active/LinkOps/H-stage.txt
+Rename RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active/LinkOps/H-stage.txt RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active/LinkOps/H.txt >>Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Results/link-ops.log
+Echo "H active after rename collision:" >>Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Results/link-ops.log
+Type RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active/LinkOps/H.txt >>Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Results/link-ops.log
+
+MakeDir RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active/LinkOps/I-temp
+Echo "I temp directory is active-only" >>Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Results/link-ops.log
+List RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active/LinkOps/I-temp >>Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Results/link-ops.log
+List Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/LinkOps/I-temp >>Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Results/link-ops.log
+
+Delete RAM:link-ops-E.txt
+Echo "Link operation script completed" >>Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Results/link-ops.log

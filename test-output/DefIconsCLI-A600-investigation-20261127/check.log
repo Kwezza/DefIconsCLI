@@ -1,0 +1,48 @@
+DefIconsCLI 0.8.0 - Configuration Check
+
+Database: ENV:DefIcons.prefs
+
+DATABASE
+  Structure:             Valid
+  Recognition types:     124
+  Type hierarchy:        Valid
+
+FINDINGS
+  UNVERIFIED: TYPE=project
+    Source: project
+    Path:   MultiView
+    Detail: bare or relative Default Tool requires shell command-path resolution
+  WARNING: TYPE=diskarchive
+    Source: diskarchive
+    Path:   Workbench:Prefs/Env-Archive/Sys/def_diskarchive.info
+    Detail: project icon has no Default Tool; associated files may not open
+  WARNING: TYPE=archive
+    Source: archive
+    Path:   Workbench:Prefs/Env-Archive/Sys/def_archive.info
+    Detail: project icon has no Default Tool; associated files may not open
+  UNVERIFIED: TYPE=prefs
+    Source: prefs
+    Path:   System:Prefs/Pointer
+    Detail: Default Tool location could not be accessed
+    DOS error: 218 (device (or volume) is not mounted)
+ICONS
+  Types checked:         124
+  Direct icons:          27
+  Inherited types:       97
+  Generic fallbacks:     0
+  Missing icons:         0
+  Invalid icons:         0
+  Unique icons inspected: 27
+
+DEFAULT TOOLS
+  Unique tools checked:  8
+  Tools found:           6
+  Missing tools:         0
+  Unverified tools:      2
+
+RESULT
+  Errors:                0
+  Warnings:              2
+  Unverified:            2
+
+No files modified.

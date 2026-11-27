@@ -1,0 +1,17 @@
+DefIconsCLI 0.8.0 - Set Default Icon
+
+Database:          ENV:DefIcons.prefs
+Operation:         SETICON
+Type:              
+Mode:              DRYRUN
+Status:            Validation failed
+Source icon:       (none)
+Effective source:  (none)
+Active Default Tool: (not set)
+Persistent Default Tool: (not set)
+Policy:            PRESERVETOOL
+Active target:      (Not checked)
+Persistent target:  (Not checked)
+No icon files or Default Tools changed.
+DefIconsCLI: Error: Cannot write the inspection report.
+DefIconsCLI: Error: SETICON failed.

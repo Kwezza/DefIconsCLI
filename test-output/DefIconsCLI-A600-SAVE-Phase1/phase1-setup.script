@@ -1,0 +1,76 @@
+FAILAT 21
+
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S01
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S02
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S03
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S04
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S05
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S06
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S07
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S08
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S09
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S10
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S11
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S12
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S13
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S14
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S15
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S16
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S17
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S18
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S19
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S20
+
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S01/Sys
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S02/Sys
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S03/Sys
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S04/Sys
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S05/Sys
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S06/Sys
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S07/Sys
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S08/Sys
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S09/Sys
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S10/Sys
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S11/Sys
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S12/Sys
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S13/Sys
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S14/Sys
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S15/Sys
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S16/Sys
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S17/Sys
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S18/Sys
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S19/Sys
+MakeDir Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S20/Sys
+
+Copy Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Sources/A.info Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S02/Sys/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Sources/A.info Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S03/Sys/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Sources/A.info RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active/Cases/S04/Sys/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Sources/A.info Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S05/Sys/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Sources/A.info RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active/Cases/S05/Sys/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Sources/A.info Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S06/Sys/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Sources/B.info RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active/Cases/S06/Sys/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Sources/A.info Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S07/Sys/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Sources/D.info RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active/Cases/S07/Sys/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Sources/A.info Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S08/Sys/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Sources/A.info RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active/Cases/S08/Sys/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Sources/A.info Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S09/Sys/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Sources/A.info RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active/Cases/S09/Sys/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Sources/A.info Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S10/Sys/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Sources/A.info RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active/Cases/S10/Sys/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Sources/A.info Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S11/Sys/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Sources/A.info RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active/Cases/S11/Sys/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Sources/A.info Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S12/Sys/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Sources/A.info Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S13/Sys/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Sources/A.info Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S14/Sys/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Sources/A.info Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S15/Sys/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Sources/A.info RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active/Cases/S15/Sys/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Sources/A.info Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S16/Sys/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Sources/A.info Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S19/Sys/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Sources/A.info RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active/Cases/S19/Sys/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Sources/A.info Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S20/Sys/def_probe.info CLONE
+MakeDir RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active/Cases/S20/Sys/def_probe.info
+
+Protect Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S14/Sys -W
+Protect RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active/Cases/S15/Sys/def_probe.info +D
+Protect Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S16/Sys/def_probe.info +D
+Protect Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S18/Sys -W

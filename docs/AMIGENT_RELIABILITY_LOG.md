@@ -5,6 +5,36 @@ infrastructure results. A communication failure is not classified as a
 DefIconsCLI crash or test failure unless independent command, screen, task or
 output evidence establishes one.
 
+## 2026-11-27 SAVE Phase 1 cleanup incident
+
+The isolated cross-volume SAVE matrix completed and its native logs were
+downloaded. During restoration, an exact-path recursive
+`Delete RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active ALL FORCE` command
+triggered a Workbench Software Failure (`8100 0005`, task `40000028`). The
+first delete pass had already reported a read-protected fallback file; the
+retry left `amigentd` unavailable.
+
+This is an AmigaDOS cleanup/tooling failure while traversing a disposable
+external-hardlink root, not a DefIconsCLI transaction failure. No dismiss,
+restart, resume, further delete, or other guest operation was attempted after
+the requester appeared. A read-only GDB status showed the emulator CPU running
+with `debugger_stopped=false`; this does not establish that the guest task or
+control daemon had recovered.
+
+The user confirmed that the emulator had locked up and restarted it. The
+subsequent `amiga_status` identified the same WinUAE target and recorded the
+new uptime. The reboot cleared the disposable RAM link. The remaining
+disk-backed children were then deleted individually, followed by the two empty
+workspace roots. Exact listing of both former roots returned object not found.
+No recursive deletion was attempted against an external link after recovery.
+Installed `ENV:` and `ENVARC:` configuration was verified unchanged after
+cleanup:
+
+- `ENV:Sys` retained its six-entry baseline.
+- `ENVARC:Sys/def_archive.info` remained 822 bytes.
+- both `DefIcons.prefs` copies remained 2,752 bytes with SHA-256
+  `3ce79c999844ec6de265c97e050399753a82a2deb70d142e1c12b07e7d8fddba`.
+
 ## 2026-11-26 native INI and editor milestone
 
 | Tool | Operation | Result | Classification / recovery |

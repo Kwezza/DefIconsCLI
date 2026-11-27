@@ -1,0 +1,55 @@
+TARGET IDENTITY
+---------------
+WinUAE (127.0.0.1)
+AmigaOS 3.2
+Kickstart 47.111
+Workbench 47.5
+68030 / 68882
+Chip total 2080768 bytes
+Fast total 268435456 bytes
+
+LIBRARY/HANDLER VERSIONS
+------------------------
+icon.library 47.5 (28/05/21)
+ram-handler 47.57 (24/03/24)
+
+ASSIGNMENTS
+-----------
+ENV:    RAM Disk:ENV
+ENVARC: Workbench:Prefs/Env-Archive
+SYS:    Workbench:
+
+STARTUP SEQUENCE MATCHES
+------------------------
+72    MakeLink RAM:ENV to ENVARC: FORCE
+114 MakeLink RAM:Disk.info TO ENVARC:Sys/def_RAM.info SOFT
+
+ENV:SYS BASELINE
+----------------
+def_drawer.info
+reaction.prefs
+font.prefs
+input.prefs
+screenmode.prefs
+locale.prefs
+6 files - 3K bytes - 13 blocks used
+
+ENVARC:SYS BASELINE
+-------------------
+47 files - 33K bytes - 130 blocks used
+
+MATERIALIZATION OBSERVATION
+---------------------------
+Before INFO: 6 ENV:Sys entries.
+After INFO TYPE=lharc: 8 entries, adding def_lharc.info and def_archive.info.
+After recognition TEST calls: 11 entries, also adding def_project.info,
+def_picture.info and def_iff.info.
+
+RESTORATION
+-----------
+Deleted only the five exact newly materialized RAM:ENV/Sys/def_*.info entries.
+ENV:Sys again listed the original six entries.
+ENVARC:Sys/def_archive.info remained present at 822 bytes.
+Deleted RAM:DefIcons203Investigation20261127 and RAM:DefIconsCLI-v040-20261118.
+Final List for both test roots returned object not found.
+Final Amigent status returned WinUAE / 127.0.0.1 and running.

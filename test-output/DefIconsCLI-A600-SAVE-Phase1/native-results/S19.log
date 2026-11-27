@@ -1,0 +1,9 @@
+DefIconsCLI: Warning: Cannot complete icon transaction cleanup.
+  Path: RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active/Cases/S19/Sys/def_probe.info
+  DOS error: 203 (object already exists).
+PERSISTENT_STATUS=1 DOS=0 BACKUP=Workbench:DefIconsCLI-A600-SAVE-Phase1-20261127/Archive/Cases/S19/Sys/DIC45c60002da016901/original.info
+PERSISTENT_ICON=OK TOOL=C:List
+ACTIVE_AFTER_PERSISTENT=OK TOOL=C:Dir
+ACTIVE_STATUS=0 DOS=203 BACKUP=RAM:DefIconsCLI-A600-SAVE-Phase1-20261127-Active/Cases/S19/Sys/DIC45c60002da016a02/original.info
+PERSISTENT_FINAL=OK TOOL=C:List
+ACTIVE_FINAL=OK TOOL=C:List

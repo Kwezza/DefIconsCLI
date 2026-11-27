@@ -1,0 +1,4 @@
+>    if (argument_count != 5 || !icon_resolver_open_library())
+warning 161 in line 45 of "test-output\DefIconsCLI-A600-investigation-20261127\save203_probe.c": implicit declaration of function <icon_resolver_open_library>
+>    icon_resolver_close_library();
+warning 161 in line 70 of "test-output\DefIconsCLI-A600-investigation-20261127\save203_probe.c": implicit declaration of function <icon_resolver_close_library>
