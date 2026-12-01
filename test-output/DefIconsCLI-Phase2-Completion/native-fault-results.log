@@ -1,0 +1,32 @@
+CASE=D02 active post-write failure leaves verified original STATE=FAILED_WITHOUT_CHANGE
+PASS D02
+CASE=D03 corrupt active write restores original STATE=FAILED_ROLLED_BACK
+PASS D03
+CASE=D04 write success verification failure restores original STATE=FAILED_ROLLED_BACK
+PASS D04
+CASE=D06 failed restoration retains recovery STATE=FAILED_ROLLBACK RECOVERY=retained
+PASS D06
+CASE=D07 recovery succeeds but cleanup fails STATE=FAILED_ROLLED_BACK CLEANUP=223
+PASS D07
+CASE=D08 absent destination write fails before creation STATE=FAILED_WITHOUT_CHANGE
+PASS D08
+CASE=D09 absent destination corrupt partial is removed STATE=FAILED_ROLLED_BACK
+PASS D09
+CASE=R01 absent write creates nothing STATE=FAILED_WITHOUT_CHANGE
+PASS R01
+CASE=R02 absent partial destination is removed STATE=FAILED_ROLLED_BACK
+PASS R02
+CASE=R04 failed delete leaves partial destination STATE=FAILED_ROLLBACK
+PASS R04
+CASE=R05-R07 failed lock is not proof of absence STATE=FAILED_ROLLBACK
+PASS combined R05-R07 fault contract
+CASE=T01 no collision STATUS=success
+PASS T01
+CASE=T02 one collision STATUS=success
+PASS T02
+CASE=T03 repeated collisions then success STATUS=success
+PASS T03
+CASE=T04 retry exhaustion DOS=203
+PASS T04
+CASE=T05-S18 terminal unwritable DOS=223
+PASS T05-S18

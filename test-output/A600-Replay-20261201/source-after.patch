@@ -1,0 +1,2035 @@
+diff --git a/Makefile b/Makefile
+index 9910a99..c7e3e36 100644
+--- a/Makefile
++++ b/Makefile
+@@ -130,14 +130,39 @@ $(NATIVE_DIAGNOSTIC_DIR)/TestParser: tests/native/diagnostics/test_parser.c $(BU
+ 	$(CC) $(AMIGA_CFLAGS) -Itests/native/diagnostics -c $< -o $(BUILD_DIR)/test_parser.o
+ 	$(CC) $(AMIGA_LDFLAGS) -o $@ $(BUILD_DIR)/test_parser.o $(BUILD_DIR)/diagnostic_common.o $(BUILD_DIR)/deficons_parser.o
+ 
++$(BUILD_DIR)/test_external_link_icon_write: tests/native/test_external_link_icon_write.c | $(BUILD_DIR)
++	$(CC) $(AMIGA_CFLAGS) -c $< -o $(BUILD_DIR)/test_external_link_icon_write.o
++	$(CC) $(AMIGA_LDFLAGS) -o $@ $(BUILD_DIR)/test_external_link_icon_write.o
++
++$(BUILD_DIR)/test_external_link_transaction: tests/native/test_external_link_transaction.c $(BUILD_DIR)/icon_clone_amiga.o $(BUILD_DIR)/icon_clone.o $(BUILD_DIR)/icon_mutation.o $(BUILD_DIR)/icon_resolver.o $(BUILD_DIR)/icon_resolver_amiga.o $(BUILD_DIR)/deficons_diagnostics.o | $(BUILD_DIR)
++	$(CC) $(AMIGA_CFLAGS) -c $< -o $(BUILD_DIR)/test_external_link_transaction.o
++	$(CC) $(AMIGA_LDFLAGS) -o $@ $(BUILD_DIR)/test_external_link_transaction.o $(BUILD_DIR)/icon_clone_amiga.o $(BUILD_DIR)/icon_clone.o $(BUILD_DIR)/icon_mutation.o $(BUILD_DIR)/icon_resolver.o $(BUILD_DIR)/icon_resolver_amiga.o $(BUILD_DIR)/deficons_diagnostics.o
++
++$(BUILD_DIR)/test_save_matrix: tests/native/test_save_matrix.c $(BUILD_DIR)/icon_clone_amiga.o $(BUILD_DIR)/icon_clone.o $(BUILD_DIR)/icon_mutation.o $(BUILD_DIR)/icon_resolver.o $(BUILD_DIR)/icon_resolver_amiga.o $(BUILD_DIR)/deficons_diagnostics.o | $(BUILD_DIR)
++	$(CC) $(AMIGA_CFLAGS) -c $< -o $(BUILD_DIR)/test_save_matrix.o
++	$(CC) $(AMIGA_LDFLAGS) -o $@ $(BUILD_DIR)/test_save_matrix.o $(BUILD_DIR)/icon_clone_amiga.o $(BUILD_DIR)/icon_clone.o $(BUILD_DIR)/icon_mutation.o $(BUILD_DIR)/icon_resolver.o $(BUILD_DIR)/icon_resolver_amiga.o $(BUILD_DIR)/deficons_diagnostics.o
++
++$(BUILD_DIR)/test_icon_transaction_faults: tests/native/test_icon_transaction_faults.c $(BUILD_DIR)/icon_clone.o $(BUILD_DIR)/icon_mutation.o $(BUILD_DIR)/icon_resolver.o $(BUILD_DIR)/icon_resolver_amiga.o $(BUILD_DIR)/deficons_diagnostics.o | $(BUILD_DIR)
++	$(CC) $(AMIGA_CFLAGS) -DDEFICONS_ICON_NATIVE_FAULT_TEST -c src/icon_clone_amiga.c -o $(BUILD_DIR)/icon_clone_amiga_fault.o
++	$(CC) $(AMIGA_CFLAGS) -DDEFICONS_ICON_NATIVE_FAULT_TEST -c $< -o $(BUILD_DIR)/test_icon_transaction_faults.o
++	$(CC) $(AMIGA_LDFLAGS) -o $@ $(BUILD_DIR)/test_icon_transaction_faults.o $(BUILD_DIR)/icon_clone_amiga_fault.o $(BUILD_DIR)/icon_clone.o $(BUILD_DIR)/icon_mutation.o $(BUILD_DIR)/icon_resolver.o $(BUILD_DIR)/icon_resolver_amiga.o $(BUILD_DIR)/deficons_diagnostics.o
++
++test-amiga-icon-transaction-faults: $(BUILD_DIR)/test_icon_transaction_faults
++
+ test-native-diagnostics: $(NATIVE_DIAGNOSTIC_PROGRAMS) $(BUILD_DIR)/test_backup_restore_amiga
+ 
+ $(TARGET): $(AMIGA_OBJECTS)
+ 	$(CC) $(AMIGA_LDFLAGS) -o $@ $(AMIGA_OBJECTS)
+ 
++$(BUILD_DIR)/DefIconsCLI_native_mutation_test: $(BUILD_DIR)/main_native_mutation_test.o $(filter-out $(BUILD_DIR)/main.o,$(AMIGA_OBJECTS))
++	$(CC) $(AMIGA_LDFLAGS) -o $@ $^
++
+ $(BUILD_DIR)/main.o: src/main.c src/commands.h src/deficons_backup_args.h src/deficons_backup_amiga.h src/deficons_check_amiga.h src/deficons_database.h src/deficons_diagnostics.h src/deficons_import_args.h src/deficons_import_amiga.h src/deficons_ini.h src/deficons_parser.h src/deficons_types.h src/deficons_workbench.h src/deficons_test.h src/deficons_test_amiga.h src/icon_resolver.h src/icon_resolver_amiga.h src/icon_clone.h src/icon_clone_amiga.h src/icon_mutation.h | $(BUILD_DIR)
+ 	$(CC) $(AMIGA_CFLAGS) -c $< -o $@
+ 
++$(BUILD_DIR)/main_native_mutation_test.o: src/main.c src/commands.h src/deficons_backup_args.h src/deficons_backup_amiga.h src/deficons_check_amiga.h src/deficons_database.h src/deficons_diagnostics.h src/deficons_import_args.h src/deficons_import_amiga.h src/deficons_ini.h src/deficons_parser.h src/deficons_types.h src/deficons_workbench.h src/deficons_test.h src/deficons_test_amiga.h src/icon_resolver.h src/icon_resolver_amiga.h src/icon_clone.h src/icon_clone_amiga.h src/icon_mutation.h | $(BUILD_DIR)
++	$(CC) $(AMIGA_CFLAGS) -DDEFICONS_NATIVE_MUTATION_TEST -c $< -o $@
++
+ $(BUILD_DIR)/deficons_backup_amiga.o: src/deficons_backup_amiga.c src/deficons_backup_amiga.h src/deficons_database.h src/deficons_diagnostics.h src/deficons_output_protection.h src/deficons_parser.h src/deficons_version.h | $(BUILD_DIR)
+ 	$(CC) $(AMIGA_CFLAGS) -c $< -o $@
+ 
+@@ -213,7 +238,7 @@ $(BUILD_DIR)/icon_clone_amiga.o: src/icon_clone_amiga.c src/icon_clone_amiga.h s
+ $(BUILD_DIR)/test_icon_clone_amiga.o: tests/test_icon_clone_amiga.c src/icon_clone_amiga.h src/icon_clone.h src/icon_mutation.h src/icon_resolver.h | $(BUILD_DIR)
+ 	$(CC) $(AMIGA_CFLAGS) -c $< -o $@
+ 
+-$(BUILD_DIR)/test_icon_clone_amiga: $(BUILD_DIR)/test_icon_clone_amiga.o $(BUILD_DIR)/icon_clone_amiga.o $(BUILD_DIR)/icon_clone.o $(BUILD_DIR)/icon_mutation.o $(BUILD_DIR)/icon_resolver.o $(BUILD_DIR)/icon_resolver_amiga.o
++$(BUILD_DIR)/test_icon_clone_amiga: $(BUILD_DIR)/test_icon_clone_amiga.o $(BUILD_DIR)/icon_clone_amiga.o $(BUILD_DIR)/icon_clone.o $(BUILD_DIR)/icon_mutation.o $(BUILD_DIR)/icon_resolver.o $(BUILD_DIR)/icon_resolver_amiga.o $(BUILD_DIR)/deficons_diagnostics.o
+ 	$(CC) $(AMIGA_LDFLAGS) -o $@ $^
+ 
+ test-amiga-clone: $(BUILD_DIR)/test_icon_clone_amiga
+@@ -232,7 +257,7 @@ $(BUILD_DIR)/test_backup_restore_amiga: $(BUILD_DIR)/test_backup_restore_amiga.o
+ 
+ test-amiga-backup-restore: $(BUILD_DIR)/test_backup_restore_amiga
+ 
+-$(BUILD_DIR)/test_icon_formats_amiga: $(BUILD_DIR)/test_icon_clone_amiga.o $(BUILD_DIR)/icon_clone_amiga.o $(BUILD_DIR)/icon_clone.o $(BUILD_DIR)/icon_mutation.o $(BUILD_DIR)/icon_resolver.o $(BUILD_DIR)/icon_resolver_amiga.o
++$(BUILD_DIR)/test_icon_formats_amiga: $(BUILD_DIR)/test_icon_clone_amiga.o $(BUILD_DIR)/icon_clone_amiga.o $(BUILD_DIR)/icon_clone.o $(BUILD_DIR)/icon_mutation.o $(BUILD_DIR)/icon_resolver.o $(BUILD_DIR)/icon_resolver_amiga.o $(BUILD_DIR)/deficons_diagnostics.o
+ 	$(CC) $(AMIGA_LDFLAGS) -o $@ $^
+ 
+ test-amiga-icon-formats: $(BUILD_DIR)/test_icon_formats_amiga
+diff --git a/src/commands.c b/src/commands.c
+index 742c75d..366fee1 100644
+--- a/src/commands.c
++++ b/src/commands.c
+@@ -117,6 +117,7 @@ int command_check(const DeficonsDatabase *database,
+                "  Unique tools checked:  %lu\n"
+                "  Tools found:           %lu\n"
+                "  Missing tools:         %lu\n"
++               "  Unset tools:           %lu\n"
+                "  Unverified tools:      %lu\n\n"
+                "RESULT\n"
+                "  Errors:                %lu\n"
+@@ -133,6 +134,7 @@ int command_check(const DeficonsDatabase *database,
+                (unsigned long)summary.unique_tools_checked,
+                (unsigned long)summary.tools_found,
+                (unsigned long)summary.tools_missing,
++               (unsigned long)summary.tools_unset,
+                (unsigned long)summary.tools_unverified,
+                (unsigned long)summary.errors,
+                (unsigned long)summary.warnings,
+@@ -997,6 +999,66 @@ static const char *mutation_report_status(const IconMutationReport *report)
+     return "Failed";
+ }
+ 
++static int mutation_transaction_has_warning(
++    const IconMutationTransaction *transaction)
++{
++    return transaction->state ==
++        ICON_MUTATION_TRANSACTION_COMMITTED_WITH_CLEANUP_ERROR;
++}
++
++static int print_mutation_transaction(
++    const char *label,
++    const IconMutationTransaction *transaction)
++{
++    if (transaction == NULL ||
++        transaction->state == ICON_MUTATION_TRANSACTION_UNKNOWN)
++    {
++        return 1;
++    }
++    if (printf("\n%s transaction:\n"
++               "  Result: %s\n"
++               "  Phase: %s\n"
++               "  Operation: %s\n"
++               "  Source: %s\n"
++               "  Destination: %s\n"
++               "  Verification: %s\n",
++               label,
++               icon_mutation_transaction_state_name(transaction->state),
++               transaction->phase[0] != '\0'
++                   ? transaction->phase : "(not recorded)",
++               transaction->operation[0] != '\0'
++                   ? transaction->operation : "(not recorded)",
++               transaction->source_path[0] != '\0'
++                   ? transaction->source_path : "(not recorded)",
++               transaction->destination_path[0] != '\0'
++                   ? transaction->destination_path : "(not recorded)",
++               transaction->destination_verified ? "verified" : "unverified") < 0)
++    {
++        return 0;
++    }
++    if (transaction->primary_error != 0)
++    {
++        printf("  Primary DOS error: %ld\n", transaction->primary_error);
++    }
++    if (transaction->cleanup_error != 0)
++    {
++        printf("  Cleanup DOS error: %ld\n", transaction->cleanup_error);
++    }
++    if (transaction->rollback_error != 0)
++    {
++        printf("  Rollback DOS error: %ld\n", transaction->rollback_error);
++    }
++    if (transaction->recovery_path[0] != '\0')
++    {
++        printf("  Recovery copy: %s\n", transaction->recovery_path);
++    }
++    if (transaction->held_original_path[0] != '\0')
++    {
++        printf("  Held original: %s\n", transaction->held_original_path);
++    }
++    return 1;
++}
++
+ int command_icon_mutation(const IconMutationReport *report,
+                           const char *database_source)
+ {
+@@ -1010,7 +1072,8 @@ int command_icon_mutation(const IconMutationReport *report,
+     operation = report->kind == ICON_MUTATION_SETICON
+         ? "SETICON" : "SETTOOL";
+     policy = report->kind == ICON_MUTATION_SETTOOL
+-        ? "CHANGE DEFAULT TOOL"
++        ? (report->clear_default_tool
++               ? "CLEAR DEFAULT TOOL" : "CHANGE DEFAULT TOOL")
+         : (report->policy == ICON_MUTATION_USE_SOURCE
+                ? "USESOURCE" : "PRESERVETOOL");
+ 
+@@ -1114,6 +1177,18 @@ int command_icon_mutation(const IconMutationReport *report,
+                 "DefIconsCLI: Warning: The Default Tool path does not currently resolve to a file: %s.\n",
+                 report->resulting_default_tool);
+     }
++    if (report->status != ICON_MUTATION_SUCCESS ||
++        mutation_transaction_has_warning(&report->active_transaction) ||
++        mutation_transaction_has_warning(&report->persistent_transaction))
++    {
++        if (!print_mutation_transaction("Persistent",
++                                        &report->persistent_transaction) ||
++            !print_mutation_transaction("Active",
++                                        &report->active_transaction))
++        {
++            return COMMAND_OUTPUT_ERROR;
++        }
++    }
+     if (report->status != ICON_MUTATION_SUCCESS)
+     {
+         fprintf(stderr, "DefIconsCLI: Error: %s failed.\n", operation);
+@@ -1131,6 +1206,11 @@ int command_icon_mutation(const IconMutationReport *report,
+     {
+         return COMMAND_OUTPUT_ERROR;
+     }
+-    return report->status == ICON_MUTATION_SUCCESS
+-        ? COMMAND_SUCCESS : COMMAND_RESOLUTION_ERROR;
++    if (report->status != ICON_MUTATION_SUCCESS)
++    {
++        return COMMAND_RESOLUTION_ERROR;
++    }
++    return mutation_transaction_has_warning(&report->active_transaction) ||
++           mutation_transaction_has_warning(&report->persistent_transaction)
++        ? COMMAND_WARNINGS : COMMAND_SUCCESS;
+ }
+diff --git a/src/deficons_check.c b/src/deficons_check.c
+index 4bf891e..47d9199 100644
+--- a/src/deficons_check.c
++++ b/src/deficons_check.c
+@@ -315,17 +315,25 @@ static int check_default_tool(
+         {
+             return 0;
+         }
++        summary->tools_unset++;
++        memset(&finding, 0, sizeof(finding));
++        finding.type_name = types[type_index].type_name;
++        finding.source_type = resolution_source(resolution);
++        finding.path = resolution_path(resolution);
+         if (resolution->icon_type == WB_PROJECT)
+         {
+-            memset(&finding, 0, sizeof(finding));
+             finding.severity = DEFICONS_CHECK_WARNING;
+-            finding.type_name = types[type_index].type_name;
+-            finding.source_type = resolution_source(resolution);
+-            finding.path = resolution_path(resolution);
+             finding.detail =
+-                "project icon has no Default Tool; associated files may not open";
+-            report_finding(&finding, callback, context, summary);
++                "Default Tool: <unset>; associated project files may not open";
+         }
++        else
++        {
++            finding.severity = DEFICONS_CHECK_INFO;
++            finding.detail = resolution->used_fallback
++                ? "Default Tool: <unset> (generic fallback icon)"
++                : "Default Tool: <unset> (resolved icon)";
++        }
++        report_finding(&finding, callback, context, summary);
+         return 1;
+     }
+     if (path_was_checked(checked->tools, checked->tool_count,
+diff --git a/src/deficons_check.h b/src/deficons_check.h
+index a579dca..ab14cf3 100644
+--- a/src/deficons_check.h
++++ b/src/deficons_check.h
+@@ -32,6 +32,7 @@ typedef struct DeficonsCheckSummary {
+     size_t unique_tools_checked;
+     size_t tools_found;
+     size_t tools_missing;
++    size_t tools_unset;
+     size_t tools_unverified;
+     size_t ok_entries;
+     size_t infos;
+diff --git a/src/deficons_workbench.h b/src/deficons_workbench.h
+index cdf2647..7eb9ee9 100644
+--- a/src/deficons_workbench.h
++++ b/src/deficons_workbench.h
+@@ -8,7 +8,7 @@
+ #define DEFICONS_READARGS_TEMPLATE \
+     "COMMAND/A,MODE,TYPE/K,ICON/K,TOOL/K,DRYRUN/S,APPLY/S,SAVE/S," \
+     "REPLACE/S,USESOURCE/S,DATABASE/K,FILE/K,OUTPUT/K," \
+-    "FIRST/S,LAST/S,BEFORE/K,AFTER/K,EXPECT/K,UNSAFE/S"
++    "FIRST/S,LAST/S,BEFORE/K,AFTER/K,EXPECT/K,UNSAFE/S,CLEAR/S"
+ 
+ typedef struct DeficonsWorkbenchVersions {
+     unsigned int workbench_version;
+diff --git a/src/icon_clone_amiga.c b/src/icon_clone_amiga.c
+index 291bbc1..7399f36 100644
+--- a/src/icon_clone_amiga.c
++++ b/src/icon_clone_amiga.c
+@@ -14,6 +14,56 @@
+ #define CLONE_BUFFER_SIZE 512
+ #define CLONE_TEMP_ATTEMPTS 32
+ 
++#ifdef DEFICONS_ICON_NATIVE_FAULT_TEST
++static IconCloneAmigaFault native_test_fault;
++static unsigned long native_test_fault_count;
++static long native_test_fault_error;
++static int native_test_fault_triggered;
++static unsigned long native_test_fault_seen;
++
++void icon_clone_amiga_test_set_fault(
++    IconCloneAmigaFault fault,
++    unsigned long count,
++    long error_code)
++{
++    /* Compile-time-only fault controls exercise the production decisions. */
++    native_test_fault = fault;
++    native_test_fault_count = count == 0 ? 1 : count;
++    native_test_fault_error = error_code;
++    native_test_fault_triggered = 0;
++    native_test_fault_seen = 0;
++}
++
++void icon_clone_amiga_test_clear_fault(void)
++{
++    native_test_fault = ICON_CLONE_AMIGA_FAULT_NONE;
++    native_test_fault_count = 0;
++    native_test_fault_error = 0;
++    native_test_fault_triggered = 0;
++    native_test_fault_seen = 0;
++}
++
++int icon_clone_amiga_test_fault_triggered(void)
++{
++    return native_test_fault_triggered;
++}
++
++static int native_test_take_fault(IconCloneAmigaFault fault)
++{
++    if (native_test_fault != fault)
++    {
++        return 0;
++    }
++    native_test_fault_seen++;
++    if (native_test_fault_seen != native_test_fault_count)
++    {
++        return 0;
++    }
++    native_test_fault_triggered = 1;
++    return 1;
++}
++#endif
++
+ static int is_missing_error(long error_code)
+ {
+     return error_code == ERROR_OBJECT_NOT_FOUND ||
+@@ -653,9 +703,54 @@ static int create_temp_directory(const char *parent,
+         }
+ 
+         lock = CreateDir((STRPTR)temp_directory);
++#ifdef DEFICONS_ICON_NATIVE_FAULT_TEST
++        if (native_test_fault ==
++                ICON_CLONE_AMIGA_FAULT_TEMP_TERMINAL &&
++            native_test_fault_seen >= 1)
++        {
++            if (lock != 0)
++            {
++                UnLock(lock);
++                DeleteFile((STRPTR)temp_directory);
++            }
++            native_test_fault_triggered = 1;
++            *error_code_out = native_test_fault_error;
++            return 0;
++        }
++        if (native_test_fault ==
++                ICON_CLONE_AMIGA_FAULT_TEMP_TERMINAL)
++        {
++            if (lock != 0)
++            {
++                UnLock(lock);
++                DeleteFile((STRPTR)temp_directory);
++            }
++            native_test_fault_seen++;
++            *error_code_out = ERROR_OBJECT_EXISTS;
++            continue;
++        }
++        if (native_test_fault == ICON_CLONE_AMIGA_FAULT_TEMP_COLLISIONS &&
++            native_test_fault_seen < native_test_fault_count)
++        {
++            if (lock != 0)
++            {
++                DeleteFile((STRPTR)temp_directory);
++                UnLock(lock);
++                lock = 0;
++            }
++            native_test_fault_seen++;
++            *error_code_out = native_test_fault_error;
++            if (native_test_fault_seen == native_test_fault_count)
++            {
++                native_test_fault_triggered = 1;
++            }
++            continue;
++        }
++#endif
+         if (lock != 0)
+         {
+             UnLock(lock);
++            *error_code_out = 0;
+             return 1;
+         }
+ 
+@@ -937,32 +1032,136 @@ int icon_clone_amiga_program_exists(const char *path,
+     return exists;
+ }
+ 
+-static int verify_default_tool(const char *path,
+-                               const char *expected_tool,
+-                               long *error_code_out)
++static int same_optional_string(const char *left, const char *right)
+ {
+-    char icon_base_path[DEFICONS_ICON_PATH_MAX];
+-    struct DiskObject *disk_object;
++    if (left == NULL || right == NULL)
++    {
++        return left == right;
++    }
++    return strcmp(left, right) == 0;
++}
++
++static int same_tool_types(STRPTR *left, STRPTR *right)
++{
++    if (left == NULL || right == NULL)
++    {
++        return left == right;
++    }
++    while (*left != NULL && *right != NULL)
++    {
++        if (strcmp(*left++, *right++) != 0)
++        {
++            return 0;
++        }
++    }
++    return *left == NULL && *right == NULL;
++}
++
++static int image_equal(const struct Image *left, const struct Image *right)
++{
++    size_t row_bytes;
++    size_t image_bytes;
++
++    if (left == NULL || right == NULL)
++    {
++        return left == right;
++    }
++    if (left->LeftEdge != right->LeftEdge ||
++        left->TopEdge != right->TopEdge ||
++        left->Width != right->Width ||
++        left->Height != right->Height ||
++        left->Depth != right->Depth ||
++        left->PlanePick != right->PlanePick ||
++        left->PlaneOnOff != right->PlaneOnOff)
++    {
++        return 0;
++    }
++    if (left->ImageData == NULL || right->ImageData == NULL)
++    {
++        return left->ImageData == right->ImageData;
++    }
++    row_bytes = (((size_t)left->Width + 15U) >> 4) << 1;
++    image_bytes = row_bytes * (size_t)left->Height * (size_t)left->Depth;
++    return memcmp(left->ImageData, right->ImageData, image_bytes) == 0;
++}
++
++static int disk_objects_equal(const struct DiskObject *expected,
++                              const struct DiskObject *actual,
++                              int compare_default_tool)
++{
++    int stack_applicable;
++
++    if (expected == NULL || actual == NULL)
++    {
++        return 0;
++    }
++    stack_applicable = expected->do_Type != 1 && expected->do_Type != 2;
++    return expected->do_Type == actual->do_Type &&
++           (!stack_applicable ||
++            expected->do_StackSize == actual->do_StackSize) &&
++           expected->do_Gadget.Flags == actual->do_Gadget.Flags &&
++           expected->do_Gadget.Activation ==
++               actual->do_Gadget.Activation &&
++           expected->do_Gadget.GadgetType ==
++               actual->do_Gadget.GadgetType &&
++           expected->do_Gadget.LeftEdge == actual->do_Gadget.LeftEdge &&
++           expected->do_Gadget.TopEdge == actual->do_Gadget.TopEdge &&
++           expected->do_Gadget.Width == actual->do_Gadget.Width &&
++           expected->do_Gadget.Height == actual->do_Gadget.Height &&
++           (!compare_default_tool ||
++            same_optional_string(expected->do_DefaultTool,
++                                 actual->do_DefaultTool)) &&
++           same_tool_types(expected->do_ToolTypes, actual->do_ToolTypes) &&
++           image_equal((const struct Image *)expected->do_Gadget.GadgetRender,
++                       (const struct Image *)actual->do_Gadget.GadgetRender) &&
++           image_equal((const struct Image *)expected->do_Gadget.SelectRender,
++                       (const struct Image *)actual->do_Gadget.SelectRender);
++}
++
++static int verify_icon_semantics(const char *source_path,
++                                 const char *destination_path,
++                                 const char *expected_tool,
++                                 int override_default_tool,
++                                 long *error_code_out)
++{
++    char source_base[DEFICONS_ICON_PATH_MAX];
++    char destination_base[DEFICONS_ICON_PATH_MAX];
++    struct DiskObject *source;
++    struct DiskObject *destination;
+     const char *actual_tool;
+     int matches;
+ 
+-    if (!make_icon_base_path(path, icon_base_path,
+-                             sizeof(icon_base_path)))
++    if (!make_icon_base_path(source_path, source_base, sizeof(source_base)) ||
++        !make_icon_base_path(destination_path, destination_base,
++                             sizeof(destination_base)))
+     {
+         *error_code_out = ERROR_INVALID_COMPONENT_NAME;
+         return 0;
+     }
+-    disk_object = GetDiskObject((STRPTR)icon_base_path);
+-    if (disk_object == NULL)
++    source = GetDiskObject((STRPTR)source_base);
++    if (source == NULL)
+     {
+         *error_code_out = (long)IoErr();
+         return 0;
+     }
+-    actual_tool = disk_object->do_DefaultTool;
+-    matches = (expected_tool == NULL || expected_tool[0] == '\0')
+-        ? actual_tool == NULL || actual_tool[0] == '\0'
+-        : actual_tool != NULL && strcmp(actual_tool, expected_tool) == 0;
+-    FreeDiskObject(disk_object);
++    destination = GetDiskObject((STRPTR)destination_base);
++    if (destination == NULL)
++    {
++        *error_code_out = (long)IoErr();
++        FreeDiskObject(source);
++        return 0;
++    }
++    actual_tool = destination->do_DefaultTool;
++    matches = disk_objects_equal(source, destination, 0) &&
++              ((override_default_tool &&
++                ((expected_tool == NULL || expected_tool[0] == '\0')
++                    ? actual_tool == NULL || actual_tool[0] == '\0'
++                    : actual_tool != NULL &&
++                      strcmp(actual_tool, expected_tool) == 0)) ||
++               (!override_default_tool &&
++                same_optional_string(source->do_DefaultTool, actual_tool)));
++    FreeDiskObject(destination);
++    FreeDiskObject(source);
+     if (!matches)
+     {
+         *error_code_out = ERROR_OBJECT_WRONG_TYPE;
+@@ -970,6 +1169,20 @@ static int verify_default_tool(const char *path,
+     return matches;
+ }
+ 
++static IconMutationIconStatus mutation_verify_icon(
++    const char *source_path,
++    const char *destination_path,
++    int override_default_tool,
++    const char *default_tool,
++    long *error_code_out,
++    void * /*context*/)
++{
++    return verify_icon_semantics(
++        source_path, destination_path, default_tool,
++        override_default_tool, error_code_out)
++        ? ICON_MUTATION_ICON_VALID : ICON_MUTATION_ICON_INVALID;
++}
++
+ static int create_backup(const char *destination_path,
+                          const char *destination_parent,
+                          char *backup_path,
+@@ -1003,7 +1216,170 @@ static int create_backup(const char *destination_path,
+     return 1;
+ }
+ 
+-IconMutationInstallStatus icon_clone_amiga_install_icon(
++static void transaction_set_operation(
++    IconMutationTransaction *transaction,
++    const char *phase,
++    const char *operation)
++{
++    if (transaction == NULL)
++    {
++        return;
++    }
++    copy_string(transaction->phase, sizeof(transaction->phase), phase);
++    copy_string(transaction->operation, sizeof(transaction->operation),
++                operation);
++}
++
++static int write_disk_object(const char *source_path,
++                             const char *destination_path,
++                             long *error_code_out)
++{
++    char source_base[DEFICONS_ICON_PATH_MAX];
++    char destination_base[DEFICONS_ICON_PATH_MAX];
++    struct DiskObject *disk_object;
++    struct TagItem put_tags[] = {
++        { ICONPUTA_PreserveOldIconImages, TRUE },
++        { TAG_DONE, 0 }
++    };
++    int success;
++
++    if (!make_icon_base_path(source_path, source_base, sizeof(source_base)) ||
++        !make_icon_base_path(destination_path, destination_base,
++                             sizeof(destination_base)))
++    {
++        *error_code_out = ERROR_INVALID_COMPONENT_NAME;
++        return 0;
++    }
++    disk_object = GetDiskObject((STRPTR)source_base);
++    if (disk_object == NULL)
++    {
++        *error_code_out = (long)IoErr();
++        return 0;
++    }
++#ifdef DEFICONS_ICON_NATIVE_FAULT_TEST
++    if (strstr(source_path, "original.info") != NULL &&
++        native_test_fault == ICON_CLONE_AMIGA_FAULT_RESTORE_WRITE &&
++        native_test_fault_triggered)
++    {
++        *error_code_out = native_test_fault_error;
++        FreeDiskObject(disk_object);
++        return 0;
++    }
++#endif
++    success = PutIconTagList((STRPTR)destination_base, disk_object, put_tags);
++#ifdef DEFICONS_ICON_NATIVE_FAULT_TEST
++    if (native_test_fault == ICON_CLONE_AMIGA_FAULT_ACTIVE_AFTER_WRITE &&
++        !native_test_fault_triggered &&
++        success)
++    {
++        native_test_fault_triggered = 1;
++        success = 0;
++        *error_code_out = native_test_fault_error;
++    }
++    else if (native_test_fault ==
++                 ICON_CLONE_AMIGA_FAULT_ACTIVE_CORRUPT_WRITE &&
++             !native_test_fault_triggered &&
++             success)
++    {
++        BPTR corrupt = Open((STRPTR)destination_path, MODE_NEWFILE);
++
++        native_test_fault_triggered = 1;
++        if (corrupt != 0)
++        {
++            Write(corrupt, "CORRUPT", 7);
++            Close(corrupt);
++        }
++        success = 0;
++        *error_code_out = native_test_fault_error;
++    }
++#endif
++    if (!success)
++    {
++        *error_code_out = (long)IoErr();
++    }
++    FreeDiskObject(disk_object);
++    return success;
++}
++
++static int restore_direct_replacement(
++    const char *backup_path,
++    const char *destination_path,
++    int target_existed,
++    IconMutationTransaction *transaction,
++    long *error_code_out)
++{
++    int restored;
++
++    if (target_existed)
++    {
++        restored = write_disk_object(
++            backup_path, destination_path, &transaction->rollback_error);
++        if (restored)
++        {
++            restored = verify_icon_semantics(
++                backup_path, destination_path, NULL, 0,
++                &transaction->rollback_error);
++        }
++    }
++    else
++    {
++#ifdef DEFICONS_ICON_NATIVE_FAULT_TEST
++        if (native_test_fault ==
++                ICON_CLONE_AMIGA_FAULT_RESTORE_LOCK)
++        {
++            native_test_fault_triggered = 1;
++            restored = 0;
++            transaction->rollback_error = native_test_fault_error;
++            goto restore_done;
++        }
++#endif
++        BPTR destination_lock = Lock((STRPTR)destination_path, ACCESS_READ);
++
++        if (destination_lock != 0)
++        {
++            UnLock(destination_lock);
++#ifdef DEFICONS_ICON_NATIVE_FAULT_TEST
++            if (native_test_fault ==
++                    ICON_CLONE_AMIGA_FAULT_RESTORE_DELETE)
++            {
++                native_test_fault_triggered = 1;
++                restored = 0;
++                transaction->rollback_error = native_test_fault_error;
++                goto restore_done;
++            }
++#endif
++            restored = DeleteFile((STRPTR)destination_path);
++        }
++        else if (is_missing_error((long)IoErr()))
++        {
++            /* A write that created nothing already matches the prior absence. */
++            restored = 1;
++            transaction->rollback_error = 0;
++        }
++        else
++        {
++            restored = 0;
++        }
++        if (!restored && transaction->rollback_error == 0)
++        {
++            transaction->rollback_error = (long)IoErr();
++        }
++    }
++#ifdef DEFICONS_ICON_NATIVE_FAULT_TEST
++restore_done:
++#endif
++    *error_code_out = transaction->rollback_error;
++    if (restored)
++    {
++        transaction->state =
++            ICON_MUTATION_TRANSACTION_FAILED_ROLLED_BACK;
++        return 1;
++    }
++    transaction->state = ICON_MUTATION_TRANSACTION_FAILED_ROLLBACK;
++    return 0;
++}
++
++static IconMutationInstallStatus install_icon_detailed(
+     const char *source_path,
+     const char *destination_path,
+     int override_default_tool,
+@@ -1011,7 +1387,8 @@ IconMutationInstallStatus icon_clone_amiga_install_icon(
+     int replace,
+     char *backup_path,
+     size_t backup_path_size,
+-    long *error_code_out,
++    IconMutationTransaction *transaction_out,
++    int active_direct,
+     void * /*context*/)
+ {
+     char source_base[DEFICONS_ICON_PATH_MAX];
+@@ -1040,7 +1417,16 @@ IconMutationInstallStatus icon_clone_amiga_install_icon(
+     int target_exists;
+     const char *source_tool;
+ 
+-    *error_code_out = 0;
++    if (transaction_out == NULL)
++    {
++        return ICON_MUTATION_INSTALL_FAILED;
++    }
++    memset(transaction_out, 0, sizeof(*transaction_out));
++    transaction_out->state = ICON_MUTATION_TRANSACTION_FAILED_WITHOUT_CHANGE;
++    copy_string(transaction_out->source_path,
++                sizeof(transaction_out->source_path), source_path);
++    copy_string(transaction_out->destination_path,
++                sizeof(transaction_out->destination_path), destination_path);
+     stage_file[0] = '\0';
+     if (backup_path != NULL && backup_path_size != 0)
+     {
+@@ -1050,10 +1436,12 @@ IconMutationInstallStatus icon_clone_amiga_install_icon(
+         !split_path(destination_path, destination_parent,
+                     sizeof(destination_parent), NULL))
+     {
+-        *error_code_out = ERROR_INVALID_COMPONENT_NAME;
++        transaction_out->primary_error = ERROR_INVALID_COMPONENT_NAME;
++        transaction_set_operation(transaction_out, "inspection", "validate paths");
+         return result;
+     }
+ 
++    transaction_set_operation(transaction_out, "inspection", "Lock destination");
+     path_status = amiga_inspect(destination_path, canonical_destination,
+                                 sizeof(canonical_destination), &error_code,
+                                 NULL);
+@@ -1067,21 +1455,22 @@ IconMutationInstallStatus icon_clone_amiga_install_icon(
+     }
+     else
+     {
+-        *error_code_out = error_code;
++        transaction_out->primary_error = error_code;
+         return result;
+     }
+     if (target_exists && !replace)
+     {
+-        *error_code_out = ERROR_OBJECT_EXISTS;
++        transaction_out->primary_error = ERROR_OBJECT_EXISTS;
+         return result;
+     }
+ 
++    transaction_set_operation(transaction_out, "staging", "Inspect source icon");
+     if (icon_clone_amiga_inspect_icon(source_path, source_default_tool,
+                                       sizeof(source_default_tool),
+                                       &error_code, NULL) !=
+         ICON_MUTATION_ICON_VALID)
+     {
+-        *error_code_out = error_code;
++        transaction_out->primary_error = error_code;
+         return result;
+     }
+     source_tool = source_default_tool[0] != '\0'
+@@ -1094,7 +1483,9 @@ IconMutationInstallStatus icon_clone_amiga_install_icon(
+     if (!create_temp_directory(destination_parent, stage_directory,
+                                sizeof(stage_directory), &error_code))
+     {
+-        *error_code_out = error_code;
++        transaction_out->primary_error = error_code;
++        transaction_set_operation(transaction_out, "staging",
++                                  "CreateDir stage directory");
+         return error_code == ERROR_NO_FREE_STORE
+             ? ICON_MUTATION_INSTALL_OUT_OF_MEMORY : result;
+     }
+@@ -1114,6 +1505,8 @@ IconMutationInstallStatus icon_clone_amiga_install_icon(
+     if (disk_object == NULL)
+     {
+         error_code = (long)IoErr();
++        transaction_set_operation(transaction_out, "staging",
++                                  "GetDiskObject source");
+         goto cleanup;
+     }
+     original_default_tool = disk_object->do_DefaultTool;
+@@ -1132,6 +1525,8 @@ IconMutationInstallStatus icon_clone_amiga_install_icon(
+         {
+             error_code = ERROR_DISK_FULL;
+         }
++        transaction_set_operation(transaction_out, "staging",
++                                  "PutIconTagList staged icon");
+         if (override_default_tool)
+         {
+             disk_object->do_DefaultTool = original_default_tool;
+@@ -1150,58 +1545,183 @@ IconMutationInstallStatus icon_clone_amiga_install_icon(
+     if (icon_clone_amiga_inspect_icon(stage_file, staged_default_tool,
+                                       sizeof(staged_default_tool),
+                                       &error_code, NULL) !=
+-            ICON_MUTATION_ICON_VALID ||
+-        !verify_default_tool(stage_file, expected_tool, &error_code))
++            ICON_MUTATION_ICON_VALID)
+     {
++        transaction_set_operation(transaction_out, "staging",
++                                  "GetDiskObject staged icon");
++        goto cleanup;
++    }
++    if (!verify_icon_semantics(source_path, stage_file, expected_tool,
++                               override_default_tool, &error_code))
++    {
++        transaction_set_operation(transaction_out, "staging",
++                                  "Verify staged icon");
++        goto cleanup;
++    }
++
++    if (active_direct)
++    {
++        transaction_set_operation(transaction_out, "replacement",
++                                  "PutIconTagList active shadow");
++        if (target_exists)
++        {
++            transaction_set_operation(transaction_out, "backup",
++                                      "Copy original icon");
++        }
++        if (target_exists &&
++            (backup_path == NULL || backup_path_size == 0 ||
++             !create_backup(destination_path, destination_parent,
++                            backup_path, backup_path_size, &error_code)))
++        {
++            goto cleanup;
++        }
++        if (target_exists)
++        {
++            copy_string(transaction_out->recovery_path,
++                        sizeof(transaction_out->recovery_path), backup_path);
++        }
++        transaction_set_operation(transaction_out, "replacement",
++                                  "PutIconTagList active shadow");
++#ifdef DEFICONS_ICON_NATIVE_FAULT_TEST
++        if (native_test_take_fault(
++                ICON_CLONE_AMIGA_FAULT_ACTIVE_BEFORE_WRITE))
++        {
++            transaction_out->primary_error = native_test_fault_error;
++            goto cleanup;
++        }
++#endif
++        if (!write_disk_object(stage_file, destination_path, &error_code))
++        {
++            long unchanged_error = 0;
++
++            transaction_out->primary_error = error_code;
++            if (target_exists &&
++                verify_icon_semantics(
++                    backup_path, destination_path, NULL, 0,
++                    &unchanged_error))
++            {
++                transaction_out->state =
++                    ICON_MUTATION_TRANSACTION_FAILED_WITHOUT_CHANGE;
++                goto cleanup;
++            }
++            restore_direct_replacement(
++                backup_path, destination_path, target_exists,
++                transaction_out, &transaction_out->rollback_error);
++            goto cleanup;
++        }
++        if (
++#ifdef DEFICONS_ICON_NATIVE_FAULT_TEST
++            native_test_take_fault(
++                ICON_CLONE_AMIGA_FAULT_ACTIVE_VERIFY) ||
++            native_test_take_fault(
++                ICON_CLONE_AMIGA_FAULT_RESTORE_WRITE) ||
++            native_test_take_fault(
++                ICON_CLONE_AMIGA_FAULT_RESTORE_DELETE) ||
++            native_test_take_fault(
++                ICON_CLONE_AMIGA_FAULT_RESTORE_LOCK) ||
++            native_test_take_fault(
++                ICON_CLONE_AMIGA_FAULT_RECOVERY_CLEANUP) ||
++#endif
++            !verify_icon_semantics(stage_file, destination_path, NULL, 0,
++                                   &error_code))
++        {
++#ifdef DEFICONS_ICON_NATIVE_FAULT_TEST
++            if (error_code == 0)
++            {
++                error_code = native_test_fault_error;
++            }
++#endif
++            transaction_out->primary_error = error_code;
++            transaction_out->state =
++                ICON_MUTATION_TRANSACTION_DESTINATION_UNVERIFIED;
++            restore_direct_replacement(
++                backup_path, destination_path, target_exists,
++                transaction_out, &transaction_out->rollback_error);
++            goto cleanup;
++        }
++        destination_committed = 1;
++        transaction_out->destination_verified = 1;
++        transaction_out->state = ICON_MUTATION_TRANSACTION_SUCCESS;
++        transaction_out->primary_error = 0;
++        result = ICON_MUTATION_INSTALL_SUCCESS;
+         goto cleanup;
+     }
+ 
+     if (target_exists)
+     {
++        transaction_set_operation(transaction_out, "backup",
++                                  "Copy original icon");
+         if (backup_path == NULL || backup_path_size == 0 ||
+             !create_backup(destination_path, destination_parent,
+                            backup_path, backup_path_size, &error_code))
+         {
+             goto cleanup;
+         }
++        copy_string(transaction_out->recovery_path,
++                    sizeof(transaction_out->recovery_path), backup_path);
+         if (!Rename((STRPTR)destination_path, (STRPTR)held_original))
+         {
+             error_code = (long)IoErr();
++            transaction_set_operation(transaction_out, "replacement",
++                                      "Rename destination to held original");
+             goto cleanup;
+         }
+         destination_held = 1;
++        copy_string(transaction_out->held_original_path,
++                    sizeof(transaction_out->held_original_path),
++                    held_original);
+     }
+ 
+     if (!Rename((STRPTR)stage_file, (STRPTR)destination_path))
+     {
+         error_code = (long)IoErr();
++        transaction_set_operation(transaction_out, "replacement",
++                                  "Rename staged icon to destination");
+         goto rollback;
+     }
+     destination_committed = 1;
+-    if (!verify_default_tool(destination_path, expected_tool, &error_code))
++    if (!verify_icon_semantics(source_path, destination_path, expected_tool,
++                               override_default_tool, &error_code))
+     {
++        transaction_set_operation(transaction_out, "verification",
++                                  "Verify destination icon");
++        transaction_out->state =
++            ICON_MUTATION_TRANSACTION_DESTINATION_UNVERIFIED;
+         goto rollback;
+     }
++    transaction_out->destination_verified = 1;
+ 
+     if (destination_held)
+     {
+         if (!DeleteFile((STRPTR)held_original))
+         {
+             error_code = (long)IoErr();
++            transaction_out->cleanup_error = error_code;
++            transaction_set_operation(transaction_out, "cleanup",
++                                      "DeleteFile held original");
+             report_cleanup_error(held_original, error_code);
++            transaction_out->state =
++                ICON_MUTATION_TRANSACTION_COMMITTED_WITH_CLEANUP_ERROR;
+             goto cleanup;
+         }
+         destination_held = 0;
+     }
+     result = ICON_MUTATION_INSTALL_SUCCESS;
++    transaction_out->state = ICON_MUTATION_TRANSACTION_SUCCESS;
++    transaction_out->primary_error = 0;
+     goto cleanup;
+ 
+ rollback:
++    if (transaction_out->primary_error == 0)
++    {
++        transaction_out->primary_error = error_code;
++    }
+     if (destination_committed)
+     {
+         if (!DeleteFile((STRPTR)destination_path))
+         {
+             error_code = (long)IoErr();
++            transaction_out->rollback_error = error_code;
+             report_cleanup_error(destination_path, error_code);
+         }
+         else
+@@ -1214,12 +1734,17 @@ rollback:
+         if (!Rename((STRPTR)held_original, (STRPTR)destination_path))
+         {
+             long rollback_error = (long)IoErr();
++            transaction_out->rollback_error = rollback_error;
+             report_cleanup_error(destination_path, rollback_error);
+             error_code = rollback_error;
++            transaction_out->state =
++                ICON_MUTATION_TRANSACTION_FAILED_ROLLBACK;
+         }
+         else
+         {
+             destination_held = 0;
++            transaction_out->state =
++                ICON_MUTATION_TRANSACTION_FAILED_ROLLED_BACK;
+         }
+     }
+ 
+@@ -1237,6 +1762,10 @@ cleanup:
+             if (!DeleteFile((STRPTR)stage_file))
+             {
+                 long cleanup_error = (long)IoErr();
++                if (transaction_out->cleanup_error == 0)
++                {
++                    transaction_out->cleanup_error = cleanup_error;
++                }
+                 report_cleanup_error(stage_file, cleanup_error);
+                 if (error_code == 0)
+                 {
+@@ -1250,14 +1779,44 @@ cleanup:
+         !DeleteFile((STRPTR)stage_directory))
+     {
+         long cleanup_error = (long)IoErr();
++        if (transaction_out->cleanup_error == 0)
++        {
++            transaction_out->cleanup_error = cleanup_error;
++        }
+         report_cleanup_error(stage_directory, cleanup_error);
+         if (error_code == 0)
+         {
+             error_code = cleanup_error;
+         }
+         result = ICON_MUTATION_INSTALL_FAILED;
++        if (transaction_out->destination_verified &&
++            destination_committed)
++        {
++            transaction_out->state =
++                ICON_MUTATION_TRANSACTION_COMMITTED_WITH_CLEANUP_ERROR;
++        }
++    }
++#ifdef DEFICONS_ICON_NATIVE_FAULT_TEST
++    if (stage_directory_created && !destination_held &&
++        native_test_fault == ICON_CLONE_AMIGA_FAULT_RECOVERY_CLEANUP &&
++        native_test_fault_triggered)
++    {
++        native_test_fault_triggered = 1;
++        transaction_out->cleanup_error = native_test_fault_error;
++        transaction_set_operation(transaction_out, "cleanup",
++                                  "DeleteFile stage directory");
++        result = ICON_MUTATION_INSTALL_FAILED;
++    }
++#endif
++    if (transaction_out->primary_error == 0)
++    {
++        transaction_out->primary_error = error_code;
++    }
++    if (transaction_out->state ==
++            ICON_MUTATION_TRANSACTION_COMMITTED_WITH_CLEANUP_ERROR)
++    {
++        result = ICON_MUTATION_INSTALL_SUCCESS;
+     }
+-    *error_code_out = error_code;
+     if (error_code == ERROR_NO_FREE_STORE &&
+         result == ICON_MUTATION_INSTALL_FAILED)
+     {
+@@ -1266,6 +1825,60 @@ cleanup:
+     return result;
+ }
+ 
++IconMutationInstallStatus icon_clone_amiga_install_icon_detailed(
++    const char *source_path,
++    const char *destination_path,
++    int override_default_tool,
++    const char *default_tool,
++    int replace,
++    char *backup_path,
++    size_t backup_path_size,
++    IconMutationTransaction *transaction_out,
++    void *context)
++{
++    return install_icon_detailed(
++        source_path, destination_path, override_default_tool, default_tool,
++        replace, backup_path, backup_path_size, transaction_out, 0, context);
++}
++
++IconMutationInstallStatus icon_clone_amiga_install_active_icon_detailed(
++    const char *source_path,
++    const char *destination_path,
++    int override_default_tool,
++    const char *default_tool,
++    int replace,
++    char *backup_path,
++    size_t backup_path_size,
++    IconMutationTransaction *transaction_out,
++    void *context)
++{
++    return install_icon_detailed(
++        source_path, destination_path, override_default_tool, default_tool,
++        replace, backup_path, backup_path_size, transaction_out, 1, context);
++}
++
++IconMutationInstallStatus icon_clone_amiga_install_icon(
++    const char *source_path,
++    const char *destination_path,
++    int override_default_tool,
++    const char *default_tool,
++    int replace,
++    char *backup_path,
++    size_t backup_path_size,
++    long *error_code_out,
++    void *context)
++{
++    IconMutationTransaction transaction;
++    IconMutationInstallStatus status;
++
++    status = icon_clone_amiga_install_icon_detailed(
++        source_path, destination_path, override_default_tool, default_tool,
++        replace, backup_path, backup_path_size, &transaction, context);
++    *error_code_out = transaction.primary_error != 0
++        ? transaction.primary_error : transaction.cleanup_error;
++    return status;
++}
++
+ static int mutation_program_exists(const char *path,
+                                    long *error_code_out,
+                                    void *context)
+@@ -1279,7 +1892,10 @@ static const IconMutationFileOps mutation_file_ops = {
+     classify_paths,
+     icon_clone_amiga_inspect_icon,
+     mutation_program_exists,
+-    icon_clone_amiga_install_icon
++    icon_clone_amiga_install_icon,
++    icon_clone_amiga_install_icon_detailed,
++    icon_clone_amiga_install_active_icon_detailed,
++    mutation_verify_icon
+ };
+ 
+ const IconMutationFileOps *icon_clone_amiga_mutation_file_ops(void)
+diff --git a/src/icon_clone_amiga.h b/src/icon_clone_amiga.h
+index d96e034..4e73962 100644
+--- a/src/icon_clone_amiga.h
++++ b/src/icon_clone_amiga.h
+@@ -24,6 +24,49 @@ IconMutationInstallStatus icon_clone_amiga_install_icon(
+ 	size_t backup_path_size,
+ 	long *error_code_out,
+ 	void *context);
++IconMutationInstallStatus icon_clone_amiga_install_icon_detailed(
++	const char *source_path,
++	const char *destination_path,
++	int override_default_tool,
++	const char *default_tool,
++	int replace,
++	char *backup_path,
++	size_t backup_path_size,
++	IconMutationTransaction *transaction_out,
++	void *context);
++IconMutationInstallStatus icon_clone_amiga_install_active_icon_detailed(
++	const char *source_path,
++	const char *destination_path,
++	int override_default_tool,
++	const char *default_tool,
++	int replace,
++	char *backup_path,
++	size_t backup_path_size,
++	IconMutationTransaction *transaction_out,
++	void *context);
+ const IconMutationFileOps *icon_clone_amiga_mutation_file_ops(void);
+ 
++#ifdef DEFICONS_ICON_NATIVE_FAULT_TEST
++typedef enum IconCloneAmigaFault {
++    ICON_CLONE_AMIGA_FAULT_NONE = 0,
++    ICON_CLONE_AMIGA_FAULT_ACTIVE_BEFORE_WRITE,
++    ICON_CLONE_AMIGA_FAULT_ACTIVE_AFTER_WRITE,
++    ICON_CLONE_AMIGA_FAULT_ACTIVE_CORRUPT_WRITE,
++    ICON_CLONE_AMIGA_FAULT_ACTIVE_VERIFY,
++    ICON_CLONE_AMIGA_FAULT_RESTORE_WRITE,
++    ICON_CLONE_AMIGA_FAULT_RESTORE_DELETE,
++    ICON_CLONE_AMIGA_FAULT_RESTORE_LOCK,
++    ICON_CLONE_AMIGA_FAULT_RECOVERY_CLEANUP,
++    ICON_CLONE_AMIGA_FAULT_TEMP_COLLISIONS,
++    ICON_CLONE_AMIGA_FAULT_TEMP_TERMINAL
++} IconCloneAmigaFault;
++
++void icon_clone_amiga_test_set_fault(
++    IconCloneAmigaFault fault,
++    unsigned long count,
++    long error_code);
++void icon_clone_amiga_test_clear_fault(void);
++int icon_clone_amiga_test_fault_triggered(void);
++#endif
++
+ #endif
+diff --git a/src/icon_mutation.c b/src/icon_mutation.c
+index 7100f0d..e8437e7 100644
+--- a/src/icon_mutation.c
++++ b/src/icon_mutation.c
+@@ -283,6 +283,56 @@ static IconMutationStatus read_tool(const IconMutationFileOps *file_ops,
+     return ICON_MUTATION_ERROR;
+ }
+ 
++static IconMutationInstallStatus install_icon(
++    const IconMutationFileOps *file_ops,
++    const char *source_path,
++    const char *destination_path,
++    int override_default_tool,
++    const char *default_tool,
++    int replace,
++    char *backup_path,
++    size_t backup_path_size,
++    IconMutationTransaction *transaction,
++    long *error_code_out,
++    int active_destination,
++    void *context)
++{
++    IconMutationInstallStatus status;
++
++    if (active_destination &&
++        file_ops->install_active_icon_detailed != NULL)
++    {
++        status = file_ops->install_active_icon_detailed(
++            source_path, destination_path, override_default_tool, default_tool,
++            replace, backup_path, backup_path_size, transaction, context);
++        *error_code_out = transaction->primary_error != 0
++            ? transaction->primary_error : transaction->cleanup_error;
++        return status;
++    }
++    if (file_ops->install_icon_detailed != NULL)
++    {
++        status = file_ops->install_icon_detailed(
++            source_path, destination_path, override_default_tool, default_tool,
++            replace, backup_path, backup_path_size, transaction, context);
++        *error_code_out = transaction->primary_error != 0
++            ? transaction->primary_error : transaction->cleanup_error;
++        return status;
++    }
++    memset(transaction, 0, sizeof(*transaction));
++    copy_text(transaction->source_path, sizeof(transaction->source_path),
++              source_path);
++    copy_text(transaction->destination_path,
++              sizeof(transaction->destination_path), destination_path);
++    status = file_ops->install_icon(
++        source_path, destination_path, override_default_tool, default_tool,
++        replace, backup_path, backup_path_size, error_code_out, context);
++    transaction->primary_error = *error_code_out;
++    transaction->state = status == ICON_MUTATION_INSTALL_SUCCESS
++        ? ICON_MUTATION_TRANSACTION_SUCCESS
++        : ICON_MUTATION_TRANSACTION_FAILED_WITHOUT_CHANGE;
++    return status;
++}
++
+ static IconMutationStatus select_preserved_tool(
+     IconResolver *resolver,
+     size_t type_index,
+@@ -347,6 +397,7 @@ IconMutationStatus icon_mutation_run(
+     const char *persistent_override_tool = NULL;
+     int override_default_tool = 0;
+     int writes_persistent;
++    int active_already_verified = 0;
+     long error_code = 0;
+ 
+     if (report == NULL)
+@@ -358,6 +409,26 @@ IconMutationStatus icon_mutation_run(
+     report->status = ICON_MUTATION_ERROR;
+     report->active_state = ICON_CLONE_TARGET_UNKNOWN;
+     report->persistent_state = ICON_CLONE_TARGET_UNKNOWN;
++    if (request != NULL)
++    {
++        report->kind = request->kind;
++        report->mode = request->mode;
++        report->policy = request->policy;
++        report->clear_default_tool = request->clear_default_tool;
++    }
++    if (types != NULL && type_index < type_count &&
++        roots != NULL && roots->active != NULL &&
++        roots->persistent != NULL)
++    {
++        copy_text(report->type_name, sizeof(report->type_name),
++                  types[type_index].type_name);
++        build_destination(roots->active, types[type_index].type_name,
++                          report->active_destination,
++                          sizeof(report->active_destination));
++        build_destination(roots->persistent, types[type_index].type_name,
++                          report->persistent_destination,
++                          sizeof(report->persistent_destination));
++    }
+ 
+     if (resolver == NULL || types == NULL || type_index >= type_count ||
+         request == NULL || roots == NULL || roots->active == NULL ||
+@@ -372,9 +443,13 @@ IconMutationStatus icon_mutation_run(
+         request->policy < ICON_MUTATION_PRESERVE_TOOL ||
+         request->policy > ICON_MUTATION_USE_SOURCE ||
+         (request->kind == ICON_MUTATION_SETICON &&
+-         (request->icon_path == NULL || request->icon_path[0] == '\0')) ||
++         (request->icon_path == NULL || request->icon_path[0] == '\0' ||
++          request->clear_default_tool)) ||
+         (request->kind == ICON_MUTATION_SETTOOL &&
+-         !valid_tool_path(request->tool_path)) ||
++         ((request->clear_default_tool &&
++           request->tool_path != NULL) ||
++          (!request->clear_default_tool &&
++           !valid_tool_path(request->tool_path)))) ||
+         (request->kind == ICON_MUTATION_SETTOOL &&
+          request->policy != ICON_MUTATION_PRESERVE_TOOL))
+     {
+@@ -511,14 +586,17 @@ IconMutationStatus icon_mutation_run(
+             set_status(report, ICON_MUTATION_ERROR, 0);
+             return report->status;
+         }
+-        if (!valid_tool_path(request->tool_path))
++        if (!request->clear_default_tool &&
++            !valid_tool_path(request->tool_path))
+         {
+             set_status(report, ICON_MUTATION_ERROR, 0);
+             return report->status;
+         }
+         override_default_tool = 1;
+-        override_tool = request->tool_path;
+-        if (file_ops->program_exists != NULL)
++        override_tool = request->clear_default_tool
++            ? NULL : request->tool_path;
++        if (!request->clear_default_tool &&
++            file_ops->program_exists != NULL)
+         {
+             int exists = file_ops->program_exists(request->tool_path,
+                                                   &error_code,
+@@ -612,7 +690,9 @@ IconMutationStatus icon_mutation_run(
+         set_status(report, ICON_MUTATION_ERROR, 0);
+         return report->status;
+     }
+-    if (request->kind == ICON_MUTATION_SETTOOL)
++    if (request->kind == ICON_MUTATION_SETTOOL &&
++        !request->clear_default_tool &&
++        request->mode != ICON_MUTATION_APPLY)
+     {
+         if (!copy_text(report->persistent_default_tool,
+                        sizeof(report->persistent_default_tool),
+@@ -651,13 +731,17 @@ IconMutationStatus icon_mutation_run(
+     writes_persistent = request->mode == ICON_MUTATION_SAVE;
+     if (writes_persistent)
+     {
+-        IconMutationInstallStatus install_status = file_ops->install_icon(
++        IconMutationInstallStatus install_status = install_icon(
++            file_ops,
+             source_path, report->persistent_destination,
+             override_default_tool,
+             persistent_override_tool != NULL ? persistent_override_tool :
+                 (override_tool != NULL ? override_tool : ""),
+             request->replace, report->persistent_backup,
+-            sizeof(report->persistent_backup), &report->persistent_error,
++            sizeof(report->persistent_backup),
++            &report->persistent_transaction,
++            &report->persistent_error,
++            0,
+             file_context);
+ 
+         if (install_status != ICON_MUTATION_INSTALL_SUCCESS)
+@@ -671,14 +755,56 @@ IconMutationStatus icon_mutation_run(
+         report->persistent_state = report->persistent_state ==
+                                        ICON_CLONE_TARGET_PRESENT
+             ? ICON_CLONE_TARGET_PRESENT : ICON_CLONE_TARGET_CREATED;
++        if (file_ops->verify_icon != NULL)
++        {
++            long verification_error = 0;
++            IconMutationIconStatus verification_status =
++                file_ops->verify_icon(
++                    source_path, report->active_destination,
++                    override_default_tool,
++                    override_tool != NULL ? override_tool : "",
++                    &verification_error, file_context);
++
++            if (verification_status == ICON_MUTATION_ICON_VALID)
++            {
++                active_already_verified = 1;
++                report->active_state = ICON_CLONE_TARGET_PRESENT;
++                report->active_transaction.state =
++                    ICON_MUTATION_TRANSACTION_SUCCESS;
++                report->active_transaction.destination_verified = 1;
++                copy_text(report->active_transaction.phase,
++                          sizeof(report->active_transaction.phase),
++                          "post-save verification");
++                copy_text(report->active_transaction.operation,
++                          sizeof(report->active_transaction.operation),
++                          "Compare complete icon semantics");
++                copy_text(report->active_transaction.source_path,
++                          sizeof(report->active_transaction.source_path),
++                          source_path);
++                copy_text(report->active_transaction.destination_path,
++                          sizeof(report->active_transaction.destination_path),
++                          report->active_destination);
++            }
++            else if (verification_status ==
++                     ICON_MUTATION_ICON_OUT_OF_MEMORY)
++            {
++                set_status(report, ICON_MUTATION_OUT_OF_MEMORY,
++                           verification_error);
++                return report->status;
++            }
++        }
+     }
+ 
++    if (!active_already_verified)
+     {
+-        IconMutationInstallStatus install_status = file_ops->install_icon(
++        IconMutationInstallStatus install_status = install_icon(
++            file_ops,
+             source_path, report->active_destination,
+             override_default_tool, override_tool != NULL ? override_tool : "",
+             request->replace, report->active_backup,
+-            sizeof(report->active_backup), &report->active_error,
++            sizeof(report->active_backup), &report->active_transaction,
++            &report->active_error,
++            1,
+             file_context);
+ 
+         if (install_status != ICON_MUTATION_INSTALL_SUCCESS)
+@@ -715,4 +841,27 @@ const char *icon_mutation_status_name(IconMutationStatus status)
+         default:
+             return "ERROR";
+     }
++}
++
++const char *icon_mutation_transaction_state_name(
++    IconMutationTransactionState state)
++{
++    switch (state)
++    {
++        case ICON_MUTATION_TRANSACTION_SUCCESS:
++            return "SUCCESS";
++        case ICON_MUTATION_TRANSACTION_COMMITTED_WITH_CLEANUP_ERROR:
++            return "COMMITTED WITH CLEANUP ERROR";
++        case ICON_MUTATION_TRANSACTION_FAILED_WITHOUT_CHANGE:
++            return "FAILED WITHOUT CHANGE";
++        case ICON_MUTATION_TRANSACTION_FAILED_ROLLED_BACK:
++            return "FAILED, ROLLED BACK";
++        case ICON_MUTATION_TRANSACTION_FAILED_ROLLBACK:
++            return "FAILED, ROLLBACK FAILED";
++        case ICON_MUTATION_TRANSACTION_DESTINATION_UNVERIFIED:
++            return "DESTINATION UNVERIFIED";
++        case ICON_MUTATION_TRANSACTION_UNKNOWN:
++        default:
++            return "UNKNOWN";
++    }
+ }
+\ No newline at end of file
+diff --git a/src/icon_mutation.h b/src/icon_mutation.h
+index e221b9e..63a4e97 100644
+--- a/src/icon_mutation.h
++++ b/src/icon_mutation.h
+@@ -39,6 +39,30 @@ typedef enum IconMutationInstallStatus {
+     ICON_MUTATION_INSTALL_OUT_OF_MEMORY
+ } IconMutationInstallStatus;
+ 
++typedef enum IconMutationTransactionState {
++    ICON_MUTATION_TRANSACTION_UNKNOWN = 0,
++    ICON_MUTATION_TRANSACTION_SUCCESS,
++    ICON_MUTATION_TRANSACTION_COMMITTED_WITH_CLEANUP_ERROR,
++    ICON_MUTATION_TRANSACTION_FAILED_WITHOUT_CHANGE,
++    ICON_MUTATION_TRANSACTION_FAILED_ROLLED_BACK,
++    ICON_MUTATION_TRANSACTION_FAILED_ROLLBACK,
++    ICON_MUTATION_TRANSACTION_DESTINATION_UNVERIFIED
++} IconMutationTransactionState;
++
++typedef struct IconMutationTransaction {
++    IconMutationTransactionState state;
++    char phase[40];
++    char operation[40];
++    char source_path[DEFICONS_ICON_PATH_MAX];
++    char destination_path[DEFICONS_ICON_PATH_MAX];
++    char recovery_path[DEFICONS_ICON_PATH_MAX];
++    char held_original_path[DEFICONS_ICON_PATH_MAX];
++    long primary_error;
++    long cleanup_error;
++    long rollback_error;
++    int destination_verified;
++} IconMutationTransaction;
++
+ typedef struct IconMutationRequest {
+     IconMutationKind kind;
+     IconMutationMode mode;
+@@ -46,6 +70,7 @@ typedef struct IconMutationRequest {
+     const char *type_name;
+     const char *icon_path;
+     const char *tool_path;
++    int clear_default_tool;
+     int replace;
+ } IconMutationRequest;
+ 
+@@ -89,6 +114,33 @@ typedef struct IconMutationFileOps {
+         size_t backup_path_size,
+         long *error_code_out,
+         void *context);
++    IconMutationInstallStatus (*install_icon_detailed)(
++        const char *source_path,
++        const char *destination_path,
++        int override_default_tool,
++        const char *default_tool,
++        int replace,
++        char *backup_path,
++        size_t backup_path_size,
++        IconMutationTransaction *transaction_out,
++        void *context);
++    IconMutationInstallStatus (*install_active_icon_detailed)(
++        const char *source_path,
++        const char *destination_path,
++        int override_default_tool,
++        const char *default_tool,
++        int replace,
++        char *backup_path,
++        size_t backup_path_size,
++        IconMutationTransaction *transaction_out,
++        void *context);
++    IconMutationIconStatus (*verify_icon)(
++        const char *source_path,
++        const char *destination_path,
++        int override_default_tool,
++        const char *default_tool,
++        long *error_code_out,
++        void *context);
+ } IconMutationFileOps;
+ 
+ typedef struct IconMutationReport {
+@@ -97,6 +149,7 @@ typedef struct IconMutationReport {
+     IconMutationKind kind;
+     IconMutationMode mode;
+     IconMutationPolicy policy;
++    int clear_default_tool;
+     char type_name[DEFICONS_MAX_TYPE_NAME];
+     char source_path[DEFICONS_ICON_PATH_MAX];
+     char effective_source_type[DEFICONS_MAX_TYPE_NAME];
+@@ -112,6 +165,8 @@ typedef struct IconMutationReport {
+     long error_code;
+     long active_error;
+     long persistent_error;
++    IconMutationTransaction active_transaction;
++    IconMutationTransaction persistent_transaction;
+     int program_missing;
+ } IconMutationReport;
+ 
+@@ -129,5 +184,7 @@ IconMutationStatus icon_mutation_run(
+     IconMutationReport *report_out);
+ 
+ const char *icon_mutation_status_name(IconMutationStatus status);
++const char *icon_mutation_transaction_state_name(
++    IconMutationTransactionState state);
+ 
+ #endif
+\ No newline at end of file
+diff --git a/src/main.c b/src/main.c
+index cecfb2e..fef989c 100644
+--- a/src/main.c
++++ b/src/main.c
+@@ -48,7 +48,7 @@ static void print_usage(void)
+             "  DefIconsCLI TEST <filename> [EXPECT <type>]\n"
+             "  DefIconsCLI CLONEICON TYPE=<name> [DRYRUN|APPLY|SAVE]\n"
+             "  DefIconsCLI SETICON TYPE=<name> ICON=<path> [DRYRUN|APPLY|SAVE] [REPLACE] [USESOURCE]\n"
+-            "  DefIconsCLI SETTOOL TYPE=<name> TOOL=<path> [DRYRUN|APPLY|SAVE] [REPLACE]\n"
++            "  DefIconsCLI SETTOOL TYPE=<name> {TOOL=<path>|CLEAR} [DRYRUN|APPLY|SAVE] [REPLACE]\n"
+             "  BACKUP           Back up the selected DefIcons database to a new file\n"
+             "  RESTORE          Restore a verified DefIcons database backup\n"
+             "  EXPORT INI       Export the full database or one portable type as INI\n"
+@@ -65,7 +65,7 @@ static void print_usage(void)
+             "  TEST             Identify a file using the active DefIcons recognition system\n"
+             "  CLONEICON        Create a dedicated default icon from an inherited icon; default mode is DRYRUN\n"
+             "  SETICON          Install a supplied default icon; default mode is DRYRUN\n"
+-            "  SETTOOL          Set a default icon's Default Tool; default mode is DRYRUN\n"
++            "  SETTOOL          Set or CLEAR a default icon's Default Tool; default mode is DRYRUN\n"
+             "  UNSAFE           Allow this invocation on Workbench below V47\n");
+ }
+ 
+@@ -246,7 +246,7 @@ static int read_database(unsigned char **data_out,
+ 
+ int main(void)
+ {
+-    LONG arguments[19] = {
++    LONG arguments[20] = {
+         0, 0, 0, 0, 0, 0, 0, 0, 0,
+         0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+     };
+@@ -317,6 +317,7 @@ int main(void)
+     int selected_position_args;
+     int mutation_replace = 0;
+     int mutation_usesource = 0;
++    int mutation_clear = 0;
+     int check_verbose = 0;
+     int unsafe_enabled = 0;
+     DeficonsWorkbenchVersions workbench_versions;
+@@ -325,10 +326,18 @@ int main(void)
+     static IconMutationReport mutation_report;
+     static DeficonsTestReport test_report;
+     IconMutationRequest mutation_request;
++#ifdef DEFICONS_NATIVE_MUTATION_TEST
++    /* Isolate native CLI write tests without replacing system assignments. */
++    static const IconMutationRoots mutation_roots = {
++        "RAM:DefIconsCLI-P2-Native-CLI/Active/Sys",
++        "Workbench:DefIconsCLI-Phase2-Completion-20261127/NativeCLI/Persistent/Sys"
++    };
++#else
+     static const IconMutationRoots mutation_roots = {
+         "ENV:Sys",
+         "ENVARC:Sys"
+     };
++#endif
+     IconResolver resolver;
+     int resolver_initialized = 0;
+     int icon_library_open = 0;
+@@ -346,6 +355,15 @@ int main(void)
+     }
+ 
+     command = (const char *)(ULONG)arguments[0];
++    if (arguments[19] != 0 &&
++        !icon_resolver_name_equal(command, "SETTOOL"))
++    {
++        deficons_diagnostic_printf(
++                "DefIconsCLI: Error: CLEAR is valid only for SETTOOL.\n");
++        print_usage();
++        FreeArgs(read_args);
++        return RETURN_ERROR;
++    }
+     unsafe_enabled = arguments[18] != 0;
+     if (unsafe_enabled && !deficons_command_accepts_unsafe(command))
+     {
+@@ -685,12 +703,14 @@ int main(void)
+             ? ICON_MUTATION_SETICON : ICON_MUTATION_SETTOOL;
+         mutation_replace = arguments[8] != 0;
+         mutation_usesource = arguments[9] != 0;
++        mutation_clear = arguments[19] != 0;
+         if (mode_text != NULL || type_text == NULL ||
+             selected_mutation_flags > 1 ||
+             (mutation_kind == ICON_MUTATION_SETICON &&
+              (icon_path_text == NULL || tool_path_text != NULL)) ||
+             (mutation_kind == ICON_MUTATION_SETTOOL &&
+-             (tool_path_text == NULL || icon_path_text != NULL ||
++            (((tool_path_text == NULL) != mutation_clear) ||
++             icon_path_text != NULL ||
+               mutation_usesource)) ||
+             selected_position_args != 0 ||
+             database_path_text != NULL || ini_path_text != NULL ||
+@@ -1319,6 +1339,8 @@ int main(void)
+                 }
+                 else
+                 {
++                    int mutation_report_result;
++
+                     memset(&mutation_request, 0, sizeof(mutation_request));
+                     mutation_request.kind = mutation_kind;
+                     mutation_request.mode = mutation_mode;
+@@ -1326,14 +1348,16 @@ int main(void)
+                     mutation_request.type_name = type_text;
+                     mutation_request.icon_path = icon_path_text;
+                     mutation_request.tool_path = tool_path_text;
++                    mutation_request.clear_default_tool = mutation_clear;
+                     mutation_request.replace = mutation_replace;
+                     mutation_status = icon_mutation_run(
+                         &resolver, types, type_count, info_type_index,
+                         &mutation_request, &mutation_roots,
+                         icon_clone_amiga_mutation_file_ops(), NULL,
+                         &mutation_report);
+-                    if (command_icon_mutation(&mutation_report,
+-                                              database_source) != COMMAND_SUCCESS)
++                    mutation_report_result = command_icon_mutation(
++                        &mutation_report, database_source);
++                    if (mutation_report_result == COMMAND_OUTPUT_ERROR)
+                     {
+                         command_result = COMMAND_OUTPUT_ERROR;
+                     }
+@@ -1347,7 +1371,7 @@ int main(void)
+                     }
+                     else
+                     {
+-                        command_result = COMMAND_SUCCESS;
++                        command_result = mutation_report_result;
+                     }
+                 }
+             }
+diff --git a/tests/test_check.c b/tests/test_check.c
+index 7e789e1..ddbf302 100644
+--- a/tests/test_check.c
++++ b/tests/test_check.c
+@@ -356,6 +356,8 @@ static int run_comprehensive_check(DeficonsDatabase *database)
+                            summary.tools_found, 1);
+     failed += !expect_size("missing Default Tool count",
+                            summary.tools_missing, 1);
++    failed += !expect_size("unset Default Tool count",
++                           summary.tools_unset, 1);
+     failed += !expect_size("invalid icon finding deduplicated",
+                            summary.errors, 1);
+     failed += !expect_size("ToolTypes and tool/path warnings",
+diff --git a/tests/test_icon_clone_amiga.c b/tests/test_icon_clone_amiga.c
+index a2985d8..e6c60c6 100644
+--- a/tests/test_icon_clone_amiga.c
++++ b/tests/test_icon_clone_amiga.c
+@@ -107,6 +107,9 @@ static IconProbeStatus format_probe(const char *icon_path_without_info,
+                                     int *used_fallback_out,
+                                     char **resolved_path_out,
+                                     char **default_tool_out,
++                                    size_t *tooltype_count_out,
++                                    size_t *empty_tooltype_count_out,
++                                    int *tooltypes_readable_out,
+                                     long *error_code_out,
+                                     void *context)
+ {
+@@ -119,6 +122,9 @@ static IconProbeStatus format_probe(const char *icon_path_without_info,
+     *error_code_out = 0;
+     *resolved_path_out = NULL;
+     *default_tool_out = NULL;
++    *tooltype_count_out = 0;
++    *empty_tooltype_count_out = 0;
++    *tooltypes_readable_out = 1;
+     *used_fallback_out = 0;
+     if (strcmp(name, "def_source") != 0)
+     {
+diff --git a/tests/test_icon_mutation.c b/tests/test_icon_mutation.c
+index a41ad2e..748cb12 100644
+--- a/tests/test_icon_mutation.c
++++ b/tests/test_icon_mutation.c
+@@ -15,8 +15,14 @@ typedef struct FakeMutationFs {
+     int archive_alias;
+     int classify_indeterminate;
+     int alias_source_to_active;
++    int active_reflects_persistent;
+     int fail_active_install;
+     int fail_persistent_install;
++    IconMutationTransactionState active_transaction_state;
++    IconMutationTransactionState persistent_transaction_state;
++    long install_primary_error;
++    long install_cleanup_error;
++    long install_rollback_error;
+     int program_exists;
+     unsigned int install_calls;
+     char active_tool[DEFICONS_ICON_PATH_MAX];
+@@ -242,6 +248,17 @@ static IconMutationIconStatus fake_inspect_icon(
+     {
+         tool = fs->active_tool;
+     }
++    else if (strcmp(path, "RAM Disk:ENV/Sys/def_mod.info") == 0 &&
++             fs->active_present)
++    {
++        tool = fs->active_tool;
++    }
++    else if (strcmp(path,
++                    "Workbench:Prefs/Env-Archive/Sys/def_mod.info") == 0 &&
++             fs->persistent_present)
++    {
++        tool = fs->persistent_tool;
++    }
+     else if (strcmp(path, persistent_target) == 0 && fs->persistent_present)
+     {
+         tool = fs->persistent_tool;
+@@ -368,13 +385,87 @@ static IconMutationInstallStatus fake_install(
+     return ICON_MUTATION_INSTALL_SUCCESS;
+ }
+ 
++static IconMutationInstallStatus fake_install_detailed(
++    const char *source_path,
++    const char *destination_path,
++    int override_default_tool,
++    const char *default_tool,
++    int replace,
++    char *backup_path,
++    size_t backup_path_size,
++    IconMutationTransaction *transaction_out,
++    void *context)
++{
++    FakeMutationFs *fs = (FakeMutationFs *)context;
++    long ignored_error = 0;
++    IconMutationInstallStatus status = fake_install(
++        source_path, destination_path, override_default_tool, default_tool,
++        replace, backup_path, backup_path_size, &ignored_error, context);
++    IconMutationTransactionState requested_state =
++        strcmp(destination_path, active_target) == 0
++            ? fs->active_transaction_state
++            : fs->persistent_transaction_state;
++
++    memset(transaction_out, 0, sizeof(*transaction_out));
++    copy_path(transaction_out->source_path,
++              sizeof(transaction_out->source_path), source_path);
++    copy_path(transaction_out->destination_path,
++              sizeof(transaction_out->destination_path), destination_path);
++    copy_path(transaction_out->phase, sizeof(transaction_out->phase),
++              "replacement");
++    copy_path(transaction_out->operation,
++              sizeof(transaction_out->operation), "Rename staged icon");
++    transaction_out->state = requested_state !=
++            ICON_MUTATION_TRANSACTION_UNKNOWN
++        ? requested_state
++        : (status == ICON_MUTATION_INSTALL_SUCCESS
++            ? ICON_MUTATION_TRANSACTION_SUCCESS
++            : ICON_MUTATION_TRANSACTION_FAILED_WITHOUT_CHANGE);
++    transaction_out->primary_error = fs->install_primary_error != 0
++        ? fs->install_primary_error : ignored_error;
++    transaction_out->cleanup_error = fs->install_cleanup_error;
++    transaction_out->rollback_error = fs->install_rollback_error;
++    transaction_out->destination_verified =
++        transaction_out->state == ICON_MUTATION_TRANSACTION_SUCCESS ||
++        transaction_out->state ==
++            ICON_MUTATION_TRANSACTION_COMMITTED_WITH_CLEANUP_ERROR;
++    return status;
++}
++
++static IconMutationIconStatus fake_verify_icon(
++    const char *source_path,
++    const char *destination_path,
++    int override_default_tool,
++    const char *default_tool,
++    long *error_code_out,
++    void *context)
++{
++    FakeMutationFs *fs = (FakeMutationFs *)context;
++    const char *expected = override_default_tool
++        ? default_tool : source_tool;
++
++    (void)source_path;
++    *error_code_out = 0;
++    if (fs->active_reflects_persistent &&
++        strcmp(destination_path, active_target) == 0 &&
++        strcmp(expected, fs->installed_persistent_tool) == 0)
++    {
++        return ICON_MUTATION_ICON_VALID;
++    }
++    *error_code_out = 206;
++    return ICON_MUTATION_ICON_INVALID;
++}
++
+ static const IconMutationFileOps fake_file_ops = {
+     fake_inspect,
+     fake_canonicalize,
+     fake_classify_paths,
+     fake_inspect_icon,
+     fake_program_exists,
+-    fake_install
++    fake_install,
++    fake_install_detailed,
++    fake_install_detailed,
++    fake_verify_icon
+ };
+ 
+ static void initialize_fixture(Fixture *fixture)
+@@ -546,6 +637,21 @@ int main(void)
+                       "SETTOOL DRYRUN resolves inheritance and warns on missing path");
+     dispose_fixture(&fixture);
+ 
++    initialize_fixture(&fixture);
++    memset(&request, 0, sizeof(request));
++    request.kind = ICON_MUTATION_SETTOOL;
++    request.mode = ICON_MUTATION_APPLY;
++    request.type_name = "mod";
++    request.tool_path = "Work:Programs/Player/Player";
++    failed += !expect(
++        run_mutation(&fixture, &request, &report) == ICON_MUTATION_SUCCESS &&
++        strcmp(report.resulting_default_tool, request.tool_path) == 0 &&
++        report.persistent_default_tool[0] == '\0' &&
++        !fixture.fs.persistent_present &&
++        fixture.fs.install_calls == 1,
++        "SETTOOL APPLY reports the persistent Default Tool as unchanged");
++    dispose_fixture(&fixture);
++
+     initialize_fixture(&fixture);
+     memset(&request, 0, sizeof(request));
+     request.kind = ICON_MUTATION_SETTOOL;
+@@ -648,6 +754,168 @@ int main(void)
+                       "SETTOOL rejects wildcard path syntax");
+     dispose_fixture(&fixture);
+ 
++    initialize_fixture(&fixture);
++    memset(&request, 0, sizeof(request));
++    request.kind = ICON_MUTATION_SETTOOL;
++    request.mode = ICON_MUTATION_SAVE;
++    request.type_name = "mod";
++    request.tool_path = "Work:Programs/Player";
++    fixture.fs.persistent_transaction_state =
++        ICON_MUTATION_TRANSACTION_COMMITTED_WITH_CLEANUP_ERROR;
++    fixture.fs.install_cleanup_error = 222;
++    failed += !expect(
++        run_mutation(&fixture, &request, &report) == ICON_MUTATION_SUCCESS &&
++        report.persistent_transaction.state ==
++            ICON_MUTATION_TRANSACTION_COMMITTED_WITH_CLEANUP_ERROR &&
++        report.persistent_transaction.cleanup_error == 222 &&
++        report.persistent_transaction.destination_verified &&
++        fixture.fs.install_calls == 2,
++        "SAVE retains committed-with-cleanup-warning state");
++    dispose_fixture(&fixture);
++
++    initialize_fixture(&fixture);
++    memset(&request, 0, sizeof(request));
++    request.kind = ICON_MUTATION_SETTOOL;
++    request.mode = ICON_MUTATION_APPLY;
++    request.type_name = "mod";
++    request.tool_path = "Work:Programs/Player";
++    request.replace = 1;
++    fixture.fs.active_present = 1;
++    fixture.fs.fail_active_install = 1;
++    fixture.fs.active_transaction_state =
++        ICON_MUTATION_TRANSACTION_FAILED_ROLLED_BACK;
++    fixture.fs.install_primary_error = 203;
++    failed += !expect(
++        run_mutation(&fixture, &request, &report) == ICON_MUTATION_ERROR &&
++        report.active_transaction.state ==
++            ICON_MUTATION_TRANSACTION_FAILED_ROLLED_BACK &&
++        report.active_transaction.primary_error == 203,
++        "APPLY reports a verified rollback as failed");
++    dispose_fixture(&fixture);
++
++    initialize_fixture(&fixture);
++    request.replace = 1;
++    fixture.fs.active_present = 1;
++    fixture.fs.fail_active_install = 1;
++    fixture.fs.active_transaction_state =
++        ICON_MUTATION_TRANSACTION_FAILED_ROLLBACK;
++    fixture.fs.install_primary_error = 203;
++    fixture.fs.install_rollback_error = 222;
++    failed += !expect(
++        run_mutation(&fixture, &request, &report) == ICON_MUTATION_ERROR &&
++        report.active_transaction.state ==
++            ICON_MUTATION_TRANSACTION_FAILED_ROLLBACK &&
++        report.active_transaction.primary_error == 203 &&
++        report.active_transaction.rollback_error == 222,
++        "Rollback failure preserves primary and rollback DOS errors");
++    dispose_fixture(&fixture);
++
++    initialize_fixture(&fixture);
++    fixture.fs.fail_active_install = 1;
++    request.replace = 0;
++    fixture.fs.active_transaction_state =
++        ICON_MUTATION_TRANSACTION_DESTINATION_UNVERIFIED;
++    fixture.fs.install_primary_error = 211;
++    failed += !expect(
++        run_mutation(&fixture, &request, &report) == ICON_MUTATION_ERROR &&
++        report.active_transaction.state ==
++            ICON_MUTATION_TRANSACTION_DESTINATION_UNVERIFIED &&
++        !report.active_transaction.destination_verified,
++        "Unverified destination is never reported as committed success");
++    dispose_fixture(&fixture);
++
++    initialize_fixture(&fixture);
++    memset(&request, 0, sizeof(request));
++    request.kind = ICON_MUTATION_SETTOOL;
++    request.mode = ICON_MUTATION_SAVE;
++    request.type_name = "mod";
++    request.tool_path = "Work:Programs/Player";
++    fixture.fs.active_reflects_persistent = 1;
++    failed += !expect(
++        run_mutation(&fixture, &request, &report) == ICON_MUTATION_SUCCESS &&
++        fixture.fs.install_calls == 1 &&
++        report.active_transaction.state ==
++            ICON_MUTATION_TRANSACTION_SUCCESS &&
++        report.active_transaction.destination_verified &&
++        strcmp(report.active_transaction.operation,
++               "Compare complete icon semantics") == 0,
++        "SAVE avoids redundant active replace after semantic verification");
++    dispose_fixture(&fixture);
++
++    initialize_fixture(&fixture);
++    memset(&request, 0, sizeof(request));
++    request.kind = ICON_MUTATION_SETTOOL;
++    request.mode = ICON_MUTATION_DRYRUN;
++    request.type_name = "mod";
++    request.clear_default_tool = 1;
++    failed += !expect(
++        run_mutation(&fixture, &request, &report) == ICON_MUTATION_SUCCESS &&
++        report.clear_default_tool &&
++        report.resulting_default_tool[0] == '\0' &&
++        fixture.fs.install_calls == 0,
++        "SETTOOL CLEAR DRYRUN explicitly unsets the Default Tool");
++    dispose_fixture(&fixture);
++
++    initialize_fixture(&fixture);
++    memset(&request, 0, sizeof(request));
++    request.kind = ICON_MUTATION_SETTOOL;
++    request.mode = ICON_MUTATION_APPLY;
++    request.type_name = "mod";
++    request.clear_default_tool = 1;
++    request.replace = 1;
++    failed += !expect(
++        run_mutation(&fixture, &request, &report) == ICON_MUTATION_SUCCESS &&
++        fixture.fs.installed_active_tool[0] == '\0' &&
++        !fixture.fs.persistent_present &&
++        fixture.fs.install_calls == 1,
++        "SETTOOL CLEAR APPLY leaves the archive unchanged");
++    dispose_fixture(&fixture);
++
++    initialize_fixture(&fixture);
++    memset(&request, 0, sizeof(request));
++    request.kind = ICON_MUTATION_SETTOOL;
++    request.mode = ICON_MUTATION_SAVE;
++    request.type_name = "mod";
++    request.clear_default_tool = 1;
++    failed += !expect(
++        run_mutation(&fixture, &request, &report) == ICON_MUTATION_SUCCESS &&
++        fixture.fs.installed_active_tool[0] == '\0' &&
++        fixture.fs.installed_persistent_tool[0] == '\0' &&
++        fixture.fs.install_calls == 2,
++        "SETTOOL CLEAR SAVE unsets both configurations");
++    dispose_fixture(&fixture);
++
++    initialize_fixture(&fixture);
++    memset(&request, 0, sizeof(request));
++    request.kind = ICON_MUTATION_SETTOOL;
++    request.mode = ICON_MUTATION_SAVE;
++    request.type_name = "mod";
++    request.tool_path = "C:List";
++    request.clear_default_tool = 1;
++    failed += !expect(
++        run_mutation(&fixture, &request, &report) == ICON_MUTATION_ERROR &&
++        report.kind == ICON_MUTATION_SETTOOL &&
++        report.clear_default_tool &&
++        strcmp(report.type_name, "mod") == 0 &&
++        report.mode == ICON_MUTATION_SAVE &&
++        fixture.fs.install_calls == 0,
++        "Invalid CLEAR and TOOL request retains accurate report identity");
++    dispose_fixture(&fixture);
++
++    initialize_fixture(&fixture);
++    memset(&request, 0, sizeof(request));
++    request.kind = ICON_MUTATION_SETTOOL;
++    request.mode = ICON_MUTATION_DRYRUN;
++    request.type_name = "mod";
++    request.tool_path = "";
++    failed += !expect(
++        run_mutation(&fixture, &request, &report) == ICON_MUTATION_ERROR &&
++        report.kind == ICON_MUTATION_SETTOOL &&
++        !report.clear_default_tool &&
++        strcmp(report.type_name, "mod") == 0,
++        "Empty TOOL is invalid and is not misreported as CLEAR");
++    dispose_fixture(&fixture);
++
+     if (failed != 0)
+     {
+         fprintf(stderr, "%d icon mutation test(s) failed\n", failed);

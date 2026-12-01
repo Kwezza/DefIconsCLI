@@ -1,0 +1,70 @@
+; Independent RAM-active and disk-persistent roots; no external links.
+MakeDir Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional
+MakeDir Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/Results
+MakeDir Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/S01
+MakeDir RAM:DefIconsCLI-P2-Traditional-S01
+MakeDir Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/S02
+MakeDir RAM:DefIconsCLI-P2-Traditional-S02
+MakeDir Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/S03
+MakeDir RAM:DefIconsCLI-P2-Traditional-S03
+MakeDir Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/S04
+MakeDir RAM:DefIconsCLI-P2-Traditional-S04
+MakeDir Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/S05
+MakeDir RAM:DefIconsCLI-P2-Traditional-S05
+MakeDir Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/S06
+MakeDir RAM:DefIconsCLI-P2-Traditional-S06
+MakeDir Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/S07
+MakeDir RAM:DefIconsCLI-P2-Traditional-S07
+MakeDir Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/S08
+MakeDir RAM:DefIconsCLI-P2-Traditional-S08
+MakeDir Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/S09
+MakeDir RAM:DefIconsCLI-P2-Traditional-S09
+MakeDir Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/S10
+MakeDir RAM:DefIconsCLI-P2-Traditional-S10
+MakeDir Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/S11
+MakeDir RAM:DefIconsCLI-P2-Traditional-S11
+MakeDir Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/S12
+MakeDir RAM:DefIconsCLI-P2-Traditional-S12
+MakeDir Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/S13
+MakeDir RAM:DefIconsCLI-P2-Traditional-S13
+MakeDir Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/S14
+MakeDir RAM:DefIconsCLI-P2-Traditional-S14
+MakeDir Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/S15
+MakeDir RAM:DefIconsCLI-P2-Traditional-S15
+MakeDir Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/S16
+MakeDir RAM:DefIconsCLI-P2-Traditional-S16
+MakeDir Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/S18
+MakeDir RAM:DefIconsCLI-P2-Traditional-S18
+MakeDir Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/S19
+MakeDir RAM:DefIconsCLI-P2-Traditional-S19
+MakeDir Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/S20
+MakeDir RAM:DefIconsCLI-P2-Traditional-S20
+Copy Workbench:DefIconsCLI-Phase2-Completion-20261127/Icons/OS1.3.info Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/S02/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-Phase2-Completion-20261127/Icons/OS1.3.info Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/S03/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-Phase2-Completion-20261127/Icons/OS1.3.info RAM:DefIconsCLI-P2-Traditional-S04/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-Phase2-Completion-20261127/Icons/OS1.3.info RAM:DefIconsCLI-P2-Traditional-S05/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-Phase2-Completion-20261127/Icons/OS1.3.info Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/S05/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-Phase2-Completion-20261127/source-B.info RAM:DefIconsCLI-P2-Traditional-S06/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-Phase2-Completion-20261127/Icons/OS1.3.info Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/S06/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-Phase2-Completion-20261127/Icons/ColorIcons.info RAM:DefIconsCLI-P2-Traditional-S07/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-Phase2-Completion-20261127/Icons/OS1.3.info Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/S07/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-Phase2-Completion-20261127/Icons/OS1.3.info RAM:DefIconsCLI-P2-Traditional-S08/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-Phase2-Completion-20261127/Icons/OS1.3.info Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/S08/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-Phase2-Completion-20261127/Icons/OS1.3.info RAM:DefIconsCLI-P2-Traditional-S09/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-Phase2-Completion-20261127/Icons/OS1.3.info Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/S09/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-Phase2-Completion-20261127/Icons/OS1.3.info RAM:DefIconsCLI-P2-Traditional-S10/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-Phase2-Completion-20261127/Icons/OS1.3.info Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/S10/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-Phase2-Completion-20261127/Icons/OS1.3.info RAM:DefIconsCLI-P2-Traditional-S11/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-Phase2-Completion-20261127/Icons/OS1.3.info Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/S11/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-Phase2-Completion-20261127/Icons/OS1.3.info Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/S12/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-Phase2-Completion-20261127/Icons/OS1.3.info RAM:DefIconsCLI-P2-Traditional-S13/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-Phase2-Completion-20261127/Icons/OS1.3.info Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/S13/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-Phase2-Completion-20261127/Icons/OS1.3.info Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/S14/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-Phase2-Completion-20261127/Icons/OS1.3.info Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/S15/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-Phase2-Completion-20261127/Icons/OS1.3.info RAM:DefIconsCLI-P2-Traditional-S15/def_probe.info CLONE
+Copy Workbench:DefIconsCLI-Phase2-Completion-20261127/Icons/OS1.3.info Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/S16/def_probe.info CLONE
+MakeDir RAM:DefIconsCLI-P2-Traditional-S20/def_probe.info
+Protect Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/S14/def_probe.info -D
+Protect Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/S15/def_probe.info -D
+Protect RAM:DefIconsCLI-P2-Traditional-S15/def_probe.info -D
+Echo "Traditional setup complete" >Workbench:DefIconsCLI-Phase2-Completion-20261127/Traditional/Results/setup-complete.txt

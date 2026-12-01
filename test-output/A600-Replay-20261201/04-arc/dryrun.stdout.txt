@@ -1,0 +1,17 @@
+DefIconsCLI 0.8.0 - Set Default Tool
+
+Database:          ENV:DefIcons.prefs
+Operation:         SETTOOL
+Type:              arc
+Mode:              DRYRUN
+Status:            Validation passed
+Source icon:       Workbench:Prefs/Env-Archive/Sys/def_gzip.info
+Effective source:  gzip
+Active Default Tool: Workbench:Utilities/Voodoo-X/Voodoo-X
+Persistent Default Tool: Workbench:Utilities/Voodoo-X/Voodoo-X
+Policy:            CHANGE DEFAULT TOOL
+Active target:     ENV:Sys/def_arc.info (Not present)
+Persistent target: ENVARC:Sys/def_arc.info (Not present)
+
+Action: Would update the Default Tool.
+No icon files or Default Tools changed.

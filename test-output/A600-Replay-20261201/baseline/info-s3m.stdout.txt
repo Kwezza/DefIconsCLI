@@ -1,0 +1,25 @@
+DefIconsCLI 0.8.0 - Type Information
+
+Database:       ENV:DefIcons.prefs
+Type:           s3m
+Parent:         music
+Generation:     3
+Has children:   No
+
+Resolution basis: filesystem-derived; not the live Workbench cache
+
+ACTIVE (ENV:Sys) - Inherited
+  Source type:  music
+  Logical path: ENV:Sys/def_music.info
+  Physical path: RAM Disk:ENV/sys/def_music.info
+  Icon type: 4
+  Default Tool: SYS:Utilities/MultiView
+
+PERSISTENT (ENVARC:Sys) - Inherited
+  Source type:  music
+  Logical path: ENVARC:Sys/def_music.info
+  Physical path: Workbench:Prefs/Env-Archive/Sys/def_music.info
+  Icon type: 4
+  Default Tool: SYS:Utilities/MultiView
+
+Active/persistent association: Same

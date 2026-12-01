@@ -1,0 +1,72 @@
+{
+  "number": 26,
+  "type": "mjpeg",
+  "tool": "SYS:Programs/MintVID040/PlayVideo",
+  "kind": "Create",
+  "dryrun_rc": 0,
+  "save_rc": 0,
+  "amigent_seconds": 0.5273650999988604,
+  "host_post_command_seconds": 0.316557099999045,
+  "active_action": "Already satisfied by persistent commit",
+  "readbacks": {
+    "persistent": {
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "6dc71ca79eeab16b0e7e493ae274e00a4d8dc3d0552493b021d60d42b340f923",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "SYS:Programs/MintVID040/PlayVideo",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "fa3180c6feeacd6915f550867425265eaf1a629addfa3825d922722068b26c01",
+        "extension_bytes": "",
+        "layout_header": "e31000010000000000000000000800080004000100010101010100000000000000000000000000000000000000000001040000000000000000008000000080000000000000000000000000001000"
+      },
+      "unrelated_differences": {},
+      "tool_correct": true
+    },
+    "active": {
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "6dc71ca79eeab16b0e7e493ae274e00a4d8dc3d0552493b021d60d42b340f923",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "SYS:Programs/MintVID040/PlayVideo",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "fa3180c6feeacd6915f550867425265eaf1a629addfa3825d922722068b26c01",
+        "extension_bytes": "",
+        "layout_header": "e31000010000000000000000000800080004000100010101010100000000000000000000000000000000000000000001040000000000000000008000000080000000000000000000000000001000"
+      },
+      "unrelated_differences": {},
+      "tool_correct": true
+    }
+  },
+  "recovery_paths": {},
+  "failures": [],
+  "result": "PASS"
+}

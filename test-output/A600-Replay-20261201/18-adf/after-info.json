@@ -1,0 +1,12 @@
+{
+  "active": {
+    "mode": "Own",
+    "source": "adf",
+    "tool": "c:DAControl"
+  },
+  "persistent": {
+    "mode": "Own",
+    "source": "adf",
+    "tool": "c:DAControl"
+  }
+}

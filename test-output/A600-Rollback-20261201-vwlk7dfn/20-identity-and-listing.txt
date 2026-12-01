@@ -1,0 +1,20 @@
+Info
+A600 (192.168.11.195):
+rc=0
+
+Mounted disks:
+Unit      Size       Used       Free Full Errs   Status   Name
+DF0       No disk present
+DF1       No disk present
+DH0       909M     216069    1646408  12%   0  Read/Write Workbench
+DH1      7075M    1395045   13096406  10%   0  Read/Write Work
+DH2      6618M    5576581    7978489  41%   0  Read/Write Games
+PI0       256M         10     524278   0%   0  Read/Write PiDisk
+RAM        47M         27      48395   0%   0  Read/Write RAM Disk
+
+Volumes available:
+Games [Mounted]
+PiDisk [Mounted]
+RAM Disk [Mounted]
+Work [Mounted]
+Workbench [Mounted]

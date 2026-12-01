@@ -1,0 +1,1890 @@
+{
+  "archive": {
+    "active": {
+      "mode": "Own",
+      "source": "archive",
+      "tool": "(not set)",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "d59cfdd7eae54444061e548056c160f45735943a4ef6563c1910f7618e23b9da",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": null,
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "a478630b31aa34a5b1ce7e0a5af4c3fda55e88e424fb9c4a491f000206b2452f",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000014f001000080008000400010001010101010000000000000000001400070000000000640000000104dd00000000000000008000000080000000000000000000000000001000"
+      }
+    },
+    "persistent": {
+      "mode": "Own",
+      "source": "archive",
+      "tool": "(not set)",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "d59cfdd7eae54444061e548056c160f45735943a4ef6563c1910f7618e23b9da",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": null,
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "a478630b31aa34a5b1ce7e0a5af4c3fda55e88e424fb9c4a491f000206b2452f",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000014f001000080008000400010001010101010000000000000000001400070000000000640000000104dd00000000000000008000000080000000000000000000000000001000"
+      }
+    }
+  },
+  "adf": {
+    "active": {
+      "mode": "Own",
+      "source": "adf",
+      "tool": "c:DAControl",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "5bd6adaf1dc29d070b27b84daa6b60ebea41b96be82ac23f322edc6ac25fdaa5",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "c:DAControl",
+        "tool_types": [
+          "(WRITEPROTECTED=No)"
+        ],
+        "tool_window": null,
+        "colour_artwork_sha256": "be4ebc530e6667002da90d32c39bcabeab58416debbfb06cac8611de2b8548fb",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000012f001200080008000400010001010101010000000000000000001400070000000000640000000104dd00000000010101018000000080000000000000000000000000001000"
+      }
+    },
+    "persistent": {
+      "mode": "Own",
+      "source": "adf",
+      "tool": "c:DAControl",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "a16558800cba6cecf9b223d9e4594f9caeca5c3adfef921b4abcf67dbee23e0b",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "c:DAControl",
+        "tool_types": [
+          "(WRITEPROTECTED=No)"
+        ],
+        "tool_window": null,
+        "colour_artwork_sha256": "be4ebc530e6667002da90d32c39bcabeab58416debbfb06cac8611de2b8548fb",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000012f001200080008000400010001010101010000000000000000001400070000000000640000000104dd00000000010101018000000080000000000000000000000000001000"
+      }
+    }
+  },
+  "arj": {
+    "active": {
+      "mode": "Own",
+      "source": "arj",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "d71e6dcb5541b4228b2aa09262dd53261169f1aaa02fca3a534197f586390835",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "a478630b31aa34a5b1ce7e0a5af4c3fda55e88e424fb9c4a491f000206b2452f",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000014f001000080008000400010001010101010000000000000000001400070000000000640000000104dd00000000000000008000000080000000000000000000000000001000"
+      }
+    },
+    "persistent": {
+      "mode": "Own",
+      "source": "arj",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "d71e6dcb5541b4228b2aa09262dd53261169f1aaa02fca3a534197f586390835",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "a478630b31aa34a5b1ce7e0a5af4c3fda55e88e424fb9c4a491f000206b2452f",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000014f001000080008000400010001010101010000000000000000001400070000000000640000000104dd00000000000000008000000080000000000000000000000000001000"
+      }
+    }
+  },
+  "gzip": {
+    "active": {
+      "mode": "Own",
+      "source": "gzip",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "ee321b0f7c10f01cd0fac1374d720d8691457bcb8d311599d5089062a122fc36",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "a478630b31aa34a5b1ce7e0a5af4c3fda55e88e424fb9c4a491f000206b2452f",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000014f001000080008000400010001010101010000000000000000001400070000000000640000000104dd00000000000000008000000080000000000000000000000000001000"
+      }
+    },
+    "persistent": {
+      "mode": "Own",
+      "source": "gzip",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "ee321b0f7c10f01cd0fac1374d720d8691457bcb8d311599d5089062a122fc36",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "a478630b31aa34a5b1ce7e0a5af4c3fda55e88e424fb9c4a491f000206b2452f",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000014f001000080008000400010001010101010000000000000000001400070000000000640000000104dd00000000000000008000000080000000000000000000000000001000"
+      }
+    }
+  },
+  "arc": {
+    "active": {
+      "mode": "Own",
+      "source": "arc",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "d71e6dcb5541b4228b2aa09262dd53261169f1aaa02fca3a534197f586390835",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "a478630b31aa34a5b1ce7e0a5af4c3fda55e88e424fb9c4a491f000206b2452f",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000014f001000080008000400010001010101010000000000000000001400070000000000640000000104dd00000000000000008000000080000000000000000000000000001000"
+      }
+    },
+    "persistent": {
+      "mode": "Own",
+      "source": "arc",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "d71e6dcb5541b4228b2aa09262dd53261169f1aaa02fca3a534197f586390835",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "a478630b31aa34a5b1ce7e0a5af4c3fda55e88e424fb9c4a491f000206b2452f",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000014f001000080008000400010001010101010000000000000000001400070000000000640000000104dd00000000000000008000000080000000000000000000000000001000"
+      }
+    }
+  },
+  "lharc": {
+    "active": {
+      "mode": "Own",
+      "source": "lharc",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "ee321b0f7c10f01cd0fac1374d720d8691457bcb8d311599d5089062a122fc36",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "a478630b31aa34a5b1ce7e0a5af4c3fda55e88e424fb9c4a491f000206b2452f",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000014f001000080008000400010001010101010000000000000000001400070000000000640000000104dd00000000000000008000000080000000000000000000000000001000"
+      }
+    },
+    "persistent": {
+      "mode": "Own",
+      "source": "lharc",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "ee321b0f7c10f01cd0fac1374d720d8691457bcb8d311599d5089062a122fc36",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "a478630b31aa34a5b1ce7e0a5af4c3fda55e88e424fb9c4a491f000206b2452f",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000014f001000080008000400010001010101010000000000000000001400070000000000640000000104dd00000000000000008000000080000000000000000000000000001000"
+      }
+    }
+  },
+  "lzx": {
+    "active": {
+      "mode": "Own",
+      "source": "lzx",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "d71e6dcb5541b4228b2aa09262dd53261169f1aaa02fca3a534197f586390835",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "a478630b31aa34a5b1ce7e0a5af4c3fda55e88e424fb9c4a491f000206b2452f",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000014f001000080008000400010001010101010000000000000000001400070000000000640000000104dd00000000000000008000000080000000000000000000000000001000"
+      }
+    },
+    "persistent": {
+      "mode": "Own",
+      "source": "lzx",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "d71e6dcb5541b4228b2aa09262dd53261169f1aaa02fca3a534197f586390835",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "a478630b31aa34a5b1ce7e0a5af4c3fda55e88e424fb9c4a491f000206b2452f",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000014f001000080008000400010001010101010000000000000000001400070000000000640000000104dd00000000000000008000000080000000000000000000000000001000"
+      }
+    }
+  },
+  "rar": {
+    "active": {
+      "mode": "Own",
+      "source": "rar",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "d71e6dcb5541b4228b2aa09262dd53261169f1aaa02fca3a534197f586390835",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "a478630b31aa34a5b1ce7e0a5af4c3fda55e88e424fb9c4a491f000206b2452f",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000014f001000080008000400010001010101010000000000000000001400070000000000640000000104dd00000000000000008000000080000000000000000000000000001000"
+      }
+    },
+    "persistent": {
+      "mode": "Own",
+      "source": "rar",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "d71e6dcb5541b4228b2aa09262dd53261169f1aaa02fca3a534197f586390835",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "a478630b31aa34a5b1ce7e0a5af4c3fda55e88e424fb9c4a491f000206b2452f",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000014f001000080008000400010001010101010000000000000000001400070000000000640000000104dd00000000000000008000000080000000000000000000000000001000"
+      }
+    }
+  },
+  "tar": {
+    "active": {
+      "mode": "Own",
+      "source": "tar",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "d71e6dcb5541b4228b2aa09262dd53261169f1aaa02fca3a534197f586390835",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "a478630b31aa34a5b1ce7e0a5af4c3fda55e88e424fb9c4a491f000206b2452f",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000014f001000080008000400010001010101010000000000000000001400070000000000640000000104dd00000000000000008000000080000000000000000000000000001000"
+      }
+    },
+    "persistent": {
+      "mode": "Own",
+      "source": "tar",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "d71e6dcb5541b4228b2aa09262dd53261169f1aaa02fca3a534197f586390835",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "a478630b31aa34a5b1ce7e0a5af4c3fda55e88e424fb9c4a491f000206b2452f",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000014f001000080008000400010001010101010000000000000000001400070000000000640000000104dd00000000000000008000000080000000000000000000000000001000"
+      }
+    }
+  },
+  "zip": {
+    "active": {
+      "mode": "Own",
+      "source": "zip",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "d71e6dcb5541b4228b2aa09262dd53261169f1aaa02fca3a534197f586390835",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "a478630b31aa34a5b1ce7e0a5af4c3fda55e88e424fb9c4a491f000206b2452f",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000014f001000080008000400010001010101010000000000000000001400070000000000640000000104dd00000000000000008000000080000000000000000000000000001000"
+      }
+    },
+    "persistent": {
+      "mode": "Own",
+      "source": "zip",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "d71e6dcb5541b4228b2aa09262dd53261169f1aaa02fca3a534197f586390835",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "a478630b31aa34a5b1ce7e0a5af4c3fda55e88e424fb9c4a491f000206b2452f",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000014f001000080008000400010001010101010000000000000000001400070000000000640000000104dd00000000000000008000000080000000000000000000000000001000"
+      }
+    }
+  },
+  "zoo": {
+    "active": {
+      "mode": "Own",
+      "source": "zoo",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "d71e6dcb5541b4228b2aa09262dd53261169f1aaa02fca3a534197f586390835",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "a478630b31aa34a5b1ce7e0a5af4c3fda55e88e424fb9c4a491f000206b2452f",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000014f001000080008000400010001010101010000000000000000001400070000000000640000000104dd00000000000000008000000080000000000000000000000000001000"
+      }
+    },
+    "persistent": {
+      "mode": "Own",
+      "source": "zoo",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "d71e6dcb5541b4228b2aa09262dd53261169f1aaa02fca3a534197f586390835",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "a478630b31aa34a5b1ce7e0a5af4c3fda55e88e424fb9c4a491f000206b2452f",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000014f001000080008000400010001010101010000000000000000001400070000000000640000000104dd00000000000000008000000080000000000000000000000000001000"
+      }
+    }
+  },
+  "compress": {
+    "active": {
+      "mode": "Own",
+      "source": "compress",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "4d65cdd0379dece6540bbda3eb80b6c5fbdac2303b968ee5fad7cdc9ffa0b2a2",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "a478630b31aa34a5b1ce7e0a5af4c3fda55e88e424fb9c4a491f000206b2452f",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000014f001000080008000400010001010101010000000000000000001400070000000000640000000104dd00000000000000008000000080000000000000000000000000001000"
+      }
+    },
+    "persistent": {
+      "mode": "Own",
+      "source": "compress",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "4d65cdd0379dece6540bbda3eb80b6c5fbdac2303b968ee5fad7cdc9ffa0b2a2",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "a478630b31aa34a5b1ce7e0a5af4c3fda55e88e424fb9c4a491f000206b2452f",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000014f001000080008000400010001010101010000000000000000001400070000000000640000000104dd00000000000000008000000080000000000000000000000000001000"
+      }
+    }
+  },
+  "uuencode": {
+    "active": {
+      "mode": "Own",
+      "source": "uuencode",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "4d65cdd0379dece6540bbda3eb80b6c5fbdac2303b968ee5fad7cdc9ffa0b2a2",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "a478630b31aa34a5b1ce7e0a5af4c3fda55e88e424fb9c4a491f000206b2452f",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000014f001000080008000400010001010101010000000000000000001400070000000000640000000104dd00000000000000008000000080000000000000000000000000001000"
+      }
+    },
+    "persistent": {
+      "mode": "Own",
+      "source": "uuencode",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "4d65cdd0379dece6540bbda3eb80b6c5fbdac2303b968ee5fad7cdc9ffa0b2a2",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "a478630b31aa34a5b1ce7e0a5af4c3fda55e88e424fb9c4a491f000206b2452f",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000014f001000080008000400010001010101010000000000000000001400070000000000640000000104dd00000000000000008000000080000000000000000000000000001000"
+      }
+    }
+  },
+  "dms": {
+    "active": {
+      "mode": "Own",
+      "source": "dms",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "13e41244b59d84a2910d682b179285552110775f6a58a8221cf86cd58fb91c8a",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "be4ebc530e6667002da90d32c39bcabeab58416debbfb06cac8611de2b8548fb",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000012f001200080008000400010001010101010000000000000000001400070000000000640000000104dd00000000000000008000000080000000000000000000000000001000"
+      }
+    },
+    "persistent": {
+      "mode": "Own",
+      "source": "dms",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "13e41244b59d84a2910d682b179285552110775f6a58a8221cf86cd58fb91c8a",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "be4ebc530e6667002da90d32c39bcabeab58416debbfb06cac8611de2b8548fb",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000012f001200080008000400010001010101010000000000000000001400070000000000640000000104dd00000000000000008000000080000000000000000000000000001000"
+      }
+    }
+  },
+  "lhwarp": {
+    "active": {
+      "mode": "Own",
+      "source": "lhwarp",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "1df66ee84d9ac958bea519db00a873e12bff0b9d05b4c70c8eccef4afec690d2",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "be4ebc530e6667002da90d32c39bcabeab58416debbfb06cac8611de2b8548fb",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000012f001200080008000400010001010101010000000000000000001400070000000000640000000104dd00000000000000008000000080000000000000000000000000001000"
+      }
+    },
+    "persistent": {
+      "mode": "Own",
+      "source": "lhwarp",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "1df66ee84d9ac958bea519db00a873e12bff0b9d05b4c70c8eccef4afec690d2",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "be4ebc530e6667002da90d32c39bcabeab58416debbfb06cac8611de2b8548fb",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000012f001200080008000400010001010101010000000000000000001400070000000000640000000104dd00000000000000008000000080000000000000000000000000001000"
+      }
+    }
+  },
+  "warp": {
+    "active": {
+      "mode": "Own",
+      "source": "warp",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "1df66ee84d9ac958bea519db00a873e12bff0b9d05b4c70c8eccef4afec690d2",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "be4ebc530e6667002da90d32c39bcabeab58416debbfb06cac8611de2b8548fb",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000012f001200080008000400010001010101010000000000000000001400070000000000640000000104dd00000000000000008000000080000000000000000000000000001000"
+      }
+    },
+    "persistent": {
+      "mode": "Own",
+      "source": "warp",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "1df66ee84d9ac958bea519db00a873e12bff0b9d05b4c70c8eccef4afec690d2",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "be4ebc530e6667002da90d32c39bcabeab58416debbfb06cac8611de2b8548fb",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000012f001200080008000400010001010101010000000000000000001400070000000000640000000104dd00000000000000008000000080000000000000000000000000001000"
+      }
+    }
+  },
+  "zoom": {
+    "active": {
+      "mode": "Own",
+      "source": "zoom",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "1df66ee84d9ac958bea519db00a873e12bff0b9d05b4c70c8eccef4afec690d2",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "be4ebc530e6667002da90d32c39bcabeab58416debbfb06cac8611de2b8548fb",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000012f001200080008000400010001010101010000000000000000001400070000000000640000000104dd00000000000000008000000080000000000000000000000000001000"
+      }
+    },
+    "persistent": {
+      "mode": "Own",
+      "source": "zoom",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "1df66ee84d9ac958bea519db00a873e12bff0b9d05b4c70c8eccef4afec690d2",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "Workbench:Utilities/Voodoo-X/Voodoo-X",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "be4ebc530e6667002da90d32c39bcabeab58416debbfb06cac8611de2b8548fb",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000012f001200080008000400010001010101010000000000000000001400070000000000640000000104dd00000000000000008000000080000000000000000000000000001000"
+      }
+    }
+  },
+  "cmod": {
+    "active": {
+      "mode": "Own",
+      "source": "cmod",
+      "tool": "SYS:Programs/EaglePlayer/Eagleplayer",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "58ceb2321be4d7092e1fd5251902dad0099e57abc62dbe523f104eb467d18f41",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "SYS:Programs/EaglePlayer/Eagleplayer",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "b82ed12836571f2da72db128f1f42f348eb28cde918a3824b99443429d3eb85e",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000014e000f00080008000400010001010101010000000000000000000000000000000000640000000104d600000000000000008000000080000000000000000000000000001000"
+      }
+    },
+    "persistent": {
+      "mode": "Own",
+      "source": "cmod",
+      "tool": "SYS:Programs/EaglePlayer/Eagleplayer",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "58ceb2321be4d7092e1fd5251902dad0099e57abc62dbe523f104eb467d18f41",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "SYS:Programs/EaglePlayer/Eagleplayer",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "b82ed12836571f2da72db128f1f42f348eb28cde918a3824b99443429d3eb85e",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000014e000f00080008000400010001010101010000000000000000000000000000000000640000000104d600000000000000008000000080000000000000000000000000001000"
+      }
+    }
+  },
+  "med": {
+    "active": {
+      "mode": "Own",
+      "source": "med",
+      "tool": "SYS:Programs/EaglePlayer/Eagleplayer",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "85eb7446accd041b3585b4867bb1ebc7523de06f976d6db1345cabfffb2b8375",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "SYS:Programs/EaglePlayer/Eagleplayer",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "b82ed12836571f2da72db128f1f42f348eb28cde918a3824b99443429d3eb85e",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000014e000f00080008000400010001010101010000000000000000000000000000000000640000000104d600000000000000008000000080000000000000000000000000001000"
+      }
+    },
+    "persistent": {
+      "mode": "Own",
+      "source": "med",
+      "tool": "SYS:Programs/EaglePlayer/Eagleplayer",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "85eb7446accd041b3585b4867bb1ebc7523de06f976d6db1345cabfffb2b8375",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "SYS:Programs/EaglePlayer/Eagleplayer",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "b82ed12836571f2da72db128f1f42f348eb28cde918a3824b99443429d3eb85e",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000014e000f00080008000400010001010101010000000000000000000000000000000000640000000104d600000000000000008000000080000000000000000000000000001000"
+      }
+    }
+  },
+  "mod": {
+    "active": {
+      "mode": "Own",
+      "source": "mod",
+      "tool": "SYS:Programs/EaglePlayer/Eagleplayer",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "85eb7446accd041b3585b4867bb1ebc7523de06f976d6db1345cabfffb2b8375",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "SYS:Programs/EaglePlayer/Eagleplayer",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "b82ed12836571f2da72db128f1f42f348eb28cde918a3824b99443429d3eb85e",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000014e000f00080008000400010001010101010000000000000000000000000000000000640000000104d600000000000000008000000080000000000000000000000000001000"
+      }
+    },
+    "persistent": {
+      "mode": "Own",
+      "source": "mod",
+      "tool": "SYS:Programs/EaglePlayer/Eagleplayer",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "85eb7446accd041b3585b4867bb1ebc7523de06f976d6db1345cabfffb2b8375",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "SYS:Programs/EaglePlayer/Eagleplayer",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "b82ed12836571f2da72db128f1f42f348eb28cde918a3824b99443429d3eb85e",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000014e000f00080008000400010001010101010000000000000000000000000000000000640000000104d600000000000000008000000080000000000000000000000000001000"
+      }
+    }
+  },
+  "s3m": {
+    "active": {
+      "mode": "Own",
+      "source": "s3m",
+      "tool": "SYS:Programs/EaglePlayer/Eagleplayer",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "85eb7446accd041b3585b4867bb1ebc7523de06f976d6db1345cabfffb2b8375",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "SYS:Programs/EaglePlayer/Eagleplayer",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "b82ed12836571f2da72db128f1f42f348eb28cde918a3824b99443429d3eb85e",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000014e000f00080008000400010001010101010000000000000000000000000000000000640000000104d600000000000000008000000080000000000000000000000000001000"
+      }
+    },
+    "persistent": {
+      "mode": "Own",
+      "source": "s3m",
+      "tool": "SYS:Programs/EaglePlayer/Eagleplayer",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "85eb7446accd041b3585b4867bb1ebc7523de06f976d6db1345cabfffb2b8375",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "SYS:Programs/EaglePlayer/Eagleplayer",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "b82ed12836571f2da72db128f1f42f348eb28cde918a3824b99443429d3eb85e",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000014e000f00080008000400010001010101010000000000000000000000000000000000640000000104d600000000000000008000000080000000000000000000000000001000"
+      }
+    }
+  },
+  "smus": {
+    "active": {
+      "mode": "Own",
+      "source": "smus",
+      "tool": "SYS:Programs/EaglePlayer/Eagleplayer",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "58ceb2321be4d7092e1fd5251902dad0099e57abc62dbe523f104eb467d18f41",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "SYS:Programs/EaglePlayer/Eagleplayer",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "b82ed12836571f2da72db128f1f42f348eb28cde918a3824b99443429d3eb85e",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000014e000f00080008000400010001010101010000000000000000000000000000000000640000000104d600000000000000008000000080000000000000000000000000001000"
+      }
+    },
+    "persistent": {
+      "mode": "Own",
+      "source": "smus",
+      "tool": "SYS:Programs/EaglePlayer/Eagleplayer",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "58ceb2321be4d7092e1fd5251902dad0099e57abc62dbe523f104eb467d18f41",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "SYS:Programs/EaglePlayer/Eagleplayer",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "b82ed12836571f2da72db128f1f42f348eb28cde918a3824b99443429d3eb85e",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000014e000f00080008000400010001010101010000000000000000000000000000000000640000000104d600000000000000008000000080000000000000000000000000001000"
+      }
+    }
+  },
+  "xm": {
+    "active": {
+      "mode": "Own",
+      "source": "xm",
+      "tool": "SYS:Programs/EaglePlayer/Eagleplayer",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "85eb7446accd041b3585b4867bb1ebc7523de06f976d6db1345cabfffb2b8375",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "SYS:Programs/EaglePlayer/Eagleplayer",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "b82ed12836571f2da72db128f1f42f348eb28cde918a3824b99443429d3eb85e",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000014e000f00080008000400010001010101010000000000000000000000000000000000640000000104d600000000000000008000000080000000000000000000000000001000"
+      }
+    },
+    "persistent": {
+      "mode": "Own",
+      "source": "xm",
+      "tool": "SYS:Programs/EaglePlayer/Eagleplayer",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "85eb7446accd041b3585b4867bb1ebc7523de06f976d6db1345cabfffb2b8375",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "SYS:Programs/EaglePlayer/Eagleplayer",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "b82ed12836571f2da72db128f1f42f348eb28cde918a3824b99443429d3eb85e",
+        "extension_bytes": "",
+        "layout_header": "e310000100000000014e000f00080008000400010001010101010000000000000000000000000000000000640000000104d600000000000000008000000080000000000000000000000000001000"
+      }
+    }
+  },
+  "avi": {
+    "active": {
+      "mode": "Own",
+      "source": "avi",
+      "tool": "SYS:Programs/MintVID040/PlayVideo",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "6dc71ca79eeab16b0e7e493ae274e00a4d8dc3d0552493b021d60d42b340f923",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "SYS:Programs/MintVID040/PlayVideo",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "fa3180c6feeacd6915f550867425265eaf1a629addfa3825d922722068b26c01",
+        "extension_bytes": "",
+        "layout_header": "e31000010000000000000000000800080004000100010101010100000000000000000000000000000000000000000001040000000000000000008000000080000000000000000000000000001000"
+      }
+    },
+    "persistent": {
+      "mode": "Own",
+      "source": "avi",
+      "tool": "SYS:Programs/MintVID040/PlayVideo",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "6dc71ca79eeab16b0e7e493ae274e00a4d8dc3d0552493b021d60d42b340f923",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "SYS:Programs/MintVID040/PlayVideo",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "fa3180c6feeacd6915f550867425265eaf1a629addfa3825d922722068b26c01",
+        "extension_bytes": "",
+        "layout_header": "e31000010000000000000000000800080004000100010101010100000000000000000000000000000000000000000001040000000000000000008000000080000000000000000000000000001000"
+      }
+    }
+  },
+  "mjpeg": {
+    "active": {
+      "mode": "Own",
+      "source": "mjpeg",
+      "tool": "SYS:Programs/MintVID040/PlayVideo",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "6dc71ca79eeab16b0e7e493ae274e00a4d8dc3d0552493b021d60d42b340f923",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "SYS:Programs/MintVID040/PlayVideo",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "fa3180c6feeacd6915f550867425265eaf1a629addfa3825d922722068b26c01",
+        "extension_bytes": "",
+        "layout_header": "e31000010000000000000000000800080004000100010101010100000000000000000000000000000000000000000001040000000000000000008000000080000000000000000000000000001000"
+      }
+    },
+    "persistent": {
+      "mode": "Own",
+      "source": "mjpeg",
+      "tool": "SYS:Programs/MintVID040/PlayVideo",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "6dc71ca79eeab16b0e7e493ae274e00a4d8dc3d0552493b021d60d42b340f923",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "SYS:Programs/MintVID040/PlayVideo",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "fa3180c6feeacd6915f550867425265eaf1a629addfa3825d922722068b26c01",
+        "extension_bytes": "",
+        "layout_header": "e31000010000000000000000000800080004000100010101010100000000000000000000000000000000000000000001040000000000000000008000000080000000000000000000000000001000"
+      }
+    }
+  },
+  "mpeg": {
+    "active": {
+      "mode": "Own",
+      "source": "mpeg",
+      "tool": "SYS:Programs/MintVID040/PlayVideo",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "6dc71ca79eeab16b0e7e493ae274e00a4d8dc3d0552493b021d60d42b340f923",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "SYS:Programs/MintVID040/PlayVideo",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "fa3180c6feeacd6915f550867425265eaf1a629addfa3825d922722068b26c01",
+        "extension_bytes": "",
+        "layout_header": "e31000010000000000000000000800080004000100010101010100000000000000000000000000000000000000000001040000000000000000008000000080000000000000000000000000001000"
+      }
+    },
+    "persistent": {
+      "mode": "Own",
+      "source": "mpeg",
+      "tool": "SYS:Programs/MintVID040/PlayVideo",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "6dc71ca79eeab16b0e7e493ae274e00a4d8dc3d0552493b021d60d42b340f923",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "SYS:Programs/MintVID040/PlayVideo",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "fa3180c6feeacd6915f550867425265eaf1a629addfa3825d922722068b26c01",
+        "extension_bytes": "",
+        "layout_header": "e31000010000000000000000000800080004000100010101010100000000000000000000000000000000000000000001040000000000000000008000000080000000000000000000000000001000"
+      }
+    }
+  },
+  "quicktime": {
+    "active": {
+      "mode": "Own",
+      "source": "quicktime",
+      "tool": "SYS:Programs/MintVID040/PlayVideo",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "bd83813e940df127813a13227a875e70c6afedd5e824a118f21974fe44ce6151",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "SYS:Programs/MintVID040/PlayVideo",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "fa3180c6feeacd6915f550867425265eaf1a629addfa3825d922722068b26c01",
+        "extension_bytes": "",
+        "layout_header": "e31000010000000000000000000800080004000100010101010100000000000000000000000000000000000000000001040000000000000000008000000080000000000000000000000000001000"
+      }
+    },
+    "persistent": {
+      "mode": "Own",
+      "source": "quicktime",
+      "tool": "SYS:Programs/MintVID040/PlayVideo",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "bd83813e940df127813a13227a875e70c6afedd5e824a118f21974fe44ce6151",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "SYS:Programs/MintVID040/PlayVideo",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "fa3180c6feeacd6915f550867425265eaf1a629addfa3825d922722068b26c01",
+        "extension_bytes": "",
+        "layout_header": "e31000010000000000000000000800080004000100010101010100000000000000000000000000000000000000000001040000000000000000008000000080000000000000000000000000001000"
+      }
+    }
+  },
+  "ssa": {
+    "active": {
+      "mode": "Own",
+      "source": "ssa",
+      "tool": "SYS:Programs/ClariSSA/PlaySSAAnimation",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "cfb04dc3800216674600ab789b2a58877bdd1384a7f56d13c4809b4eb878c8d0",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "SYS:Programs/ClariSSA/PlaySSAAnimation",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "fa3180c6feeacd6915f550867425265eaf1a629addfa3825d922722068b26c01",
+        "extension_bytes": "",
+        "layout_header": "e31000010000000000000000000800080004000100010101010100000000000000000000000000000000000000000001040000000000000000008000000080000000000000000000000000001000"
+      }
+    },
+    "persistent": {
+      "mode": "Own",
+      "source": "ssa",
+      "tool": "SYS:Programs/ClariSSA/PlaySSAAnimation",
+      "metadata": {
+        "format": "GLOWICON_COLORICON",
+        "sha256": "cfb04dc3800216674600ab789b2a58877bdd1384a7f56d13c4809b4eb878c8d0",
+        "stack": 4096,
+        "icon_type": 4,
+        "classic_artwork": [
+          {
+            "image_header": "0000000000080008000101010101010000000000",
+            "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+            "dimensions": [
+              8,
+              8,
+              1
+            ]
+          },
+          null
+        ],
+        "default_tool": "SYS:Programs/ClariSSA/PlaySSAAnimation",
+        "tool_types": [],
+        "tool_window": null,
+        "colour_artwork_sha256": "fa3180c6feeacd6915f550867425265eaf1a629addfa3825d922722068b26c01",
+        "extension_bytes": "",
+        "layout_header": "e31000010000000000000000000800080004000100010101010100000000000000000000000000000000000000000001040000000000000000008000000080000000000000000000000000001000"
+      }
+    }
+  },
+  "diskarchive": {
+    "active": {
+      "mode": "Own",
+      "source": "diskarchive",
+      "tool": "(not set)"
+    },
+    "persistent": {
+      "mode": "Own",
+      "source": "diskarchive",
+      "tool": "(not set)"
+    }
+  },
+  "music": {
+    "active": {
+      "mode": "Own",
+      "source": "music",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "persistent": {
+      "mode": "Own",
+      "source": "music",
+      "tool": "SYS:Utilities/MultiView"
+    }
+  },
+  "video": {
+    "active": {
+      "mode": "Own",
+      "source": "video",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "persistent": {
+      "mode": "Own",
+      "source": "video",
+      "tool": "SYS:Utilities/MultiView"
+    }
+  },
+  "imploder": {
+    "active": {
+      "mode": "Inherited",
+      "source": "archive",
+      "tool": "(not set)"
+    },
+    "persistent": {
+      "mode": "Inherited",
+      "source": "archive",
+      "tool": "(not set)"
+    }
+  },
+  "powerpacker": {
+    "active": {
+      "mode": "Inherited",
+      "source": "archive",
+      "tool": "(not set)"
+    },
+    "persistent": {
+      "mode": "Inherited",
+      "source": "archive",
+      "tool": "(not set)"
+    }
+  },
+  "rnc": {
+    "active": {
+      "mode": "Inherited",
+      "source": "archive",
+      "tool": "(not set)"
+    },
+    "persistent": {
+      "mode": "Inherited",
+      "source": "archive",
+      "tool": "(not set)"
+    }
+  },
+  "xpacker": {
+    "active": {
+      "mode": "Inherited",
+      "source": "archive",
+      "tool": "(not set)"
+    },
+    "persistent": {
+      "mode": "Inherited",
+      "source": "archive",
+      "tool": "(not set)"
+    }
+  },
+  "adz": {
+    "active": {
+      "mode": "Inherited",
+      "source": "diskarchive",
+      "tool": "(not set)"
+    },
+    "persistent": {
+      "mode": "Inherited",
+      "source": "diskarchive",
+      "tool": "(not set)"
+    }
+  },
+  "hdf": {
+    "active": {
+      "mode": "Inherited",
+      "source": "diskarchive",
+      "tool": "(not set)"
+    },
+    "persistent": {
+      "mode": "Inherited",
+      "source": "diskarchive",
+      "tool": "(not set)"
+    }
+  },
+  "iso": {
+    "active": {
+      "mode": "Inherited",
+      "source": "diskarchive",
+      "tool": "(not set)"
+    },
+    "persistent": {
+      "mode": "Inherited",
+      "source": "diskarchive",
+      "tool": "(not set)"
+    }
+  },
+  "cakewalk": {
+    "active": {
+      "mode": "Inherited",
+      "source": "music",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "persistent": {
+      "mode": "Inherited",
+      "source": "music",
+      "tool": "SYS:Utilities/MultiView"
+    }
+  },
+  "cmus": {
+    "active": {
+      "mode": "Inherited",
+      "source": "music",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "persistent": {
+      "mode": "Inherited",
+      "source": "music",
+      "tool": "SYS:Utilities/MultiView"
+    }
+  },
+  "dmcs": {
+    "active": {
+      "mode": "Inherited",
+      "source": "music",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "persistent": {
+      "mode": "Inherited",
+      "source": "music",
+      "tool": "SYS:Utilities/MultiView"
+    }
+  },
+  "midi": {
+    "active": {
+      "mode": "Inherited",
+      "source": "music",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "persistent": {
+      "mode": "Inherited",
+      "source": "music",
+      "tool": "SYS:Utilities/MultiView"
+    }
+  },
+  "cdxl": {
+    "active": {
+      "mode": "Inherited",
+      "source": "video",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "persistent": {
+      "mode": "Inherited",
+      "source": "video",
+      "tool": "SYS:Utilities/MultiView"
+    }
+  },
+  "fli": {
+    "active": {
+      "mode": "Inherited",
+      "source": "video",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "persistent": {
+      "mode": "Inherited",
+      "source": "video",
+      "tool": "SYS:Utilities/MultiView"
+    }
+  },
+  "anim": {
+    "active": {
+      "mode": "Own",
+      "source": "anim",
+      "tool": "(not set)"
+    },
+    "persistent": {
+      "mode": "Own",
+      "source": "anim",
+      "tool": "(not set)"
+    }
+  }
+}

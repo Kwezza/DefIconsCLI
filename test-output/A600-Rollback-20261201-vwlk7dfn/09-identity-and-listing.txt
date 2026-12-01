@@ -1,0 +1,10 @@
+List Workbench:Prefs/DefIconsCLI-A600-20261127-9B61
+A600 (192.168.11.195):
+rc=0
+Directory "Workbench:Prefs/DefIconsCLI-A600-20261127-9B61" on Tuesday 01-Dec-26
+DefIcons-active.prefs          2752 ----rwed Friday    09:16:34
+DefIcons-persistent.prefs       2752 ----rwed Friday    09:16:35
+def_archive-active.info        1512 ----rwed Friday    09:16:35
+def_archive-persistent.info       1512 ----rwed Friday    09:16:35
+def_adf-persistent.info        1666 ----rwed Friday    09:19:42
+5 files - 9K bytes - 27 blocks used

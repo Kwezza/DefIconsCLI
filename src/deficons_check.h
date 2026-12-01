@@ -32,6 +32,7 @@ typedef struct DeficonsCheckSummary {
     size_t unique_tools_checked;
     size_t tools_found;
     size_t tools_missing;
+    size_t tools_unset;
     size_t tools_unverified;
     size_t ok_entries;
     size_t infos;

@@ -42,8 +42,9 @@ Version 0.8.0 implements:
   from the nearest usable ancestor or the documented generic fallback.
 - `SETICON TYPE=<name> ICON=<path> [DRYRUN|APPLY|SAVE] [REPLACE] [USESOURCE]`
   to install a complete supplied `.info` icon.
-- `SETTOOL TYPE=<name> TOOL=<path> [DRYRUN|APPLY|SAVE] [REPLACE]` to change
-  only a type's Default Tool, creating a dedicated child icon when needed.
+- `SETTOOL TYPE=<name> {TOOL=<path>|CLEAR} [DRYRUN|APPLY|SAVE] [REPLACE]` to
+  change or explicitly clear a type's Default Tool, creating a dedicated
+  child icon when needed.
 - Bounded parsing and resolution that uses the parsed parent indexes, not a
   hard-coded file-type hierarchy.
 
@@ -283,7 +284,7 @@ DefIconsCLI TEST <filename>
 DefIconsCLI TEST <filename> EXPECT <type>
 DefIconsCLI CLONEICON TYPE=<name> [DRYRUN|APPLY|SAVE]
 DefIconsCLI SETICON TYPE=<name> ICON=<path> [DRYRUN|APPLY|SAVE] [REPLACE] [USESOURCE]
-DefIconsCLI SETTOOL TYPE=<name> TOOL=<path> [DRYRUN|APPLY|SAVE] [REPLACE]
+DefIconsCLI SETTOOL TYPE=<name> {TOOL=<path>|CLEAR} [DRYRUN|APPLY|SAVE] [REPLACE]
 ```
 
 `TEST` accepts absolute and relative AmigaDOS paths. Quote paths containing
@@ -561,14 +562,18 @@ DefIconsCLI SETICON TYPE=zip ICON="Work:Icons/ZIP.info" SAVE REPLACE
 DefIconsCLI SETICON TYPE=zip ICON="Work:Icons/ZIP.info" SAVE USESOURCE
 DefIconsCLI SETTOOL TYPE=mod TOOL="Work:Eagle Player/Player" DRYRUN
 DefIconsCLI SETTOOL TYPE=mod TOOL="Work:Eagle Player/Player" SAVE
+DefIconsCLI SETTOOL TYPE=archive CLEAR APPLY
+DefIconsCLI SETTOOL TYPE=archive CLEAR SAVE REPLACE
 ```
 
 Omitting the mode means `DRYRUN`. DRYRUN does not call the mutation writer,
 but resolving an effective icon through an on-demand `ENV:` handler may
 materialize that icon in the active RAM cache. `APPLY` writes only to the active
 `ENV:Sys/def_<type>.info`; `SAVE` writes and verifies `ENVARC:Sys` first,
-then activates the icon in `ENV:Sys`, preserving each scope's Default Tool
-independently when `PRESERVETOOL` is selected. Both roots are checked
+then rechecks and, when necessary, activates the icon in `ENV:Sys`, preserving
+each scope's Default Tool independently when `PRESERVETOOL` is selected. If
+the complete intended active DiskObject semantics are already visible after
+the persistent save, the redundant active replacement is not performed. Both roots are checked
 before writes. Existing-file identity aliases, same-parent/name aliases for
 absent targets, and active aliases of the physical SYS archive are refused.
 Indeterminate required identity also refuses the operation. A partial SAVE is
@@ -578,9 +583,13 @@ If either target already exists, both commands refuse unless `REPLACE` is
 explicit. Before replacement, the old `.info` is copied into a uniquely
 created sibling backup directory as `original.info`; the backup is byte-
 verified and retained after success. The new icon is staged through
-icon.library, loaded again for verification, and installed by same-volume
-rename. If installation or verification fails, the old destination is
-restored when safe. Keep the reported backup until the new icon has been
+icon.library and compared for complete supported semantics. Persistent
+destinations use same-volume rename; active destinations use a verified
+icon.library shadow write so an AmigaOS 3.2 external hardlink cannot make the
+archive reappear in a supposedly vacant rename slot. If installation or
+verification fails, the old destination is restored and verified when safe.
+A commit whose non-essential cleanup fails is reported as a warning, with
+the held-original/recovery paths retained. Keep the reported backup until the new icon has been
 checked; recovery should first preserve any current target, then restore the
 backup to the corresponding ENV or ENVARC destination.
 
@@ -595,12 +604,15 @@ bits, and timestamps are not preserved. No icon pixels are decoded for
 editing or modified deliberately.
 
 `SETTOOL` changes only `do_DefaultTool` on the effective existing DiskObject.
-For inherited types it writes a dedicated `def_<type>.info`, never its
+`CLEAR` is an explicit override to `NULL`; `TOOL=""` and the combination
+`TOOL=... CLEAR` are rejected. CLEAR never modifies an inherited parent:
+for inherited types it writes a dedicated `def_<type>.info`, never its
 ancestor. Artwork, selected artwork, ToolTypes, icon type, stack size, and
 other DiskObject metadata are preserved by the icon.library round-trip and
-were compared in the disposable hardware harness. Production post-write
-verification reloads the icon and checks the requested Default Tool; it does
-not independently compare every metadata field. AmigaDOS paths with
+were compared in the disposable hardware harness. Production staged and final
+verification reload both DiskObjects and compare the supported semantic
+fields, including Default Tool, ToolTypes, type, stack, position and image
+data; a matching Default Tool alone is never sufficient. AmigaDOS paths with
 spaces and assigns are accepted. A missing executable is a warning, not a
 failure, and DefIconsCLI never launches the selected program.
 
@@ -735,7 +747,8 @@ walking the active copy unnecessarily.
 
 - `0` (`RETURN_OK`): command completed without errors or warnings. For
   commands other than CHECK, a missing icon is a valid result.
-- `5` (`RETURN_WARN`): CHECK found warnings or unverified conditions, or a
+- `5` (`RETURN_WARN`): CHECK found warnings or unverified conditions, a
+  committed icon update retained a non-critical cleanup error, or a
   read-only command parsed a valid empty database.
 - `10` (`RETURN_ERROR`): invalid arguments, unknown/ambiguous type, file
   access or format error, a CHECK error, unreliable icon inspection, or
@@ -757,7 +770,8 @@ or partial SAVE; `20` means insufficient memory. A partial SAVE is never
 reported as success.
 
 For `SETICON` and `SETTOOL`, return code 0 means the plan or requested
-operation completed. Existing destinations without `REPLACE`, invalid or
+operation completed. Return code 5 means the intended icon was committed and
+verified but required cleanup did not complete. Existing destinations without `REPLACE`, invalid or
 missing sources, failed backups, write/verification errors, rollback errors,
 and partial SAVE return 10. Insufficient memory returns 20. A missing
 SETTOOL executable is reported as a warning and does not prevent success.

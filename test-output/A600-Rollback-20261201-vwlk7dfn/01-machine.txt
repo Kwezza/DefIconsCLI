@@ -1,0 +1,98 @@
+A600 (192.168.11.195):
+{
+ "amiga": "A600",
+ "address": "192.168.11.195",
+ "running_for": "92 min",
+ "system": {
+  "os": "AmigaOS 3.2",
+  "kickstart": "47.111",
+  "workbench": "47.5",
+  "cpu": "68040",
+  "fpu": "FPU",
+  "processor": "68040 with FPU (68040.library loaded)"
+ },
+ "sysinfo": {
+  "pointer": "12\t261\t640\t512",
+  "chip_free": "1791136",
+  "chip_total": "2080768",
+  "chip_largest": "1602072",
+  "fast_free": "47916928",
+  "fast_total": "67108864",
+  "fast_largest": "46092984",
+  "total_free": "49708064",
+  "screen_paused": "0",
+  "uptime": "5538",
+  "daemon_uptime": "5523",
+  "exec_version": "47.10",
+  "kickstart": "47.111",
+  "bsdsocket": "4.364",
+  "graphics": "47.10",
+  "cpu": "68040",
+  "attn_flags": "32895",
+  "deflate_fast": "51",
+  "deflate_best": "20",
+  "inflate": "48",
+  "text": "1",
+  "debug": "1",
+  "note": "1",
+  "readfrom": "1",
+  "loaded": "1",
+  "trace": "1",
+  "poke": "0",
+  "probe": "1",
+  "emu68": "0",
+  "execbase": "400008bc",
+  "self": "Workbench:C/amigentd",
+  "zz9000": "0"
+ },
+ "volumes": [
+  {
+   "name": "PiDisk:",
+   "used": 5120,
+   "free": 268430336,
+   "capacity": 268435456,
+   "blocksize": 512
+  },
+  {
+   "name": "RAM Disk:",
+   "used": 27648,
+   "free": 49637376,
+   "capacity": 49665024,
+   "blocksize": 1024
+  },
+  {
+   "name": "Work:",
+   "used": 714263040,
+   "free": 6705359872,
+   "capacity": 7419622912,
+   "blocksize": 512
+  },
+  {
+   "name": "Games:",
+   "used": 2855209472,
+   "free": 4084986368,
+   "capacity": 6940195840,
+   "blocksize": 512
+  },
+  {
+   "name": "Workbench:",
+   "used": 110627328,
+   "free": 842960896,
+   "capacity": 953588224,
+   "blocksize": 512
+  }
+ ],
+ "recording": {
+  "screen_text": true,
+  "debug_output": true
+ },
+ "packing": {
+  "mode": "auto",
+  "from_amiga": "off",
+  "to_amiga": "off",
+  "line_kbs": 205.5,
+  "amiga_packs_kbs": 51,
+  "amiga_packs_best_kbs": 20,
+  "amiga_unpacks_kbs": 48
+ }
+}

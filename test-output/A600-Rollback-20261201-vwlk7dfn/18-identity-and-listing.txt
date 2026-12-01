@@ -1,0 +1,12 @@
+List ENV:
+A600 (192.168.11.195):
+rc=0
+Directory "ENV:" on Tuesday 01-Dec-26
+DefIcons.prefs                 2752 ----rw-d 18-Nov-26 10:53:29
+Versions                        Dir ----rwed 13-Jan-78 00:19:25
+Kickstart                         6 ----rw-d 28-Jan-78 17:41:51
+Workbench                         4 ----rw-d 28-Jan-78 17:41:51
+Picasso96                       Dir ----rwed 13-Jan-78 03:39:19
+sys                             Dir ----rwed Friday    10:42:00
+Language                          7 ----rw-d 28-Jan-78 17:41:51
+4 files - 2K bytes - 3 directories - 16 blocks used

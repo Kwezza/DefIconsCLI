@@ -1,0 +1,25 @@
+DefIconsCLI 0.8.0 - Type Information
+
+Database:       ENV:DefIcons.prefs
+Type:           ssa
+Parent:         video
+Generation:     3
+Has children:   No
+
+Resolution basis: filesystem-derived; not the live Workbench cache
+
+ACTIVE (ENV:Sys) - Own
+  Source type:  ssa
+  Logical path: ENV:Sys/def_ssa.info
+  Physical path: RAM Disk:ENV/sys/def_ssa.info
+  Icon type: 4
+  Default Tool: SYS:Programs/ClariSSA/PlaySSAAnimation
+
+PERSISTENT (ENVARC:Sys) - Own
+  Source type:  ssa
+  Logical path: ENVARC:Sys/def_ssa.info
+  Physical path: Workbench:Prefs/Env-Archive/Sys/def_ssa.info
+  Icon type: 4
+  Default Tool: SYS:Programs/ClariSSA/PlaySSAAnimation
+
+Active/persistent association: Same

@@ -1,0 +1,714 @@
+{
+  "persistent": {
+    "": {
+      "sys": {
+        "type": "DIR",
+        "name": "Sys",
+        "size": 0,
+        "protection": "0000ee00",
+        "date": "2026-12-01 13:15:36"
+      },
+      "versions": {
+        "type": "DIR",
+        "name": "Versions",
+        "size": 0,
+        "protection": "0000ee00",
+        "date": "1978-01-13 00:19:25"
+      },
+      "deficons.prefs": {
+        "type": "FILE",
+        "name": "deficons.prefs",
+        "size": 2752,
+        "protection": "0000cc02",
+        "date": "2026-11-18 10:53:29"
+      },
+      "mmu-configuration": {
+        "type": "FILE",
+        "name": "MMU-Configuration",
+        "size": 6140,
+        "protection": "00000000",
+        "date": "2026-11-15 16:51:02"
+      },
+      "picasso96": {
+        "type": "DIR",
+        "name": "Picasso96",
+        "size": 0,
+        "protection": "00000000",
+        "date": "1978-01-13 03:39:19"
+      },
+      "amigent-home": {
+        "type": "FILE",
+        "name": "amigent-home",
+        "size": 12,
+        "protection": "00000000",
+        "date": "2026-11-20 20:21:55"
+      },
+      "whatsami.prefs": {
+        "type": "FILE",
+        "name": "WhatsAmi.prefs",
+        "size": 321,
+        "protection": "00000000",
+        "date": "2026-11-18 10:19:05"
+      },
+      "voodoo-x": {
+        "type": "DIR",
+        "name": "Voodoo-X",
+        "size": 0,
+        "protection": "00000000",
+        "date": "2026-11-30 15:21:13"
+      },
+      "datatypes": {
+        "type": "DIR",
+        "name": "Datatypes",
+        "size": 0,
+        "protection": "00000000",
+        "date": "2026-11-27 09:50:48"
+      },
+      "ssa": {
+        "type": "DIR",
+        "name": "SSA",
+        "size": 0,
+        "protection": "00000000",
+        "date": "2026-11-27 10:45:37"
+      },
+      "hangar": {
+        "type": "DIR",
+        "name": "Hangar",
+        "size": 0,
+        "protection": "00000000",
+        "date": "2026-11-30 15:22:21"
+      }
+    },
+    "Sys": {
+      "dic45c600022f036000": {
+        "type": "DIR",
+        "name": "DIC45c600022f036000",
+        "size": 0,
+        "protection": "00000000",
+        "date": "2026-11-27 09:19:17"
+      },
+      "dic45c6000236000d00": {
+        "type": "DIR",
+        "name": "DIC45c6000236000d00",
+        "size": 0,
+        "protection": "00000000",
+        "date": "2026-11-27 09:26:00"
+      },
+      "def_adf.info": {
+        "type": "FILE",
+        "name": "def_adf.info",
+        "size": 1666,
+        "protection": "00000000",
+        "date": "2026-11-27 09:26:00"
+      },
+      "def_harddisk.info": {
+        "type": "FILE",
+        "name": "def_harddisk.info",
+        "size": 1332,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "def_trashcan.info": {
+        "type": "FILE",
+        "name": "def_trashcan.info",
+        "size": 2916,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "def_drawer.info": {
+        "type": "FILE",
+        "name": "def_drawer.info",
+        "size": 1484,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "def_work.info": {
+        "type": "FILE",
+        "name": "def_work.info",
+        "size": 1730,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "wbconfig.prefs": {
+        "type": "FILE",
+        "name": "WBConfig.prefs",
+        "size": 54,
+        "protection": "00000002",
+        "date": "2021-04-13 02:43:14"
+      },
+      "def_sys.info": {
+        "type": "FILE",
+        "name": "def_sys.info",
+        "size": 2038,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "def_install.info": {
+        "type": "FILE",
+        "name": "def_install.info",
+        "size": 1596,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "def_anim.info": {
+        "type": "FILE",
+        "name": "def_anim.info",
+        "size": 1648,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "def_amigaguide.info": {
+        "type": "FILE",
+        "name": "def_amigaguide.info",
+        "size": 2040,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "def_ascii.info": {
+        "type": "FILE",
+        "name": "def_ascii.info",
+        "size": 1307,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "def_asm.info": {
+        "type": "FILE",
+        "name": "def_asm.info",
+        "size": 1227,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "def_c.info": {
+        "type": "FILE",
+        "name": "def_c.info",
+        "size": 1227,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "def_cd0.info": {
+        "type": "FILE",
+        "name": "def_cd0.info",
+        "size": 1638,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "def_cpp.info": {
+        "type": "FILE",
+        "name": "def_cpp.info",
+        "size": 1227,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "def_diskarchive.info": {
+        "type": "FILE",
+        "name": "def_diskarchive.info",
+        "size": 1622,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "dic45c600022e063c00": {
+        "type": "DIR",
+        "name": "DIC45c600022e063c00",
+        "size": 0,
+        "protection": "00000000",
+        "date": "2026-11-27 09:18:31"
+      },
+      "def_archive.info": {
+        "type": "FILE",
+        "name": "def_archive.info",
+        "size": 1512,
+        "protection": "00000000",
+        "date": "2026-11-27 09:16:35"
+      },
+      "def_font.info": {
+        "type": "FILE",
+        "name": "def_font.info",
+        "size": 1048,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "def_h.info": {
+        "type": "FILE",
+        "name": "def_h.info",
+        "size": 1227,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "def_i.info": {
+        "type": "FILE",
+        "name": "def_i.info",
+        "size": 1227,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "def_iff.info": {
+        "type": "FILE",
+        "name": "def_iff.info",
+        "size": 1674,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "def_key.info": {
+        "type": "FILE",
+        "name": "def_key.info",
+        "size": 1924,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "def_kickstart.info": {
+        "type": "FILE",
+        "name": "def_kickstart.info",
+        "size": 1688,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "def_music.info": {
+        "type": "FILE",
+        "name": "def_music.info",
+        "size": 1368,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "def_officedocs.info": {
+        "type": "FILE",
+        "name": "def_officedocs.info",
+        "size": 1368,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "def_pdf.info": {
+        "type": "FILE",
+        "name": "def_pdf.info",
+        "size": 1480,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "def_picture.info": {
+        "type": "FILE",
+        "name": "def_picture.info",
+        "size": 1674,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "def_prefs.info": {
+        "type": "FILE",
+        "name": "def_prefs.info",
+        "size": 1396,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "def_rad.info": {
+        "type": "FILE",
+        "name": "def_rad.info",
+        "size": 1322,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "def_ram.info": {
+        "type": "FILE",
+        "name": "def_RAM.info",
+        "size": 1056,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "def_rexx.info": {
+        "type": "FILE",
+        "name": "def_rexx.info",
+        "size": 1741,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "def_script.info": {
+        "type": "FILE",
+        "name": "def_script.info",
+        "size": 1233,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "def_sound.info": {
+        "type": "FILE",
+        "name": "def_sound.info",
+        "size": 1282,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "def_src.info": {
+        "type": "FILE",
+        "name": "def_src.info",
+        "size": 1227,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "def_tool.info": {
+        "type": "FILE",
+        "name": "def_tool.info",
+        "size": 1870,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "def_video.info": {
+        "type": "FILE",
+        "name": "def_video.info",
+        "size": 1676,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "pointer.prefs": {
+        "type": "FILE",
+        "name": "Pointer.prefs",
+        "size": 6012,
+        "protection": "0000cc02",
+        "date": "2021-04-13 02:43:28"
+      },
+      "font.prefs": {
+        "type": "FILE",
+        "name": "Font.prefs",
+        "size": 518,
+        "protection": "00000002",
+        "date": "2021-04-13 02:43:33"
+      },
+      "wbpattern.prefs": {
+        "type": "FILE",
+        "name": "WBPattern.prefs",
+        "size": 290,
+        "protection": "00000002",
+        "date": "2026-11-15 23:22:46"
+      },
+      "screenmode.prefs": {
+        "type": "FILE",
+        "name": "ScreenMode.prefs",
+        "size": 62,
+        "protection": "00000002",
+        "date": "2026-11-20 19:40:50"
+      },
+      "workbench.prefs": {
+        "type": "FILE",
+        "name": "Workbench.prefs",
+        "size": 84,
+        "protection": "00000002",
+        "date": "2021-04-13 02:43:33"
+      },
+      "def_disk.info": {
+        "type": "FILE",
+        "name": "def_disk.info",
+        "size": 1778,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "def_card.info": {
+        "type": "FILE",
+        "name": "def_card.info",
+        "size": 1362,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "def_project.info": {
+        "type": "FILE",
+        "name": "def_project.info",
+        "size": 1200,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      }
+    }
+  },
+  "active": {
+    "": {
+      "deficons.prefs": {
+        "type": "FILE",
+        "name": "DefIcons.prefs",
+        "size": 2752,
+        "protection": "0000cc02",
+        "date": "2026-11-18 10:53:29"
+      },
+      "versions": {
+        "type": "DIR",
+        "name": "Versions",
+        "size": 0,
+        "protection": "0000ee00",
+        "date": "1978-01-13 00:19:25"
+      },
+      "kickstart": {
+        "type": "FILE",
+        "name": "Kickstart",
+        "size": 6,
+        "protection": "00000002",
+        "date": "1978-01-28 17:41:51"
+      },
+      "workbench": {
+        "type": "FILE",
+        "name": "Workbench",
+        "size": 4,
+        "protection": "00000002",
+        "date": "1978-01-28 17:41:51"
+      },
+      "picasso96": {
+        "type": "DIR",
+        "name": "Picasso96",
+        "size": 0,
+        "protection": "00000000",
+        "date": "1978-01-13 03:39:19"
+      },
+      "sys": {
+        "type": "DIR",
+        "name": "sys",
+        "size": 0,
+        "protection": "0000ee00",
+        "date": "2026-12-01 13:15:30"
+      },
+      "language": {
+        "type": "FILE",
+        "name": "Language",
+        "size": 7,
+        "protection": "00000002",
+        "date": "1978-01-28 17:41:51"
+      }
+    },
+    "Sys": {
+      "def_archive.info": {
+        "type": "FILE",
+        "name": "def_archive.info",
+        "size": 1512,
+        "protection": "00000000",
+        "date": "2026-11-27 09:16:35"
+      },
+      "def_ssa.info": {
+        "type": "FILE",
+        "name": "def_ssa.info",
+        "size": 1691,
+        "protection": "00000000",
+        "date": "2026-11-27 10:41:59"
+      },
+      "def_quicktime.info": {
+        "type": "FILE",
+        "name": "def_quicktime.info",
+        "size": 1686,
+        "protection": "00000000",
+        "date": "2026-11-27 10:38:10"
+      },
+      "def_mpeg.info": {
+        "type": "FILE",
+        "name": "def_mpeg.info",
+        "size": 1686,
+        "protection": "00000000",
+        "date": "2026-11-27 10:38:09"
+      },
+      "def_mjpeg.info": {
+        "type": "FILE",
+        "name": "def_mjpeg.info",
+        "size": 1686,
+        "protection": "00000000",
+        "date": "2026-11-27 10:38:07"
+      },
+      "def_avi.info": {
+        "type": "FILE",
+        "name": "def_avi.info",
+        "size": 1686,
+        "protection": "00000000",
+        "date": "2026-11-27 10:38:06"
+      },
+      "def_xm.info": {
+        "type": "FILE",
+        "name": "def_xm.info",
+        "size": 1381,
+        "protection": "00000000",
+        "date": "2026-11-27 10:05:30"
+      },
+      "def_smus.info": {
+        "type": "FILE",
+        "name": "def_smus.info",
+        "size": 1381,
+        "protection": "00000000",
+        "date": "2026-11-27 10:05:28"
+      },
+      "def_s3m.info": {
+        "type": "FILE",
+        "name": "def_s3m.info",
+        "size": 1381,
+        "protection": "00000000",
+        "date": "2026-11-27 10:05:27"
+      },
+      "def_med.info": {
+        "type": "FILE",
+        "name": "def_med.info",
+        "size": 1381,
+        "protection": "00000000",
+        "date": "2026-11-27 10:05:25"
+      },
+      "def_cmod.info": {
+        "type": "FILE",
+        "name": "def_cmod.info",
+        "size": 1381,
+        "protection": "00000000",
+        "date": "2026-11-27 10:05:24"
+      },
+      "def_zoom.info": {
+        "type": "FILE",
+        "name": "def_zoom.info",
+        "size": 1664,
+        "protection": "00000000",
+        "date": "2026-11-27 09:19:16"
+      },
+      "def_warp.info": {
+        "type": "FILE",
+        "name": "def_warp.info",
+        "size": 1664,
+        "protection": "00000000",
+        "date": "2026-11-27 09:19:15"
+      },
+      "def_lhwarp.info": {
+        "type": "FILE",
+        "name": "def_lhwarp.info",
+        "size": 1664,
+        "protection": "00000000",
+        "date": "2026-11-27 09:19:14"
+      },
+      "def_dms.info": {
+        "type": "FILE",
+        "name": "def_dms.info",
+        "size": 1664,
+        "protection": "00000000",
+        "date": "2026-11-27 09:19:13"
+      },
+      "def_uuencode.info": {
+        "type": "FILE",
+        "name": "def_uuencode.info",
+        "size": 1512,
+        "protection": "00000000",
+        "date": "2026-11-27 09:19:12"
+      },
+      "def_compress.info": {
+        "type": "FILE",
+        "name": "def_compress.info",
+        "size": 1512,
+        "protection": "00000000",
+        "date": "2026-11-27 09:19:11"
+      },
+      "def_zoo.info": {
+        "type": "FILE",
+        "name": "def_zoo.info",
+        "size": 1512,
+        "protection": "00000000",
+        "date": "2026-11-27 09:19:11"
+      },
+      "def_zip.info": {
+        "type": "FILE",
+        "name": "def_zip.info",
+        "size": 1512,
+        "protection": "00000000",
+        "date": "2026-11-27 09:19:10"
+      },
+      "def_tar.info": {
+        "type": "FILE",
+        "name": "def_tar.info",
+        "size": 1512,
+        "protection": "00000000",
+        "date": "2026-11-27 09:19:09"
+      },
+      "def_rar.info": {
+        "type": "FILE",
+        "name": "def_rar.info",
+        "size": 1512,
+        "protection": "00000000",
+        "date": "2026-11-27 09:19:08"
+      },
+      "def_lzx.info": {
+        "type": "FILE",
+        "name": "def_lzx.info",
+        "size": 1512,
+        "protection": "00000000",
+        "date": "2026-11-27 09:19:07"
+      },
+      "def_lharc.info": {
+        "type": "FILE",
+        "name": "def_lharc.info",
+        "size": 1512,
+        "protection": "00000000",
+        "date": "2026-11-27 09:19:06"
+      },
+      "def_arc.info": {
+        "type": "FILE",
+        "name": "def_arc.info",
+        "size": 1512,
+        "protection": "00000000",
+        "date": "2026-11-27 09:19:06"
+      },
+      "def_gzip.info": {
+        "type": "FILE",
+        "name": "def_gzip.info",
+        "size": 1512,
+        "protection": "00000000",
+        "date": "2026-11-27 09:19:05"
+      },
+      "def_arj.info": {
+        "type": "FILE",
+        "name": "def_arj.info",
+        "size": 1512,
+        "protection": "00000000",
+        "date": "2026-11-27 09:19:04"
+      },
+      "def_adf.info": {
+        "type": "FILE",
+        "name": "def_adf.info",
+        "size": 1666,
+        "protection": "00000000",
+        "date": "2026-11-27 09:26:00"
+      },
+      "def_drawer.info": {
+        "type": "FILE",
+        "name": "def_drawer.info",
+        "size": 1484,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "def_mod.info": {
+        "type": "FILE",
+        "name": "def_mod.info",
+        "size": 1381,
+        "protection": "00000000",
+        "date": "2026-11-27 10:05:26"
+      },
+      "def_disk.info": {
+        "type": "FILE",
+        "name": "def_disk.info",
+        "size": 1778,
+        "protection": "0000ee00",
+        "date": "2021-04-13 02:43:33"
+      },
+      "workbench.prefs": {
+        "type": "FILE",
+        "name": "workbench.prefs",
+        "size": 84,
+        "protection": "00000002",
+        "date": "2021-04-13 02:43:33"
+      },
+      "wbpattern.prefs": {
+        "type": "FILE",
+        "name": "wbpattern.prefs",
+        "size": 290,
+        "protection": "00000002",
+        "date": "2026-11-15 23:22:46"
+      },
+      "font.prefs": {
+        "type": "FILE",
+        "name": "font.prefs",
+        "size": 518,
+        "protection": "00000002",
+        "date": "2021-04-13 02:43:33"
+      },
+      "pointer.prefs": {
+        "type": "FILE",
+        "name": "pointer.prefs",
+        "size": 6012,
+        "protection": "0000cc02",
+        "date": "2021-04-13 02:43:28"
+      },
+      "screenmode.prefs": {
+        "type": "FILE",
+        "name": "screenmode.prefs",
+        "size": 62,
+        "protection": "00000002",
+        "date": "2026-11-20 19:40:50"
+      }
+    }
+  }
+}

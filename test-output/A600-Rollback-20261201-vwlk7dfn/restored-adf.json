@@ -1,0 +1,60 @@
+{
+  "persistent": {
+    "sha256": "06fb88523e20f85d5d19a04a800e8633466cbdd0cf45ae140fbe0e1f01f7826b",
+    "matches_original_persistent_bytes": false,
+    "differing_offsets_from_original_persistent": [
+      22,
+      23,
+      24,
+      25,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      89,
+      90,
+      91
+    ],
+    "size": 1666,
+    "tool": "c:DAControl",
+    "tool_types": [
+      "(WRITEPROTECTED=No)"
+    ],
+    "stack": 4096,
+    "classic_artwork_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+    "extended_artwork_sha256": "be4ebc530e6667002da90d32c39bcabeab58416debbfb06cac8611de2b8548fb"
+  },
+  "active": {
+    "sha256": "06fb88523e20f85d5d19a04a800e8633466cbdd0cf45ae140fbe0e1f01f7826b",
+    "matches_original_persistent_bytes": false,
+    "differing_offsets_from_original_persistent": [
+      22,
+      23,
+      24,
+      25,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      89,
+      90,
+      91
+    ],
+    "size": 1666,
+    "tool": "c:DAControl",
+    "tool_types": [
+      "(WRITEPROTECTED=No)"
+    ],
+    "stack": 4096,
+    "classic_artwork_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+    "extended_artwork_sha256": "be4ebc530e6667002da90d32c39bcabeab58416debbfb06cac8611de2b8548fb"
+  }
+}

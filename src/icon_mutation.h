@@ -39,6 +39,30 @@ typedef enum IconMutationInstallStatus {
     ICON_MUTATION_INSTALL_OUT_OF_MEMORY
 } IconMutationInstallStatus;
 
+typedef enum IconMutationTransactionState {
+    ICON_MUTATION_TRANSACTION_UNKNOWN = 0,
+    ICON_MUTATION_TRANSACTION_SUCCESS,
+    ICON_MUTATION_TRANSACTION_COMMITTED_WITH_CLEANUP_ERROR,
+    ICON_MUTATION_TRANSACTION_FAILED_WITHOUT_CHANGE,
+    ICON_MUTATION_TRANSACTION_FAILED_ROLLED_BACK,
+    ICON_MUTATION_TRANSACTION_FAILED_ROLLBACK,
+    ICON_MUTATION_TRANSACTION_DESTINATION_UNVERIFIED
+} IconMutationTransactionState;
+
+typedef struct IconMutationTransaction {
+    IconMutationTransactionState state;
+    char phase[40];
+    char operation[40];
+    char source_path[DEFICONS_ICON_PATH_MAX];
+    char destination_path[DEFICONS_ICON_PATH_MAX];
+    char recovery_path[DEFICONS_ICON_PATH_MAX];
+    char held_original_path[DEFICONS_ICON_PATH_MAX];
+    long primary_error;
+    long cleanup_error;
+    long rollback_error;
+    int destination_verified;
+} IconMutationTransaction;
+
 typedef struct IconMutationRequest {
     IconMutationKind kind;
     IconMutationMode mode;
@@ -46,6 +70,7 @@ typedef struct IconMutationRequest {
     const char *type_name;
     const char *icon_path;
     const char *tool_path;
+    int clear_default_tool;
     int replace;
 } IconMutationRequest;
 
@@ -89,6 +114,33 @@ typedef struct IconMutationFileOps {
         size_t backup_path_size,
         long *error_code_out,
         void *context);
+    IconMutationInstallStatus (*install_icon_detailed)(
+        const char *source_path,
+        const char *destination_path,
+        int override_default_tool,
+        const char *default_tool,
+        int replace,
+        char *backup_path,
+        size_t backup_path_size,
+        IconMutationTransaction *transaction_out,
+        void *context);
+    IconMutationInstallStatus (*install_active_icon_detailed)(
+        const char *source_path,
+        const char *destination_path,
+        int override_default_tool,
+        const char *default_tool,
+        int replace,
+        char *backup_path,
+        size_t backup_path_size,
+        IconMutationTransaction *transaction_out,
+        void *context);
+    IconMutationIconStatus (*verify_icon)(
+        const char *source_path,
+        const char *destination_path,
+        int override_default_tool,
+        const char *default_tool,
+        long *error_code_out,
+        void *context);
 } IconMutationFileOps;
 
 typedef struct IconMutationReport {
@@ -97,6 +149,7 @@ typedef struct IconMutationReport {
     IconMutationKind kind;
     IconMutationMode mode;
     IconMutationPolicy policy;
+    int clear_default_tool;
     char type_name[DEFICONS_MAX_TYPE_NAME];
     char source_path[DEFICONS_ICON_PATH_MAX];
     char effective_source_type[DEFICONS_MAX_TYPE_NAME];
@@ -112,6 +165,8 @@ typedef struct IconMutationReport {
     long error_code;
     long active_error;
     long persistent_error;
+    IconMutationTransaction active_transaction;
+    IconMutationTransaction persistent_transaction;
     int program_missing;
 } IconMutationReport;
 
@@ -129,5 +184,7 @@ IconMutationStatus icon_mutation_run(
     IconMutationReport *report_out);
 
 const char *icon_mutation_status_name(IconMutationStatus status);
+const char *icon_mutation_transaction_state_name(
+    IconMutationTransactionState state);
 
 #endif

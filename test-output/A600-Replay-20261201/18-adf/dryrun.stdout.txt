@@ -1,0 +1,17 @@
+DefIconsCLI 0.8.0 - Set Default Tool
+
+Database:          ENV:DefIcons.prefs
+Operation:         SETTOOL
+Type:              adf
+Mode:              DRYRUN
+Status:            Validation passed
+Source icon:       Workbench:Prefs/Env-Archive/Sys/def_adf.info
+Effective source:  adf
+Active Default Tool: c:DAControl
+Persistent Default Tool: c:DAControl
+Policy:            CHANGE DEFAULT TOOL
+Active target:     ENV:Sys/def_adf.info (Present)
+Persistent target: ENVARC:Sys/def_adf.info (Present)
+
+Action: Would update the Default Tool.
+No icon files or Default Tools changed.

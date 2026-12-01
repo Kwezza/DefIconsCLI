@@ -1,0 +1,3 @@
+{
+  "command": "RAM:DefIconsCLI SETTOOL TYPE=archive CLEAR SAVE REPLACE"
+}

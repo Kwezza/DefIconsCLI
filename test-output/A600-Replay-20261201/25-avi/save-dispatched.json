@@ -1,0 +1,3 @@
+{
+  "command": "RAM:DefIconsCLI SETTOOL TYPE=avi TOOL=\"SYS:Programs/MintVID040/PlayVideo\" SAVE REPLACE"
+}

@@ -1,0 +1,12 @@
+{
+  "active": {
+    "mode": "Own",
+    "source": "cmod",
+    "tool": "SYS:Programs/EaglePlayer/Eagleplayer"
+  },
+  "persistent": {
+    "mode": "Own",
+    "source": "cmod",
+    "tool": "SYS:Programs/EaglePlayer/Eagleplayer"
+  }
+}

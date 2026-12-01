@@ -1,0 +1,20 @@
+DefIconsCLI 0.8.0 - Set Default Tool
+
+Database:          ENV:DefIcons.prefs
+Operation:         SETTOOL
+Type:              archive
+Mode:              SAVE
+Status:            Completed successfully
+Source icon:       Workbench:Prefs/Env-Archive/Sys/def_archive.info
+Effective source:  archive
+Active Default Tool: (not set)
+Persistent Default Tool: (not set)
+Policy:            CLEAR DEFAULT TOOL
+Active target:     ENV:Sys/def_archive.info (Present)
+Persistent target: ENVARC:Sys/def_archive.info (Present)
+Active backup:     ENV:Sys/DIC45ca00032f095200/original.info
+Persistent backup: ENVARC:Sys/DIC45ca00032f094500/original.info
+
+Results
+  Persistent (ENVARC:): Saved and verified
+  Active (ENV:):        Updated and verified

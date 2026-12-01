@@ -1,0 +1,3 @@
+{
+  "command": "RAM:DefIconsCLI SETTOOL TYPE=ssa TOOL=\"SYS:Programs/ClariSSA/PlaySSAAnimation\" SAVE REPLACE"
+}

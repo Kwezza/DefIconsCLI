@@ -1,0 +1,25 @@
+DefIconsCLI 0.8.0 - Type Information
+
+Database:       ENV:DefIcons.prefs
+Type:           gzip
+Parent:         archive
+Generation:     3
+Has children:   Yes
+
+Resolution basis: filesystem-derived; not the live Workbench cache
+
+ACTIVE (ENV:Sys) - Own
+  Source type:  gzip
+  Logical path: ENV:Sys/def_gzip.info
+  Physical path: RAM Disk:ENV/sys/def_gzip.info
+  Icon type: 4
+  Default Tool: Workbench:Utilities/Voodoo-X/Voodoo-X
+
+PERSISTENT (ENVARC:Sys) - Own
+  Source type:  gzip
+  Logical path: ENVARC:Sys/def_gzip.info
+  Physical path: Workbench:Prefs/Env-Archive/Sys/def_gzip.info
+  Icon type: 4
+  Default Tool: Workbench:Utilities/Voodoo-X/Voodoo-X
+
+Active/persistent association: Same

@@ -1,0 +1,3 @@
+{
+  "command": "RAM:DefIconsCLI SETTOOL TYPE=adf TOOL=\"c:DAControl\" SAVE REPLACE"
+}

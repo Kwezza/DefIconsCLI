@@ -1,0 +1,9 @@
+{
+  "phase": "reply",
+  "label": "save",
+  "status": "returned",
+  "rc": 0,
+  "seconds": 0.8979943999984243,
+  "stdout": "DefIconsCLI 0.8.0 - Set Default Tool\n\nDatabase:          ENV:DefIcons.prefs\nOperation:         SETTOOL\nType:              archive\nMode:              SAVE\nStatus:            Completed successfully\nSource icon:       Workbench:Prefs/Env-Archive/Sys/def_archive.info\nEffective source:  archive\nActive Default Tool: (not set)\nPersistent Default Tool: (not set)\nPolicy:            CLEAR DEFAULT TOOL\nActive target:     ENV:Sys/def_archive.info (Present)\nPersistent target: ENVARC:Sys/def_archive.info (Present)\nActive backup:     ENV:Sys/DIC45ca00032f095200/original.info\nPersistent backup: ENVARC:Sys/DIC45ca00032f094500/original.info\n\nResults\n  Persistent (ENVARC:): Saved and verified\n  Active (ENV:):        Updated and verified\n",
+  "stderr": ""
+}

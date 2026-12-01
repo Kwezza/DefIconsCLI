@@ -1,0 +1,17 @@
+DefIconsCLI 0.8.0 - Set Default Tool
+
+Database:          ENV:DefIcons.prefs
+Operation:         SETTOOL
+Type:              tar
+Mode:              DRYRUN
+Status:            Validation passed
+Source icon:       Workbench:Prefs/Env-Archive/Sys/def_archive.info
+Effective source:  archive
+Active Default Tool: Workbench:Utilities/Voodoo-X/Voodoo-X
+Persistent Default Tool: Workbench:Utilities/Voodoo-X/Voodoo-X
+Policy:            CHANGE DEFAULT TOOL
+Active target:     ENV:Sys/def_tar.info (Not present)
+Persistent target: ENVARC:Sys/def_tar.info (Not present)
+
+Action: Would update the Default Tool.
+No icon files or Default Tools changed.

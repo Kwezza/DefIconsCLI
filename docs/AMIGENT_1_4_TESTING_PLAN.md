@@ -10,6 +10,21 @@ executables.
 
 ## Executive summary
 
+### 27 November 2026 Phase 2 native update
+
+The target was revalidated as `WinUAE` at `127.0.0.1` before disposable
+writes (AmigaOS 3.2, 68030, Workbench 47.5, Kickstart 47.111). Current-session
+`amiga_status`, file transfer and bounded native-program actions succeeded.
+No physical-A600 or fleet-wide command was used.
+
+The isolated RAM external-link tests verified active-only APPLY without archive
+change, SAVE with active and persistent semantic verification, absence of the
+historical staged active Rename DOS 203, and the truthful P222 split between
+committed persistent state and unchanged active state. GDB memory/checkpoint
+features remain unreliable from the earlier record and were not used.
+Recursive external-link-root cleanup remained prohibited; disposable protected
+held-original paths were retained rather than traversed.
+
 The current Amigent status call identified the configured target as `WinUAE`
 at `127.0.0.1`, with AmigaOS 3.2, Kickstart 47.111, Workbench 47.5, and a
 68030. It reported 2,080,768 bytes of chip RAM, 268,435,456 bytes of fast RAM,

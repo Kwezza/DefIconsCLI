@@ -1,0 +1,29 @@
+## main...origin/main
+ M Makefile
+ M README.md
+ M docs/AMIGAOS_COMMAND_COMPATIBILITY.md
+ M docs/AMIGENT_1_4_TESTING_PLAN.md
+ M docs/PROJECT_STATUS.md
+ M docs/USER_MESSAGES_FINAL.md
+ M src/commands.c
+ M src/deficons_check.c
+ M src/deficons_check.h
+ M src/deficons_workbench.h
+ M src/icon_clone_amiga.c
+ M src/icon_clone_amiga.h
+ M src/icon_mutation.c
+ M src/icon_mutation.h
+ M src/main.c
+ M tests/test_check.c
+ M tests/test_icon_clone_amiga.c
+ M tests/test_icon_mutation.c
+?? docs/A600_ROLLBACK_REPORT.md
+?? test-output/A600-Replay-20261201/
+?? test-output/A600-Rollback-20261201-vwlk7dfn/
+?? test-output/DefIconsCLI-Phase2-20261127/
+?? test-output/DefIconsCLI-Phase2-Completion/
+?? test-output/DefIconsCLI-Phase2-Implementation-Report.md
+?? tests/native/test_external_link_icon_write.c
+?? tests/native/test_external_link_transaction.c
+?? tests/native/test_icon_transaction_faults.c
+?? tests/native/test_save_matrix.c

@@ -1,0 +1,9 @@
+{
+  "phase": "reply",
+  "label": "save",
+  "status": "returned",
+  "rc": 0,
+  "seconds": 0.789171800002805,
+  "stdout": "DefIconsCLI 0.8.0 - Set Default Tool\n\nDatabase:          ENV:DefIcons.prefs\nOperation:         SETTOOL\nType:              adf\nMode:              SAVE\nStatus:            Completed successfully\nSource icon:       Workbench:Prefs/Env-Archive/Sys/def_adf.info\nEffective source:  adf\nActive Default Tool: c:DAControl\nPersistent Default Tool: c:DAControl\nPolicy:            CHANGE DEFAULT TOOL\nActive target:     ENV:Sys/def_adf.info (Present)\nPersistent target: ENVARC:Sys/def_adf.info (Present)\nActive backup:     ENV:Sys/DIC45ca000331040a00/original.info\nPersistent backup: ENVARC:Sys/DIC45ca00033103fc00/original.info\n\nResults\n  Persistent (ENVARC:): Saved and verified\n  Active (ENV:):        Updated and verified\n",
+  "stderr": ""
+}

@@ -1,0 +1,12 @@
+{
+  "result": "PASS",
+  "types": 124,
+  "direct": 53,
+  "new": 26,
+  "errors": 0,
+  "warnings": 5,
+  "unverified": 1,
+  "phase1_backup_files": 115,
+  "transaction_backups": 6,
+  "unaffected_persistent_sys_files": 42
+}

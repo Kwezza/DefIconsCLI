@@ -23,7 +23,7 @@ Usage:
   DefIconsCLI TEST <filename> [EXPECT <type>]
   DefIconsCLI CLONEICON TYPE=<name> [DRYRUN|APPLY|SAVE]
   DefIconsCLI SETICON TYPE=<name> ICON=<path> [DRYRUN|APPLY|SAVE] [REPLACE] [USESOURCE]
-  DefIconsCLI SETTOOL TYPE=<name> TOOL=<path> [DRYRUN|APPLY|SAVE] [REPLACE]
+  DefIconsCLI SETTOOL TYPE=<name> {TOOL=<path>|CLEAR} [DRYRUN|APPLY|SAVE] [REPLACE]
   BACKUP           Back up the selected DefIcons database to a new file
   RESTORE          Restore a verified DefIcons database backup
   EXPORT INI       Export the full database or one portable type as INI
@@ -40,7 +40,7 @@ Usage:
   TEST             Identify a file using the active DefIcons recognition system
   CLONEICON        Create a dedicated default icon from an inherited icon; default mode is DRYRUN
   SETICON          Install a supplied default icon; default mode is DRYRUN
-  SETTOOL          Set a default icon's Default Tool; default mode is DRYRUN
+  SETTOOL          Set or CLEAR a default icon's Default Tool; default mode is DRYRUN
   UNSAFE           Allow this invocation on Workbench below V47
 ```
 

@@ -1,0 +1,25 @@
+DefIconsCLI 0.8.0 - Type Information
+
+Database:       ENV:DefIcons.prefs
+Type:           cmod
+Parent:         music
+Generation:     3
+Has children:   No
+
+Resolution basis: filesystem-derived; not the live Workbench cache
+
+ACTIVE (ENV:Sys) - Own
+  Source type:  cmod
+  Logical path: ENV:Sys/def_cmod.info
+  Physical path: RAM Disk:ENV/sys/def_cmod.info
+  Icon type: 4
+  Default Tool: SYS:Programs/EaglePlayer/Eagleplayer
+
+PERSISTENT (ENVARC:Sys) - Own
+  Source type:  cmod
+  Logical path: ENVARC:Sys/def_cmod.info
+  Physical path: Workbench:Prefs/Env-Archive/Sys/def_cmod.info
+  Icon type: 4
+  Default Tool: SYS:Programs/EaglePlayer/Eagleplayer
+
+Active/persistent association: Same

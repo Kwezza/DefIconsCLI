@@ -1,0 +1,17 @@
+DefIconsCLI 0.8.0 - Set Default Tool
+
+Database:          ENV:DefIcons.prefs
+Operation:         SETTOOL
+Type:              mjpeg
+Mode:              DRYRUN
+Status:            Validation passed
+Source icon:       Workbench:Prefs/Env-Archive/Sys/def_video.info
+Effective source:  video
+Active Default Tool: SYS:Programs/MintVID040/PlayVideo
+Persistent Default Tool: SYS:Programs/MintVID040/PlayVideo
+Policy:            CHANGE DEFAULT TOOL
+Active target:     ENV:Sys/def_mjpeg.info (Not present)
+Persistent target: ENVARC:Sys/def_mjpeg.info (Not present)
+
+Action: Would update the Default Tool.
+No icon files or Default Tools changed.

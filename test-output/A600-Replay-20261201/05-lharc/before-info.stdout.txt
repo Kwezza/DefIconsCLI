@@ -1,0 +1,25 @@
+DefIconsCLI 0.8.0 - Type Information
+
+Database:       ENV:DefIcons.prefs
+Type:           lharc
+Parent:         archive
+Generation:     3
+Has children:   No
+
+Resolution basis: filesystem-derived; not the live Workbench cache
+
+ACTIVE (ENV:Sys) - Inherited
+  Source type:  archive
+  Logical path: ENV:Sys/def_archive.info
+  Physical path: RAM Disk:ENV/sys/def_archive.info
+  Icon type: 4
+  Default Tool: (not set)
+
+PERSISTENT (ENVARC:Sys) - Inherited
+  Source type:  archive
+  Logical path: ENVARC:Sys/def_archive.info
+  Physical path: Workbench:Prefs/Env-Archive/Sys/def_archive.info
+  Icon type: 4
+  Default Tool: (not set)
+
+Active/persistent association: Same

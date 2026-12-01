@@ -1,0 +1,3 @@
+{
+  "command": "RAM:DefIconsCLI SETTOOL TYPE=arc TOOL=\"Workbench:Utilities/Voodoo-X/Voodoo-X\" SAVE REPLACE"
+}

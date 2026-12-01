@@ -1,0 +1,92 @@
+{
+  "ENV:Sys/DIC45ca00032f095200/original.info": {
+    "number": 1,
+    "type": "archive",
+    "sha256": "739444ee370cc94e93b1fa783d70b91a5007555c0713fc8738de62f0d3c13e23",
+    "matches_pre_operation": true,
+    "directory_contents": [
+      {
+        "type": "FILE",
+        "name": "original.info",
+        "size": 1512,
+        "protection": "00000000",
+        "date": "2026-12-01 13:35:47"
+      }
+    ]
+  },
+  "ENVARC:Sys/DIC45ca00032f094500/original.info": {
+    "number": 1,
+    "type": "archive",
+    "sha256": "739444ee370cc94e93b1fa783d70b91a5007555c0713fc8738de62f0d3c13e23",
+    "matches_pre_operation": true,
+    "directory_contents": [
+      {
+        "type": "FILE",
+        "name": "original.info",
+        "size": 1512,
+        "protection": "00000000",
+        "date": "2026-12-01 13:35:47"
+      }
+    ]
+  },
+  "ENV:Sys/DIC45ca00033100e100/original.info": {
+    "number": 17,
+    "type": "adf",
+    "sha256": "06fb88523e20f85d5d19a04a800e8633466cbdd0cf45ae140fbe0e1f01f7826b",
+    "matches_pre_operation": true,
+    "directory_contents": [
+      {
+        "type": "FILE",
+        "name": "original.info",
+        "size": 1666,
+        "protection": "00000000",
+        "date": "2026-12-01 13:37:04"
+      }
+    ]
+  },
+  "ENVARC:Sys/DIC45ca00033100cf00/original.info": {
+    "number": 17,
+    "type": "adf",
+    "sha256": "06fb88523e20f85d5d19a04a800e8633466cbdd0cf45ae140fbe0e1f01f7826b",
+    "matches_pre_operation": true,
+    "directory_contents": [
+      {
+        "type": "FILE",
+        "name": "original.info",
+        "size": 1666,
+        "protection": "00000000",
+        "date": "2026-12-01 13:37:04"
+      }
+    ]
+  },
+  "ENV:Sys/DIC45ca000331040a00/original.info": {
+    "number": 18,
+    "type": "adf",
+    "sha256": "c0e0a26786b5bb2183a6d6bf1404b417b1e2fac1c4aaa8a5436d8208a0b1d863",
+    "matches_pre_operation": true,
+    "directory_contents": [
+      {
+        "type": "FILE",
+        "name": "original.info",
+        "size": 1692,
+        "protection": "00000000",
+        "date": "2026-12-01 13:37:20"
+      }
+    ]
+  },
+  "ENVARC:Sys/DIC45ca00033103fc00/original.info": {
+    "number": 18,
+    "type": "adf",
+    "sha256": "c0e0a26786b5bb2183a6d6bf1404b417b1e2fac1c4aaa8a5436d8208a0b1d863",
+    "matches_pre_operation": true,
+    "directory_contents": [
+      {
+        "type": "FILE",
+        "name": "original.info",
+        "size": 1692,
+        "protection": "00000000",
+        "date": "2026-12-01 13:37:20"
+      }
+    ]
+  }
+}

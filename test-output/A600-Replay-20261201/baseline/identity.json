@@ -1,0 +1,81 @@
+{
+  "profile": "A600",
+  "id": "amiga-239b3e91c2c157b68a551b375e0a3ed3",
+  "host": "192.168.11.195",
+  "protocol": 6,
+  "daemon": "amigentd protocol 6",
+  "tls": false,
+  "system": {
+    "pointer": "603\t276\t640\t512",
+    "chip_free": "1922496",
+    "chip_total": "2080768",
+    "chip_largest": "1921840",
+    "fast_free": "49763208",
+    "fast_total": "67108864",
+    "fast_largest": "49166688",
+    "total_free": "51685704",
+    "screen_paused": "0",
+    "uptime": "785",
+    "daemon_uptime": "768",
+    "exec_version": "47.10",
+    "kickstart": "47.111",
+    "bsdsocket": "4.364",
+    "graphics": "47.10",
+    "cpu": "68040",
+    "attn_flags": "32895",
+    "deflate_fast": "51",
+    "deflate_best": "25",
+    "inflate": "48",
+    "text": "1",
+    "debug": "1",
+    "note": "1",
+    "readfrom": "1",
+    "loaded": "1",
+    "trace": "1",
+    "poke": "0",
+    "probe": "1",
+    "emu68": "0",
+    "execbase": "400008bc",
+    "self": "Workbench:C/amigentd",
+    "zz9000": "0",
+    "ports": "WORKBENCH|DEFICONS|REXX|AREXX|\u00ab MuFastRom \u00bb|TCP/IP Control|AMIGENT|AssignWedge.port|ConClip.rendezvous|\u00ab MuFastZero \u00bb|deficons",
+    "tasks": "card.resource|carddisk.device|Picasso96|IndiECS|console.device|\u00ab ConClip \u00bb|CON|MuFastZero|TCP/IP Log|NetLogViewer|Workbench Clipboard Server|datatypes.library|<< AssignWedge >>|CON|RAWBInfo|ClickToFront|ramlib|AsyncWB|DefIcons|amigentd reader|RexxMaster|\u00ab IPrefs \u00bb|TCP/IP Configuration|IP Superserver|amigentd tls listener|amigentd channel|scsi.device|trackdisk.device|PI0|RAM|DF0|DF1|DH1|DH2|Workbench|trackdisk.device|DH0|amigentd|input.device|a314.device|a314eth.device|TCP/IP Control"
+  },
+  "volumes": [
+    {
+      "name": "PiDisk:",
+      "used": 5120,
+      "free": 268430336,
+      "capacity": 268435456,
+      "blocksize": 512
+    },
+    {
+      "name": "RAM Disk:",
+      "used": 21504,
+      "free": 51615744,
+      "capacity": 51637248,
+      "blocksize": 1024
+    },
+    {
+      "name": "Games:",
+      "used": 2855209472,
+      "free": 4084986368,
+      "capacity": 6940195840,
+      "blocksize": 512
+    },
+    {
+      "name": "Work:",
+      "used": 714263040,
+      "free": 6705359872,
+      "capacity": 7419622912,
+      "blocksize": 512
+    },
+    {
+      "name": "Workbench:",
+      "used": 110774272,
+      "free": 842813952,
+      "capacity": 953588224,
+      "blocksize": 512
+    }
+  ]
+}

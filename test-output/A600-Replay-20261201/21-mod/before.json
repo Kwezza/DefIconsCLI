@@ -1,0 +1,64 @@
+{
+  "info": {
+    "active": {
+      "mode": "Inherited",
+      "source": "music",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "persistent": {
+      "mode": "Inherited",
+      "source": "music",
+      "tool": "SYS:Utilities/MultiView"
+    }
+  },
+  "metadata": {
+    "active": {
+      "format": "GLOWICON_COLORICON",
+      "sha256": "018d6de9670f80c93098bfd1a6e1d07fc1b847d0dc093341ce8c7e4be7bd640f",
+      "stack": 4096,
+      "icon_type": 4,
+      "classic_artwork": [
+        {
+          "image_header": "0000000000080008000101010101010000000000",
+          "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+          "dimensions": [
+            8,
+            8,
+            1
+          ]
+        },
+        null
+      ],
+      "default_tool": "SYS:Utilities/MultiView",
+      "tool_types": [],
+      "tool_window": null,
+      "colour_artwork_sha256": "b82ed12836571f2da72db128f1f42f348eb28cde918a3824b99443429d3eb85e",
+      "extension_bytes": "",
+      "layout_header": "e310000100000000014e000f00080008000400010001010101010000000000000000000000000000000000640000000104d600000000000000008000000080000000000000000000000000001000"
+    },
+    "persistent": {
+      "format": "GLOWICON_COLORICON",
+      "sha256": "018d6de9670f80c93098bfd1a6e1d07fc1b847d0dc093341ce8c7e4be7bd640f",
+      "stack": 4096,
+      "icon_type": 4,
+      "classic_artwork": [
+        {
+          "image_header": "0000000000080008000101010101010000000000",
+          "pixel_sha256": "c318b9dbd539a85e0d0c931aa13d2ec4c9eae503be8b68a9e133c0f61a54cb95",
+          "dimensions": [
+            8,
+            8,
+            1
+          ]
+        },
+        null
+      ],
+      "default_tool": "SYS:Utilities/MultiView",
+      "tool_types": [],
+      "tool_window": null,
+      "colour_artwork_sha256": "b82ed12836571f2da72db128f1f42f348eb28cde918a3824b99443429d3eb85e",
+      "extension_bytes": "",
+      "layout_header": "e310000100000000014e000f00080008000400010001010101010000000000000000000000000000000000640000000104d600000000000000008000000080000000000000000000000000001000"
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # DefIconsCLI project status
 
-Status date: 26 November 2026
+Status date: 1 December 2026
 
 Project version: 0.8.0; production branch: `main`
 
@@ -34,9 +34,41 @@ leaf replacement/deletion, operand-length policy and disposable official-editor
 round trips. Native parent replacement, broader malformed-input matrices,
 live restoration and activation, the intermittent WinUAE exception, and
 several fault paths still have gaps.
-The current icon-mutation alias preflight closes the source-confirmed
-path-spelling weakness for identities exposed through DOS locks, but native
-handler- and link-specific behavior remains unverified.
+Icon mutation now records per-scope transaction outcomes, primary/cleanup/
+rollback DOS errors, recovery paths and semantic destination verification.
+The AmigaOS 3.2 RAM external-hardlink 203 case is resolved in disposable
+WinUAE APPLY and SAVE tests: active updates use a verified shadow write,
+while SAVE avoids a redundant active replace when the full intended icon
+semantics are already visible after the persistent commit. A protected
+held-original cleanup still reports DOS 222, now as committed with cleanup
+error rather than as an ordinary failed replacement. The 27 November
+completion rerun passed S01-S13 in the current external-link implementation,
+verified warning-only CLI return code 5 and combined partial-failure code 10,
+and passed representative classic/NewIcons/Colour icon preservation checks.
+The remaining direct-write failure cases are covered by a 68000 native
+WinUAE fault-injection probe.
+Post-write/corrupt-write/verification failures, restoration success and
+failure, cleanup after recovery, originally absent destinations, retry
+collisions/exhaustion and an injected unwritable creation failure passed on
+disposable RAM roots. The full traditional independent-directory S01-S20
+matrix, remaining external/protected CLEAR combinations, isolated R03/R06
+states and Workbench launch and reboot acceptance remain open.
+
+On 1 December 2026, release acceptance Phase 1 passed on the physical A600.
+The original backup was verified, 58 live files were backed up, and the
+restored baseline was verified before and after an approved reboot.
+Both databases matched the original backups, with 124 recognition types
+and 27 direct icons. All 26 targeted children returned to inheritance.
+See the [A600 rollback report](A600_ROLLBACK_REPORT.md).
+
+Release acceptance Phase 2 also passed on the A600 on 1 December 2026.
+All 29 SAVEs returned 0, including Archive CLEAR and both ADF replacements.
+The replay verified all 26 new dedicated icons in both scopes and preserved
+the disabled ADF Tool Type. No DOS 203 occurred. The final inventory held
+124 recognition types and 53 direct icons, with zero CHECK errors, five
+expected warnings and one existing unverified tool path. Both recognition
+databases retained their original SHA-256. Phase 3 awaits its separate
+acceptance prompt. See the [A600 replay report](A600_REPLAY_REPORT.md).
 
 The protected-destination implementation is **complete**, the full host
 regression and focused output-protection suites are **verified**, and the
@@ -98,7 +130,7 @@ below except TEST. It is not a persistent setting.
 | `DELETE TYPE=<name> [DATABASE=<path>] OUTPUT=<prefs-file>` | Remove one existing leaf into a new offline file; no icon deletion. |
 | `CLONEICON TYPE=<name> [DRYRUN\|APPLY\|SAVE]` | Create a dedicated byte-identical copy of an inherited or fallback icon; never overwrite. |
 | `SETICON TYPE=<name> ICON=<path> [DRYRUN\|APPLY\|SAVE] [REPLACE] [USESOURCE]` | Install a supplied DiskObject; default preserves each target scope's effective Default Tool, USESOURCE uses the source's tool and ToolTypes. |
-| `SETTOOL TYPE=<name> TOOL=<path> [DRYRUN\|APPLY\|SAVE] [REPLACE]` | Change Default Tool on a dedicated icon; missing tool executable is a warning, not a launch or automatic failure. USESOURCE is invalid. |
+| `SETTOOL TYPE=<name> {TOOL=<path>\|CLEAR} [DRYRUN\|APPLY\|SAVE] [REPLACE]` | Set or explicitly clear Default Tool on a dedicated icon; TOOL and CLEAR are mutually exclusive. Missing tool executable is a warning. USESOURCE is invalid. |
 | `BACKUP FILE=<backup-file> [DATABASE=<path>]` | Validate and copy a selected database to a new, verified recovery file outside protected ENV/ENVARC roots and the installed SYS archive preference. |
 | `RESTORE FILE=<backup-file> [DATABASE=<path>]` | Validate a backup and replace/create the explicit destination, or the default installed destinations. |
 | `TEST <filename> [EXPECT <type>]` | Query the active native identification hook and icon metadata; DATABASE and UNSAFE are rejected. |
@@ -127,7 +159,8 @@ DefIconsCLI TEST Work:example.lha EXPECT lharc
 
 - **0:** successful operation or plan. A missing icon may be a valid
   read-only resolution result; a missing SETTOOL executable is a warning.
-- **5:** CHECK warnings or unverified conditions; a valid empty database in
+- **5:** CHECK warnings or unverified conditions; a committed and verified
+  icon update with a non-critical cleanup error; a valid empty database in
   applicable read-only commands; or TEST expectation mismatch / successful
   identification without the associated/default icon.
 - **10:** invalid arguments, unsupported Workbench without UNSAFE, data,
@@ -223,8 +256,10 @@ and image handling are not pixel editing. CLONEICON copies complete `.info`
 bytes, including extended data, but not filesystem timestamps, comments or
 protection bits. SETICON/SETTOOL serialize through icon.library: semantic
 preservation, not container byte identity, is the intended contract.
-Production post-write checks reloadability and the expected Default Tool,
-not every artwork or metadata field.
+Production staged and final checks compare supported semantic fields: type,
+stack, gadget state/position/size, Default Tool, ToolTypes and classic image
+data. Fields not exposed by the loaded representation are not claimed as
+verified, and byte equality is not required after icon.library serialization.
 
 The retained 29-icon collection has 17 classic planar, 10 GlowIcon/
 ColorIcon and 2 NewIcons fixtures. A historical real-hardware sweep loaded
@@ -280,12 +315,27 @@ hardlink for on-demand ENV retrieval. Thus `def_RAM.info` also relates to
 the RAM Disk icon; changing the archived file must not be assumed to refresh
 an icon already displayed by Workbench.
 
-Icon APPLY intends to write only the active destination; SAVE verifies
-persistent first, then active. Both targets must pass the alias preflight
-described below even for APPLY. An incomplete second SAVE stage is reported
-as partial and returns an error; it does not automatically undo the successful
-persistent stage. Workbench may cache icons or rules, and no refresh or
-automatic activation is guaranteed.
+Icon APPLY writes a verified active shadow only. On an external hardlink,
+the operation uses icon.library at the active path after retaining a
+verified backup; the archive remains unchanged. SAVE verifies persistent
+first, then compares complete supported icon semantics at the active path.
+It skips the active writer only when the complete desired state is visible;
+otherwise it installs and verifies an active shadow. It does not use
+Default Tool equality alone. Both targets pass alias preflight. An incomplete
+second SAVE stage remains partial and returns an error; it does not
+automatically undo the successful persistent stage. Workbench may cache icons
+or rules, and no refresh or automatic activation is guaranteed.
+
+Current Phase 2 injected native evidence uses a dedicated test-only
+`DEFICONS_ICON_NATIVE_FAULT_TEST` build. It exercises the production staging,
+active `PutIconTagList` replacement and recovery decisions rather than
+mocking the transaction's final state. Verified cases include partial/corrupt
+active content followed by restoration, final-verification failure, failed
+restoration with a retained recovery path, cleanup failure after successful
+restoration, absent-target creation failure and deletion of a corrupt partial
+new target. The normal production 68000 executable does not contain this
+fault control. The final injected run also passed temporary-directory cases
+T01-T05 and an injected S18 terminal DOS 223 creation failure.
 See [ENV/ENVARC design](DefIconsCli_ENV_ENVARC_Design_Notes.md).
 
 ## 7. Safety and transaction contracts
@@ -316,9 +366,15 @@ CLONEICON refuses existing direct targets in either scope and copies from
 the nearest usable ancestor or generic fallback via staged, verified bytes.
 SETICON/SETTOOL require REPLACE for an existing target. Before replacement
 they retain a verified sibling backup as `original.info`, stage the new
-DiskObject and attempt safe restoration on installation/verification
-failure. Successful replacement backups are retained and reported for
-manual recovery. A partial SAVE is a per-scope icon result, not the database
+DiskObject and compare its supported semantic fields before commit. Persistent
+destinations retain the same-volume rename strategy; active destinations use
+a verified icon.library shadow path so an external-link fallback cannot
+reappear into a vacated rename name. Installation or verification failure
+attempts verified restoration and reports primary, cleanup and rollback
+errors independently. Successful replacement backups are retained and
+reported for manual recovery. A commit with a cleanup-only failure is a
+warning, while unverified or rollback-failed destinations remain errors.
+A partial SAVE is a per-scope icon result, not the database
 RESTORE rollback contract. No production tests should write installed icons
 through Amigent.
 
@@ -335,8 +391,10 @@ the operation before a writer is called. A genuinely absent physical archive
 parent is allowed because no fallback object exists there. The destination
 identity check is repeated immediately before the first write. This closes
 the source-confirmed path-spelling weakness for identities exposed through
-DOS locks. It does not guarantee native behavior for custom handlers, links,
-RAM-handler external hardlinks or concurrent identity changes. The resolver's
+DOS locks. Disposable WinUAE tests now cover the examined AmigaOS 3.2
+RAM-handler external-hardlink APPLY/SAVE topology. Other custom handlers,
+link types, concurrency and physical-hardware Workbench behavior remain
+separate verification gaps. The resolver's
 SYS archive use remains a *source* fallback, never a destination fallback.
 See the [APPLY investigation](APPLY_ALIAS_PROTECTION_INVESTIGATION.md) and
 [implementation report](APPLY_ALIAS_PROTECTION_IMPLEMENTATION_REPORT.md).
@@ -472,24 +530,25 @@ reproduced 7 protected-output failures (41/48 scenarios); after the fix,
 BACKUP/RESTORE is 49/49 and IMPORT/DELETE is 9/9. The complete host `make test`
 suite passed, including the focused clone and mutation tests.
 
-On 26 November 2026 the current worktree cross-compiled for Motorola 68000
-without new production compiler or linker warnings. The resulting
-`build/DefIconsCLI` is **134,972 bytes**,
-SHA-256
-`78D55845E8F400F34A67EE1FF77CEB93E7CF309B7925A917993A3165A7BFB410`.
-It completed the 44-case extended native suite, 124 individual type exports,
-all supported insertion positions, leaf replacement/deletion, exact-80 editor
-compatibility and disposable official-editor round trips. The source reports
-0.8.0 in command output and embeds
+On 27 November 2026 the retained Phase 2 worktree cross-compiled for Motorola
+68000 and the complete host `make test` run passed with 336 `PASS` markers.
+The resulting `build/DefIconsCLI` is **146,104 bytes**, SHA-256
+`10E2CB5452B52C994EA46C2311BBFF604CACABD127775A9006DE3B169CB20B10`.
+That executable hash is unchanged by the test-only fault instrumentation.
+The earlier identified `78D5...B410` build completed the 44-case extended
+native suite, 124 individual type exports, all supported insertion positions,
+leaf replacement/deletion, exact-80 editor compatibility and disposable
+official-editor round trips. The source reports 0.8.0 in command output and
+embeds
 `$VER: DefIconsCLI 0.8 (24.11.2026)`.
 
 ## 10. Validation matrix
 
-Evidence is historical unless explicitly identified as the current 26
-November 2026 host/cross-compile run. `Host` means reported host verification;
-`WinUAE`, `Hardware`, and `Editor` identify actual native, physical and
-official-editor evidence respectively. A dash means not established by the
-cited evidence, not necessarily a failure.
+Current evidence includes the 27 November 2026 host and fault-injection
+runs and the 1 December A600 release acceptance replay. `Host` means
+reported host verification; `WinUAE`, `Hardware`, and `Editor` identify actual
+native, physical and official-editor evidence respectively. A dash means not
+established by the cited evidence, not necessarily a failure.
 
 | Feature / tested build | Implemented | Host | WinUAE | Hardware | Editor |
 |---|---|---|---|---|---|
@@ -499,6 +558,9 @@ cited evidence, not necessarily a failure.
 | INI edit/restore workflow; 25 Nov backup build `AEBB...DC83` | Yes | Pass | Partial: import, replace, delete and full export workflow reported successful; not a complete INI regression | Not established | Not established for this INI build |
 | Positioned import, REPLACE and DELETE; older JSON builds | Yes, now INI | Historical pass | Historical JSON pass superseded for current common INI operations by `78D5...B410` | Historical JSON import cases | Historical generated databases opened; current INI round trips now established separately |
 | Icon clone/mutation | Yes | Pass | Disposable-root and representative format cases passed for historical build | v0.3/v0.4 disposable-root harness and 29-icon sweep passed | N/A |
+| Phase 2 direct-write/recovery, current `10E2...B10` production source | Yes | Complete `make test`: 336 PASS markers | 68000 injected native probe passed D02-D04, D06-D09, core R01/R02/R04-R07 paths, T01-T05 and terminal S18 | Not established | N/A |
+| A600 release acceptance Phase 2, production `10E2...B10` | Yes | Full `make -B test`: 336 PASS markers | — | All 29 SAVEs passed on AmigaOS 3.2, both scopes verified, no DOS 203 | N/A |
+| Phase 2 traditional/CLEAR completion | Harnesses prepared | Matrix probe builds; host mutation tests pass | Not completed: `amigentd` did not return after stopping a malformed-script runaway | Not established | N/A |
 | APPLY destination identity protection, current worktree | Yes | Synthetic distinct-path file/parent aliases, absent-target identity, physical SYS archive aliases and indeterminate identity pass; writers remain uncalled on refusal | Cross-compile only for this change; native handler/link verification outstanding | Not established for this change | N/A |
 | BACKUP/RESTORE, `AEBB...DC83` | Yes | 49/49 current transaction/protection scenarios for present worktree; historical 39/39 fault scenarios for identified build | Explicit cases, 10/50 cycles and 8 initial rollback cases passed for identified older build; 300-cycle JIT-enabled run failed; JIT-off rerun passed | Not established | Restored files: awaiting verification |
 | Shared BACKUP/IMPORT/DELETE output protection, current worktree | Yes | Before fix: 7/48 cases reproduced the defect; after fix: 49/49 BACKUP/RESTORE, 9/9 IMPORT/DELETE and full `make test` passed | 68000 production cross-compile passed; native runtime outstanding | Not established | N/A |
@@ -511,7 +573,12 @@ The current native milestone is documented in the
 the common production INI workflow for one identified executable, including
 official-editor round trips. It does not claim exhaustive native parent
 replacement, all malformed-input permutations, native custom-handler output
-protection or live activation.
+protection or live activation. The Phase 2 deterministic fault evidence is
+documented in
+[the implementation report](../test-output/DefIconsCLI-Phase2-Implementation-Report.md)
+and [the native fault log](../test-output/DefIconsCLI-Phase2-Completion/native-fault-results.log).
+It does not replace the still-outstanding traditional-directory and
+external/protected CLEAR matrices.
 
 Historical JSON validation, editor results and executable identities remain
 in [archived status](archive/PROJECT_STATUS_20261125.md) and
@@ -554,8 +621,11 @@ tests identify `192.168.11.195` as a 68040 machine.
 The archive calls `192.168.0.86` both an earlier WinUAE endpoint and a later
 real Amiga target. The surviving statements do not resolve whether this was
 address reuse or a labeling error; do not infer identity from the address.
-The separately registered physical A600 is unavailable and must not be
-contacted. No target was contacted during this documentation review.
+The separately registered physical A600 requires explicit authorization
+for a scoped session. The 1 December Phase 1 acceptance run used that
+authorization for backup, restoration and an independently approved reboot.
+Phase 2 was separately authorized for the documented 29 icon SAVEs.
+The usual development and emulator tests remain WinUAE-only.
 
 Before any future Amigent actions, read the
 [testing plan](AMIGENT_1_4_TESTING_PLAN.md) and positively identify the

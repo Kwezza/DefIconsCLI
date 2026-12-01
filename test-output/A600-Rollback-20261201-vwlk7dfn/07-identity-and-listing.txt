@@ -1,0 +1,13 @@
+List ENV:Sys
+A600 (192.168.11.195):
+rc=0
+Directory "ENV:Sys" on Tuesday 01-Dec-26
+def_drawer.info                1484 ----rwed 13-Apr-21 02:43:33
+def_mod.info                   1381 ----rwed Friday    10:05:26
+def_disk.info                  1778 ----rwed 13-Apr-21 02:43:33
+workbench.prefs                  84 ----rw-d 13-Apr-21 02:43:33
+wbpattern.prefs                 290 ----rw-d 15-Nov-26 23:22:46
+font.prefs                      518 ----rw-d 13-Apr-21 02:43:33
+pointer.prefs                  6012 ----rw-d 13-Apr-21 02:43:28
+screenmode.prefs                 62 ----rw-d 20-Nov-26 19:40:50
+8 files - 11K bytes - 24 blocks used

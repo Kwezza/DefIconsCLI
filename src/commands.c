@@ -117,6 +117,7 @@ int command_check(const DeficonsDatabase *database,
                "  Unique tools checked:  %lu\n"
                "  Tools found:           %lu\n"
                "  Missing tools:         %lu\n"
+               "  Unset tools:           %lu\n"
                "  Unverified tools:      %lu\n\n"
                "RESULT\n"
                "  Errors:                %lu\n"
@@ -133,6 +134,7 @@ int command_check(const DeficonsDatabase *database,
                (unsigned long)summary.unique_tools_checked,
                (unsigned long)summary.tools_found,
                (unsigned long)summary.tools_missing,
+               (unsigned long)summary.tools_unset,
                (unsigned long)summary.tools_unverified,
                (unsigned long)summary.errors,
                (unsigned long)summary.warnings,
@@ -997,6 +999,66 @@ static const char *mutation_report_status(const IconMutationReport *report)
     return "Failed";
 }
 
+static int mutation_transaction_has_warning(
+    const IconMutationTransaction *transaction)
+{
+    return transaction->state ==
+        ICON_MUTATION_TRANSACTION_COMMITTED_WITH_CLEANUP_ERROR;
+}
+
+static int print_mutation_transaction(
+    const char *label,
+    const IconMutationTransaction *transaction)
+{
+    if (transaction == NULL ||
+        transaction->state == ICON_MUTATION_TRANSACTION_UNKNOWN)
+    {
+        return 1;
+    }
+    if (printf("\n%s transaction:\n"
+               "  Result: %s\n"
+               "  Phase: %s\n"
+               "  Operation: %s\n"
+               "  Source: %s\n"
+               "  Destination: %s\n"
+               "  Verification: %s\n",
+               label,
+               icon_mutation_transaction_state_name(transaction->state),
+               transaction->phase[0] != '\0'
+                   ? transaction->phase : "(not recorded)",
+               transaction->operation[0] != '\0'
+                   ? transaction->operation : "(not recorded)",
+               transaction->source_path[0] != '\0'
+                   ? transaction->source_path : "(not recorded)",
+               transaction->destination_path[0] != '\0'
+                   ? transaction->destination_path : "(not recorded)",
+               transaction->destination_verified ? "verified" : "unverified") < 0)
+    {
+        return 0;
+    }
+    if (transaction->primary_error != 0)
+    {
+        printf("  Primary DOS error: %ld\n", transaction->primary_error);
+    }
+    if (transaction->cleanup_error != 0)
+    {
+        printf("  Cleanup DOS error: %ld\n", transaction->cleanup_error);
+    }
+    if (transaction->rollback_error != 0)
+    {
+        printf("  Rollback DOS error: %ld\n", transaction->rollback_error);
+    }
+    if (transaction->recovery_path[0] != '\0')
+    {
+        printf("  Recovery copy: %s\n", transaction->recovery_path);
+    }
+    if (transaction->held_original_path[0] != '\0')
+    {
+        printf("  Held original: %s\n", transaction->held_original_path);
+    }
+    return 1;
+}
+
 int command_icon_mutation(const IconMutationReport *report,
                           const char *database_source)
 {
@@ -1010,7 +1072,8 @@ int command_icon_mutation(const IconMutationReport *report,
     operation = report->kind == ICON_MUTATION_SETICON
         ? "SETICON" : "SETTOOL";
     policy = report->kind == ICON_MUTATION_SETTOOL
-        ? "CHANGE DEFAULT TOOL"
+        ? (report->clear_default_tool
+               ? "CLEAR DEFAULT TOOL" : "CHANGE DEFAULT TOOL")
         : (report->policy == ICON_MUTATION_USE_SOURCE
                ? "USESOURCE" : "PRESERVETOOL");
 
@@ -1114,6 +1177,18 @@ int command_icon_mutation(const IconMutationReport *report,
                 "DefIconsCLI: Warning: The Default Tool path does not currently resolve to a file: %s.\n",
                 report->resulting_default_tool);
     }
+    if (report->status != ICON_MUTATION_SUCCESS ||
+        mutation_transaction_has_warning(&report->active_transaction) ||
+        mutation_transaction_has_warning(&report->persistent_transaction))
+    {
+        if (!print_mutation_transaction("Persistent",
+                                        &report->persistent_transaction) ||
+            !print_mutation_transaction("Active",
+                                        &report->active_transaction))
+        {
+            return COMMAND_OUTPUT_ERROR;
+        }
+    }
     if (report->status != ICON_MUTATION_SUCCESS)
     {
         fprintf(stderr, "DefIconsCLI: Error: %s failed.\n", operation);
@@ -1131,6 +1206,11 @@ int command_icon_mutation(const IconMutationReport *report,
     {
         return COMMAND_OUTPUT_ERROR;
     }
-    return report->status == ICON_MUTATION_SUCCESS
-        ? COMMAND_SUCCESS : COMMAND_RESOLUTION_ERROR;
+    if (report->status != ICON_MUTATION_SUCCESS)
+    {
+        return COMMAND_RESOLUTION_ERROR;
+    }
+    return mutation_transaction_has_warning(&report->active_transaction) ||
+           mutation_transaction_has_warning(&report->persistent_transaction)
+        ? COMMAND_WARNINGS : COMMAND_SUCCESS;
 }

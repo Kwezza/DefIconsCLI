@@ -1,0 +1,18 @@
+DefIconsCLI 0.8.0 - Set Default Tool
+
+Database:          ENV:DefIcons.prefs
+Operation:         SETTOOL
+Type:              quicktime
+Mode:              SAVE
+Status:            Completed successfully
+Source icon:       Workbench:Prefs/Env-Archive/Sys/def_video.info
+Effective source:  video
+Active Default Tool: SYS:Programs/MintVID040/PlayVideo
+Persistent Default Tool: SYS:Programs/MintVID040/PlayVideo
+Policy:            CHANGE DEFAULT TOOL
+Active target:     ENV:Sys/def_quicktime.info (Present)
+Persistent target: ENVARC:Sys/def_quicktime.info (Created)
+
+Results
+  Persistent (ENVARC:): Saved and verified
+  Active (ENV:):        Updated and verified

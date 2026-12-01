@@ -283,6 +283,56 @@ static IconMutationStatus read_tool(const IconMutationFileOps *file_ops,
     return ICON_MUTATION_ERROR;
 }
 
+static IconMutationInstallStatus install_icon(
+    const IconMutationFileOps *file_ops,
+    const char *source_path,
+    const char *destination_path,
+    int override_default_tool,
+    const char *default_tool,
+    int replace,
+    char *backup_path,
+    size_t backup_path_size,
+    IconMutationTransaction *transaction,
+    long *error_code_out,
+    int active_destination,
+    void *context)
+{
+    IconMutationInstallStatus status;
+
+    if (active_destination &&
+        file_ops->install_active_icon_detailed != NULL)
+    {
+        status = file_ops->install_active_icon_detailed(
+            source_path, destination_path, override_default_tool, default_tool,
+            replace, backup_path, backup_path_size, transaction, context);
+        *error_code_out = transaction->primary_error != 0
+            ? transaction->primary_error : transaction->cleanup_error;
+        return status;
+    }
+    if (file_ops->install_icon_detailed != NULL)
+    {
+        status = file_ops->install_icon_detailed(
+            source_path, destination_path, override_default_tool, default_tool,
+            replace, backup_path, backup_path_size, transaction, context);
+        *error_code_out = transaction->primary_error != 0
+            ? transaction->primary_error : transaction->cleanup_error;
+        return status;
+    }
+    memset(transaction, 0, sizeof(*transaction));
+    copy_text(transaction->source_path, sizeof(transaction->source_path),
+              source_path);
+    copy_text(transaction->destination_path,
+              sizeof(transaction->destination_path), destination_path);
+    status = file_ops->install_icon(
+        source_path, destination_path, override_default_tool, default_tool,
+        replace, backup_path, backup_path_size, error_code_out, context);
+    transaction->primary_error = *error_code_out;
+    transaction->state = status == ICON_MUTATION_INSTALL_SUCCESS
+        ? ICON_MUTATION_TRANSACTION_SUCCESS
+        : ICON_MUTATION_TRANSACTION_FAILED_WITHOUT_CHANGE;
+    return status;
+}
+
 static IconMutationStatus select_preserved_tool(
     IconResolver *resolver,
     size_t type_index,
@@ -347,6 +397,7 @@ IconMutationStatus icon_mutation_run(
     const char *persistent_override_tool = NULL;
     int override_default_tool = 0;
     int writes_persistent;
+    int active_already_verified = 0;
     long error_code = 0;
 
     if (report == NULL)
@@ -358,6 +409,26 @@ IconMutationStatus icon_mutation_run(
     report->status = ICON_MUTATION_ERROR;
     report->active_state = ICON_CLONE_TARGET_UNKNOWN;
     report->persistent_state = ICON_CLONE_TARGET_UNKNOWN;
+    if (request != NULL)
+    {
+        report->kind = request->kind;
+        report->mode = request->mode;
+        report->policy = request->policy;
+        report->clear_default_tool = request->clear_default_tool;
+    }
+    if (types != NULL && type_index < type_count &&
+        roots != NULL && roots->active != NULL &&
+        roots->persistent != NULL)
+    {
+        copy_text(report->type_name, sizeof(report->type_name),
+                  types[type_index].type_name);
+        build_destination(roots->active, types[type_index].type_name,
+                          report->active_destination,
+                          sizeof(report->active_destination));
+        build_destination(roots->persistent, types[type_index].type_name,
+                          report->persistent_destination,
+                          sizeof(report->persistent_destination));
+    }
 
     if (resolver == NULL || types == NULL || type_index >= type_count ||
         request == NULL || roots == NULL || roots->active == NULL ||
@@ -372,9 +443,13 @@ IconMutationStatus icon_mutation_run(
         request->policy < ICON_MUTATION_PRESERVE_TOOL ||
         request->policy > ICON_MUTATION_USE_SOURCE ||
         (request->kind == ICON_MUTATION_SETICON &&
-         (request->icon_path == NULL || request->icon_path[0] == '\0')) ||
+         (request->icon_path == NULL || request->icon_path[0] == '\0' ||
+          request->clear_default_tool)) ||
         (request->kind == ICON_MUTATION_SETTOOL &&
-         !valid_tool_path(request->tool_path)) ||
+         ((request->clear_default_tool &&
+           request->tool_path != NULL) ||
+          (!request->clear_default_tool &&
+           !valid_tool_path(request->tool_path)))) ||
         (request->kind == ICON_MUTATION_SETTOOL &&
          request->policy != ICON_MUTATION_PRESERVE_TOOL))
     {
@@ -511,14 +586,17 @@ IconMutationStatus icon_mutation_run(
             set_status(report, ICON_MUTATION_ERROR, 0);
             return report->status;
         }
-        if (!valid_tool_path(request->tool_path))
+        if (!request->clear_default_tool &&
+            !valid_tool_path(request->tool_path))
         {
             set_status(report, ICON_MUTATION_ERROR, 0);
             return report->status;
         }
         override_default_tool = 1;
-        override_tool = request->tool_path;
-        if (file_ops->program_exists != NULL)
+        override_tool = request->clear_default_tool
+            ? NULL : request->tool_path;
+        if (!request->clear_default_tool &&
+            file_ops->program_exists != NULL)
         {
             int exists = file_ops->program_exists(request->tool_path,
                                                   &error_code,
@@ -612,7 +690,9 @@ IconMutationStatus icon_mutation_run(
         set_status(report, ICON_MUTATION_ERROR, 0);
         return report->status;
     }
-    if (request->kind == ICON_MUTATION_SETTOOL)
+    if (request->kind == ICON_MUTATION_SETTOOL &&
+        !request->clear_default_tool &&
+        request->mode != ICON_MUTATION_APPLY)
     {
         if (!copy_text(report->persistent_default_tool,
                        sizeof(report->persistent_default_tool),
@@ -651,13 +731,17 @@ IconMutationStatus icon_mutation_run(
     writes_persistent = request->mode == ICON_MUTATION_SAVE;
     if (writes_persistent)
     {
-        IconMutationInstallStatus install_status = file_ops->install_icon(
+        IconMutationInstallStatus install_status = install_icon(
+            file_ops,
             source_path, report->persistent_destination,
             override_default_tool,
             persistent_override_tool != NULL ? persistent_override_tool :
                 (override_tool != NULL ? override_tool : ""),
             request->replace, report->persistent_backup,
-            sizeof(report->persistent_backup), &report->persistent_error,
+            sizeof(report->persistent_backup),
+            &report->persistent_transaction,
+            &report->persistent_error,
+            0,
             file_context);
 
         if (install_status != ICON_MUTATION_INSTALL_SUCCESS)
@@ -671,14 +755,56 @@ IconMutationStatus icon_mutation_run(
         report->persistent_state = report->persistent_state ==
                                        ICON_CLONE_TARGET_PRESENT
             ? ICON_CLONE_TARGET_PRESENT : ICON_CLONE_TARGET_CREATED;
+        if (file_ops->verify_icon != NULL)
+        {
+            long verification_error = 0;
+            IconMutationIconStatus verification_status =
+                file_ops->verify_icon(
+                    source_path, report->active_destination,
+                    override_default_tool,
+                    override_tool != NULL ? override_tool : "",
+                    &verification_error, file_context);
+
+            if (verification_status == ICON_MUTATION_ICON_VALID)
+            {
+                active_already_verified = 1;
+                report->active_state = ICON_CLONE_TARGET_PRESENT;
+                report->active_transaction.state =
+                    ICON_MUTATION_TRANSACTION_SUCCESS;
+                report->active_transaction.destination_verified = 1;
+                copy_text(report->active_transaction.phase,
+                          sizeof(report->active_transaction.phase),
+                          "post-save verification");
+                copy_text(report->active_transaction.operation,
+                          sizeof(report->active_transaction.operation),
+                          "Compare complete icon semantics");
+                copy_text(report->active_transaction.source_path,
+                          sizeof(report->active_transaction.source_path),
+                          source_path);
+                copy_text(report->active_transaction.destination_path,
+                          sizeof(report->active_transaction.destination_path),
+                          report->active_destination);
+            }
+            else if (verification_status ==
+                     ICON_MUTATION_ICON_OUT_OF_MEMORY)
+            {
+                set_status(report, ICON_MUTATION_OUT_OF_MEMORY,
+                           verification_error);
+                return report->status;
+            }
+        }
     }
 
+    if (!active_already_verified)
     {
-        IconMutationInstallStatus install_status = file_ops->install_icon(
+        IconMutationInstallStatus install_status = install_icon(
+            file_ops,
             source_path, report->active_destination,
             override_default_tool, override_tool != NULL ? override_tool : "",
             request->replace, report->active_backup,
-            sizeof(report->active_backup), &report->active_error,
+            sizeof(report->active_backup), &report->active_transaction,
+            &report->active_error,
+            1,
             file_context);
 
         if (install_status != ICON_MUTATION_INSTALL_SUCCESS)
@@ -714,5 +840,28 @@ const char *icon_mutation_status_name(IconMutationStatus status)
         case ICON_MUTATION_ERROR:
         default:
             return "ERROR";
+    }
+}
+
+const char *icon_mutation_transaction_state_name(
+    IconMutationTransactionState state)
+{
+    switch (state)
+    {
+        case ICON_MUTATION_TRANSACTION_SUCCESS:
+            return "SUCCESS";
+        case ICON_MUTATION_TRANSACTION_COMMITTED_WITH_CLEANUP_ERROR:
+            return "COMMITTED WITH CLEANUP ERROR";
+        case ICON_MUTATION_TRANSACTION_FAILED_WITHOUT_CHANGE:
+            return "FAILED WITHOUT CHANGE";
+        case ICON_MUTATION_TRANSACTION_FAILED_ROLLED_BACK:
+            return "FAILED, ROLLED BACK";
+        case ICON_MUTATION_TRANSACTION_FAILED_ROLLBACK:
+            return "FAILED, ROLLBACK FAILED";
+        case ICON_MUTATION_TRANSACTION_DESTINATION_UNVERIFIED:
+            return "DESTINATION UNVERIFIED";
+        case ICON_MUTATION_TRANSACTION_UNKNOWN:
+        default:
+            return "UNKNOWN";
     }
 }

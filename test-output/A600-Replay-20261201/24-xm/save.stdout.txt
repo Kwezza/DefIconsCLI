@@ -1,0 +1,18 @@
+DefIconsCLI 0.8.0 - Set Default Tool
+
+Database:          ENV:DefIcons.prefs
+Operation:         SETTOOL
+Type:              xm
+Mode:              SAVE
+Status:            Completed successfully
+Source icon:       Workbench:Prefs/Env-Archive/Sys/def_music.info
+Effective source:  music
+Active Default Tool: SYS:Programs/EaglePlayer/Eagleplayer
+Persistent Default Tool: SYS:Programs/EaglePlayer/Eagleplayer
+Policy:            CHANGE DEFAULT TOOL
+Active target:     ENV:Sys/def_xm.info (Present)
+Persistent target: ENVARC:Sys/def_xm.info (Created)
+
+Results
+  Persistent (ENVARC:): Saved and verified
+  Active (ENV:):        Updated and verified

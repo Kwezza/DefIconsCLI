@@ -1,0 +1,12 @@
+{
+  "active": {
+    "mode": "Own",
+    "source": "zip",
+    "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X"
+  },
+  "persistent": {
+    "mode": "Own",
+    "source": "zip",
+    "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X"
+  }
+}

@@ -130,13 +130,38 @@ $(NATIVE_DIAGNOSTIC_DIR)/TestParser: tests/native/diagnostics/test_parser.c $(BU
 	$(CC) $(AMIGA_CFLAGS) -Itests/native/diagnostics -c $< -o $(BUILD_DIR)/test_parser.o
 	$(CC) $(AMIGA_LDFLAGS) -o $@ $(BUILD_DIR)/test_parser.o $(BUILD_DIR)/diagnostic_common.o $(BUILD_DIR)/deficons_parser.o
 
+$(BUILD_DIR)/test_external_link_icon_write: tests/native/test_external_link_icon_write.c | $(BUILD_DIR)
+	$(CC) $(AMIGA_CFLAGS) -c $< -o $(BUILD_DIR)/test_external_link_icon_write.o
+	$(CC) $(AMIGA_LDFLAGS) -o $@ $(BUILD_DIR)/test_external_link_icon_write.o
+
+$(BUILD_DIR)/test_external_link_transaction: tests/native/test_external_link_transaction.c $(BUILD_DIR)/icon_clone_amiga.o $(BUILD_DIR)/icon_clone.o $(BUILD_DIR)/icon_mutation.o $(BUILD_DIR)/icon_resolver.o $(BUILD_DIR)/icon_resolver_amiga.o $(BUILD_DIR)/deficons_diagnostics.o | $(BUILD_DIR)
+	$(CC) $(AMIGA_CFLAGS) -c $< -o $(BUILD_DIR)/test_external_link_transaction.o
+	$(CC) $(AMIGA_LDFLAGS) -o $@ $(BUILD_DIR)/test_external_link_transaction.o $(BUILD_DIR)/icon_clone_amiga.o $(BUILD_DIR)/icon_clone.o $(BUILD_DIR)/icon_mutation.o $(BUILD_DIR)/icon_resolver.o $(BUILD_DIR)/icon_resolver_amiga.o $(BUILD_DIR)/deficons_diagnostics.o
+
+$(BUILD_DIR)/test_save_matrix: tests/native/test_save_matrix.c $(BUILD_DIR)/icon_clone_amiga.o $(BUILD_DIR)/icon_clone.o $(BUILD_DIR)/icon_mutation.o $(BUILD_DIR)/icon_resolver.o $(BUILD_DIR)/icon_resolver_amiga.o $(BUILD_DIR)/deficons_diagnostics.o | $(BUILD_DIR)
+	$(CC) $(AMIGA_CFLAGS) -c $< -o $(BUILD_DIR)/test_save_matrix.o
+	$(CC) $(AMIGA_LDFLAGS) -o $@ $(BUILD_DIR)/test_save_matrix.o $(BUILD_DIR)/icon_clone_amiga.o $(BUILD_DIR)/icon_clone.o $(BUILD_DIR)/icon_mutation.o $(BUILD_DIR)/icon_resolver.o $(BUILD_DIR)/icon_resolver_amiga.o $(BUILD_DIR)/deficons_diagnostics.o
+
+$(BUILD_DIR)/test_icon_transaction_faults: tests/native/test_icon_transaction_faults.c $(BUILD_DIR)/icon_clone.o $(BUILD_DIR)/icon_mutation.o $(BUILD_DIR)/icon_resolver.o $(BUILD_DIR)/icon_resolver_amiga.o $(BUILD_DIR)/deficons_diagnostics.o | $(BUILD_DIR)
+	$(CC) $(AMIGA_CFLAGS) -DDEFICONS_ICON_NATIVE_FAULT_TEST -c src/icon_clone_amiga.c -o $(BUILD_DIR)/icon_clone_amiga_fault.o
+	$(CC) $(AMIGA_CFLAGS) -DDEFICONS_ICON_NATIVE_FAULT_TEST -c $< -o $(BUILD_DIR)/test_icon_transaction_faults.o
+	$(CC) $(AMIGA_LDFLAGS) -o $@ $(BUILD_DIR)/test_icon_transaction_faults.o $(BUILD_DIR)/icon_clone_amiga_fault.o $(BUILD_DIR)/icon_clone.o $(BUILD_DIR)/icon_mutation.o $(BUILD_DIR)/icon_resolver.o $(BUILD_DIR)/icon_resolver_amiga.o $(BUILD_DIR)/deficons_diagnostics.o
+
+test-amiga-icon-transaction-faults: $(BUILD_DIR)/test_icon_transaction_faults
+
 test-native-diagnostics: $(NATIVE_DIAGNOSTIC_PROGRAMS) $(BUILD_DIR)/test_backup_restore_amiga
 
 $(TARGET): $(AMIGA_OBJECTS)
 	$(CC) $(AMIGA_LDFLAGS) -o $@ $(AMIGA_OBJECTS)
 
+$(BUILD_DIR)/DefIconsCLI_native_mutation_test: $(BUILD_DIR)/main_native_mutation_test.o $(filter-out $(BUILD_DIR)/main.o,$(AMIGA_OBJECTS))
+	$(CC) $(AMIGA_LDFLAGS) -o $@ $^
+
 $(BUILD_DIR)/main.o: src/main.c src/commands.h src/deficons_backup_args.h src/deficons_backup_amiga.h src/deficons_check_amiga.h src/deficons_database.h src/deficons_diagnostics.h src/deficons_import_args.h src/deficons_import_amiga.h src/deficons_ini.h src/deficons_parser.h src/deficons_types.h src/deficons_workbench.h src/deficons_test.h src/deficons_test_amiga.h src/icon_resolver.h src/icon_resolver_amiga.h src/icon_clone.h src/icon_clone_amiga.h src/icon_mutation.h | $(BUILD_DIR)
 	$(CC) $(AMIGA_CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/main_native_mutation_test.o: src/main.c src/commands.h src/deficons_backup_args.h src/deficons_backup_amiga.h src/deficons_check_amiga.h src/deficons_database.h src/deficons_diagnostics.h src/deficons_import_args.h src/deficons_import_amiga.h src/deficons_ini.h src/deficons_parser.h src/deficons_types.h src/deficons_workbench.h src/deficons_test.h src/deficons_test_amiga.h src/icon_resolver.h src/icon_resolver_amiga.h src/icon_clone.h src/icon_clone_amiga.h src/icon_mutation.h | $(BUILD_DIR)
+	$(CC) $(AMIGA_CFLAGS) -DDEFICONS_NATIVE_MUTATION_TEST -c $< -o $@
 
 $(BUILD_DIR)/deficons_backup_amiga.o: src/deficons_backup_amiga.c src/deficons_backup_amiga.h src/deficons_database.h src/deficons_diagnostics.h src/deficons_output_protection.h src/deficons_parser.h src/deficons_version.h | $(BUILD_DIR)
 	$(CC) $(AMIGA_CFLAGS) -c $< -o $@
@@ -213,7 +238,7 @@ $(BUILD_DIR)/icon_clone_amiga.o: src/icon_clone_amiga.c src/icon_clone_amiga.h s
 $(BUILD_DIR)/test_icon_clone_amiga.o: tests/test_icon_clone_amiga.c src/icon_clone_amiga.h src/icon_clone.h src/icon_mutation.h src/icon_resolver.h | $(BUILD_DIR)
 	$(CC) $(AMIGA_CFLAGS) -c $< -o $@
 
-$(BUILD_DIR)/test_icon_clone_amiga: $(BUILD_DIR)/test_icon_clone_amiga.o $(BUILD_DIR)/icon_clone_amiga.o $(BUILD_DIR)/icon_clone.o $(BUILD_DIR)/icon_mutation.o $(BUILD_DIR)/icon_resolver.o $(BUILD_DIR)/icon_resolver_amiga.o
+$(BUILD_DIR)/test_icon_clone_amiga: $(BUILD_DIR)/test_icon_clone_amiga.o $(BUILD_DIR)/icon_clone_amiga.o $(BUILD_DIR)/icon_clone.o $(BUILD_DIR)/icon_mutation.o $(BUILD_DIR)/icon_resolver.o $(BUILD_DIR)/icon_resolver_amiga.o $(BUILD_DIR)/deficons_diagnostics.o
 	$(CC) $(AMIGA_LDFLAGS) -o $@ $^
 
 test-amiga-clone: $(BUILD_DIR)/test_icon_clone_amiga
@@ -232,7 +257,7 @@ $(BUILD_DIR)/test_backup_restore_amiga: $(BUILD_DIR)/test_backup_restore_amiga.o
 
 test-amiga-backup-restore: $(BUILD_DIR)/test_backup_restore_amiga
 
-$(BUILD_DIR)/test_icon_formats_amiga: $(BUILD_DIR)/test_icon_clone_amiga.o $(BUILD_DIR)/icon_clone_amiga.o $(BUILD_DIR)/icon_clone.o $(BUILD_DIR)/icon_mutation.o $(BUILD_DIR)/icon_resolver.o $(BUILD_DIR)/icon_resolver_amiga.o
+$(BUILD_DIR)/test_icon_formats_amiga: $(BUILD_DIR)/test_icon_clone_amiga.o $(BUILD_DIR)/icon_clone_amiga.o $(BUILD_DIR)/icon_clone.o $(BUILD_DIR)/icon_mutation.o $(BUILD_DIR)/icon_resolver.o $(BUILD_DIR)/icon_resolver_amiga.o $(BUILD_DIR)/deficons_diagnostics.o
 	$(CC) $(AMIGA_LDFLAGS) -o $@ $^
 
 test-amiga-icon-formats: $(BUILD_DIR)/test_icon_formats_amiga

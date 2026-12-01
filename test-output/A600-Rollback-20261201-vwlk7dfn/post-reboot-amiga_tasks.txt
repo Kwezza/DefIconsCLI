@@ -1,0 +1,43 @@
+A600 (192.168.11.195):
+40A739D0    80  wait   task     stack now    134/1024   (13 %)  a314.device
+40F44708    21  wait   process  stack now    162/4096   ( 3 %)  ClickToFront
+400077B2    20  wait   task     stack now     86/4096   ( 2 %)  input.device
+4000746C    15  wait   task     stack now     86/512    (16 %)  card.resource
+40009520    11  wait   task     stack now    102/1000   (10 %)  scsi.device
+40AFBBB0    10  wait   process  stack now    130/2048   ( 6 %)  a314eth.device
+40046B98    10  wait   process  stack now    130/2400   ( 5 %)  DF0
+400494C8    10  wait   process  stack now    130/2400   ( 5 %)  DF1
+40002690    10  wait   process  stack now    134/4000   ( 3 %)  DH0
+4004C0D8    10  wait   process  stack now    134/4000   ( 3 %)  DH1
+40052D68    10  wait   process  stack now    134/4000   ( 3 %)  DH2
+40A82B78    10  wait   process  stack now    142/4000   ( 3 %)  PI0
+40138478    10  wait   process  stack now    138/4096   ( 3 %)  RAM
+40008E0C     5  wait   task     stack now     86/512    (16 %)  carddisk.device
+40A769A0     5  wait   process  stack now    162/4096   ( 3 %)  CON
+40F4AA78     5  wait   process  stack now    162/4096   ( 3 %)  CON
+40A67EA0     5  wait   task     stack now     90/4096   ( 2 %)  console.device
+4001AADC     5  wait   task     stack now     98/512    (19 %)  trackdisk.device
+4004AF6C     5  wait   task     stack now     98/512    (19 %)  trackdisk.device
+40A64FB8     4  wait   process  stack now    162/2048   ( 7 %)  RexxMaster
+40A9CD40     2  wait   process  stack now    986/4096   (24 %)  C:amigentd  [Background CLI]
+40A4D000     2  wait   task     stack now     82/1012   ( 8 %)  IndiECS
+40A74968     1  wait   process  stack now    330/4000   ( 8 %)  MuFastZero
+40F0C4F8     1  wait   process  stack now    182/8000   ( 2 %)  Workbench
+40F28570     0  wait   process  stack now    154/8000   ( 1 %)  << AssignWedge >>
+40FB3008     0  run    process  stack now      0/16384  ( 0 %)  amigentd channel
+40B8C288     0  wait   process  stack now    878/32768  ( 2 %)  amigentd tls listener
+40F31CB8     0  wait   process  stack now    202/9812   ( 2 %)  AsyncWB
+400ED910     0  wait   process  stack now    170/4000   ( 4 %)  datatypes.library
+40F236C8     0  wait   process  stack now    434/4096   (10 %)  DefIcons
+40A7E168     0  wait   process  stack now    262/3968   ( 6 %)  NetLogViewer  [Background CLI]
+401ECFC0     0  wait   process  stack now    206/4000   ( 5 %)  Picasso96
+400EB930     0  wait   process  stack now    206/4096   ( 5 %)  ramlib
+40F214D8     0  wait   process  stack now    186/4096   ( 4 %)  RAWBInfo
+40AE2C30     0  wait   process  stack now    330/4000   ( 8 %)  TCP/IP Configuration
+40AE4D68     0  wait   process  stack now    334/4000   ( 8 %)  TCP/IP Control
+40AE1BA0     0  wait   process  stack now    126/4000   ( 3 %)  TCP/IP Log
+40AE3CD0     0  wait   process  stack now   1074/4000   (26 %)  TCP/IP Superserver
+40B96C08     0  wait   process  stack now    146/4000   ( 3 %)  Workbench Clipboard Server
+401E7270     0  wait   process  stack now    202/3000   ( 6 %)  « ConClip »
+402017B8     0  wait   process  stack now   1150/8192   (14 %)  « IPrefs »
+40B3C180    -1  wait   process  stack now     98/16384  ( 0 %)  amigentd reader

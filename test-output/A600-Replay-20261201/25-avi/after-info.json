@@ -1,0 +1,12 @@
+{
+  "active": {
+    "mode": "Own",
+    "source": "avi",
+    "tool": "SYS:Programs/MintVID040/PlayVideo"
+  },
+  "persistent": {
+    "mode": "Own",
+    "source": "avi",
+    "tool": "SYS:Programs/MintVID040/PlayVideo"
+  }
+}

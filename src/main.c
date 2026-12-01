@@ -48,7 +48,7 @@ static void print_usage(void)
             "  DefIconsCLI TEST <filename> [EXPECT <type>]\n"
             "  DefIconsCLI CLONEICON TYPE=<name> [DRYRUN|APPLY|SAVE]\n"
             "  DefIconsCLI SETICON TYPE=<name> ICON=<path> [DRYRUN|APPLY|SAVE] [REPLACE] [USESOURCE]\n"
-            "  DefIconsCLI SETTOOL TYPE=<name> TOOL=<path> [DRYRUN|APPLY|SAVE] [REPLACE]\n"
+            "  DefIconsCLI SETTOOL TYPE=<name> {TOOL=<path>|CLEAR} [DRYRUN|APPLY|SAVE] [REPLACE]\n"
             "  BACKUP           Back up the selected DefIcons database to a new file\n"
             "  RESTORE          Restore a verified DefIcons database backup\n"
             "  EXPORT INI       Export the full database or one portable type as INI\n"
@@ -65,7 +65,7 @@ static void print_usage(void)
             "  TEST             Identify a file using the active DefIcons recognition system\n"
             "  CLONEICON        Create a dedicated default icon from an inherited icon; default mode is DRYRUN\n"
             "  SETICON          Install a supplied default icon; default mode is DRYRUN\n"
-            "  SETTOOL          Set a default icon's Default Tool; default mode is DRYRUN\n"
+            "  SETTOOL          Set or CLEAR a default icon's Default Tool; default mode is DRYRUN\n"
             "  UNSAFE           Allow this invocation on Workbench below V47\n");
 }
 
@@ -246,7 +246,7 @@ static int read_database(unsigned char **data_out,
 
 int main(void)
 {
-    LONG arguments[19] = {
+    LONG arguments[20] = {
         0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0
     };
@@ -317,6 +317,7 @@ int main(void)
     int selected_position_args;
     int mutation_replace = 0;
     int mutation_usesource = 0;
+    int mutation_clear = 0;
     int check_verbose = 0;
     int unsafe_enabled = 0;
     DeficonsWorkbenchVersions workbench_versions;
@@ -325,10 +326,18 @@ int main(void)
     static IconMutationReport mutation_report;
     static DeficonsTestReport test_report;
     IconMutationRequest mutation_request;
+#ifdef DEFICONS_NATIVE_MUTATION_TEST
+    /* Isolate native CLI write tests without replacing system assignments. */
+    static const IconMutationRoots mutation_roots = {
+        "RAM:DefIconsCLI-P2-Native-CLI/Active/Sys",
+        "Workbench:DefIconsCLI-Phase2-Completion-20261127/NativeCLI/Persistent/Sys"
+    };
+#else
     static const IconMutationRoots mutation_roots = {
         "ENV:Sys",
         "ENVARC:Sys"
     };
+#endif
     IconResolver resolver;
     int resolver_initialized = 0;
     int icon_library_open = 0;
@@ -346,6 +355,15 @@ int main(void)
     }
 
     command = (const char *)(ULONG)arguments[0];
+    if (arguments[19] != 0 &&
+        !icon_resolver_name_equal(command, "SETTOOL"))
+    {
+        deficons_diagnostic_printf(
+                "DefIconsCLI: Error: CLEAR is valid only for SETTOOL.\n");
+        print_usage();
+        FreeArgs(read_args);
+        return RETURN_ERROR;
+    }
     unsafe_enabled = arguments[18] != 0;
     if (unsafe_enabled && !deficons_command_accepts_unsafe(command))
     {
@@ -685,12 +703,14 @@ int main(void)
             ? ICON_MUTATION_SETICON : ICON_MUTATION_SETTOOL;
         mutation_replace = arguments[8] != 0;
         mutation_usesource = arguments[9] != 0;
+        mutation_clear = arguments[19] != 0;
         if (mode_text != NULL || type_text == NULL ||
             selected_mutation_flags > 1 ||
             (mutation_kind == ICON_MUTATION_SETICON &&
              (icon_path_text == NULL || tool_path_text != NULL)) ||
             (mutation_kind == ICON_MUTATION_SETTOOL &&
-             (tool_path_text == NULL || icon_path_text != NULL ||
+            (((tool_path_text == NULL) != mutation_clear) ||
+             icon_path_text != NULL ||
               mutation_usesource)) ||
             selected_position_args != 0 ||
             database_path_text != NULL || ini_path_text != NULL ||
@@ -1319,6 +1339,8 @@ int main(void)
                 }
                 else
                 {
+                    int mutation_report_result;
+
                     memset(&mutation_request, 0, sizeof(mutation_request));
                     mutation_request.kind = mutation_kind;
                     mutation_request.mode = mutation_mode;
@@ -1326,14 +1348,16 @@ int main(void)
                     mutation_request.type_name = type_text;
                     mutation_request.icon_path = icon_path_text;
                     mutation_request.tool_path = tool_path_text;
+                    mutation_request.clear_default_tool = mutation_clear;
                     mutation_request.replace = mutation_replace;
                     mutation_status = icon_mutation_run(
                         &resolver, types, type_count, info_type_index,
                         &mutation_request, &mutation_roots,
                         icon_clone_amiga_mutation_file_ops(), NULL,
                         &mutation_report);
-                    if (command_icon_mutation(&mutation_report,
-                                              database_source) != COMMAND_SUCCESS)
+                    mutation_report_result = command_icon_mutation(
+                        &mutation_report, database_source);
+                    if (mutation_report_result == COMMAND_OUTPUT_ERROR)
                     {
                         command_result = COMMAND_OUTPUT_ERROR;
                     }
@@ -1347,7 +1371,7 @@ int main(void)
                     }
                     else
                     {
-                        command_result = COMMAND_SUCCESS;
+                        command_result = mutation_report_result;
                     }
                 }
             }

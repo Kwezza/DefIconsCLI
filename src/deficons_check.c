@@ -315,17 +315,25 @@ static int check_default_tool(
         {
             return 0;
         }
+        summary->tools_unset++;
+        memset(&finding, 0, sizeof(finding));
+        finding.type_name = types[type_index].type_name;
+        finding.source_type = resolution_source(resolution);
+        finding.path = resolution_path(resolution);
         if (resolution->icon_type == WB_PROJECT)
         {
-            memset(&finding, 0, sizeof(finding));
             finding.severity = DEFICONS_CHECK_WARNING;
-            finding.type_name = types[type_index].type_name;
-            finding.source_type = resolution_source(resolution);
-            finding.path = resolution_path(resolution);
             finding.detail =
-                "project icon has no Default Tool; associated files may not open";
-            report_finding(&finding, callback, context, summary);
+                "Default Tool: <unset>; associated project files may not open";
         }
+        else
+        {
+            finding.severity = DEFICONS_CHECK_INFO;
+            finding.detail = resolution->used_fallback
+                ? "Default Tool: <unset> (generic fallback icon)"
+                : "Default Tool: <unset> (resolved icon)";
+        }
+        report_finding(&finding, callback, context, summary);
         return 1;
     }
     if (path_was_checked(checked->tools, checked->tool_count,

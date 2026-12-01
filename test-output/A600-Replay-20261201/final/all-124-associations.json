@@ -1,0 +1,1247 @@
+{
+  "expected": {
+    "project": {
+      "mode": "Own",
+      "source": "project",
+      "tool": "(not set)"
+    },
+    "sound": {
+      "mode": "Own",
+      "source": "sound",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "8svx": {
+      "mode": "Inherited",
+      "source": "sound",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "mp3": {
+      "mode": "Inherited",
+      "source": "sound",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "aiff": {
+      "mode": "Inherited",
+      "source": "sound",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "mp2": {
+      "mode": "Inherited",
+      "source": "sound",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "hsnd": {
+      "mode": "Inherited",
+      "source": "sound",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "realaudio": {
+      "mode": "Inherited",
+      "source": "sound",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "riff": {
+      "mode": "Inherited",
+      "source": "sound",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "sunau": {
+      "mode": "Inherited",
+      "source": "sound",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "voc": {
+      "mode": "Inherited",
+      "source": "sound",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "wav": {
+      "mode": "Inherited",
+      "source": "sound",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "picture": {
+      "mode": "Own",
+      "source": "picture",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "bmp": {
+      "mode": "Inherited",
+      "source": "picture",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "brush": {
+      "mode": "Inherited",
+      "source": "picture",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "gif": {
+      "mode": "Inherited",
+      "source": "picture",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "ico": {
+      "mode": "Inherited",
+      "source": "picture",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "ilbm": {
+      "mode": "Inherited",
+      "source": "picture",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "acbm": {
+      "mode": "Inherited",
+      "source": "picture",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "jpeg": {
+      "mode": "Inherited",
+      "source": "picture",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "pcx": {
+      "mode": "Inherited",
+      "source": "picture",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "picview": {
+      "mode": "Inherited",
+      "source": "picture",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "png": {
+      "mode": "Inherited",
+      "source": "picture",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "reko": {
+      "mode": "Inherited",
+      "source": "picture",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "sunraster": {
+      "mode": "Inherited",
+      "source": "picture",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "targa": {
+      "mode": "Inherited",
+      "source": "picture",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "tiff": {
+      "mode": "Inherited",
+      "source": "picture",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "diskarchive": {
+      "mode": "Own",
+      "source": "diskarchive",
+      "tool": "(not set)"
+    },
+    "adz": {
+      "mode": "Inherited",
+      "source": "diskarchive",
+      "tool": "(not set)"
+    },
+    "dms": {
+      "mode": "Own",
+      "source": "dms",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X"
+    },
+    "lhwarp": {
+      "mode": "Own",
+      "source": "lhwarp",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X"
+    },
+    "warp": {
+      "mode": "Own",
+      "source": "warp",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X"
+    },
+    "zoom": {
+      "mode": "Own",
+      "source": "zoom",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X"
+    },
+    "adf": {
+      "mode": "Own",
+      "source": "adf",
+      "tool": "c:DAControl"
+    },
+    "hdf": {
+      "mode": "Inherited",
+      "source": "diskarchive",
+      "tool": "(not set)"
+    },
+    "iso": {
+      "mode": "Inherited",
+      "source": "diskarchive",
+      "tool": "(not set)"
+    },
+    "archive": {
+      "mode": "Own",
+      "source": "archive",
+      "tool": "(not set)"
+    },
+    "arj": {
+      "mode": "Own",
+      "source": "arj",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X"
+    },
+    "gzip": {
+      "mode": "Own",
+      "source": "gzip",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X"
+    },
+    "arc": {
+      "mode": "Own",
+      "source": "arc",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X"
+    },
+    "lharc": {
+      "mode": "Own",
+      "source": "lharc",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X"
+    },
+    "lzx": {
+      "mode": "Own",
+      "source": "lzx",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X"
+    },
+    "rar": {
+      "mode": "Own",
+      "source": "rar",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X"
+    },
+    "tar": {
+      "mode": "Own",
+      "source": "tar",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X"
+    },
+    "zip": {
+      "mode": "Own",
+      "source": "zip",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X"
+    },
+    "zoo": {
+      "mode": "Own",
+      "source": "zoo",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X"
+    },
+    "compress": {
+      "mode": "Own",
+      "source": "compress",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X"
+    },
+    "imploder": {
+      "mode": "Inherited",
+      "source": "archive",
+      "tool": "(not set)"
+    },
+    "powerpacker": {
+      "mode": "Inherited",
+      "source": "archive",
+      "tool": "(not set)"
+    },
+    "rnc": {
+      "mode": "Inherited",
+      "source": "archive",
+      "tool": "(not set)"
+    },
+    "uuencode": {
+      "mode": "Own",
+      "source": "uuencode",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X"
+    },
+    "xpacker": {
+      "mode": "Inherited",
+      "source": "archive",
+      "tool": "(not set)"
+    },
+    "ascii": {
+      "mode": "Own",
+      "source": "ascii",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "amigaguide": {
+      "mode": "Own",
+      "source": "amigaguide",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "asm": {
+      "mode": "Own",
+      "source": "asm",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "basic": {
+      "mode": "Inherited",
+      "source": "ascii",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "bbasic": {
+      "mode": "Inherited",
+      "source": "ascii",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "c": {
+      "mode": "Own",
+      "source": "c",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "cpp": {
+      "mode": "Own",
+      "source": "cpp",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "e": {
+      "mode": "Inherited",
+      "source": "ascii",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "h": {
+      "mode": "Own",
+      "source": "h",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "i": {
+      "mode": "Own",
+      "source": "i",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "java": {
+      "mode": "Inherited",
+      "source": "ascii",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "m": {
+      "mode": "Inherited",
+      "source": "ascii",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "make": {
+      "mode": "Inherited",
+      "source": "ascii",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "p": {
+      "mode": "Inherited",
+      "source": "ascii",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "prolog": {
+      "mode": "Inherited",
+      "source": "ascii",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "rexx": {
+      "mode": "Own",
+      "source": "rexx",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "script": {
+      "mode": "Own",
+      "source": "script",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "doc": {
+      "mode": "Inherited",
+      "source": "ascii",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "email": {
+      "mode": "Inherited",
+      "source": "ascii",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "fd": {
+      "mode": "Inherited",
+      "source": "ascii",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "html": {
+      "mode": "Inherited",
+      "source": "ascii",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "install": {
+      "mode": "Own",
+      "source": "install",
+      "tool": "(not set)"
+    },
+    "mountlist": {
+      "mode": "Inherited",
+      "source": "ascii",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "postscript": {
+      "mode": "Inherited",
+      "source": "ascii",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "tex": {
+      "mode": "Inherited",
+      "source": "ascii",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "font": {
+      "mode": "Own",
+      "source": "font",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "bitmapfont": {
+      "mode": "Inherited",
+      "source": "font",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "outlinefont": {
+      "mode": "Inherited",
+      "source": "font",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "video": {
+      "mode": "Own",
+      "source": "video",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "anim": {
+      "mode": "Own",
+      "source": "anim",
+      "tool": "(not set)"
+    },
+    "avi": {
+      "mode": "Own",
+      "source": "avi",
+      "tool": "SYS:Programs/MintVID040/PlayVideo"
+    },
+    "cdxl": {
+      "mode": "Inherited",
+      "source": "video",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "fli": {
+      "mode": "Inherited",
+      "source": "video",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "mjpeg": {
+      "mode": "Own",
+      "source": "mjpeg",
+      "tool": "SYS:Programs/MintVID040/PlayVideo"
+    },
+    "mpeg": {
+      "mode": "Own",
+      "source": "mpeg",
+      "tool": "SYS:Programs/MintVID040/PlayVideo"
+    },
+    "quicktime": {
+      "mode": "Own",
+      "source": "quicktime",
+      "tool": "SYS:Programs/MintVID040/PlayVideo"
+    },
+    "ssa": {
+      "mode": "Own",
+      "source": "ssa",
+      "tool": "SYS:Programs/ClariSSA/PlaySSAAnimation"
+    },
+    "music": {
+      "mode": "Own",
+      "source": "music",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "cakewalk": {
+      "mode": "Inherited",
+      "source": "music",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "cmod": {
+      "mode": "Own",
+      "source": "cmod",
+      "tool": "SYS:Programs/EaglePlayer/Eagleplayer"
+    },
+    "cmus": {
+      "mode": "Inherited",
+      "source": "music",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "dmcs": {
+      "mode": "Inherited",
+      "source": "music",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "med": {
+      "mode": "Own",
+      "source": "med",
+      "tool": "SYS:Programs/EaglePlayer/Eagleplayer"
+    },
+    "midi": {
+      "mode": "Inherited",
+      "source": "music",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "mod": {
+      "mode": "Own",
+      "source": "mod",
+      "tool": "SYS:Programs/EaglePlayer/Eagleplayer"
+    },
+    "s3m": {
+      "mode": "Own",
+      "source": "s3m",
+      "tool": "SYS:Programs/EaglePlayer/Eagleplayer"
+    },
+    "smus": {
+      "mode": "Own",
+      "source": "smus",
+      "tool": "SYS:Programs/EaglePlayer/Eagleplayer"
+    },
+    "xm": {
+      "mode": "Own",
+      "source": "xm",
+      "tool": "SYS:Programs/EaglePlayer/Eagleplayer"
+    },
+    "officedocs": {
+      "mode": "Own",
+      "source": "officedocs",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "ftxt": {
+      "mode": "Inherited",
+      "source": "officedocs",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "pdf": {
+      "mode": "Own",
+      "source": "pdf",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "tcd": {
+      "mode": "Inherited",
+      "source": "officedocs",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "word6": {
+      "mode": "Inherited",
+      "source": "officedocs",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "wordperfect": {
+      "mode": "Inherited",
+      "source": "officedocs",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "tool": {
+      "mode": "Own",
+      "source": "tool",
+      "tool": "(not set)"
+    },
+    "device": {
+      "mode": "Inherited",
+      "source": "tool",
+      "tool": "(not set)"
+    },
+    "filesystem": {
+      "mode": "Inherited",
+      "source": "tool",
+      "tool": "(not set)"
+    },
+    "handler": {
+      "mode": "Inherited",
+      "source": "tool",
+      "tool": "(not set)"
+    },
+    "keymap": {
+      "mode": "Inherited",
+      "source": "tool",
+      "tool": "(not set)"
+    },
+    "library": {
+      "mode": "Inherited",
+      "source": "tool",
+      "tool": "(not set)"
+    },
+    "loadmodule": {
+      "mode": "Inherited",
+      "source": "tool",
+      "tool": "(not set)"
+    },
+    "printer": {
+      "mode": "Inherited",
+      "source": "tool",
+      "tool": "(not set)"
+    },
+    "prefs": {
+      "mode": "Own",
+      "source": "prefs",
+      "tool": "System:Prefs/Pointer"
+    },
+    "iff": {
+      "mode": "Own",
+      "source": "iff",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "ctlg": {
+      "mode": "Inherited",
+      "source": "iff",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "dtyp": {
+      "mode": "Inherited",
+      "source": "iff",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "fax": {
+      "mode": "Inherited",
+      "source": "iff",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "fwd": {
+      "mode": "Inherited",
+      "source": "iff",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "ptch": {
+      "mode": "Inherited",
+      "source": "iff",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "wwd": {
+      "mode": "Inherited",
+      "source": "iff",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "key": {
+      "mode": "Own",
+      "source": "key",
+      "tool": "(not set)"
+    },
+    "kickstart": {
+      "mode": "Own",
+      "source": "kickstart",
+      "tool": "(not set)"
+    }
+  },
+  "observed": {
+    "project": {
+      "mode": "Own",
+      "source": "project",
+      "tool": "(not set)"
+    },
+    "sound": {
+      "mode": "Own",
+      "source": "sound",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "8svx": {
+      "mode": "Inherited",
+      "source": "sound",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "mp3": {
+      "mode": "Inherited",
+      "source": "sound",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "aiff": {
+      "mode": "Inherited",
+      "source": "sound",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "mp2": {
+      "mode": "Inherited",
+      "source": "sound",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "hsnd": {
+      "mode": "Inherited",
+      "source": "sound",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "realaudio": {
+      "mode": "Inherited",
+      "source": "sound",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "riff": {
+      "mode": "Inherited",
+      "source": "sound",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "sunau": {
+      "mode": "Inherited",
+      "source": "sound",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "voc": {
+      "mode": "Inherited",
+      "source": "sound",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "wav": {
+      "mode": "Inherited",
+      "source": "sound",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "picture": {
+      "mode": "Own",
+      "source": "picture",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "bmp": {
+      "mode": "Inherited",
+      "source": "picture",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "brush": {
+      "mode": "Inherited",
+      "source": "picture",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "gif": {
+      "mode": "Inherited",
+      "source": "picture",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "ico": {
+      "mode": "Inherited",
+      "source": "picture",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "ilbm": {
+      "mode": "Inherited",
+      "source": "picture",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "acbm": {
+      "mode": "Inherited",
+      "source": "picture",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "jpeg": {
+      "mode": "Inherited",
+      "source": "picture",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "pcx": {
+      "mode": "Inherited",
+      "source": "picture",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "picview": {
+      "mode": "Inherited",
+      "source": "picture",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "png": {
+      "mode": "Inherited",
+      "source": "picture",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "reko": {
+      "mode": "Inherited",
+      "source": "picture",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "sunraster": {
+      "mode": "Inherited",
+      "source": "picture",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "targa": {
+      "mode": "Inherited",
+      "source": "picture",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "tiff": {
+      "mode": "Inherited",
+      "source": "picture",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "diskarchive": {
+      "mode": "Own",
+      "source": "diskarchive",
+      "tool": "(not set)"
+    },
+    "adz": {
+      "mode": "Inherited",
+      "source": "diskarchive",
+      "tool": "(not set)"
+    },
+    "dms": {
+      "mode": "Own",
+      "source": "dms",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X"
+    },
+    "lhwarp": {
+      "mode": "Own",
+      "source": "lhwarp",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X"
+    },
+    "warp": {
+      "mode": "Own",
+      "source": "warp",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X"
+    },
+    "zoom": {
+      "mode": "Own",
+      "source": "zoom",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X"
+    },
+    "adf": {
+      "mode": "Own",
+      "source": "adf",
+      "tool": "c:DAControl"
+    },
+    "hdf": {
+      "mode": "Inherited",
+      "source": "diskarchive",
+      "tool": "(not set)"
+    },
+    "iso": {
+      "mode": "Inherited",
+      "source": "diskarchive",
+      "tool": "(not set)"
+    },
+    "archive": {
+      "mode": "Own",
+      "source": "archive",
+      "tool": "(not set)"
+    },
+    "arj": {
+      "mode": "Own",
+      "source": "arj",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X"
+    },
+    "gzip": {
+      "mode": "Own",
+      "source": "gzip",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X"
+    },
+    "arc": {
+      "mode": "Own",
+      "source": "arc",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X"
+    },
+    "lharc": {
+      "mode": "Own",
+      "source": "lharc",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X"
+    },
+    "lzx": {
+      "mode": "Own",
+      "source": "lzx",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X"
+    },
+    "rar": {
+      "mode": "Own",
+      "source": "rar",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X"
+    },
+    "tar": {
+      "mode": "Own",
+      "source": "tar",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X"
+    },
+    "zip": {
+      "mode": "Own",
+      "source": "zip",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X"
+    },
+    "zoo": {
+      "mode": "Own",
+      "source": "zoo",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X"
+    },
+    "compress": {
+      "mode": "Own",
+      "source": "compress",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X"
+    },
+    "imploder": {
+      "mode": "Inherited",
+      "source": "archive",
+      "tool": "(not set)"
+    },
+    "powerpacker": {
+      "mode": "Inherited",
+      "source": "archive",
+      "tool": "(not set)"
+    },
+    "rnc": {
+      "mode": "Inherited",
+      "source": "archive",
+      "tool": "(not set)"
+    },
+    "uuencode": {
+      "mode": "Own",
+      "source": "uuencode",
+      "tool": "Workbench:Utilities/Voodoo-X/Voodoo-X"
+    },
+    "xpacker": {
+      "mode": "Inherited",
+      "source": "archive",
+      "tool": "(not set)"
+    },
+    "ascii": {
+      "mode": "Own",
+      "source": "ascii",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "amigaguide": {
+      "mode": "Own",
+      "source": "amigaguide",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "asm": {
+      "mode": "Own",
+      "source": "asm",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "basic": {
+      "mode": "Inherited",
+      "source": "ascii",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "bbasic": {
+      "mode": "Inherited",
+      "source": "ascii",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "c": {
+      "mode": "Own",
+      "source": "c",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "cpp": {
+      "mode": "Own",
+      "source": "cpp",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "e": {
+      "mode": "Inherited",
+      "source": "ascii",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "h": {
+      "mode": "Own",
+      "source": "h",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "i": {
+      "mode": "Own",
+      "source": "i",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "java": {
+      "mode": "Inherited",
+      "source": "ascii",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "m": {
+      "mode": "Inherited",
+      "source": "ascii",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "make": {
+      "mode": "Inherited",
+      "source": "ascii",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "p": {
+      "mode": "Inherited",
+      "source": "ascii",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "prolog": {
+      "mode": "Inherited",
+      "source": "ascii",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "rexx": {
+      "mode": "Own",
+      "source": "rexx",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "script": {
+      "mode": "Own",
+      "source": "script",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "doc": {
+      "mode": "Inherited",
+      "source": "ascii",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "email": {
+      "mode": "Inherited",
+      "source": "ascii",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "fd": {
+      "mode": "Inherited",
+      "source": "ascii",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "html": {
+      "mode": "Inherited",
+      "source": "ascii",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "install": {
+      "mode": "Own",
+      "source": "install",
+      "tool": "(not set)"
+    },
+    "mountlist": {
+      "mode": "Inherited",
+      "source": "ascii",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "postscript": {
+      "mode": "Inherited",
+      "source": "ascii",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "tex": {
+      "mode": "Inherited",
+      "source": "ascii",
+      "tool": "SYS:Tools/TextEdit"
+    },
+    "font": {
+      "mode": "Own",
+      "source": "font",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "bitmapfont": {
+      "mode": "Inherited",
+      "source": "font",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "outlinefont": {
+      "mode": "Inherited",
+      "source": "font",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "video": {
+      "mode": "Own",
+      "source": "video",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "anim": {
+      "mode": "Own",
+      "source": "anim",
+      "tool": "(not set)"
+    },
+    "avi": {
+      "mode": "Own",
+      "source": "avi",
+      "tool": "SYS:Programs/MintVID040/PlayVideo"
+    },
+    "cdxl": {
+      "mode": "Inherited",
+      "source": "video",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "fli": {
+      "mode": "Inherited",
+      "source": "video",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "mjpeg": {
+      "mode": "Own",
+      "source": "mjpeg",
+      "tool": "SYS:Programs/MintVID040/PlayVideo"
+    },
+    "mpeg": {
+      "mode": "Own",
+      "source": "mpeg",
+      "tool": "SYS:Programs/MintVID040/PlayVideo"
+    },
+    "quicktime": {
+      "mode": "Own",
+      "source": "quicktime",
+      "tool": "SYS:Programs/MintVID040/PlayVideo"
+    },
+    "ssa": {
+      "mode": "Own",
+      "source": "ssa",
+      "tool": "SYS:Programs/ClariSSA/PlaySSAAnimation"
+    },
+    "music": {
+      "mode": "Own",
+      "source": "music",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "cakewalk": {
+      "mode": "Inherited",
+      "source": "music",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "cmod": {
+      "mode": "Own",
+      "source": "cmod",
+      "tool": "SYS:Programs/EaglePlayer/Eagleplayer"
+    },
+    "cmus": {
+      "mode": "Inherited",
+      "source": "music",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "dmcs": {
+      "mode": "Inherited",
+      "source": "music",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "med": {
+      "mode": "Own",
+      "source": "med",
+      "tool": "SYS:Programs/EaglePlayer/Eagleplayer"
+    },
+    "midi": {
+      "mode": "Inherited",
+      "source": "music",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "mod": {
+      "mode": "Own",
+      "source": "mod",
+      "tool": "SYS:Programs/EaglePlayer/Eagleplayer"
+    },
+    "s3m": {
+      "mode": "Own",
+      "source": "s3m",
+      "tool": "SYS:Programs/EaglePlayer/Eagleplayer"
+    },
+    "smus": {
+      "mode": "Own",
+      "source": "smus",
+      "tool": "SYS:Programs/EaglePlayer/Eagleplayer"
+    },
+    "xm": {
+      "mode": "Own",
+      "source": "xm",
+      "tool": "SYS:Programs/EaglePlayer/Eagleplayer"
+    },
+    "officedocs": {
+      "mode": "Own",
+      "source": "officedocs",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "ftxt": {
+      "mode": "Inherited",
+      "source": "officedocs",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "pdf": {
+      "mode": "Own",
+      "source": "pdf",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "tcd": {
+      "mode": "Inherited",
+      "source": "officedocs",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "word6": {
+      "mode": "Inherited",
+      "source": "officedocs",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "wordperfect": {
+      "mode": "Inherited",
+      "source": "officedocs",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "tool": {
+      "mode": "Own",
+      "source": "tool",
+      "tool": "(not set)"
+    },
+    "device": {
+      "mode": "Inherited",
+      "source": "tool",
+      "tool": "(not set)"
+    },
+    "filesystem": {
+      "mode": "Inherited",
+      "source": "tool",
+      "tool": "(not set)"
+    },
+    "handler": {
+      "mode": "Inherited",
+      "source": "tool",
+      "tool": "(not set)"
+    },
+    "keymap": {
+      "mode": "Inherited",
+      "source": "tool",
+      "tool": "(not set)"
+    },
+    "library": {
+      "mode": "Inherited",
+      "source": "tool",
+      "tool": "(not set)"
+    },
+    "loadmodule": {
+      "mode": "Inherited",
+      "source": "tool",
+      "tool": "(not set)"
+    },
+    "printer": {
+      "mode": "Inherited",
+      "source": "tool",
+      "tool": "(not set)"
+    },
+    "prefs": {
+      "mode": "Own",
+      "source": "prefs",
+      "tool": "System:Prefs/Pointer"
+    },
+    "iff": {
+      "mode": "Own",
+      "source": "iff",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "ctlg": {
+      "mode": "Inherited",
+      "source": "iff",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "dtyp": {
+      "mode": "Inherited",
+      "source": "iff",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "fax": {
+      "mode": "Inherited",
+      "source": "iff",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "fwd": {
+      "mode": "Inherited",
+      "source": "iff",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "ptch": {
+      "mode": "Inherited",
+      "source": "iff",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "wwd": {
+      "mode": "Inherited",
+      "source": "iff",
+      "tool": "SYS:Utilities/MultiView"
+    },
+    "key": {
+      "mode": "Own",
+      "source": "key",
+      "tool": "(not set)"
+    },
+    "kickstart": {
+      "mode": "Own",
+      "source": "kickstart",
+      "tool": "(not set)"
+    }
+  },
+  "deviations": {}
+}

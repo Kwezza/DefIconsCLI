@@ -1,0 +1,25 @@
+DefIconsCLI 0.8.0 - Type Information
+
+Database:       ENV:DefIcons.prefs
+Type:           uuencode
+Parent:         archive
+Generation:     3
+Has children:   No
+
+Resolution basis: filesystem-derived; not the live Workbench cache
+
+ACTIVE (ENV:Sys) - Own
+  Source type:  uuencode
+  Logical path: ENV:Sys/def_uuencode.info
+  Physical path: RAM Disk:ENV/sys/def_uuencode.info
+  Icon type: 4
+  Default Tool: Workbench:Utilities/Voodoo-X/Voodoo-X
+
+PERSISTENT (ENVARC:Sys) - Own
+  Source type:  uuencode
+  Logical path: ENVARC:Sys/def_uuencode.info
+  Physical path: Workbench:Prefs/Env-Archive/Sys/def_uuencode.info
+  Icon type: 4
+  Default Tool: Workbench:Utilities/Voodoo-X/Voodoo-X
+
+Active/persistent association: Same

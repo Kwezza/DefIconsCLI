@@ -1,0 +1,9 @@
+{
+  "phase": "reply",
+  "label": "dryrun",
+  "status": "returned",
+  "rc": 0,
+  "seconds": 0.31002499999885913,
+  "stdout": "DefIconsCLI 0.8.0 - Set Default Tool\n\nDatabase:          ENV:DefIcons.prefs\nOperation:         SETTOOL\nType:              arc\nMode:              DRYRUN\nStatus:            Validation passed\nSource icon:       Workbench:Prefs/Env-Archive/Sys/def_gzip.info\nEffective source:  gzip\nActive Default Tool: Workbench:Utilities/Voodoo-X/Voodoo-X\nPersistent Default Tool: Workbench:Utilities/Voodoo-X/Voodoo-X\nPolicy:            CHANGE DEFAULT TOOL\nActive target:     ENV:Sys/def_arc.info (Not present)\nPersistent target: ENVARC:Sys/def_arc.info (Not present)\n\nAction: Would update the Default Tool.\nNo icon files or Default Tools changed.\n",
+  "stderr": ""
+}

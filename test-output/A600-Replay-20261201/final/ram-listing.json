@@ -1,0 +1,37 @@
+[
+  {
+    "type": "FILE",
+    "name": "DefIconsCLI",
+    "size": 146104,
+    "protection": "00000000",
+    "date": "2026-12-01 13:33:31"
+  },
+  {
+    "type": "FILE",
+    "name": "Disk.info",
+    "size": 23,
+    "protection": "00000000",
+    "date": "1978-01-28 19:24:34"
+  },
+  {
+    "type": "DIR",
+    "name": "Clipboards",
+    "size": 0,
+    "protection": "00000000",
+    "date": "1978-01-28 19:24:28"
+  },
+  {
+    "type": "DIR",
+    "name": "T",
+    "size": 0,
+    "protection": "00000000",
+    "date": "2026-12-01 13:39:38"
+  },
+  {
+    "type": "DIR",
+    "name": "ENV",
+    "size": 0,
+    "protection": "00000000",
+    "date": "1978-01-28 19:24:31"
+  }
+]

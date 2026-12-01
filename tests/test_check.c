@@ -356,6 +356,8 @@ static int run_comprehensive_check(DeficonsDatabase *database)
                            summary.tools_found, 1);
     failed += !expect_size("missing Default Tool count",
                            summary.tools_missing, 1);
+    failed += !expect_size("unset Default Tool count",
+                           summary.tools_unset, 1);
     failed += !expect_size("invalid icon finding deduplicated",
                            summary.errors, 1);
     failed += !expect_size("ToolTypes and tool/path warnings",

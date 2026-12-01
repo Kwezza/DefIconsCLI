@@ -15,8 +15,14 @@ typedef struct FakeMutationFs {
     int archive_alias;
     int classify_indeterminate;
     int alias_source_to_active;
+    int active_reflects_persistent;
     int fail_active_install;
     int fail_persistent_install;
+    IconMutationTransactionState active_transaction_state;
+    IconMutationTransactionState persistent_transaction_state;
+    long install_primary_error;
+    long install_cleanup_error;
+    long install_rollback_error;
     int program_exists;
     unsigned int install_calls;
     char active_tool[DEFICONS_ICON_PATH_MAX];
@@ -242,6 +248,17 @@ static IconMutationIconStatus fake_inspect_icon(
     {
         tool = fs->active_tool;
     }
+    else if (strcmp(path, "RAM Disk:ENV/Sys/def_mod.info") == 0 &&
+             fs->active_present)
+    {
+        tool = fs->active_tool;
+    }
+    else if (strcmp(path,
+                    "Workbench:Prefs/Env-Archive/Sys/def_mod.info") == 0 &&
+             fs->persistent_present)
+    {
+        tool = fs->persistent_tool;
+    }
     else if (strcmp(path, persistent_target) == 0 && fs->persistent_present)
     {
         tool = fs->persistent_tool;
@@ -368,13 +385,87 @@ static IconMutationInstallStatus fake_install(
     return ICON_MUTATION_INSTALL_SUCCESS;
 }
 
+static IconMutationInstallStatus fake_install_detailed(
+    const char *source_path,
+    const char *destination_path,
+    int override_default_tool,
+    const char *default_tool,
+    int replace,
+    char *backup_path,
+    size_t backup_path_size,
+    IconMutationTransaction *transaction_out,
+    void *context)
+{
+    FakeMutationFs *fs = (FakeMutationFs *)context;
+    long ignored_error = 0;
+    IconMutationInstallStatus status = fake_install(
+        source_path, destination_path, override_default_tool, default_tool,
+        replace, backup_path, backup_path_size, &ignored_error, context);
+    IconMutationTransactionState requested_state =
+        strcmp(destination_path, active_target) == 0
+            ? fs->active_transaction_state
+            : fs->persistent_transaction_state;
+
+    memset(transaction_out, 0, sizeof(*transaction_out));
+    copy_path(transaction_out->source_path,
+              sizeof(transaction_out->source_path), source_path);
+    copy_path(transaction_out->destination_path,
+              sizeof(transaction_out->destination_path), destination_path);
+    copy_path(transaction_out->phase, sizeof(transaction_out->phase),
+              "replacement");
+    copy_path(transaction_out->operation,
+              sizeof(transaction_out->operation), "Rename staged icon");
+    transaction_out->state = requested_state !=
+            ICON_MUTATION_TRANSACTION_UNKNOWN
+        ? requested_state
+        : (status == ICON_MUTATION_INSTALL_SUCCESS
+            ? ICON_MUTATION_TRANSACTION_SUCCESS
+            : ICON_MUTATION_TRANSACTION_FAILED_WITHOUT_CHANGE);
+    transaction_out->primary_error = fs->install_primary_error != 0
+        ? fs->install_primary_error : ignored_error;
+    transaction_out->cleanup_error = fs->install_cleanup_error;
+    transaction_out->rollback_error = fs->install_rollback_error;
+    transaction_out->destination_verified =
+        transaction_out->state == ICON_MUTATION_TRANSACTION_SUCCESS ||
+        transaction_out->state ==
+            ICON_MUTATION_TRANSACTION_COMMITTED_WITH_CLEANUP_ERROR;
+    return status;
+}
+
+static IconMutationIconStatus fake_verify_icon(
+    const char *source_path,
+    const char *destination_path,
+    int override_default_tool,
+    const char *default_tool,
+    long *error_code_out,
+    void *context)
+{
+    FakeMutationFs *fs = (FakeMutationFs *)context;
+    const char *expected = override_default_tool
+        ? default_tool : source_tool;
+
+    (void)source_path;
+    *error_code_out = 0;
+    if (fs->active_reflects_persistent &&
+        strcmp(destination_path, active_target) == 0 &&
+        strcmp(expected, fs->installed_persistent_tool) == 0)
+    {
+        return ICON_MUTATION_ICON_VALID;
+    }
+    *error_code_out = 206;
+    return ICON_MUTATION_ICON_INVALID;
+}
+
 static const IconMutationFileOps fake_file_ops = {
     fake_inspect,
     fake_canonicalize,
     fake_classify_paths,
     fake_inspect_icon,
     fake_program_exists,
-    fake_install
+    fake_install,
+    fake_install_detailed,
+    fake_install_detailed,
+    fake_verify_icon
 };
 
 static void initialize_fixture(Fixture *fixture)
@@ -549,6 +640,21 @@ int main(void)
     initialize_fixture(&fixture);
     memset(&request, 0, sizeof(request));
     request.kind = ICON_MUTATION_SETTOOL;
+    request.mode = ICON_MUTATION_APPLY;
+    request.type_name = "mod";
+    request.tool_path = "Work:Programs/Player/Player";
+    failed += !expect(
+        run_mutation(&fixture, &request, &report) == ICON_MUTATION_SUCCESS &&
+        strcmp(report.resulting_default_tool, request.tool_path) == 0 &&
+        report.persistent_default_tool[0] == '\0' &&
+        !fixture.fs.persistent_present &&
+        fixture.fs.install_calls == 1,
+        "SETTOOL APPLY reports the persistent Default Tool as unchanged");
+    dispose_fixture(&fixture);
+
+    initialize_fixture(&fixture);
+    memset(&request, 0, sizeof(request));
+    request.kind = ICON_MUTATION_SETTOOL;
     request.mode = ICON_MUTATION_SAVE;
     request.type_name = "mod";
     request.tool_path = "Work:Programs/Player/Player";
@@ -646,6 +752,168 @@ int main(void)
                           ICON_MUTATION_ERROR &&
                       fixture.fs.install_calls == 0,
                       "SETTOOL rejects wildcard path syntax");
+    dispose_fixture(&fixture);
+
+    initialize_fixture(&fixture);
+    memset(&request, 0, sizeof(request));
+    request.kind = ICON_MUTATION_SETTOOL;
+    request.mode = ICON_MUTATION_SAVE;
+    request.type_name = "mod";
+    request.tool_path = "Work:Programs/Player";
+    fixture.fs.persistent_transaction_state =
+        ICON_MUTATION_TRANSACTION_COMMITTED_WITH_CLEANUP_ERROR;
+    fixture.fs.install_cleanup_error = 222;
+    failed += !expect(
+        run_mutation(&fixture, &request, &report) == ICON_MUTATION_SUCCESS &&
+        report.persistent_transaction.state ==
+            ICON_MUTATION_TRANSACTION_COMMITTED_WITH_CLEANUP_ERROR &&
+        report.persistent_transaction.cleanup_error == 222 &&
+        report.persistent_transaction.destination_verified &&
+        fixture.fs.install_calls == 2,
+        "SAVE retains committed-with-cleanup-warning state");
+    dispose_fixture(&fixture);
+
+    initialize_fixture(&fixture);
+    memset(&request, 0, sizeof(request));
+    request.kind = ICON_MUTATION_SETTOOL;
+    request.mode = ICON_MUTATION_APPLY;
+    request.type_name = "mod";
+    request.tool_path = "Work:Programs/Player";
+    request.replace = 1;
+    fixture.fs.active_present = 1;
+    fixture.fs.fail_active_install = 1;
+    fixture.fs.active_transaction_state =
+        ICON_MUTATION_TRANSACTION_FAILED_ROLLED_BACK;
+    fixture.fs.install_primary_error = 203;
+    failed += !expect(
+        run_mutation(&fixture, &request, &report) == ICON_MUTATION_ERROR &&
+        report.active_transaction.state ==
+            ICON_MUTATION_TRANSACTION_FAILED_ROLLED_BACK &&
+        report.active_transaction.primary_error == 203,
+        "APPLY reports a verified rollback as failed");
+    dispose_fixture(&fixture);
+
+    initialize_fixture(&fixture);
+    request.replace = 1;
+    fixture.fs.active_present = 1;
+    fixture.fs.fail_active_install = 1;
+    fixture.fs.active_transaction_state =
+        ICON_MUTATION_TRANSACTION_FAILED_ROLLBACK;
+    fixture.fs.install_primary_error = 203;
+    fixture.fs.install_rollback_error = 222;
+    failed += !expect(
+        run_mutation(&fixture, &request, &report) == ICON_MUTATION_ERROR &&
+        report.active_transaction.state ==
+            ICON_MUTATION_TRANSACTION_FAILED_ROLLBACK &&
+        report.active_transaction.primary_error == 203 &&
+        report.active_transaction.rollback_error == 222,
+        "Rollback failure preserves primary and rollback DOS errors");
+    dispose_fixture(&fixture);
+
+    initialize_fixture(&fixture);
+    fixture.fs.fail_active_install = 1;
+    request.replace = 0;
+    fixture.fs.active_transaction_state =
+        ICON_MUTATION_TRANSACTION_DESTINATION_UNVERIFIED;
+    fixture.fs.install_primary_error = 211;
+    failed += !expect(
+        run_mutation(&fixture, &request, &report) == ICON_MUTATION_ERROR &&
+        report.active_transaction.state ==
+            ICON_MUTATION_TRANSACTION_DESTINATION_UNVERIFIED &&
+        !report.active_transaction.destination_verified,
+        "Unverified destination is never reported as committed success");
+    dispose_fixture(&fixture);
+
+    initialize_fixture(&fixture);
+    memset(&request, 0, sizeof(request));
+    request.kind = ICON_MUTATION_SETTOOL;
+    request.mode = ICON_MUTATION_SAVE;
+    request.type_name = "mod";
+    request.tool_path = "Work:Programs/Player";
+    fixture.fs.active_reflects_persistent = 1;
+    failed += !expect(
+        run_mutation(&fixture, &request, &report) == ICON_MUTATION_SUCCESS &&
+        fixture.fs.install_calls == 1 &&
+        report.active_transaction.state ==
+            ICON_MUTATION_TRANSACTION_SUCCESS &&
+        report.active_transaction.destination_verified &&
+        strcmp(report.active_transaction.operation,
+               "Compare complete icon semantics") == 0,
+        "SAVE avoids redundant active replace after semantic verification");
+    dispose_fixture(&fixture);
+
+    initialize_fixture(&fixture);
+    memset(&request, 0, sizeof(request));
+    request.kind = ICON_MUTATION_SETTOOL;
+    request.mode = ICON_MUTATION_DRYRUN;
+    request.type_name = "mod";
+    request.clear_default_tool = 1;
+    failed += !expect(
+        run_mutation(&fixture, &request, &report) == ICON_MUTATION_SUCCESS &&
+        report.clear_default_tool &&
+        report.resulting_default_tool[0] == '\0' &&
+        fixture.fs.install_calls == 0,
+        "SETTOOL CLEAR DRYRUN explicitly unsets the Default Tool");
+    dispose_fixture(&fixture);
+
+    initialize_fixture(&fixture);
+    memset(&request, 0, sizeof(request));
+    request.kind = ICON_MUTATION_SETTOOL;
+    request.mode = ICON_MUTATION_APPLY;
+    request.type_name = "mod";
+    request.clear_default_tool = 1;
+    request.replace = 1;
+    failed += !expect(
+        run_mutation(&fixture, &request, &report) == ICON_MUTATION_SUCCESS &&
+        fixture.fs.installed_active_tool[0] == '\0' &&
+        !fixture.fs.persistent_present &&
+        fixture.fs.install_calls == 1,
+        "SETTOOL CLEAR APPLY leaves the archive unchanged");
+    dispose_fixture(&fixture);
+
+    initialize_fixture(&fixture);
+    memset(&request, 0, sizeof(request));
+    request.kind = ICON_MUTATION_SETTOOL;
+    request.mode = ICON_MUTATION_SAVE;
+    request.type_name = "mod";
+    request.clear_default_tool = 1;
+    failed += !expect(
+        run_mutation(&fixture, &request, &report) == ICON_MUTATION_SUCCESS &&
+        fixture.fs.installed_active_tool[0] == '\0' &&
+        fixture.fs.installed_persistent_tool[0] == '\0' &&
+        fixture.fs.install_calls == 2,
+        "SETTOOL CLEAR SAVE unsets both configurations");
+    dispose_fixture(&fixture);
+
+    initialize_fixture(&fixture);
+    memset(&request, 0, sizeof(request));
+    request.kind = ICON_MUTATION_SETTOOL;
+    request.mode = ICON_MUTATION_SAVE;
+    request.type_name = "mod";
+    request.tool_path = "C:List";
+    request.clear_default_tool = 1;
+    failed += !expect(
+        run_mutation(&fixture, &request, &report) == ICON_MUTATION_ERROR &&
+        report.kind == ICON_MUTATION_SETTOOL &&
+        report.clear_default_tool &&
+        strcmp(report.type_name, "mod") == 0 &&
+        report.mode == ICON_MUTATION_SAVE &&
+        fixture.fs.install_calls == 0,
+        "Invalid CLEAR and TOOL request retains accurate report identity");
+    dispose_fixture(&fixture);
+
+    initialize_fixture(&fixture);
+    memset(&request, 0, sizeof(request));
+    request.kind = ICON_MUTATION_SETTOOL;
+    request.mode = ICON_MUTATION_DRYRUN;
+    request.type_name = "mod";
+    request.tool_path = "";
+    failed += !expect(
+        run_mutation(&fixture, &request, &report) == ICON_MUTATION_ERROR &&
+        report.kind == ICON_MUTATION_SETTOOL &&
+        !report.clear_default_tool &&
+        strcmp(report.type_name, "mod") == 0,
+        "Empty TOOL is invalid and is not misreported as CLEAR");
     dispose_fixture(&fixture);
 
     if (failed != 0)

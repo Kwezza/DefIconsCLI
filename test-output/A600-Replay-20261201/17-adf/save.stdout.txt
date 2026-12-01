@@ -1,0 +1,20 @@
+DefIconsCLI 0.8.0 - Set Default Tool
+
+Database:          ENV:DefIcons.prefs
+Operation:         SETTOOL
+Type:              adf
+Mode:              SAVE
+Status:            Completed successfully
+Source icon:       Workbench:Prefs/Env-Archive/Sys/def_adf.info
+Effective source:  adf
+Active Default Tool: Workbench:Utilities/Voodoo-X/Voodoo-X
+Persistent Default Tool: Workbench:Utilities/Voodoo-X/Voodoo-X
+Policy:            CHANGE DEFAULT TOOL
+Active target:     ENV:Sys/def_adf.info (Present)
+Persistent target: ENVARC:Sys/def_adf.info (Present)
+Active backup:     ENV:Sys/DIC45ca00033100e100/original.info
+Persistent backup: ENVARC:Sys/DIC45ca00033100cf00/original.info
+
+Results
+  Persistent (ENVARC:): Saved and verified
+  Active (ENV:):        Updated and verified

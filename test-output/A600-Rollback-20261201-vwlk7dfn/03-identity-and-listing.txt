@@ -1,0 +1,4 @@
+Version workbench.library
+A600 (192.168.11.195):
+rc=0
+workbench.library 47.42

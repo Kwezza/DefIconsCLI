@@ -1,0 +1,9 @@
+{
+  "phase": "reply",
+  "label": "dryrun",
+  "status": "returned",
+  "rc": 0,
+  "seconds": 0.308145399998466,
+  "stdout": "DefIconsCLI 0.8.0 - Set Default Tool\n\nDatabase:          ENV:DefIcons.prefs\nOperation:         SETTOOL\nType:              adf\nMode:              DRYRUN\nStatus:            Validation passed\nSource icon:       Workbench:Prefs/Env-Archive/Sys/def_adf.info\nEffective source:  adf\nActive Default Tool: c:DAControl\nPersistent Default Tool: c:DAControl\nPolicy:            CHANGE DEFAULT TOOL\nActive target:     ENV:Sys/def_adf.info (Present)\nPersistent target: ENVARC:Sys/def_adf.info (Present)\n\nAction: Would update the Default Tool.\nNo icon files or Default Tools changed.\n",
+  "stderr": ""
+}

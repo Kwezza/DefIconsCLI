@@ -1,0 +1,1597 @@
+[
+  {
+    "scope": "persistent",
+    "source": "ENVARC:DefIcons.prefs",
+    "exists": true,
+    "listed_before_reads": true,
+    "archived_at_initial_listing": true,
+    "relative_name": "DefIcons.prefs",
+    "size": 2752,
+    "sha256": "f9167de6ee7e54d4677a456feb7e22da1e6ac29474a6d17828d6d2edb1442569",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/persistent/DefIcons.prefs",
+    "metadata": {
+      "type": "file",
+      "name": "deficons.prefs",
+      "size": "2752",
+      "protection": "0000cc02",
+      "datestamp": "2026-11-18 10:53:29"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "DefIcons.prefs",
+      "size": "2752",
+      "protection": "0000cc02",
+      "datestamp": "2026-11-18 10:53:29"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true
+  },
+  {
+    "scope": "persistent",
+    "source": "ENVARC:Sys/def_archive.info",
+    "exists": true,
+    "listed_before_reads": true,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_archive.info",
+    "size": 1470,
+    "sha256": "abf70f6a24e1dfd971b1187ce3f9050515961b5a2e98bde1e83bb3fe12bad7d2",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/persistent/def_archive.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_archive.info",
+      "size": "1470",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:18:31"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_archive.info",
+      "size": "1470",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:18:31"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true
+  },
+  {
+    "scope": "persistent",
+    "source": "ENVARC:Sys/def_adf.info",
+    "exists": true,
+    "listed_before_reads": true,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_adf.info",
+    "size": 1666,
+    "sha256": "06fb88523e20f85d5d19a04a800e8633466cbdd0cf45ae140fbe0e1f01f7826b",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/persistent/def_adf.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_adf.info",
+      "size": "1666",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:26:00"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_adf.info",
+      "size": "1666",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:26:00"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true
+  },
+  {
+    "scope": "persistent",
+    "source": "ENVARC:Sys/def_arj.info",
+    "exists": true,
+    "listed_before_reads": true,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_arj.info",
+    "size": 1512,
+    "sha256": "519ead5a83f7596169cfcdd87f0ca8f1ff841949b59acf30580a5d400c412ec7",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/persistent/def_arj.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_arj.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:04"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_arj.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:04"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true
+  },
+  {
+    "scope": "persistent",
+    "source": "ENVARC:Sys/def_gzip.info",
+    "exists": true,
+    "listed_before_reads": true,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_gzip.info",
+    "size": 1512,
+    "sha256": "7963fdc5495fc6cac8181ac98ac72c4efe354b9a25752c43481f4e20e1455dc4",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/persistent/def_gzip.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_gzip.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:05"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_gzip.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:05"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true
+  },
+  {
+    "scope": "persistent",
+    "source": "ENVARC:Sys/def_arc.info",
+    "exists": true,
+    "listed_before_reads": true,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_arc.info",
+    "size": 1512,
+    "sha256": "c020d6ce66bc26de672ace500184dbb17f5b4166c864f526aa0499ee3cb03a99",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/persistent/def_arc.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_arc.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:06"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_arc.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:06"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true
+  },
+  {
+    "scope": "persistent",
+    "source": "ENVARC:Sys/def_lharc.info",
+    "exists": true,
+    "listed_before_reads": true,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_lharc.info",
+    "size": 1512,
+    "sha256": "677cc9a19e7292617ea9aa4cf3f32f49ca6287e2c27d9443621be1e09ab9efb7",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/persistent/def_lharc.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_lharc.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:06"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_lharc.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:06"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true
+  },
+  {
+    "scope": "persistent",
+    "source": "ENVARC:Sys/def_lzx.info",
+    "exists": true,
+    "listed_before_reads": true,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_lzx.info",
+    "size": 1512,
+    "sha256": "38586843e75e3db0117456c8cd7aa76f5be21618f23f0e848c5e211581ccddd6",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/persistent/def_lzx.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_lzx.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:07"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_lzx.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:07"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true
+  },
+  {
+    "scope": "persistent",
+    "source": "ENVARC:Sys/def_rar.info",
+    "exists": true,
+    "listed_before_reads": true,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_rar.info",
+    "size": 1512,
+    "sha256": "88dd232bea4efbe6b5f8bb44026ad8fbacc5c6ee2e1b7cf606f1dd30c1ec7871",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/persistent/def_rar.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_rar.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:08"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_rar.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:08"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true
+  },
+  {
+    "scope": "persistent",
+    "source": "ENVARC:Sys/def_tar.info",
+    "exists": true,
+    "listed_before_reads": true,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_tar.info",
+    "size": 1512,
+    "sha256": "7725dab85b5b8864da65a155e8fbd30da7e6ad2e0f75446d30e7ed069a896b5f",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/persistent/def_tar.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_tar.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:09"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_tar.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:09"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true
+  },
+  {
+    "scope": "persistent",
+    "source": "ENVARC:Sys/def_zip.info",
+    "exists": true,
+    "listed_before_reads": true,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_zip.info",
+    "size": 1512,
+    "sha256": "170c56da7531e08c5e2b2094f238a5d37fed23100ca24b3d665e52242028b866",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/persistent/def_zip.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_zip.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:10"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_zip.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:10"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true
+  },
+  {
+    "scope": "persistent",
+    "source": "ENVARC:Sys/def_zoo.info",
+    "exists": true,
+    "listed_before_reads": true,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_zoo.info",
+    "size": 1512,
+    "sha256": "6fc11cc10084c0927a95adf4f6469baaf3802cf9d5cc3d2e6c7e35ae260212d0",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/persistent/def_zoo.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_zoo.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:11"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_zoo.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:11"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true
+  },
+  {
+    "scope": "persistent",
+    "source": "ENVARC:Sys/def_compress.info",
+    "exists": true,
+    "listed_before_reads": true,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_compress.info",
+    "size": 1512,
+    "sha256": "6a2cb0296eddb28f5c9800fe6359ea4e072bb84270c9fb749f473818130a94d6",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/persistent/def_compress.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_compress.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:11"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_compress.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:11"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true
+  },
+  {
+    "scope": "persistent",
+    "source": "ENVARC:Sys/def_uuencode.info",
+    "exists": true,
+    "listed_before_reads": true,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_uuencode.info",
+    "size": 1512,
+    "sha256": "7963fdc5495fc6cac8181ac98ac72c4efe354b9a25752c43481f4e20e1455dc4",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/persistent/def_uuencode.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_uuencode.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:12"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_uuencode.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:12"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true
+  },
+  {
+    "scope": "persistent",
+    "source": "ENVARC:Sys/def_dms.info",
+    "exists": true,
+    "listed_before_reads": true,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_dms.info",
+    "size": 1664,
+    "sha256": "308a4cadc23832cdc0257d6bbf177f45fe2ce267b4ccc2cc2b3bafdb17f74085",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/persistent/def_dms.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_dms.info",
+      "size": "1664",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:13"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_dms.info",
+      "size": "1664",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:13"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true
+  },
+  {
+    "scope": "persistent",
+    "source": "ENVARC:Sys/def_lhwarp.info",
+    "exists": true,
+    "listed_before_reads": true,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_lhwarp.info",
+    "size": 1664,
+    "sha256": "37109315e997d19c730b60f863c9b5454951e996b7bcdf19aa8876f039b5ace6",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/persistent/def_lhwarp.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_lhwarp.info",
+      "size": "1664",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:14"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_lhwarp.info",
+      "size": "1664",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:14"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true
+  },
+  {
+    "scope": "persistent",
+    "source": "ENVARC:Sys/def_warp.info",
+    "exists": true,
+    "listed_before_reads": true,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_warp.info",
+    "size": 1664,
+    "sha256": "918ce998e1c2b58e86ddb05bc7f7ba2ae9a5dc1ea1cf9b53f19026e563a2901c",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/persistent/def_warp.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_warp.info",
+      "size": "1664",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:15"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_warp.info",
+      "size": "1664",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:15"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true
+  },
+  {
+    "scope": "persistent",
+    "source": "ENVARC:Sys/def_zoom.info",
+    "exists": true,
+    "listed_before_reads": true,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_zoom.info",
+    "size": 1664,
+    "sha256": "ea4d3da4862db762b87731b50dd458fa44261424519a9a5c0e45b12a242a83cf",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/persistent/def_zoom.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_zoom.info",
+      "size": "1664",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:16"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_zoom.info",
+      "size": "1664",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:16"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true
+  },
+  {
+    "scope": "persistent",
+    "source": "ENVARC:Sys/def_cmod.info",
+    "exists": true,
+    "listed_before_reads": true,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_cmod.info",
+    "size": 1381,
+    "sha256": "2f95df91f1213a9b0dfc1de3000668f6d0137369482efb7b2d691a24d5678929",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/persistent/def_cmod.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_cmod.info",
+      "size": "1381",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:05:24"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_cmod.info",
+      "size": "1381",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:05:24"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true
+  },
+  {
+    "scope": "persistent",
+    "source": "ENVARC:Sys/def_med.info",
+    "exists": true,
+    "listed_before_reads": true,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_med.info",
+    "size": 1381,
+    "sha256": "2f95df91f1213a9b0dfc1de3000668f6d0137369482efb7b2d691a24d5678929",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/persistent/def_med.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_med.info",
+      "size": "1381",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:05:25"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_med.info",
+      "size": "1381",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:05:25"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true
+  },
+  {
+    "scope": "persistent",
+    "source": "ENVARC:Sys/def_mod.info",
+    "exists": true,
+    "listed_before_reads": true,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_mod.info",
+    "size": 1381,
+    "sha256": "2f95df91f1213a9b0dfc1de3000668f6d0137369482efb7b2d691a24d5678929",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/persistent/def_mod.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_mod.info",
+      "size": "1381",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:05:26"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_mod.info",
+      "size": "1381",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:05:26"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true
+  },
+  {
+    "scope": "persistent",
+    "source": "ENVARC:Sys/def_s3m.info",
+    "exists": true,
+    "listed_before_reads": true,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_s3m.info",
+    "size": 1381,
+    "sha256": "2f95df91f1213a9b0dfc1de3000668f6d0137369482efb7b2d691a24d5678929",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/persistent/def_s3m.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_s3m.info",
+      "size": "1381",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:05:27"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_s3m.info",
+      "size": "1381",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:05:27"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true
+  },
+  {
+    "scope": "persistent",
+    "source": "ENVARC:Sys/def_smus.info",
+    "exists": true,
+    "listed_before_reads": true,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_smus.info",
+    "size": 1381,
+    "sha256": "2f95df91f1213a9b0dfc1de3000668f6d0137369482efb7b2d691a24d5678929",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/persistent/def_smus.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_smus.info",
+      "size": "1381",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:05:28"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_smus.info",
+      "size": "1381",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:05:28"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true
+  },
+  {
+    "scope": "persistent",
+    "source": "ENVARC:Sys/def_xm.info",
+    "exists": true,
+    "listed_before_reads": true,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_xm.info",
+    "size": 1381,
+    "sha256": "7710f2a9f4f8eff0ded2d0bd98af4c4dfa16c283575cafe62633547a4542ae53",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/persistent/def_xm.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_xm.info",
+      "size": "1381",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:05:30"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_xm.info",
+      "size": "1381",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:05:30"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true
+  },
+  {
+    "scope": "persistent",
+    "source": "ENVARC:Sys/def_avi.info",
+    "exists": true,
+    "listed_before_reads": true,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_avi.info",
+    "size": 1686,
+    "sha256": "361a1430567d1043313e3ba3fc17270896f1a150c814eae85207cbd5a7960d5d",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/persistent/def_avi.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_avi.info",
+      "size": "1686",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:38:06"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_avi.info",
+      "size": "1686",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:38:06"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true
+  },
+  {
+    "scope": "persistent",
+    "source": "ENVARC:Sys/def_mjpeg.info",
+    "exists": true,
+    "listed_before_reads": true,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_mjpeg.info",
+    "size": 1686,
+    "sha256": "d6bd8e34d6e0ec3b746ce0a36200f52ab769ab8d8b538316af4514d163ea3155",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/persistent/def_mjpeg.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_mjpeg.info",
+      "size": "1686",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:38:07"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_mjpeg.info",
+      "size": "1686",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:38:07"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true
+  },
+  {
+    "scope": "persistent",
+    "source": "ENVARC:Sys/def_mpeg.info",
+    "exists": true,
+    "listed_before_reads": true,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_mpeg.info",
+    "size": 1686,
+    "sha256": "873dc1aae46d4166caa878f6fe1a8ae5333d675246dc741e761257c5a4f38c25",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/persistent/def_mpeg.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_mpeg.info",
+      "size": "1686",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:38:09"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_mpeg.info",
+      "size": "1686",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:38:09"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true
+  },
+  {
+    "scope": "persistent",
+    "source": "ENVARC:Sys/def_quicktime.info",
+    "exists": true,
+    "listed_before_reads": true,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_quicktime.info",
+    "size": 1686,
+    "sha256": "72af9fc550b4109f36014e04a3ff5b1d736b3ffa6f69e90a6b3e9c33388be31d",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/persistent/def_quicktime.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_quicktime.info",
+      "size": "1686",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:38:10"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_quicktime.info",
+      "size": "1686",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:38:10"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true
+  },
+  {
+    "scope": "persistent",
+    "source": "ENVARC:Sys/def_ssa.info",
+    "exists": true,
+    "listed_before_reads": true,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_ssa.info",
+    "size": 1691,
+    "sha256": "8c2fc669df1b6900c1c45e1737f869b66fa5c96f0ac979d0b7f4bdc64a405bad",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/persistent/def_ssa.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_ssa.info",
+      "size": "1691",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:41:59"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_ssa.info",
+      "size": "1691",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:41:59"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true
+  },
+  {
+    "scope": "active",
+    "source": "ENV:DefIcons.prefs",
+    "exists": true,
+    "listed_before_reads": true,
+    "archived_at_initial_listing": true,
+    "relative_name": "DefIcons.prefs",
+    "size": 2752,
+    "sha256": "f9167de6ee7e54d4677a456feb7e22da1e6ac29474a6d17828d6d2edb1442569",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/active/DefIcons.prefs",
+    "metadata": {
+      "type": "file",
+      "name": "DefIcons.prefs",
+      "size": "2752",
+      "protection": "0000cc02",
+      "datestamp": "2026-11-18 10:53:29"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "DefIcons.prefs",
+      "size": "2752",
+      "protection": "0000cc02",
+      "datestamp": "2026-11-18 10:53:29"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true,
+    "materialisation": "already listed"
+  },
+  {
+    "scope": "active",
+    "source": "ENV:Sys/def_archive.info",
+    "exists": true,
+    "listed_before_reads": false,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_archive.info",
+    "size": 1470,
+    "sha256": "abf70f6a24e1dfd971b1187ce3f9050515961b5a2e98bde1e83bb3fe12bad7d2",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/active/def_archive.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_archive.info",
+      "size": "1470",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:18:31"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_archive.info",
+      "size": "1470",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:18:31"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true,
+    "materialisation": "appeared during logical read/copy"
+  },
+  {
+    "scope": "active",
+    "source": "ENV:Sys/def_adf.info",
+    "exists": true,
+    "listed_before_reads": false,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_adf.info",
+    "size": 1666,
+    "sha256": "06fb88523e20f85d5d19a04a800e8633466cbdd0cf45ae140fbe0e1f01f7826b",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/active/def_adf.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_adf.info",
+      "size": "1666",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:26:00"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_adf.info",
+      "size": "1666",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:26:00"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true,
+    "materialisation": "appeared during logical read/copy"
+  },
+  {
+    "scope": "active",
+    "source": "ENV:Sys/def_arj.info",
+    "exists": true,
+    "listed_before_reads": false,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_arj.info",
+    "size": 1512,
+    "sha256": "519ead5a83f7596169cfcdd87f0ca8f1ff841949b59acf30580a5d400c412ec7",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/active/def_arj.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_arj.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:04"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_arj.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:04"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true,
+    "materialisation": "appeared during logical read/copy"
+  },
+  {
+    "scope": "active",
+    "source": "ENV:Sys/def_gzip.info",
+    "exists": true,
+    "listed_before_reads": false,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_gzip.info",
+    "size": 1512,
+    "sha256": "7963fdc5495fc6cac8181ac98ac72c4efe354b9a25752c43481f4e20e1455dc4",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/active/def_gzip.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_gzip.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:05"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_gzip.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:05"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true,
+    "materialisation": "appeared during logical read/copy"
+  },
+  {
+    "scope": "active",
+    "source": "ENV:Sys/def_arc.info",
+    "exists": true,
+    "listed_before_reads": false,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_arc.info",
+    "size": 1512,
+    "sha256": "c020d6ce66bc26de672ace500184dbb17f5b4166c864f526aa0499ee3cb03a99",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/active/def_arc.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_arc.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:06"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_arc.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:06"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true,
+    "materialisation": "appeared during logical read/copy"
+  },
+  {
+    "scope": "active",
+    "source": "ENV:Sys/def_lharc.info",
+    "exists": true,
+    "listed_before_reads": false,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_lharc.info",
+    "size": 1512,
+    "sha256": "677cc9a19e7292617ea9aa4cf3f32f49ca6287e2c27d9443621be1e09ab9efb7",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/active/def_lharc.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_lharc.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:06"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_lharc.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:06"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true,
+    "materialisation": "appeared during logical read/copy"
+  },
+  {
+    "scope": "active",
+    "source": "ENV:Sys/def_lzx.info",
+    "exists": true,
+    "listed_before_reads": false,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_lzx.info",
+    "size": 1512,
+    "sha256": "38586843e75e3db0117456c8cd7aa76f5be21618f23f0e848c5e211581ccddd6",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/active/def_lzx.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_lzx.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:07"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_lzx.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:07"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true,
+    "materialisation": "appeared during logical read/copy"
+  },
+  {
+    "scope": "active",
+    "source": "ENV:Sys/def_rar.info",
+    "exists": true,
+    "listed_before_reads": false,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_rar.info",
+    "size": 1512,
+    "sha256": "88dd232bea4efbe6b5f8bb44026ad8fbacc5c6ee2e1b7cf606f1dd30c1ec7871",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/active/def_rar.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_rar.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:08"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_rar.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:08"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true,
+    "materialisation": "appeared during logical read/copy"
+  },
+  {
+    "scope": "active",
+    "source": "ENV:Sys/def_tar.info",
+    "exists": true,
+    "listed_before_reads": false,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_tar.info",
+    "size": 1512,
+    "sha256": "7725dab85b5b8864da65a155e8fbd30da7e6ad2e0f75446d30e7ed069a896b5f",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/active/def_tar.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_tar.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:09"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_tar.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:09"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true,
+    "materialisation": "appeared during logical read/copy"
+  },
+  {
+    "scope": "active",
+    "source": "ENV:Sys/def_zip.info",
+    "exists": true,
+    "listed_before_reads": false,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_zip.info",
+    "size": 1512,
+    "sha256": "170c56da7531e08c5e2b2094f238a5d37fed23100ca24b3d665e52242028b866",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/active/def_zip.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_zip.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:10"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_zip.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:10"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true,
+    "materialisation": "appeared during logical read/copy"
+  },
+  {
+    "scope": "active",
+    "source": "ENV:Sys/def_zoo.info",
+    "exists": true,
+    "listed_before_reads": false,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_zoo.info",
+    "size": 1512,
+    "sha256": "6fc11cc10084c0927a95adf4f6469baaf3802cf9d5cc3d2e6c7e35ae260212d0",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/active/def_zoo.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_zoo.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:11"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_zoo.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:11"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true,
+    "materialisation": "appeared during logical read/copy"
+  },
+  {
+    "scope": "active",
+    "source": "ENV:Sys/def_compress.info",
+    "exists": true,
+    "listed_before_reads": false,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_compress.info",
+    "size": 1512,
+    "sha256": "6a2cb0296eddb28f5c9800fe6359ea4e072bb84270c9fb749f473818130a94d6",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/active/def_compress.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_compress.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:11"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_compress.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:11"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true,
+    "materialisation": "appeared during logical read/copy"
+  },
+  {
+    "scope": "active",
+    "source": "ENV:Sys/def_uuencode.info",
+    "exists": true,
+    "listed_before_reads": false,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_uuencode.info",
+    "size": 1512,
+    "sha256": "7963fdc5495fc6cac8181ac98ac72c4efe354b9a25752c43481f4e20e1455dc4",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/active/def_uuencode.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_uuencode.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:12"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_uuencode.info",
+      "size": "1512",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:12"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true,
+    "materialisation": "appeared during logical read/copy"
+  },
+  {
+    "scope": "active",
+    "source": "ENV:Sys/def_dms.info",
+    "exists": true,
+    "listed_before_reads": false,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_dms.info",
+    "size": 1664,
+    "sha256": "308a4cadc23832cdc0257d6bbf177f45fe2ce267b4ccc2cc2b3bafdb17f74085",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/active/def_dms.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_dms.info",
+      "size": "1664",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:13"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_dms.info",
+      "size": "1664",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:13"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true,
+    "materialisation": "appeared during logical read/copy"
+  },
+  {
+    "scope": "active",
+    "source": "ENV:Sys/def_lhwarp.info",
+    "exists": true,
+    "listed_before_reads": false,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_lhwarp.info",
+    "size": 1664,
+    "sha256": "37109315e997d19c730b60f863c9b5454951e996b7bcdf19aa8876f039b5ace6",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/active/def_lhwarp.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_lhwarp.info",
+      "size": "1664",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:14"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_lhwarp.info",
+      "size": "1664",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:14"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true,
+    "materialisation": "appeared during logical read/copy"
+  },
+  {
+    "scope": "active",
+    "source": "ENV:Sys/def_warp.info",
+    "exists": true,
+    "listed_before_reads": false,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_warp.info",
+    "size": 1664,
+    "sha256": "918ce998e1c2b58e86ddb05bc7f7ba2ae9a5dc1ea1cf9b53f19026e563a2901c",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/active/def_warp.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_warp.info",
+      "size": "1664",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:15"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_warp.info",
+      "size": "1664",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:15"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true,
+    "materialisation": "appeared during logical read/copy"
+  },
+  {
+    "scope": "active",
+    "source": "ENV:Sys/def_zoom.info",
+    "exists": true,
+    "listed_before_reads": false,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_zoom.info",
+    "size": 1664,
+    "sha256": "ea4d3da4862db762b87731b50dd458fa44261424519a9a5c0e45b12a242a83cf",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/active/def_zoom.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_zoom.info",
+      "size": "1664",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:16"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_zoom.info",
+      "size": "1664",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 09:19:16"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true,
+    "materialisation": "appeared during logical read/copy"
+  },
+  {
+    "scope": "active",
+    "source": "ENV:Sys/def_cmod.info",
+    "exists": true,
+    "listed_before_reads": false,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_cmod.info",
+    "size": 1381,
+    "sha256": "2f95df91f1213a9b0dfc1de3000668f6d0137369482efb7b2d691a24d5678929",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/active/def_cmod.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_cmod.info",
+      "size": "1381",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:05:24"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_cmod.info",
+      "size": "1381",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:05:24"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true,
+    "materialisation": "appeared during logical read/copy"
+  },
+  {
+    "scope": "active",
+    "source": "ENV:Sys/def_med.info",
+    "exists": true,
+    "listed_before_reads": false,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_med.info",
+    "size": 1381,
+    "sha256": "2f95df91f1213a9b0dfc1de3000668f6d0137369482efb7b2d691a24d5678929",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/active/def_med.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_med.info",
+      "size": "1381",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:05:25"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_med.info",
+      "size": "1381",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:05:25"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true,
+    "materialisation": "appeared during logical read/copy"
+  },
+  {
+    "scope": "active",
+    "source": "ENV:Sys/def_mod.info",
+    "exists": true,
+    "listed_before_reads": true,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_mod.info",
+    "size": 1381,
+    "sha256": "2f95df91f1213a9b0dfc1de3000668f6d0137369482efb7b2d691a24d5678929",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/active/def_mod.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_mod.info",
+      "size": "1381",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:05:26"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_mod.info",
+      "size": "1381",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:05:26"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true,
+    "materialisation": "already listed"
+  },
+  {
+    "scope": "active",
+    "source": "ENV:Sys/def_s3m.info",
+    "exists": true,
+    "listed_before_reads": false,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_s3m.info",
+    "size": 1381,
+    "sha256": "2f95df91f1213a9b0dfc1de3000668f6d0137369482efb7b2d691a24d5678929",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/active/def_s3m.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_s3m.info",
+      "size": "1381",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:05:27"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_s3m.info",
+      "size": "1381",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:05:27"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true,
+    "materialisation": "appeared during logical read/copy"
+  },
+  {
+    "scope": "active",
+    "source": "ENV:Sys/def_smus.info",
+    "exists": true,
+    "listed_before_reads": false,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_smus.info",
+    "size": 1381,
+    "sha256": "2f95df91f1213a9b0dfc1de3000668f6d0137369482efb7b2d691a24d5678929",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/active/def_smus.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_smus.info",
+      "size": "1381",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:05:28"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_smus.info",
+      "size": "1381",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:05:28"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true,
+    "materialisation": "appeared during logical read/copy"
+  },
+  {
+    "scope": "active",
+    "source": "ENV:Sys/def_xm.info",
+    "exists": true,
+    "listed_before_reads": false,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_xm.info",
+    "size": 1381,
+    "sha256": "7710f2a9f4f8eff0ded2d0bd98af4c4dfa16c283575cafe62633547a4542ae53",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/active/def_xm.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_xm.info",
+      "size": "1381",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:05:30"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_xm.info",
+      "size": "1381",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:05:30"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true,
+    "materialisation": "appeared during logical read/copy"
+  },
+  {
+    "scope": "active",
+    "source": "ENV:Sys/def_avi.info",
+    "exists": true,
+    "listed_before_reads": false,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_avi.info",
+    "size": 1686,
+    "sha256": "361a1430567d1043313e3ba3fc17270896f1a150c814eae85207cbd5a7960d5d",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/active/def_avi.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_avi.info",
+      "size": "1686",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:38:06"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_avi.info",
+      "size": "1686",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:38:06"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true,
+    "materialisation": "appeared during logical read/copy"
+  },
+  {
+    "scope": "active",
+    "source": "ENV:Sys/def_mjpeg.info",
+    "exists": true,
+    "listed_before_reads": false,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_mjpeg.info",
+    "size": 1686,
+    "sha256": "d6bd8e34d6e0ec3b746ce0a36200f52ab769ab8d8b538316af4514d163ea3155",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/active/def_mjpeg.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_mjpeg.info",
+      "size": "1686",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:38:07"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_mjpeg.info",
+      "size": "1686",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:38:07"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true,
+    "materialisation": "appeared during logical read/copy"
+  },
+  {
+    "scope": "active",
+    "source": "ENV:Sys/def_mpeg.info",
+    "exists": true,
+    "listed_before_reads": false,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_mpeg.info",
+    "size": 1686,
+    "sha256": "873dc1aae46d4166caa878f6fe1a8ae5333d675246dc741e761257c5a4f38c25",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/active/def_mpeg.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_mpeg.info",
+      "size": "1686",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:38:09"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_mpeg.info",
+      "size": "1686",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:38:09"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true,
+    "materialisation": "appeared during logical read/copy"
+  },
+  {
+    "scope": "active",
+    "source": "ENV:Sys/def_quicktime.info",
+    "exists": true,
+    "listed_before_reads": false,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_quicktime.info",
+    "size": 1686,
+    "sha256": "72af9fc550b4109f36014e04a3ff5b1d736b3ffa6f69e90a6b3e9c33388be31d",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/active/def_quicktime.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_quicktime.info",
+      "size": "1686",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:38:10"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_quicktime.info",
+      "size": "1686",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:38:10"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true,
+    "materialisation": "appeared during logical read/copy"
+  },
+  {
+    "scope": "active",
+    "source": "ENV:Sys/def_ssa.info",
+    "exists": true,
+    "listed_before_reads": false,
+    "archived_at_initial_listing": true,
+    "relative_name": "def_ssa.info",
+    "size": 1691,
+    "sha256": "8c2fc669df1b6900c1c45e1737f869b66fa5c96f0ac979d0b7f4bdc64a405bad",
+    "backup": "Workbench:Prefs/DefIconsCLI-A600-PreRollback-20261201-131304-VWLK/active/def_ssa.info",
+    "metadata": {
+      "type": "file",
+      "name": "def_ssa.info",
+      "size": "1691",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:41:59"
+    },
+    "backup_metadata": {
+      "type": "file",
+      "name": "def_ssa.info",
+      "size": "1691",
+      "protection": "00000000",
+      "datestamp": "2026-11-27 10:41:59"
+    },
+    "verification": "byte-identical; date and protection matched",
+    "listed_after_reads": true,
+    "materialisation": "appeared during logical read/copy"
+  }
+]

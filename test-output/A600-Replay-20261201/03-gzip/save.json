@@ -1,0 +1,9 @@
+{
+  "phase": "reply",
+  "label": "save",
+  "status": "returned",
+  "rc": 0,
+  "seconds": 0.5649796000034257,
+  "stdout": "DefIconsCLI 0.8.0 - Set Default Tool\n\nDatabase:          ENV:DefIcons.prefs\nOperation:         SETTOOL\nType:              gzip\nMode:              SAVE\nStatus:            Completed successfully\nSource icon:       Workbench:Prefs/Env-Archive/Sys/def_archive.info\nEffective source:  archive\nActive Default Tool: Workbench:Utilities/Voodoo-X/Voodoo-X\nPersistent Default Tool: Workbench:Utilities/Voodoo-X/Voodoo-X\nPolicy:            CHANGE DEFAULT TOOL\nActive target:     ENV:Sys/def_gzip.info (Present)\nPersistent target: ENVARC:Sys/def_gzip.info (Created)\n\nResults\n  Persistent (ENVARC:): Saved and verified\n  Active (ENV:):        Updated and verified\n",
+  "stderr": ""
+}

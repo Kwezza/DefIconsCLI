@@ -1,0 +1,19 @@
+List SYS:WBStartup
+A600 (192.168.11.195):
+rc=0
+Directory "SYS:WBStartup" on Tuesday 01-Dec-26
+AssignWedge.info               1984 ----rw-d Yesterday 17:30:11
+MenuTools                      2711 ----rwed 13-Apr-21 02:43:28
+MenuTools.info                 1591 ----rw-d Yesterday 17:30:12
+AsyncWB                       30748 ----rwed 28-Mar-25 02:22:32
+AsyncWB.info                   2243 ----rw-d Yesterday 17:30:11
+RAWBInfo                      60112 ----rwed 28-Mar-25 02:22:32
+RAWBInfo.info                  2427 ----rw-d Yesterday 17:30:12
+AutoArrangeIcons.info          2067 ----rw-d Yesterday 17:30:11
+AutoArrangeIcons                658 ----rwed 13-Apr-21 02:43:28
+DefIcons.info                  1949 ----rw-d Yesterday 17:30:12
+ClickToFront                   4056 ----rwed 13-Apr-21 02:43:18
+ClickToFront.info              1917 ----rwed Yesterday 17:30:11
+NoClick                         364 --p-rwed 04-Nov-22 00:27:06
+NoClick.info                    450 ----rw-d Yesterday 17:30:12
+14 files - 110K bytes - 242 blocks used

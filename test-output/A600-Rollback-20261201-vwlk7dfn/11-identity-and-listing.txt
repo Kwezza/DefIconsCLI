@@ -1,0 +1,4 @@
+Version Workbench:C/amigentd
+A600 (192.168.11.195):
+rc=0
+amigentd 1.6.0

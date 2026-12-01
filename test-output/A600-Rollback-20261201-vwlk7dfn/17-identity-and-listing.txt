@@ -1,0 +1,4 @@
+Version icon.library FULL
+A600 (192.168.11.195):
+rc=0
+icon.library 47.5 (05/28/2021)

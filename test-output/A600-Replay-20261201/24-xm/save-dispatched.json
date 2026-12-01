@@ -1,0 +1,3 @@
+{
+  "command": "RAM:DefIconsCLI SETTOOL TYPE=xm TOOL=\"SYS:Programs/EaglePlayer/Eagleplayer\" SAVE REPLACE"
+}
