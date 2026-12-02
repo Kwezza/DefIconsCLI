@@ -80,6 +80,18 @@ AMIGA_OBJECTS = \
 
 .PHONY: all clean test test-backup-restore test-import-output-protection test-native-diagnostics test-ini test-json test-json-import test-merge test-sample prepare-68000-test-fixtures test-icon-format-manifest test-icon-format-native-results test-amiga-clone test-amiga-icon-formats test-amiga-serializer test-amiga-ini test-amiga-json test-amiga-json-import test-amiga-merge analyze-amiga-regression
 
+$(BUILD_DIR)/deficons_import_amiga_direct_test.o: src/deficons_import_amiga.c src/deficons_import_amiga.h tests/native_dos/native_direct_paths.h | $(BUILD_DIR)
+	$(CC) $(AMIGA_CFLAGS) -DDEFICONS_DIRECT_NATIVE_TEST -Itests/native_dos -c $< -o $@
+
+$(BUILD_DIR)/deficons_backup_amiga_direct_test.o: src/deficons_backup_amiga.c src/deficons_backup_amiga.h tests/native_dos/native_direct_paths.h | $(BUILD_DIR)
+	$(CC) $(AMIGA_CFLAGS) -DDEFICONS_DIRECT_NATIVE_TEST -Itests/native_dos -c $< -o $@
+
+$(BUILD_DIR)/test_direct_database: tests/native/test_direct_database.c $(BUILD_DIR)/deficons_import_amiga_direct_test.o $(BUILD_DIR)/deficons_backup_amiga_direct_test.o $(BUILD_DIR)/native_dos_faults.o $(BUILD_DIR)/deficons_output_protection.o $(BUILD_DIR)/deficons_database.o $(BUILD_DIR)/deficons_ini.o $(BUILD_DIR)/deficons_merge.o $(BUILD_DIR)/deficons_compatibility.o $(BUILD_DIR)/deficons_serializer.o $(BUILD_DIR)/deficons_parser.o $(BUILD_DIR)/icon_resolver.o $(BUILD_DIR)/deficons_diagnostics.o | $(BUILD_DIR)
+	$(CC) $(AMIGA_CFLAGS) -Itests/native_dos -c $< -o $(BUILD_DIR)/test_direct_database.o
+	$(CC) $(AMIGA_LDFLAGS) -o $@ $(BUILD_DIR)/test_direct_database.o $(BUILD_DIR)/deficons_import_amiga_direct_test.o $(BUILD_DIR)/deficons_backup_amiga_direct_test.o $(BUILD_DIR)/native_dos_faults.o $(BUILD_DIR)/deficons_output_protection.o $(BUILD_DIR)/deficons_database.o $(BUILD_DIR)/deficons_ini.o $(BUILD_DIR)/deficons_merge.o $(BUILD_DIR)/deficons_compatibility.o $(BUILD_DIR)/deficons_serializer.o $(BUILD_DIR)/deficons_parser.o $(BUILD_DIR)/icon_resolver.o $(BUILD_DIR)/deficons_diagnostics.o
+
+test-amiga-direct-database: $(BUILD_DIR)/test_direct_database
+
 all: $(TARGET)
 
 $(BUILD_DIR):
@@ -357,8 +369,8 @@ $(HOST_BACKUP_RESTORE_TEST): tests/test_backup_restore.c tests/host_dos/host_dos
 test-backup-restore: $(HOST_BACKUP_RESTORE_TEST)
 	$(HOST_BACKUP_RESTORE_TEST) tests\DefIconsSetting tests\fixtures\68000\deficons-125-flac-corrected.prefs
 
-$(HOST_IMPORT_OUTPUT_PROTECTION_TEST): tests/test_import_output_protection.c tests/host_dos/host_dos_backend.c tests/host_dos/host_dos_backend.h src/deficons_import_amiga.c src/deficons_import_amiga.h src/deficons_output_protection.c src/deficons_output_protection.h src/deficons_database.c src/deficons_ini.c src/deficons_merge.c src/deficons_compatibility.c src/deficons_serializer.c src/deficons_parser.c src/icon_resolver.c
-	$(HOST_CC) $(HOST_CFLAGS) -Wno-discarded-qualifiers -Itests/host_dos -o $@ tests/test_import_output_protection.c tests/host_dos/host_dos_backend.c src/deficons_import_amiga.c src/deficons_output_protection.c src/deficons_database.c src/deficons_ini.c src/deficons_merge.c src/deficons_compatibility.c src/deficons_serializer.c src/deficons_parser.c src/icon_resolver.c
+$(HOST_IMPORT_OUTPUT_PROTECTION_TEST): tests/test_import_output_protection.c tests/host_dos/host_dos_backend.c tests/host_dos/host_dos_backend.h src/deficons_import_amiga.c src/deficons_import_amiga.h src/deficons_backup_amiga.c src/deficons_backup_amiga.h src/deficons_output_protection.c src/deficons_output_protection.h src/deficons_database.c src/deficons_ini.c src/deficons_merge.c src/deficons_compatibility.c src/deficons_serializer.c src/deficons_parser.c src/icon_resolver.c
+	$(HOST_CC) $(HOST_CFLAGS) -Wno-discarded-qualifiers -Itests/host_dos -o $@ tests/test_import_output_protection.c tests/host_dos/host_dos_backend.c src/deficons_import_amiga.c src/deficons_backup_amiga.c src/deficons_output_protection.c src/deficons_database.c src/deficons_ini.c src/deficons_merge.c src/deficons_compatibility.c src/deficons_serializer.c src/deficons_parser.c src/icon_resolver.c
 
 test-import-output-protection: $(HOST_IMPORT_OUTPUT_PROTECTION_TEST)
 	$(HOST_IMPORT_OUTPUT_PROTECTION_TEST) tests\DefIconsSetting tests\fixtures\flac.ini tests\fixtures\68000\deficons-125-flac-corrected.prefs

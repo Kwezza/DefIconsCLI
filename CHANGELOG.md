@@ -2,6 +2,26 @@
 
 ## 0.8.0
 
+- Add direct recognition-database editing to IMPORT INI and DELETE. OUTPUT,
+  DRYRUN, APPLY and SAVE are exclusive; omitted destination mode is DRYRUN.
+  Direct modes use the active database, reject DATABASE with APPLY/SAVE,
+  preserve create-only offline editing, and report type counts and destinations.
+- Reuse the RESTORE transaction primitives for generated database installation.
+  APPLY updates verified ENV preferences; SAVE transactionally updates ENVARC,
+  synchronises ENV, detects prior scope divergence and retains recovery data
+  when rollback cannot restore a destination.
+- Report database-write success separately from DefIcons engine activation.
+  No verified reload interface is used; messages state that DefIcons or the
+  Amiga may require restarting.
+- Fix AmigaOS 3.2 lazy-ENV direct database replacement: DOS Rename 203 caused
+  APPLY/active SAVE failure and incomplete rollback. Active updates now use a
+  verified shadow copy with recovery and rollback verification, while
+  persistent updates retain staged Rename.
+- Retry transaction cleanup and report unreleasable recovery directories as
+  warning return code 5 rather than misleading committed success.
+- Reject active-shadow commits when either the destination or source close
+  fails, so close-time I/O errors trigger rollback instead of being reported
+  as successful copies.
 - Strengthen CLONEICON, SETICON and SETTOOL destination safety with Amiga
   backend `SameLock` identity checks for existing files and parent/name
   checks for absent targets. Refuse active aliases of the physical SYS

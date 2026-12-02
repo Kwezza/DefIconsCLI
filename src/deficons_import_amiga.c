@@ -1,5 +1,6 @@
 #include "deficons_import_amiga.h"
 
+#include "deficons_backup_amiga.h"
 #include "deficons_database.h"
 #include "deficons_compatibility.h"
 #include "deficons_diagnostics.h"
@@ -15,9 +16,19 @@
 #include <stdlib.h>
 #include <string.h>
 
+#ifdef DEFICONS_DIRECT_NATIVE_TEST
+#include "native_direct_paths.h"
+#endif
+
+#ifndef DATABASE_ACTIVE_PATH
 #define DATABASE_ACTIVE_PATH "ENV:deficons.prefs"
+#endif
+#ifndef DATABASE_PERSISTENT_PATH
 #define DATABASE_PERSISTENT_PATH "ENVARC:deficons.prefs"
+#endif
+#ifndef DATABASE_DEFAULT_PATH
 #define DATABASE_DEFAULT_PATH "SYS:Prefs/Env-Archive/deficons.prefs"
+#endif
 #define IMPORT_TEMP_ATTEMPTS 32
 #define IMPORT_PATH_MAX 512
 #define IMPORT_WRITE_CHUNK 0x7fffffffL
@@ -653,16 +664,70 @@ static const char *next_sibling_name(
     return NULL;
 }
 
-DeficonsImportAmigaStatus deficons_import_amiga_run(
+static const char *database_edit_mode_name(
+    DeficonsDatabaseEditMode mode)
+{
+    switch (mode)
+    {
+        case DEFICONS_DATABASE_EDIT_APPLY: return "APPLY";
+        case DEFICONS_DATABASE_EDIT_SAVE: return "SAVE";
+        case DEFICONS_DATABASE_EDIT_DRYRUN: return "DRYRUN";
+        case DEFICONS_DATABASE_EDIT_OFFLINE:
+        default: return "OUTPUT";
+    }
+}
+
+static void report_direct_destinations(DeficonsDatabaseEditMode mode,
+                                       int committed,
+                                       const char *selected_database,
+                                       int explicit_database)
+{
+    if (mode == DEFICONS_DATABASE_EDIT_DRYRUN)
+    {
+        if (explicit_database)
+        {
+            FPrintf(Output(),
+                    "Destinations\n"
+                    "  %s: Selected DATABASE remains unchanged\n"
+                    "  Installed databases: Not targeted by this offline preview\n",
+                    selected_database);
+        }
+        else
+        {
+            FPrintf(Output(),
+                    "Destinations\n"
+                    "  ENV:DefIcons.prefs: Would be updated by APPLY\n"
+                    "  ENVARC:DefIcons.prefs and ENV:DefIcons.prefs: "
+                    "Would be updated by SAVE\n");
+        }
+    }
+    else if (mode == DEFICONS_DATABASE_EDIT_APPLY)
+    {
+        FPrintf(Output(), "Destination: ENV:DefIcons.prefs (%s)\n",
+                committed ? "updated and verified" : "not updated");
+    }
+    else if (mode == DEFICONS_DATABASE_EDIT_SAVE)
+    {
+        FPrintf(Output(),
+                "Destination: ENVARC:DefIcons.prefs (%s)\n"
+                "Destination: ENV:DefIcons.prefs (%s)\n",
+                committed ? "updated and verified" : "not updated",
+                committed ? "synchronised and verified" : "not updated");
+    }
+}
+
+DeficonsImportAmigaStatus deficons_import_amiga_run_mode(
     const char *definition_path,
     const char *database_path,
     const char *output_path,
+    DeficonsDatabaseEditMode edit_mode,
     DeficonsMergePosition position,
     const char *reference_type,
     int replace)
 {
     ImportInput definition_input = { NULL, 0 };
     ImportInput database_input = { NULL, 0 };
+    ImportInput persistent_input = { NULL, 0 };
     DeficonsImportedType imported;
     DeficonsIniError import_error;
     DeficonsDatabase *destination = NULL;
@@ -684,6 +749,7 @@ DeficonsImportAmigaStatus deficons_import_amiga_run(
     size_t violation_count = 0;
     LONG dos_error = 0;
     int read_result;
+    int saved_database_difference = 0;
     DeficonsImportAmigaStatus result = DEFICONS_IMPORT_AMIGA_ERROR;
 
     memset(&imported, 0, sizeof(imported));
@@ -701,6 +767,33 @@ DeficonsImportAmigaStatus deficons_import_amiga_run(
     if (read_result == 0)
     {
         goto cleanup;
+    }
+    if (edit_mode == DEFICONS_DATABASE_EDIT_SAVE)
+    {
+        LONG persistent_error = 0;
+        int persistent_result = read_input(
+            DATABASE_PERSISTENT_PATH, DEFICONS_MAX_DATABASE_SIZE,
+            "persistent DefIcons database", &persistent_input,
+            &persistent_error, 1);
+        if (persistent_result < 0)
+        {
+            result = DEFICONS_IMPORT_AMIGA_OUT_OF_MEMORY;
+            goto cleanup;
+        }
+        if (persistent_result == 0 &&
+            persistent_error != ERROR_OBJECT_NOT_FOUND &&
+            persistent_error != ERROR_DIR_NOT_FOUND)
+        {
+            saved_database_difference = -1;
+        }
+        else
+        {
+            saved_database_difference =
+                persistent_result != 1 ||
+                persistent_input.size != database_input.size ||
+                memcmp(persistent_input.data, database_input.data,
+                       database_input.size) != 0;
+        }
     }
     import_status = deficons_ini_import_type(
         definition_input.data, definition_input.size,
@@ -783,7 +876,8 @@ DeficonsImportAmigaStatus deficons_import_amiga_run(
     free(database_input.data);
     database_input.data = NULL;
 
-    if (!check_output_path(output_path, definition_path, selected_database,
+    if (edit_mode == DEFICONS_DATABASE_EDIT_OFFLINE &&
+        !check_output_path(output_path, definition_path, selected_database,
                            &dos_error))
     {
         goto cleanup;
@@ -897,11 +991,80 @@ DeficonsImportAmigaStatus deficons_import_amiga_run(
         }
         goto cleanup;
     }
-    if (!write_output(output_path, serialized, serialized_size, &dos_error))
+    if (edit_mode == DEFICONS_DATABASE_EDIT_OFFLINE &&
+        !write_output(output_path, serialized, serialized_size, &dos_error))
     {
         goto cleanup;
     }
+    if (edit_mode == DEFICONS_DATABASE_EDIT_APPLY ||
+        edit_mode == DEFICONS_DATABASE_EDIT_SAVE)
+    {
+        DeficonsBackupStatus install_status =
+            deficons_install_generated_database(
+                serialized, serialized_size,
+                edit_mode == DEFICONS_DATABASE_EDIT_SAVE);
+        if (install_status == DEFICONS_BACKUP_ERROR ||
+            install_status == DEFICONS_BACKUP_OUT_OF_MEMORY)
+        {
+            if (install_status == DEFICONS_BACKUP_OUT_OF_MEMORY)
+            {
+                result = DEFICONS_IMPORT_AMIGA_OUT_OF_MEMORY;
+            }
+            goto cleanup;
+        }
+        if (install_status == DEFICONS_BACKUP_WARNING)
+        {
+            result = DEFICONS_IMPORT_AMIGA_WARNING;
+        }
+    }
 
+    if (edit_mode != DEFICONS_DATABASE_EDIT_OFFLINE)
+    {
+        FPrintf(Output(),
+                "DefIconsCLI %s - %s Type Definition\n\n"
+                "Operation: %s\n"
+                "Database used: %s\n"
+                "Type affected: %s\n"
+                "Mode: %s\n"
+                "Original types: %lu\n"
+                "Resulting types: %lu\n"
+                "Generated database validation: Passed\n"
+                "Default icons: Unchanged\n",
+                DEFICONS_CLI_VERSION,
+                replace ? "Replace" : "Import",
+                replace ? "REPLACE" : "IMPORT",
+                selected_database, imported.type_name,
+                database_edit_mode_name(edit_mode),
+                (unsigned long)destination->type_count,
+                (unsigned long)generated->type_count);
+        if (edit_mode == DEFICONS_DATABASE_EDIT_SAVE)
+        {
+            FPrintf(Output(),
+                    "Pre-save active/persistent difference: %s\n",
+                    saved_database_difference < 0
+                        ? "Unable to determine"
+                        : saved_database_difference
+                            ? "Yes; session-only database content is being saved"
+                            : "No");
+        }
+        report_direct_destinations(
+            edit_mode, edit_mode != DEFICONS_DATABASE_EDIT_DRYRUN,
+            selected_database, database_path != NULL);
+        FPrintf(Output(),
+                "Recognition engine activation: Not established\n"
+                "DefIcons may require restarting, or the Amiga may require rebooting.\n"
+                "Status: %s\n",
+                edit_mode == DEFICONS_DATABASE_EDIT_DRYRUN
+                    ? "Preview completed successfully"
+                    : result == DEFICONS_IMPORT_AMIGA_WARNING
+                        ? "Completed with cleanup warning"
+                        : "Completed successfully");
+        if (result != DEFICONS_IMPORT_AMIGA_WARNING)
+        {
+            result = DEFICONS_IMPORT_AMIGA_OK;
+        }
+        goto cleanup;
+    }
     if (replace)
     {
         const char *previous = previous_sibling_name(
@@ -1024,16 +1187,33 @@ cleanup:
     deficons_free_database(destination);
     deficons_ini_import_free(&imported);
     free(database_input.data);
+    free(persistent_input.data);
     free(definition_input.data);
     return result;
 }
 
-DeficonsImportAmigaStatus deficons_delete_amiga_run(
+DeficonsImportAmigaStatus deficons_import_amiga_run(
+    const char *definition_path,
+    const char *database_path,
+    const char *output_path,
+    DeficonsMergePosition position,
+    const char *reference_type,
+    int replace)
+{
+    return deficons_import_amiga_run_mode(
+        definition_path, database_path, output_path,
+        DEFICONS_DATABASE_EDIT_OFFLINE,
+        position, reference_type, replace);
+}
+
+DeficonsImportAmigaStatus deficons_delete_amiga_run_mode(
     const char *type_name,
     const char *database_path,
-    const char *output_path)
+    const char *output_path,
+    DeficonsDatabaseEditMode edit_mode)
 {
     ImportInput database_input = { NULL, 0 };
+    ImportInput persistent_input = { NULL, 0 };
     DeficonsDatabase *source = NULL;
     DeficonsDatabase *verified = NULL;
     DeficonsDeleteResult delete_result;
@@ -1047,6 +1227,7 @@ DeficonsImportAmigaStatus deficons_delete_amiga_run(
     const char *selected_database = NULL;
     LONG dos_error = 0;
     int read_result;
+    int saved_database_difference = 0;
     DeficonsImportAmigaStatus result = DEFICONS_IMPORT_AMIGA_ERROR;
 
     memset(&delete_result, 0, sizeof(delete_result));
@@ -1060,6 +1241,33 @@ DeficonsImportAmigaStatus deficons_delete_amiga_run(
     if (read_result == 0)
     {
         goto cleanup;
+    }
+    if (edit_mode == DEFICONS_DATABASE_EDIT_SAVE)
+    {
+        LONG persistent_error = 0;
+        int persistent_result = read_input(
+            DATABASE_PERSISTENT_PATH, DEFICONS_MAX_DATABASE_SIZE,
+            "persistent DefIcons database", &persistent_input,
+            &persistent_error, 1);
+        if (persistent_result < 0)
+        {
+            result = DEFICONS_IMPORT_AMIGA_OUT_OF_MEMORY;
+            goto cleanup;
+        }
+        if (persistent_result == 0 &&
+            persistent_error != ERROR_OBJECT_NOT_FOUND &&
+            persistent_error != ERROR_DIR_NOT_FOUND)
+        {
+            saved_database_difference = -1;
+        }
+        else
+        {
+            saved_database_difference =
+                persistent_result != 1 ||
+                persistent_input.size != database_input.size ||
+                memcmp(persistent_input.data, database_input.data,
+                       database_input.size) != 0;
+        }
     }
     parse_status = deficons_parse_database(
         database_input.data, database_input.size, &source, &parse_error);
@@ -1082,7 +1290,8 @@ DeficonsImportAmigaStatus deficons_delete_amiga_run(
     free(database_input.data);
     database_input.data = NULL;
 
-    if (!check_output_path(output_path, NULL, selected_database,
+    if (edit_mode == DEFICONS_DATABASE_EDIT_OFFLINE &&
+        !check_output_path(output_path, NULL, selected_database,
                            &dos_error))
     {
         goto cleanup;
@@ -1153,8 +1362,76 @@ DeficonsImportAmigaStatus deficons_delete_amiga_run(
                 "DefIconsCLI: Error: The generated database failed final validation.\n");
         goto cleanup;
     }
-    if (!write_output(output_path, serialized, serialized_size, &dos_error))
+    if (edit_mode == DEFICONS_DATABASE_EDIT_OFFLINE &&
+        !write_output(output_path, serialized, serialized_size, &dos_error))
     {
+        goto cleanup;
+    }
+    if (edit_mode == DEFICONS_DATABASE_EDIT_APPLY ||
+        edit_mode == DEFICONS_DATABASE_EDIT_SAVE)
+    {
+        DeficonsBackupStatus install_status =
+            deficons_install_generated_database(
+                serialized, serialized_size,
+                edit_mode == DEFICONS_DATABASE_EDIT_SAVE);
+        if (install_status == DEFICONS_BACKUP_ERROR ||
+            install_status == DEFICONS_BACKUP_OUT_OF_MEMORY)
+        {
+            if (install_status == DEFICONS_BACKUP_OUT_OF_MEMORY)
+            {
+                result = DEFICONS_IMPORT_AMIGA_OUT_OF_MEMORY;
+            }
+            goto cleanup;
+        }
+        if (install_status == DEFICONS_BACKUP_WARNING)
+        {
+            result = DEFICONS_IMPORT_AMIGA_WARNING;
+        }
+    }
+
+    if (edit_mode != DEFICONS_DATABASE_EDIT_OFFLINE)
+    {
+        FPrintf(Output(),
+                "DefIconsCLI %s - Delete Type Definition\n\n"
+                "Operation: DELETE\n"
+                "Database used: %s\n"
+                "Type affected: %s\n"
+                "Mode: %s\n"
+                "Original types: %lu\n"
+                "Resulting types: %lu\n"
+                "Generated database validation: Passed\n"
+                "Default icon file: Unchanged\n",
+                DEFICONS_CLI_VERSION, selected_database,
+                source->types[delete_result.deleted_index].type_name,
+                database_edit_mode_name(edit_mode),
+                (unsigned long)delete_result.original_type_count,
+                (unsigned long)delete_result.database->type_count);
+        if (edit_mode == DEFICONS_DATABASE_EDIT_SAVE)
+        {
+            FPrintf(Output(),
+                    "Pre-save active/persistent difference: %s\n",
+                    saved_database_difference < 0
+                        ? "Unable to determine"
+                        : saved_database_difference
+                            ? "Yes; session-only database content is being saved"
+                            : "No");
+        }
+        report_direct_destinations(
+            edit_mode, edit_mode != DEFICONS_DATABASE_EDIT_DRYRUN,
+            selected_database, database_path != NULL);
+        FPrintf(Output(),
+                "Recognition engine activation: Not established\n"
+                "DefIcons may require restarting, or the Amiga may require rebooting.\n"
+                "Status: %s\n",
+                edit_mode == DEFICONS_DATABASE_EDIT_DRYRUN
+                    ? "Preview completed successfully"
+                    : result == DEFICONS_IMPORT_AMIGA_WARNING
+                        ? "Completed with cleanup warning"
+                        : "Completed successfully");
+        if (result != DEFICONS_IMPORT_AMIGA_WARNING)
+        {
+            result = DEFICONS_IMPORT_AMIGA_OK;
+        }
         goto cleanup;
     }
 
@@ -1187,5 +1464,16 @@ cleanup:
     deficons_delete_result_free(&delete_result);
     deficons_free_database(source);
     free(database_input.data);
+    free(persistent_input.data);
     return result;
+}
+
+DeficonsImportAmigaStatus deficons_delete_amiga_run(
+    const char *type_name,
+    const char *database_path,
+    const char *output_path)
+{
+    return deficons_delete_amiga_run_mode(
+        type_name, database_path, output_path,
+        DEFICONS_DATABASE_EDIT_OFFLINE);
 }

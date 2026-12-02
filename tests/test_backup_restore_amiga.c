@@ -27,6 +27,11 @@ int deficons_diagnostic_printf(const char *format, ...)
     return result;
 }
 
+int deficons_diagnostic_dos_error(long error_code)
+{
+    return fprintf(stderr, "  DOS error: %ld.\n", error_code);
+}
+
 static void join_path(const char *parent, const char *name,
                       char *path, size_t path_size)
 {

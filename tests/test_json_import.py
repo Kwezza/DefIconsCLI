@@ -43,7 +43,7 @@ def main():
         directory = Path(temporary_name)
         result = run(validator, "--show-hex", flac_path)
         assert result.stdout.splitlines() == [
-            "DefIconsCLI 0.8.0 - Type Definition Validation",
+            "DefIconsCLI 1.0.0 - Type Definition Validation",
             "Format: DefIconsType JSON v1",
             "Type definition: flac",
             "Parent: sound",

@@ -7,7 +7,7 @@
 
 #include <dos/dos.h>
 #include <proto/dos.h>
-#ifdef DEFICONS_BACKUP_NATIVE_TEST
+#if defined(DEFICONS_BACKUP_NATIVE_TEST) || defined(DEFICONS_DIRECT_NATIVE_TEST)
 #include "native_dos_faults.h"
 #endif
 #include <stdio.h>
@@ -21,10 +21,18 @@
 
 #ifdef DEFICONS_BACKUP_NATIVE_TEST
 #include "native_backup_paths.h"
+#elif defined(DEFICONS_DIRECT_NATIVE_TEST)
+#include "native_direct_paths.h"
 #else
+#ifndef DATABASE_ACTIVE_PATH
 #define DATABASE_ACTIVE_PATH "ENV:deficons.prefs"
+#endif
+#ifndef DATABASE_PERSISTENT_PATH
 #define DATABASE_PERSISTENT_PATH "ENVARC:deficons.prefs"
+#endif
+#ifndef DATABASE_DEFAULT_PATH
 #define DATABASE_DEFAULT_PATH "SYS:Prefs/Env-Archive/deficons.prefs"
+#endif
 #endif
 
 typedef struct BackupInput {
@@ -45,6 +53,7 @@ typedef struct RestoreDestination {
     int directory_created;
     int commit_attempted;
     int rollback_complete;
+    int direct_write;
 } RestoreDestination;
 
 static int split_path(const char *path,
@@ -446,11 +455,19 @@ static int copy_file(const char *source,
 cleanup:
     if (destination_file != 0)
     {
-        Close(destination_file);
+        /* A failed close can leave an incomplete active shadow despite a
+           successful Write and Flush. */
+        if (!close_checked(destination_file, destination, dos_error_out))
+        {
+            result = 0;
+        }
     }
     if (source_file != 0)
     {
-        Close(source_file);
+        if (!close_checked(source_file, source, dos_error_out) && result)
+        {
+            result = 0;
+        }
     }
     return result;
 }
@@ -1036,6 +1053,21 @@ static int commit_destination(RestoreDestination *destination)
     LONG dos_error = 0;
 
     destination->commit_attempted = 1;
+    if (destination->direct_write)
+    {
+        if (!copy_file(destination->stage, destination->path, &dos_error))
+        {
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: Error: Cannot install the active shadow.\n"
+                    "  Destination: %s\n"
+                    "  DOS error: %ld.\n",
+                    destination->path, (long)dos_error);
+            return 0;
+        }
+        destination->staged = 1;
+        destination->committed = 1;
+        return 1;
+    }
     if (destination->exists)
     {
         if (!Rename((STRPTR)destination->path,
@@ -1071,6 +1103,42 @@ static int rollback_destination(RestoreDestination *destination)
 {
     int result = 1;
 
+    if (destination->direct_write)
+    {
+        LONG dos_error = 0;
+        if (destination->exists)
+        {
+            if (!copy_file(destination->recovery, destination->path,
+                           &dos_error) ||
+                !files_equal(destination->recovery, destination->path,
+                             &dos_error))
+            {
+                deficons_diagnostic_printf(
+                        "DefIconsCLI: Error: Rollback could not restore %s.\n"
+                        "  DOS error: %ld.\n",
+                        destination->path, (long)dos_error);
+                return 0;
+            }
+        }
+        else
+        {
+            BPTR lock = Lock((STRPTR)destination->path, ACCESS_READ);
+            if (lock != 0)
+            {
+                UnLock(lock);
+                if (!DeleteFile((STRPTR)destination->path))
+                {
+                    deficons_diagnostic_printf(
+                            "DefIconsCLI: Error: Rollback could not remove "
+                            "%s.\n  DOS error: %ld.\n",
+                            destination->path, (long)IoErr());
+                    return 0;
+                }
+            }
+        }
+        destination->committed = 0;
+        return result;
+    }
     if (destination->committed)
     {
         if (DeleteFile((STRPTR)destination->path))
@@ -1122,31 +1190,230 @@ static int rollback_destination(RestoreDestination *destination)
     return result;
 }
 
-static void cleanup_destination(RestoreDestination *destination)
+static int delete_released_object(const char *path)
 {
+    unsigned int attempt;
+
+    /* The 3.2 ENV handler can retain a short-lived lock after a shadow write. */
+    for (attempt = 0; attempt < 5; attempt++)
+    {
+        if (DeleteFile((STRPTR)path))
+        {
+            return 1;
+        }
+        if (IoErr() != ERROR_OBJECT_IN_USE)
+        {
+            return 0;
+        }
+#ifndef _WIN32
+        Delay(10);
+#endif
+    }
+    return 0;
+}
+
+static int cleanup_destination(RestoreDestination *destination)
+{
+    int result = 1;
+
     if (destination->held_original)
     {
-        DeleteFile((STRPTR)destination->held);
-        destination->held_original = 0;
+        if (delete_released_object(destination->held))
+        {
+            destination->held_original = 0;
+        }
+        else
+        {
+            result = 0;
+        }
     }
     if (destination->exists)
     {
-        DeleteFile((STRPTR)destination->recovery);
+        if (!delete_released_object(destination->recovery))
+        {
+            result = 0;
+        }
     }
     if (destination->staged)
     {
-        DeleteFile((STRPTR)destination->stage);
+        if (!delete_released_object(destination->stage))
+        {
+            result = 0;
+        }
     }
     if (destination->directory_created)
     {
-        if (!DeleteFile((STRPTR)destination->directory))
+        if (!delete_released_object(destination->directory))
         {
             deficons_diagnostic_printf(
                     "DefIconsCLI: Warning: Cannot remove the recovery directory %s.\n"
                     "  DOS error: %ld.\n", destination->directory,
                     (long)IoErr());
+            result = 0;
         }
     }
+    return result;
+}
+
+DeficonsBackupStatus deficons_install_generated_database(
+    const unsigned char *data,
+    size_t size,
+    int save)
+{
+    RestoreDestination destinations[2];
+    int destination_count = 1;
+    int index;
+    int success = 1;
+    int rollback_ok = 1;
+    LONG dos_error = 0;
+
+    memset(destinations, 0, sizeof(destinations));
+    if (save)
+    {
+        /* SAVE is persistent-first, but one physical database is updated once. */
+        strncpy(destinations[0].path, DATABASE_PERSISTENT_PATH,
+                sizeof(destinations[0].path) - 1);
+        strncpy(destinations[1].path, DATABASE_ACTIVE_PATH,
+                sizeof(destinations[1].path) - 1);
+        if (same_lock_paths(destinations[0].path,
+                            destinations[1].path) ||
+            same_physical_path(destinations[0].path,
+                               destinations[1].path))
+        {
+            memset(&destinations[1], 0, sizeof(destinations[1]));
+        }
+        else
+        {
+            destination_count = 2;
+        }
+    }
+    else
+    {
+        strncpy(destinations[0].path, DATABASE_ACTIVE_PATH,
+                sizeof(destinations[0].path) - 1);
+    }
+
+    for (index = 0; index < destination_count; index++)
+    {
+        if (!prepare_destination(&destinations[index],
+                                 destinations[index].path,
+                                 data, size))
+        {
+            success = 0;
+            break;
+        }
+        destinations[index].direct_write =
+            (!save && index == 0) ||
+            (save && destination_count == 2 && index == 1);
+    }
+    if (!success)
+    {
+        deficons_diagnostic_printf(
+                "Transaction: Not started; no installed database changed.\n");
+        for (index = 0; index < destination_count; index++)
+        {
+            cleanup_destination(&destinations[index]);
+        }
+        return DEFICONS_BACKUP_ERROR;
+    }
+
+    for (index = 0; index < destination_count; index++)
+    {
+        if (!commit_destination(&destinations[index]) ||
+            !output_bytes_equal(destinations[index].path,
+                                data, size, &dos_error))
+        {
+            if (destinations[index].committed)
+            {
+                deficons_diagnostic_printf(
+                        "DefIconsCLI: Error: The installed database failed verification.\n"
+                        "  Destination: %s\n"
+                        "  DOS error: %ld.\n",
+                        destinations[index].path, (long)dos_error);
+            }
+            success = 0;
+            break;
+        }
+    }
+    if (success)
+    {
+        int cleanup_ok = 1;
+        deficons_diagnostic_printf("Transaction: Committed and verified\n");
+        for (index = 0; index < destination_count; index++)
+        {
+            deficons_diagnostic_printf(
+                    "  %s: Updated and verified\n",
+                    destinations[index].path);
+            if (!cleanup_destination(&destinations[index]))
+            {
+                cleanup_ok = 0;
+            }
+        }
+        return cleanup_ok
+            ? DEFICONS_BACKUP_OK
+            : DEFICONS_BACKUP_WARNING;
+    }
+
+    /* Reverse order restores ENV before ENVARC after a partial SAVE. */
+    for (index = destination_count - 1; index >= 0; index--)
+    {
+        if (!destinations[index].commit_attempted)
+        {
+            continue;
+        }
+        if (!rollback_destination(&destinations[index]))
+        {
+            rollback_ok = 0;
+        }
+        else
+        {
+            destinations[index].rollback_complete = 1;
+        }
+    }
+    deficons_diagnostic_printf(
+            "Transaction: %s\n", rollback_ok
+                ? "Failed and rolled back"
+                : "Failed; rollback incomplete");
+    for (index = 0; index < destination_count; index++)
+    {
+        if (!destinations[index].commit_attempted)
+        {
+            deficons_diagnostic_printf(
+                    "  %s: Not changed\n", destinations[index].path);
+        }
+        else if (destinations[index].rollback_complete)
+        {
+            deficons_diagnostic_printf(
+                    "  %s: Original restored\n",
+                    destinations[index].path);
+        }
+        else
+        {
+            deficons_diagnostic_printf(
+                    "  %s: Recovery required\n",
+                    destinations[index].path);
+            if (destinations[index].recovery[0] != '\0')
+            {
+                deficons_diagnostic_printf(
+                        "    Recovery copy: %s\n",
+                        destinations[index].recovery);
+            }
+            if (destinations[index].held_original)
+            {
+                deficons_diagnostic_printf(
+                        "    Held original: %s\n",
+                        destinations[index].held);
+            }
+        }
+    }
+    if (rollback_ok)
+    {
+        for (index = 0; index < destination_count; index++)
+        {
+            cleanup_destination(&destinations[index]);
+        }
+    }
+    return DEFICONS_BACKUP_ERROR;
 }
 
 DeficonsBackupStatus deficons_restore_run(

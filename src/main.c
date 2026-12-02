@@ -28,7 +28,7 @@
 #define DATABASE_DEFAULT_PATH "SYS:Prefs/Env-Archive/deficons.prefs"
 #define DATABASE_BUFFER_SIZE (DEFICONS_MAX_DATABASE_SIZE + 1UL)
 
-const char version_tag[] = "\0$VER: DefIconsCLI 0.8 (24.11.2026)";
+const char version_tag[] = "\0$VER: DefIconsCLI 1.0 (2.12.2026)";
 
 static void print_usage(void)
 {
@@ -39,9 +39,10 @@ static void print_usage(void)
             "  DefIconsCLI EXPORT INI [TYPE=<name>] [DATABASE=<path>]\n"
             "  DefIconsCLI IMPORT INI FILE=<ini-file> "
             "[DATABASE=<prefs-file>] [REPLACE|FIRST|LAST|BEFORE=<type>|AFTER=<type>] "
-            "OUTPUT=<prefs-file>\n"
+            "[OUTPUT=<prefs-file>|DRYRUN|APPLY|SAVE]\n"
             "  DefIconsCLI DELETE TYPE=<name> "
-            "[DATABASE=<source-prefs-file>] OUTPUT=<new-prefs-file>\n"
+            "[DATABASE=<source-prefs-file>] "
+            "[OUTPUT=<new-prefs-file>|DRYRUN|APPLY|SAVE]\n"
             "  DefIconsCLI LIST [FLAT|VERBOSE|ICONS|INHERITED] [DATABASE=<path>]\n"
             "  DefIconsCLI CHECK [VERBOSE] [TYPE=<name>] [DATABASE=<path>]\n"
             "  DefIconsCLI INFO TYPE=<name> [DATABASE=<path>]\n"
@@ -53,8 +54,10 @@ static void print_usage(void)
             "  RESTORE          Restore a verified DefIcons database backup\n"
             "  EXPORT INI       Export the full database or one portable type as INI\n"
             "                   TYPE selects one type definition; DATABASE selects the input\n"
-            "  IMPORT INI       Merge one portable type into a separate output database\n"
-            "  DELETE           Remove one leaf type from a separate output database\n"
+            "  IMPORT INI       Merge or replace a type; omitted output mode is DRYRUN\n"
+            "  DELETE           Remove one leaf type; omitted output mode is DRYRUN\n"
+            "  APPLY            Directly update ENV:DefIcons.prefs\n"
+            "  SAVE             Update ENVARC:DefIcons.prefs and synchronise ENV:\n"
             "  LIST             Display the DefIcons type hierarchy\n"
             "  LIST FLAT        Print one type name per line\n"
             "  LIST VERBOSE     Include parent, generation and child status\n"
@@ -342,6 +345,8 @@ int main(void)
     int resolver_initialized = 0;
     int icon_library_open = 0;
     int database_available = 1;
+    DeficonsDatabaseEditMode database_edit_mode =
+        DEFICONS_DATABASE_EDIT_OFFLINE;
 
     memset(&resolver, 0, sizeof(resolver));
     raw_command_line = (const char *)GetArgStr();
@@ -451,9 +456,10 @@ int main(void)
         import_arguments.icon = icon_path_text;
         import_arguments.tool = tool_path_text;
         import_arguments.replace = arguments[8] != 0;
-        import_arguments.forbidden_switches =
-            selected_clone_modes != 0 ||
-            arguments[9] != 0;
+        import_arguments.dryrun = arguments[5] != 0;
+        import_arguments.apply = arguments[6] != 0;
+        import_arguments.save = arguments[7] != 0;
+        import_arguments.forbidden_switches = arguments[9] != 0;
         import_arguments.raw_command_line = raw_command_line;
         import_args_status =
             deficons_import_validate_args(&import_arguments);
@@ -466,6 +472,13 @@ int main(void)
             FreeArgs(read_args);
             return RETURN_ERROR;
         }
+        database_edit_mode = arguments[6] != 0
+            ? DEFICONS_DATABASE_EDIT_APPLY
+            : arguments[7] != 0
+                ? DEFICONS_DATABASE_EDIT_SAVE
+                : output_path_text == NULL
+                    ? DEFICONS_DATABASE_EDIT_DRYRUN
+                    : DEFICONS_DATABASE_EDIT_OFFLINE;
         if (import_arguments.first)
         {
             import_position = DEFICONS_MERGE_FIRST_CHILD;
@@ -495,9 +508,11 @@ int main(void)
         delete_arguments.last = arguments[14] != 0;
         delete_arguments.before = (const char *)(ULONG)arguments[15];
         delete_arguments.after = (const char *)(ULONG)arguments[16];
+        delete_arguments.dryrun = arguments[5] != 0;
+        delete_arguments.apply = arguments[6] != 0;
+        delete_arguments.save = arguments[7] != 0;
         delete_arguments.forbidden_switches =
-            selected_clone_modes != 0 || arguments[8] != 0 ||
-            arguments[9] != 0;
+            arguments[8] != 0 || arguments[9] != 0;
         delete_arguments.raw_command_line = raw_command_line;
         delete_args_status =
             deficons_delete_validate_args(&delete_arguments);
@@ -510,6 +525,13 @@ int main(void)
             FreeArgs(read_args);
             return RETURN_ERROR;
         }
+        database_edit_mode = arguments[6] != 0
+            ? DEFICONS_DATABASE_EDIT_APPLY
+            : arguments[7] != 0
+                ? DEFICONS_DATABASE_EDIT_SAVE
+                : output_path_text == NULL
+                    ? DEFICONS_DATABASE_EDIT_DRYRUN
+                    : DEFICONS_DATABASE_EDIT_OFFLINE;
     }
     else if (icon_resolver_name_equal(command, "BACKUP"))
     {
@@ -912,21 +934,45 @@ int main(void)
     }
     if (is_import_command)
     {
-        import_status = deficons_import_amiga_run(
-            ini_path_text, database_path_text, output_path_text,
+        const char *source_path = database_path_text;
+        if (database_edit_mode != DEFICONS_DATABASE_EDIT_OFFLINE &&
+            database_edit_mode != DEFICONS_DATABASE_EDIT_DRYRUN &&
+            source_path == NULL)
+        {
+            source_path = DATABASE_ACTIVE_PATH;
+        }
+        else if (database_edit_mode == DEFICONS_DATABASE_EDIT_DRYRUN &&
+                 source_path == NULL)
+        {
+            source_path = DATABASE_ACTIVE_PATH;
+        }
+        import_status = deficons_import_amiga_run_mode(
+            ini_path_text, source_path, output_path_text,
+            database_edit_mode,
             import_position, reference_type_text,
             import_arguments.replace);
         return import_status == DEFICONS_IMPORT_AMIGA_OK
             ? RETURN_OK
+            : import_status == DEFICONS_IMPORT_AMIGA_WARNING
+                ? RETURN_WARN
             : import_status == DEFICONS_IMPORT_AMIGA_OUT_OF_MEMORY
                 ? RETURN_FAIL : RETURN_ERROR;
     }
     if (is_delete_command)
     {
-        import_status = deficons_delete_amiga_run(
-            type_text, database_path_text, output_path_text);
+        const char *source_path = database_path_text;
+        if (database_edit_mode != DEFICONS_DATABASE_EDIT_OFFLINE &&
+            source_path == NULL)
+        {
+            source_path = DATABASE_ACTIVE_PATH;
+        }
+        import_status = deficons_delete_amiga_run_mode(
+            type_text, source_path, output_path_text,
+            database_edit_mode);
         return import_status == DEFICONS_IMPORT_AMIGA_OK
             ? RETURN_OK
+            : import_status == DEFICONS_IMPORT_AMIGA_WARNING
+                ? RETURN_WARN
             : import_status == DEFICONS_IMPORT_AMIGA_OUT_OF_MEMORY
                 ? RETURN_FAIL : RETURN_ERROR;
     }

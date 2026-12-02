@@ -1,7 +1,7 @@
 # DefIcons import positioning
 
 **Historical design context:** The positioning rules and results here use
-the v0.5.1 JSON implementation. Current production uses INI; consult
+the v0.5.1 JSON implementation. Current production uses INI with OUTPUT/DRYRUN/APPLY/SAVE; consult
 [project status](PROJECT_STATUS.md) and production source for current syntax
 and validation.
 
@@ -79,13 +79,21 @@ verifies:
 - Existing descendant subtrees remain contiguous.
 
 All modes retain the existing offline path protections. They never overwrite an
-existing output, modify either input, activate generated preferences, or write
-to installed preferences or default icons. Protected, aliased and existing
+existing output or modify either input. Positioning also applies to direct
+APPLY/SAVE edits, after which the generated database is staged and
+transactionally installed. Direct modes never modify default icons. Protected, aliased and existing
 destinations fail before the shared staged writer is called. The validator is
 shared with BACKUP and DELETE: ENV/ENVARC protect their entire logical and
 matched physical roots, while the SYS archive protects only
 `deficons.prefs`. Missing protected roots are distinguished from unexpected
 inspection failures; the latter fail closed.
+
+Omitting OUTPUT defaults to DRYRUN. OUTPUT, DRYRUN, APPLY and SAVE are
+mutually exclusive. DATABASE may select an offline or DRYRUN source, but
+direct APPLY and SAVE always use `ENV:DefIcons.prefs`. SAVE updates
+`ENVARC:DefIcons.prefs` first, synchronises ENV, and reports prior divergence.
+Successful writes do not prove runtime activation; no verified reload API is
+currently used.
 
 ## Delete/reimport correction workflow
 

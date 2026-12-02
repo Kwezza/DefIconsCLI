@@ -152,11 +152,7 @@ DeficonsImportArgsStatus deficons_import_validate_args(
     {
         return DEFICONS_IMPORT_ARGS_EMPTY_FILE;
     }
-    if (arguments->output == NULL)
-    {
-        return DEFICONS_IMPORT_ARGS_MISSING_OUTPUT;
-    }
-    if (arguments->output[0] == '\0')
+    if (arguments->output != NULL && arguments->output[0] == '\0')
     {
         return DEFICONS_IMPORT_ARGS_EMPTY_OUTPUT;
     }
@@ -189,7 +185,10 @@ DeficonsImportArgsStatus deficons_import_validate_args(
             arguments->raw_command_line, "REPLACE");
         if (file_count > 1 || output_count > 1 || database_count > 1 ||
             first_count > 1 || last_count > 1 ||
-            before_count > 1 || after_count > 1 || replace_count > 1)
+            before_count > 1 || after_count > 1 || replace_count > 1 ||
+            token_keyword_count(arguments->raw_command_line, "DRYRUN") > 1 ||
+            token_keyword_count(arguments->raw_command_line, "APPLY") > 1 ||
+            token_keyword_count(arguments->raw_command_line, "SAVE") > 1)
         {
             return DEFICONS_IMPORT_ARGS_DUPLICATE;
         }
@@ -233,6 +232,21 @@ DeficonsImportArgsStatus deficons_import_validate_args(
     {
         return DEFICONS_IMPORT_ARGS_REPLACE_POSITION_CONFLICT;
     }
+    {
+        int mode_count = (arguments->dryrun != 0) +
+                         (arguments->apply != 0) +
+                         (arguments->save != 0);
+        if (mode_count > 1 ||
+            (arguments->output != NULL && mode_count != 0))
+        {
+            return DEFICONS_IMPORT_ARGS_MODE_CONFLICT;
+        }
+        if (arguments->database != NULL &&
+            (arguments->apply != 0 || arguments->save != 0))
+        {
+            return DEFICONS_IMPORT_ARGS_DATABASE_WITH_DIRECT_MODE;
+        }
+    }
     return DEFICONS_IMPORT_ARGS_OK;
 }
 
@@ -249,8 +263,6 @@ const char *deficons_import_args_status_message(
             return "IMPORT INI requires FILE=<ini-file>";
         case DEFICONS_IMPORT_ARGS_EMPTY_FILE:
             return "IMPORT INI FILE value is empty";
-        case DEFICONS_IMPORT_ARGS_MISSING_OUTPUT:
-            return "IMPORT INI requires OUTPUT=<prefs-file>";
         case DEFICONS_IMPORT_ARGS_EMPTY_OUTPUT:
             return "IMPORT INI OUTPUT value is empty";
         case DEFICONS_IMPORT_ARGS_EMPTY_DATABASE:
@@ -272,6 +284,10 @@ const char *deficons_import_args_status_message(
             return "IMPORT INI REPLACE does not accept a value";
         case DEFICONS_IMPORT_ARGS_REPLACE_POSITION_CONFLICT:
             return "IMPORT INI REPLACE cannot be combined with positioning";
+        case DEFICONS_IMPORT_ARGS_MODE_CONFLICT:
+            return "OUTPUT, DRYRUN, APPLY and SAVE are mutually exclusive";
+        case DEFICONS_IMPORT_ARGS_DATABASE_WITH_DIRECT_MODE:
+            return "DATABASE cannot be combined with APPLY or SAVE";
         default:
             return "invalid IMPORT INI arguments";
     }
@@ -288,11 +304,7 @@ DeficonsDeleteArgsStatus deficons_delete_validate_args(
     {
         return DEFICONS_DELETE_ARGS_EMPTY_TYPE;
     }
-    if (arguments->output == NULL)
-    {
-        return DEFICONS_DELETE_ARGS_MISSING_OUTPUT;
-    }
-    if (arguments->output[0] == '\0')
+    if (arguments->output != NULL && arguments->output[0] == '\0')
     {
         return DEFICONS_DELETE_ARGS_EMPTY_OUTPUT;
     }
@@ -311,9 +323,27 @@ DeficonsDeleteArgsStatus deficons_delete_validate_args(
     if (arguments->raw_command_line != NULL &&
         (token_keyword_count(arguments->raw_command_line, "TYPE") > 1 ||
          token_keyword_count(arguments->raw_command_line, "OUTPUT") > 1 ||
-         token_keyword_count(arguments->raw_command_line, "DATABASE") > 1))
+         token_keyword_count(arguments->raw_command_line, "DATABASE") > 1 ||
+         token_keyword_count(arguments->raw_command_line, "DRYRUN") > 1 ||
+         token_keyword_count(arguments->raw_command_line, "APPLY") > 1 ||
+         token_keyword_count(arguments->raw_command_line, "SAVE") > 1))
     {
         return DEFICONS_DELETE_ARGS_DUPLICATE;
+    }
+    {
+        int mode_count = (arguments->dryrun != 0) +
+                         (arguments->apply != 0) +
+                         (arguments->save != 0);
+        if (mode_count > 1 ||
+            (arguments->output != NULL && mode_count != 0))
+        {
+            return DEFICONS_DELETE_ARGS_MODE_CONFLICT;
+        }
+        if (arguments->database != NULL &&
+            (arguments->apply != 0 || arguments->save != 0))
+        {
+            return DEFICONS_DELETE_ARGS_DATABASE_WITH_DIRECT_MODE;
+        }
     }
     return DEFICONS_DELETE_ARGS_OK;
 }
@@ -329,8 +359,6 @@ const char *deficons_delete_args_status_message(
             return "DELETE requires TYPE=<name>";
         case DEFICONS_DELETE_ARGS_EMPTY_TYPE:
             return "DELETE TYPE value is empty";
-        case DEFICONS_DELETE_ARGS_MISSING_OUTPUT:
-            return "DELETE requires OUTPUT=<prefs-file>";
         case DEFICONS_DELETE_ARGS_EMPTY_OUTPUT:
             return "DELETE OUTPUT value is empty";
         case DEFICONS_DELETE_ARGS_EMPTY_DATABASE:
@@ -339,6 +367,10 @@ const char *deficons_delete_args_status_message(
             return "DELETE accepts only TYPE, DATABASE, and OUTPUT";
         case DEFICONS_DELETE_ARGS_DUPLICATE:
             return "DELETE arguments must not be repeated";
+        case DEFICONS_DELETE_ARGS_MODE_CONFLICT:
+            return "OUTPUT, DRYRUN, APPLY and SAVE are mutually exclusive";
+        case DEFICONS_DELETE_ARGS_DATABASE_WITH_DIRECT_MODE:
+            return "DATABASE cannot be combined with APPLY or SAVE";
         default:
             return "invalid DELETE arguments";
     }

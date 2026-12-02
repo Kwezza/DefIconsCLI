@@ -6,7 +6,6 @@ typedef enum DeficonsImportArgsStatus {
     DEFICONS_IMPORT_ARGS_MISSING_MODE,
     DEFICONS_IMPORT_ARGS_MISSING_FILE,
     DEFICONS_IMPORT_ARGS_EMPTY_FILE,
-    DEFICONS_IMPORT_ARGS_MISSING_OUTPUT,
     DEFICONS_IMPORT_ARGS_EMPTY_OUTPUT,
     DEFICONS_IMPORT_ARGS_EMPTY_DATABASE,
     DEFICONS_IMPORT_ARGS_UNKNOWN_ARGUMENTS,
@@ -16,7 +15,9 @@ typedef enum DeficonsImportArgsStatus {
     DEFICONS_IMPORT_ARGS_CONFLICTING_POSITION,
     DEFICONS_IMPORT_ARGS_POSITION_SWITCH_VALUE,
     DEFICONS_IMPORT_ARGS_REPLACE_SWITCH_VALUE,
-    DEFICONS_IMPORT_ARGS_REPLACE_POSITION_CONFLICT
+    DEFICONS_IMPORT_ARGS_REPLACE_POSITION_CONFLICT,
+    DEFICONS_IMPORT_ARGS_MODE_CONFLICT,
+    DEFICONS_IMPORT_ARGS_DATABASE_WITH_DIRECT_MODE
 } DeficonsImportArgsStatus;
 
 typedef struct DeficonsImportArgs {
@@ -29,6 +30,9 @@ typedef struct DeficonsImportArgs {
     const char *before;
     const char *after;
     int replace;
+    int dryrun;
+    int apply;
+    int save;
     const char *type;
     const char *icon;
     const char *tool;
@@ -40,11 +44,12 @@ typedef enum DeficonsDeleteArgsStatus {
     DEFICONS_DELETE_ARGS_OK = 0,
     DEFICONS_DELETE_ARGS_MISSING_TYPE,
     DEFICONS_DELETE_ARGS_EMPTY_TYPE,
-    DEFICONS_DELETE_ARGS_MISSING_OUTPUT,
     DEFICONS_DELETE_ARGS_EMPTY_OUTPUT,
     DEFICONS_DELETE_ARGS_EMPTY_DATABASE,
     DEFICONS_DELETE_ARGS_UNKNOWN_ARGUMENTS,
-    DEFICONS_DELETE_ARGS_DUPLICATE
+    DEFICONS_DELETE_ARGS_DUPLICATE,
+    DEFICONS_DELETE_ARGS_MODE_CONFLICT,
+    DEFICONS_DELETE_ARGS_DATABASE_WITH_DIRECT_MODE
 } DeficonsDeleteArgsStatus;
 
 typedef struct DeficonsDeleteArgs {
@@ -60,6 +65,9 @@ typedef struct DeficonsDeleteArgs {
     const char *before;
     const char *after;
     int forbidden_switches;
+    int dryrun;
+    int apply;
+    int save;
     const char *raw_command_line;
 } DeficonsDeleteArgs;
 

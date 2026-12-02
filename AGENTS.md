@@ -18,15 +18,21 @@ Preserve Amigent execution history when investigating filesystem or assignment f
 
 Add human readble comments to code as you write it.
 
-## Amigent / WinUAE development environment
+## Amigent development and hardware testing
 
-The configured local test target is Amigent 1.4.0 protocol 6 at
+WinUAE remains the default development and regression target. The configured
+local target is Amigent 1.4.0 protocol 6 at
 `127.0.0.1:6801`, using the WinUAE profile and WinUAE GDB at
 `127.0.0.1:2345`. The expected emulator is a 68030 with 2 MB chip RAM,
 256 MB fast RAM, Kickstart 47.111, and MMU disabled. TLS and key
-authentication are not required for this local emulator. The physical A600 is
-registered separately and is not available for testing: never connect to it or
-run a fleet-wide command.
+authentication are not required for this local emulator.
+
+The physical A600 is registered separately. It may be accessed only when the
+user explicitly authorises physical-hardware testing and identifies the
+permitted operations. Before any operation, use `amiga_status` and verify that
+the selected machine's returned name and address match the authorised target.
+Stop and ask if the identity does not match. Never run an unauthorised
+fleet-wide operation.
 
 Read [docs/AMIGENT_1_4_TESTING_PLAN.md](docs/AMIGENT_1_4_TESTING_PLAN.md)
 before Amiga integration work. Amigent 1.4 release-note features include
@@ -42,16 +48,21 @@ keep invoking stale tool references. Do not present release-note features or
 user-reported manual results as independently verified tool calls. The current
 session's successful checks and unresolved actions are in the testing plan.
 Before other Amigent actions, check the returned machine identity with
-`amiga_status`; if its target name/address does not match the configured WinUAE
-profile, stop and ask rather than proceeding based only on matching CPU or
-Kickstart details.
+`amiga_status`; it must match the machine authorised for the current task
+(WinUAE for ordinary development, or the explicitly named physical machine for
+an approved hardware test). Stop and ask rather than proceeding based only on
+matching CPU or Kickstart details.
 
-Use only read-only diagnostics unless a test explicitly requires a write to a
-new, verified-disposable `RAM:` path. Never modify installed `ENV:` or
-`ENVARC:` icons, installed DefIcons recognition rules, startup files, or
-memory through Amigent. Resume the emulated CPU after any debugger operation
-and verify it is running. Do not create or restore whole-machine checkpoints
-until the tool's file and disk-state semantics have been confirmed.
+Ordinary development uses read-only diagnostics or writes to a new, verified-
+disposable `RAM:` path. A documented acceptance plan may explicitly authorise
+controlled changes to installed DefIcons recognition databases. Before such
+testing, create and independently verify separate backups of the active and
+persistent databases, define restoration and reboot steps, and stop if either
+original state cannot be reliably recovered. Never modify startup files or
+memory, and do not expand installed-database or icon access beyond the
+authorised scope. Resume the emulated CPU after any debugger operation and
+verify it is running. Do not create or restore whole-machine checkpoints until
+the tool's file and disk-state semantics have been confirmed.
 
 Latest WinUAE retest: GDB status/register reads worked, but memory reads
 returned the same status-JSON structure at different addresses. Whole-machine

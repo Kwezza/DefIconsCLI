@@ -275,15 +275,28 @@ The implemented commands are `SETICON TYPE=<type> ICON=<file> [DRYRUN|APPLY|SAVE
 
 Avoid deciding capabilities from the Workbench version string alone. Where practical, test real file-system behaviour on a disposable test path.
 
-For preference-database recovery, BACKUP/IMPORT/DELETE share an offline
+For offline preference files, BACKUP/IMPORT/DELETE share an
 destination policy: every logical output beneath `ENV:` or `ENVARC:` is refused,
 as is a direct output whose parent lock exactly matches either protected root.
 The SYS archive parent protects `deficons.prefs` but not unrelated filenames.
 This is `LOCK_SAME` object-identity protection, not a claim that every custom
 handler, link or unavailable assignment can be enumerated. A genuinely missing
 protected parent does not block a separate ordinary output; any other
-inspection error causes refusal. RESTORE is intentionally exempt because it is
-the command authorized to install preference files.
+inspection error causes refusal. RESTORE and the explicit IMPORT/DELETE
+APPLY/SAVE modes are intentionally exempt because they are authorized
+installation paths. Direct database APPLY uses ENV only; SAVE writes ENVARC
+then ENV through the RESTORE stage/verify/rollback primitives. Logical
+ENV/ENVARC aliases are collapsed to one destination when DOS identity proves
+they are the same file.
+
+Phase 2 WinUAE testing exposed a lazy-ENV collision: after moving the active
+database aside, the ENV handler recreated that name and the staged Rename
+returned DOS 203. APPLY and the active half of SAVE now preserve a verified
+recovery copy, write a verified active shadow directly, and restore those bytes
+if installation or verification fails. ENVARC continues to use staged
+same-volume Rename. A persistent commit can leave an empty recovery directory
+locked by a running object; this is reported as RC 5 with its path and becomes
+removable after that object or the system restarts.
 
 ## 6. Verification and regression test plan
 

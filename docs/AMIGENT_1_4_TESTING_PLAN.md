@@ -247,7 +247,7 @@ delta cannot establish a CLI leak or prove its absence.
 | MMU | Disabled | User-reported setup; not returned by `amiga_status` |
 | TLS/key authentication | Not required for local emulator | User-reported setup |
 | Saved WinUAE configuration | Registered in `amigas.json` | User-reported setup |
-| Physical A600 | Registered separately; unavailable | User-reported; do not connect |
+| Physical A600 | Registered separately; available only under explicit scoped authorisation | Verify returned name and address before every authorised hardware session |
 
 The initial tool catalog exposed the tools summarized below. Tool listing alone
 does not verify an action; use the current verification matrix above for
@@ -393,8 +393,10 @@ observability should add evidence, not replace these assertions.
   narrowly scoped to avoid false positives from clocks, pointer movement, or
   unrelated desktop changes.
 - Keep any icon files, output databases, and test fixtures under a unique
-  disposable root. Never replace installed icons, edit installed DefIcons
-  recognition rules, or alter startup files.
+  disposable root. Installed recognition databases may be edited only by an
+  explicitly authorised, documented acceptance plan with verified active and
+  persistent backups and a restoration procedure. Never expand the test into
+  unrelated installed icons or startup-file changes.
 
 ### Debugger, GDB, and checkpoint workflow
 
@@ -411,8 +413,10 @@ observability should add evidence, not replace these assertions.
 
 ## Recommended staged workflow
 
-1. Re-check that only the WinUAE profile is selected; never run a fleet-wide
-   operation. Do not contact the physical A600.
+1. Select the machine authorised for the test and verify its returned name
+   and address. WinUAE is the default. Access the physical A600 only under
+   explicit scoped authorisation. Never run an unauthorised fleet-wide
+   operation.
 2. Verify tool availability in the active session, then begin with bounded
    identity/status and screen probes. A working screen channel does not imply
    the separate command/control endpoint is available.
@@ -425,10 +429,14 @@ observability should add evidence, not replace these assertions.
 6. Preserve execution history and diagnostic evidence. Do not “clean up” by
    deleting paths unless they were created by that test and their exact paths
    have been verified.
-7. When the command/control endpoint is unavailable but Intuition input still
+7. Before any authorised installed-database acceptance operation, create,
+   transfer and independently verify separate active and persistent backups.
+   Stop if both originals cannot be restored.
+8. When the command/control endpoint is unavailable but Intuition input still
    works, use Workbench's Execute Command requester only for an already-known
    safe command and record that evidence separately. Use direct GUI file
-   requesters for editor verification; do not modify installed preferences.
+   requesters for editor verification; do not modify installed preferences
+   outside the authorised test plan.
 
 ## 23 November 2026: Amigent 1.5.0 REPLACE validation
 

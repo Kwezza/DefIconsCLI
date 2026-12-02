@@ -174,8 +174,8 @@ int main(void)
     arguments.file = "flac.ini";
     arguments.output = NULL;
     arguments.raw_command_line = "IMPORT INI FILE=flac.ini";
-    success &= expect(&arguments, DEFICONS_IMPORT_ARGS_MISSING_OUTPUT,
-                      "missing OUTPUT");
+    success &= expect(&arguments, DEFICONS_IMPORT_ARGS_OK,
+                      "missing OUTPUT defaults to DRYRUN");
     arguments.output = "";
     success &= expect(&arguments, DEFICONS_IMPORT_ARGS_EMPTY_OUTPUT,
                       "empty OUTPUT");
@@ -184,6 +184,34 @@ int main(void)
     success &= expect(&arguments, DEFICONS_IMPORT_ARGS_MISSING_MODE,
                       "wrong import mode");
     arguments.mode = "INI";
+    arguments.output = NULL;
+    arguments.dryrun = 1;
+    arguments.raw_command_line = "IMPORT INI FILE=flac.ini DRYRUN";
+    success &= expect(&arguments, DEFICONS_IMPORT_ARGS_OK,
+                      "IMPORT explicit DRYRUN");
+    arguments.database = "RAM:source.prefs";
+    success &= expect(&arguments, DEFICONS_IMPORT_ARGS_OK,
+                      "IMPORT DRYRUN accepts DATABASE");
+    arguments.database = NULL;
+    arguments.dryrun = 0;
+    arguments.apply = 1;
+    success &= expect(&arguments, DEFICONS_IMPORT_ARGS_OK,
+                      "IMPORT APPLY");
+    arguments.database = "RAM:source.prefs";
+    success &= expect(&arguments,
+                      DEFICONS_IMPORT_ARGS_DATABASE_WITH_DIRECT_MODE,
+                      "IMPORT rejects DATABASE with APPLY");
+    arguments.database = NULL;
+    arguments.output = "out.prefs";
+    success &= expect(&arguments, DEFICONS_IMPORT_ARGS_MODE_CONFLICT,
+                      "IMPORT rejects OUTPUT with APPLY");
+    arguments.output = NULL;
+    arguments.save = 1;
+    success &= expect(&arguments, DEFICONS_IMPORT_ARGS_MODE_CONFLICT,
+                      "IMPORT direct modes are exclusive");
+    arguments.apply = 0;
+    arguments.save = 0;
+    arguments.output = "out.prefs";
     arguments.type = "flac";
     success &= expect(&arguments, DEFICONS_IMPORT_ARGS_UNKNOWN_ARGUMENTS,
                       "unknown TYPE argument");
@@ -221,9 +249,10 @@ int main(void)
                              "DELETE empty TYPE");
     delete_arguments.type = "flac";
     delete_arguments.output = NULL;
+    delete_arguments.raw_command_line = "DELETE TYPE=flac";
     success &= expect_delete(&delete_arguments,
-                             DEFICONS_DELETE_ARGS_MISSING_OUTPUT,
-                             "DELETE missing OUTPUT");
+                             DEFICONS_DELETE_ARGS_OK,
+                             "DELETE missing OUTPUT defaults to DRYRUN");
     delete_arguments.output = "";
     success &= expect_delete(&delete_arguments,
                              DEFICONS_DELETE_ARGS_EMPTY_OUTPUT,
@@ -259,5 +288,28 @@ int main(void)
     success &= expect_delete(&delete_arguments,
                                     DEFICONS_DELETE_ARGS_UNKNOWN_ARGUMENTS,
                                     "DELETE rejects positioning");
+    delete_arguments.before = NULL;
+    delete_arguments.output = NULL;
+    delete_arguments.save = 1;
+    delete_arguments.raw_command_line = "DELETE TYPE=flac SAVE";
+    success &= expect_delete(&delete_arguments, DEFICONS_DELETE_ARGS_OK,
+                             "DELETE SAVE");
+    delete_arguments.save = 0;
+    delete_arguments.dryrun = 1;
+    delete_arguments.database = "RAM:source.prefs";
+    success &= expect_delete(&delete_arguments, DEFICONS_DELETE_ARGS_OK,
+                             "DELETE DRYRUN accepts DATABASE");
+    delete_arguments.dryrun = 0;
+    delete_arguments.save = 1;
+    delete_arguments.database = "RAM:source.prefs";
+    success &= expect_delete(
+        &delete_arguments,
+        DEFICONS_DELETE_ARGS_DATABASE_WITH_DIRECT_MODE,
+        "DELETE rejects DATABASE with SAVE");
+    delete_arguments.database = NULL;
+    delete_arguments.output = "out.prefs";
+    success &= expect_delete(&delete_arguments,
+                             DEFICONS_DELETE_ARGS_MODE_CONFLICT,
+                             "DELETE rejects OUTPUT with SAVE");
     return success ? 0 : 1;
 }

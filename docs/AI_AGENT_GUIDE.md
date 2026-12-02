@@ -9,10 +9,14 @@ authoritative byte-level format is
 
 - Workbench `workbench.library` V47 or newer is required. `UNSAFE` is a
   deliberate crash-risk override, not a compatibility mode.
-- `IMPORT INI`, `REPLACE`, and `DELETE` create a separately named, previously
-  absent offline preferences file. They do not activate it.
-- Do not write to `ENV:`, `ENVARC:`, installed DefIcons databases, startup
-  files, or installed icons.
+- `IMPORT INI`, `REPLACE`, and `DELETE` retain separately named, create-only
+  offline OUTPUT. Omitting an output mode now means DRYRUN.
+- Direct database APPLY/SAVE are available for IMPORT/DELETE, but are explicit
+  installed-preference mutations. Use BACKUP first when an installed database
+  recovery copy is required.
+- Do not modify startup files or installed icons as part of recognition
+  database editing. A successful preference write does not prove runtime
+  activation.
 - `CLONEICON`, `SETICON`, and `SETTOOL` default to `DRYRUN`. `APPLY` and
   `SAVE` are the explicit mutation modes.
 - A structurally valid recognition definition is not proof that it classifies

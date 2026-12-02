@@ -1,4 +1,4 @@
-# Offline leaf-entry deletion
+# DefIcons leaf-entry deletion
 
 **Historical design context:** This describes the JSON-era deletion workflow
 and its then-current compatibility checks. Current production exchange uses
@@ -8,15 +8,19 @@ implemented behavior.
 ## Scope and command
 
 `DELETE` removes exactly one existing leaf recognition definition and writes
-the result to a new preferences file:
+the result to an offline file or directly to installed preferences:
 
 ```text
 DefIconsCLI DELETE TYPE=<name> OUTPUT=<new-prefs-file>
 DefIconsCLI DELETE TYPE=<name> DATABASE=<source-prefs-file> OUTPUT=<new-prefs-file>
+DefIconsCLI DELETE TYPE=<name> DRYRUN
+DefIconsCLI DELETE TYPE=<name> APPLY
+DefIconsCLI DELETE TYPE=<name> SAVE
 ```
 
-Without `DATABASE`, source selection is `ENV:deficons.prefs`,
-`ENVARC:deficons.prefs`, then `SYS:Prefs/Env-Archive/deficons.prefs`.
+Offline OUTPUT without `DATABASE` searches `ENV:`, `ENVARC:`, then the SYS
+archive. Direct DRYRUN/APPLY/SAVE use the active
+`ENV:DefIcons.prefs`; DATABASE is valid with OUTPUT or DRYRUN only.
 Type lookup is ASCII case-insensitive and rejects case-only ambiguity.
 Duplicate keywords, missing or empty required values, and all unrelated
 options are rejected.
@@ -27,9 +31,10 @@ the sole remaining type is refused. The existing parser and serializer are
 not used as evidence that an empty database is valid; refusing that result
 keeps this initial command within the accepted nonempty database model.
 
-DELETE is offline. It does not update installed DefIcons preferences, activate
-the generated database, load `icon.library`, or inspect/change default icons,
-Default Tools, ToolTypes, artwork, or metadata.
+DRYRUN does not write. APPLY and SAVE reuse the RESTORE staged transaction
+infrastructure. No mode deletes an associated default icon, loads
+`icon.library`, changes Default Tools or ToolTypes, or establishes runtime
+activation.
 
 ## Hierarchy and raw records
 
@@ -52,7 +57,7 @@ reparsing complete before the shared output writer is called.
 
 ## Output safety
 
-DELETE reuses the shared BACKUP/IMPORT create-only output validator and staged
+Offline DELETE reuses the shared BACKUP/IMPORT create-only output validator and staged
 writer. It refuses existing outputs, source aliases, all logical `ENV:` and
 `ENVARC:` filenames, exact physical aliases of those protected parents, and
 the known installed `deficons.prefs` location in the SYS archive parent. It
@@ -60,12 +65,17 @@ distinguishes genuinely missing protected roots from unexpected inspection
 errors and fails closed for the latter. It creates a private temporary directory beside
 the destination, writes and verifies the bytes, renames to the absent final
 path, verifies the committed file, and removes temporary files on failure.
-No output is attempted until input, compatibility, target, hierarchy,
+No write is attempted until input, compatibility, target, hierarchy,
 serialization, and reparsing validations pass.
 
-The output rename is same-volume, but classic AmigaDOS does not promise
+Direct APPLY protects ENV with stage, verification, original retention and
+rollback. SAVE applies the same transaction to ENVARC and ENV, reports
+pre-existing active/persistent divergence, and retains recovery files when
+rollback fails. ENV/ENVARC aliases are collapsed to one physical update.
+The rename is same-volume, but classic AmigaDOS does not promise
 filesystem-wide atomicity against concurrent writers. DELETE never writes
-directly into system assignments.
+an offline OUTPUT into system assignments; APPLY and SAVE are explicit direct
+installation modes.
 
 ## Delete/reimport correction workflow
 

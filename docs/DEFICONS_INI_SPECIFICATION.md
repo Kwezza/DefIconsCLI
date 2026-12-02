@@ -193,7 +193,13 @@ DefIconsCLI IMPORT INI FILE=<path> LAST OUTPUT=<new-prefs-file>
 DefIconsCLI IMPORT INI FILE=<path> BEFORE=<type> OUTPUT=<new-prefs-file>
 DefIconsCLI IMPORT INI FILE=<path> AFTER=<type> OUTPUT=<new-prefs-file>
 DefIconsCLI IMPORT INI FILE=<path> REPLACE OUTPUT=<new-prefs-file>
+DefIconsCLI IMPORT INI FILE=<path> [REPLACE] [DRYRUN|APPLY|SAVE]
 ```
+
+OUTPUT preserves create-only offline editing. OUTPUT, DRYRUN, APPLY and SAVE
+are mutually exclusive; no destination mode defaults to DRYRUN. DATABASE is
+accepted only with OUTPUT or DRYRUN, while direct modes use the installed
+active database.
 
 All database writes remain offline. Import, replace, and delete require an
 explicitly named output that did not previously exist. They never activate or

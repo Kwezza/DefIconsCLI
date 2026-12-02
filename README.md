@@ -227,19 +227,25 @@ types, merge and replacement behavior, numeric boundaries, CRLF input, and
 strict malformed-input rejection.
 
 The production import command validates an existing database and imported
-definition, then inserts the type at the selected child position into a new
-preferences file:
+definition, then inserts or replaces the type at the selected position:
 
 ```text
 DefIconsCLI IMPORT INI FILE=TYPE.ini DATABASE=INPUT_DATABASE OUTPUT=OUTPUT_DATABASE
 DefIconsCLI IMPORT INI FILE=TYPE.ini DATABASE=INPUT_DATABASE BEFORE=wav OUTPUT=OUTPUT_DATABASE
 DefIconsCLI IMPORT INI FILE=TYPE.ini DATABASE=INPUT_DATABASE AFTER=wav OUTPUT=OUTPUT_DATABASE
 DefIconsCLI IMPORT INI FILE=TYPE.ini DATABASE=INPUT_DATABASE REPLACE OUTPUT=OUTPUT_DATABASE
+DefIconsCLI IMPORT INI FILE=TYPE.ini DRYRUN
+DefIconsCLI IMPORT INI FILE=TYPE.ini APPLY
+DefIconsCLI IMPORT INI FILE=TYPE.ini REPLACE SAVE
 ```
 
-It refuses input aliases, any existing output, and `ENV:` or `ENVARC:`
-destinations. Writes are staged in a temporary output and renamed only after
-serialization and revalidation. `make test-ini` proves that the
+Without `OUTPUT` the operation mode defaults to `DRYRUN`. Offline `OUTPUT`
+keeps create-only protection. `APPLY` transactionally replaces only
+`ENV:DefIcons.prefs`; `SAVE` transactionally updates
+`ENVARC:DefIcons.prefs` and synchronises `ENV:DefIcons.prefs`.
+All generated databases are serialized, parsed and validated before writes.
+`DATABASE` remains valid with `OUTPUT` and `DRYRUN`, but not with `APPLY` or
+`SAVE`. `make test-ini` proves that the
 archived 124-type database becomes a valid 125-type database while all
 existing records, relationships, and recognition rules remain unchanged.
 The portable merge module is used by the host tests and production `IMPORT
@@ -262,8 +268,10 @@ DefIconsCLI IMPORT INI FILE=<ini-file> BEFORE=<type> OUTPUT=<prefs-file>
 DefIconsCLI IMPORT INI FILE=<ini-file> AFTER=<type> OUTPUT=<prefs-file>
 DefIconsCLI IMPORT INI FILE=<ini-file> REPLACE OUTPUT=<prefs-file>
 DefIconsCLI IMPORT INI FILE=<ini-file> REPLACE DATABASE=<source-prefs-file> OUTPUT=<prefs-file>
+DefIconsCLI IMPORT INI FILE=<ini-file> [REPLACE] [position] [DRYRUN|APPLY|SAVE]
 DefIconsCLI DELETE TYPE=<name> OUTPUT=<new-prefs-file>
 DefIconsCLI DELETE TYPE=<name> DATABASE=<source-prefs-file> OUTPUT=<new-prefs-file>
+DefIconsCLI DELETE TYPE=<name> [DRYRUN|APPLY|SAVE]
 DefIconsCLI LIST
 DefIconsCLI LIST FLAT
 DefIconsCLI LIST VERBOSE
@@ -349,7 +357,7 @@ rules remain readable and exportable when structurally valid. The separate
 80-character policy is twice the 40-character maximum observed in the native
 OS3.2 fixture and is intentionally separate from raw operand-length limits.
 
-All offline database-writing commands reject existing outputs, source
+Offline `OUTPUT` operations reject existing outputs, source
 aliases, protected `ENV:`/`ENVARC:` destinations, and known installed
 preferences paths. They stage and verify bytes before and after the final
 rename. These commands do not change installed preferences, activate a
@@ -367,9 +375,11 @@ match is protected. A genuinely missing protected root does not block an
 unrelated backup, while an unexpected inspection error refuses the operation
 because the necessary identity decision could not be established.
 
-`IMPORT INI` produces no installed-preferences change, does not activate the
-result, and implements no APPLY, SAVE, or automatic replacement.
-It is an offline database generator:
+`OUTPUT`, `DRYRUN`, `APPLY`, and `SAVE` are mutually exclusive. Direct modes
+use the active installed database as their source; an explicit `DATABASE`
+is rejected with `APPLY` or `SAVE`. `SAVE` reports whether the active and
+persistent databases differed before the command because that operation can
+persist existing session-only changes. The following remain offline forms:
 
 ```text
 DefIconsCLI IMPORT INI FILE=RAM:flac.ini OUTPUT=RAM:merged-deficons.prefs
@@ -377,6 +387,18 @@ DefIconsCLI IMPORT INI FILE=RAM:flac.ini DATABASE=RAM:DefIconsSetting OUTPUT=RAM
 DefIconsCLI IMPORT INI FILE=RAM:flac.ini DATABASE=RAM:DefIconsSetting BEFORE=wav OUTPUT=RAM:merged-deficons.prefs
 DefIconsCLI IMPORT INI FILE=RAM:flac-corrected.ini REPLACE DATABASE=RAM:with-flac.prefs OUTPUT=RAM:corrected-deficons.prefs
 ```
+
+`DRYRUN` validates and reports the complete proposed database without
+writing either installed destination. Direct writes reuse the RESTORE
+transaction machinery: stage and verify each replacement, preserve the
+original, commit and verify, roll back failures, and retain recovery files
+when rollback cannot recover the original state. The active ENV destination
+uses a verified shadow write to avoid AmigaOS 3.2 lazy-handler DOS 203 Rename
+collisions; persistent ENVARC writes retain staged Rename. A cleanup failure
+after a verified commit is reported with warning return code 5. Neither file verification
+nor a successful transaction establishes that a running DefIcons provider
+has loaded the new recognition rules. DefIconsCLI has no verified reload
+interface; DefIcons may require restarting or the Amiga may require rebooting.
 
 On 19 November 2026, the 68000 production executable merged the checked FLAC
 fixture into `tests\DefIconsSetting` on real Amiga hardware. Both the explicit
