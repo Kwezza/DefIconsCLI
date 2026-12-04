@@ -1,6 +1,6 @@
 # DefIconsCLI project status
 
-Status date: 3 December 2026 (Phase 3B completed)
+Status date: 4 December 2026 (source and command-reference reconciled)
 
 Project version: **0.9.0** (Amiga `Version` string: **0.9 (2.12.2026)**);
 production branch: `main`
@@ -92,16 +92,18 @@ restores complete default-icon files.
 
 The production exchange format is **DefIcons INI version 1**, not JSON.
 The historical `JSON` branch and JSON reference sources/tests remain; JSON
-is not linked into the current production executable. IMPORT, recursive and
-leaf DELETE, MOVE and RENAME share create-only offline OUTPUT, DRYRUN and
-verified transactional APPLY/SAVE. RESTORE remains the separate database backup
-installation command. Phase 3A adds explicitly authorised full-database INI
-replacement plus byte-preserving BACKUPICON and RESTOREICON. Complete database
-round trips preserve all 124 definitions and all supported recognition rules;
-the pinned baseline serializes canonically with only its historical final
-padding byte normalised. Native identification passed all 14 fixtures before
-and after reconstruction. Neither operation establishes that the running
-DefIcons engine has reloaded those files.
+is not linked into the current production executable. IMPORT supports either
+one `Scope=Type` definition or a complete `Scope=Database` reconstruction;
+the latter requires REPLACE and forbids positioning. Recursive or leaf DELETE,
+MOVE and RENAME share create-only offline OUTPUT, DRYRUN and verified
+transactional APPLY/SAVE. RESTORE is the separate database backup installation
+command. BACKUPICON and RESTOREICON preserve complete icon files as opaque
+bytes. Complete database round trips preserve all 124 definitions and all
+supported recognition rules, but canonical reconstruction may omit a
+redundant final hierarchy ascent and extend zero alignment padding. Native
+identification passed all 14 fixtures before and after reconstruction. A
+successful write is still distinct from a separately demonstrated runtime
+reload.
 
 Phase 3A host and targeted WinUAE acceptance completed without contacting the
 physical A600. BACKUPICON and RESTOREICON preserve Classic, NewIcons and Colour
@@ -118,7 +120,10 @@ parents and renamed types. Disposable isolated APPLY/SAVE transaction acceptance
 synchronization, rollback fault injection and active/persistent alias handling
 passed. MOVE ROOT was investigated and rejected because the official editor
 does not preserve a pre-existing root alongside an additional promoted root.
-Runtime reboot/reload persistence and physical A600 coverage remain not tested.
+Later Phase 2B, physical Phase 4 and Phase 3B acceptance established direct
+installed persistence and representative runtime recognition on WinUAE and
+the A600 for the supported operations. Historical Phase 1 reporting should not
+be read as a limit on those later passes.
 
 Phase 2 direct recognition-database acceptance completed on disposable WinUAE
 with controlled installed testing. The full host suite passed, native direct
@@ -192,8 +197,10 @@ unchanged; SAVE synchronized deliberately divergent active and persistent
 states. Repeated SAVE/CLEAR and overwrite/invalid-argument rejection passed.
 No unexpected DOS 203, partial SAVE, cleanup warning or metadata loss
 occurred. All temporary test icons were removed and the Phase 2 inventory
-and database hashes were restored/verified. See the
-[A600 icon management acceptance report](A600_ICON_MANAGEMENT_ACCEPTANCE_REPORT.md).
+and database hashes were restored/verified. The historical 45-call report is
+not retained in the current tree; see the surviving
+[physical Phase 2D icon acceptance report](../DEFAULT_ICON_MANAGEMENT_A600_PHASE2D_ACCEPTANCE_REPORT.md)
+for the retained A600 topology, mutation and restoration evidence.
 
 Release acceptance **Phase 3C (offline database commands) passed** on the
 same executable: 84 A600 command cases (43 RC 0, 10 expected CHECK RC 5,
@@ -206,7 +213,10 @@ Deleting the imported test leaf recovered the exact original database;
 RESTORE recovered byte-identical backup contents. Four A600-generated
 databases opened and saved byte-identically in official Default Icons editor
 47.21. The installed databases, icon hashes and recovery files were unchanged.
-See the [A600 database acceptance report](A600_DATABASE_ACCEPTANCE_REPORT.md).
+The historical 84-call Phase 3C report is not retained in the current tree; see
+the surviving
+[A600 Phase 4 direct-database acceptance report](DIRECT_DATABASE_EDIT_A600_PHASE4_ACCEPTANCE_REPORT.md)
+and [Phase 3B completion report](../PHASE3B_COMPLETION_AND_ACCEPTANCE_REPORT.md).
 
 ### Release acceptance progress
 
@@ -220,13 +230,13 @@ mutations with no unexpected failures or DOS 203 on the examined topology.
 |---|---|---|
 | 1 | A600 recovery backup and original baseline | PASS; approved reboot verified 124 types / 27 direct icons |
 | 2 | A600 real-world SETTOOL workload | PASS; 29/29 SAVEs; 124 types / 53 direct icons |
-| 3A | Post-replay reboot, native TEST, Workbench launches and sidecar distinction | NOT RUN in these reports |
+| 3A | Post-replay persistence, native TEST and restoration | PASS in later Phase 3A/3B evidence; physical Workbench visual launch checks remain separately deferred |
 | 3B | Remaining icon management commands and safety | PASS; 45/45 invocations; restored Phase 2 configuration |
 | 3C | Offline database command coverage | PASS; 84/84 A600 command cases and 4/4 official-editor checks |
 | 4 | Physical A600 live direct-database recognition, persistence and recovery acceptance | PASS; Phase 2B WinUAE plus physical A600 Phase 4 completed with exact restoration |
 | 5 | Final 1.0.0 stock 68000 build, release-source identity, documentation and packaging | Outstanding |
 
-Phase 2B direct-database regression passed on WinUAE with final production
+Phase 2B direct-database regression passed on WinUAE with an identified
 0.8.0, 153,184 bytes, SHA-256
 `15D63ECC1DCE5E78C7FCC71606D3CAF806FA536A09C4EFAC06BD659C34755140`.
 The complete host suite passed 349 markers; twenty disposable native
@@ -235,8 +245,9 @@ sequence restored the exact original 124-type databases; and ten complete
 IMPORT SAVE/DELETE SAVE cycles produced only expected RC 0/cleanup-warning RC 5
 outcomes. Phase 2B found and fixed a close-failure propagation defect in
 active-shadow copying. Persistent icons and original database hashes were
-unchanged. Independent native alias topology and an exclusive official-editor
-Open/Save As/reopen remain outstanding. See
+unchanged. Later Phase 3C closed representative parent replacement and
+official-editor gaps. Independent native alias topology remains a portability
+question. See
 [the Phase 2B regression report](DIRECT_DATABASE_EDIT_PHASE2B_REGRESSION_REPORT.md).
 
 **Current acceptance assessment:** the historical 0.8.0 icon, offline-database
@@ -245,29 +256,32 @@ The newer 0.9.0 build passes host, WinUAE and representative physical A600
 default-icon acceptance after the Phase 2D lazy-ENV correction. WinUAE
 Workbench visual and Information-dialog verification is complete. The Phase 2D
 disposable-rule failure is resolved as an `ISASCII` parent mismatch; valid
-filename and content rules activate immediately and survive reboot on WinUAE.
+filename and content rules activate immediately and survive reboot on WinUAE;
+the corrected filename rule was subsequently repeated on the physical A600.
 Unavailable-volume and invalid-path operations now complete without modal DOS
 requesters using process-local suppression. Physical full CHECK, native
-restoration-state checks and unavailable input-path checks passed. Physical
-A600 corrected-rule retesting and physical visual inspection remain not tested
-and must not be inferred from WinUAE.
+restoration-state checks and unavailable input-path checks passed. The
+corrected filename rule was later accepted on the physical A600. Physical
+visual inspection remains not repeated and must not be inferred from WinUAE.
 
-### Current production command acceptance
+### Current production command acceptance summary
 
-| Command | Acceptance on the physical A600 (current identified executable) |
+| Command | Acceptance summary, scoped to the evidence cited above |
 |---|---|
-| LIST | PASS; verbose, icons, inherited, explicit offline database |
+| LIST | PASS; tree, flat, verbose, persistent icons, inherited and explicit offline database |
 | INFO | PASS; affected types and active/persistent scope divergence |
-| CHECK | PASS; unavailable volumes reported without modal requesters; full unattended WinUAE and physical A600 CHECK passed |
+| CHECK / CHECK ALL | PASS; type/scoped and independent active/persistent checks passed; unavailable volumes were reported without modal requesters |
 | EXPORT INI | PASS; full and individual records, explicit database, raw operands |
-| IMPORT INI | Offline forms PASS; direct DRYRUN/APPLY/SAVE and immediate native recognition PASS on WinUAE and the physical A600 |
-| DELETE | Offline leaf-only forms PASS; direct DRYRUN/APPLY/SAVE and reboot persistence PASS on WinUAE and the physical A600 |
+| IMPORT INI | Type and full-database REPLACE PASS in offline forms; direct DRYRUN/APPLY/SAVE and immediate native recognition PASS on WinUAE and the physical A600 |
+| DELETE | Leaf and recursive modes implemented; representative direct DRYRUN/APPLY/SAVE and reboot persistence PASS on WinUAE and the physical A600 |
+| MOVE / RENAME | Offline, direct and hierarchy-preserving paths implemented and host verified; representative WinUAE direct acceptance passed |
 | CLONEICON | PASS; implicit/explicit DRYRUN, APPLY, SAVE, existing target refusal |
 | SETICON | PASS; DRYRUN, APPLY, SAVE, REPLACE, USESOURCE, representative Classic/NewIcons/Colour Icon formats |
 | SETTOOL | PASS; DRYRUN, APPLY, SAVE, CLEAR, REPLACE and repeated operations |
 | BACKUP | PASS; default/explicit source, exact bytes, representative ordinary-path refusals |
 | RESTORE | PASS; DRYRUN, active APPLY, persistent/active SAVE, legacy syntax and explicit offline destinations are accepted with verified restoration and reboot persistence |
 | DELETEICON | PASS; DRYRUN, active-only APPLY, persistent APPLY refusal, SAVE and no-op |
+| BACKUPICON / RESTOREICON | PASS; active/persistent/effective backup scopes and byte-preserving DRYRUN/APPLY/SAVE restoration for representative icon formats |
 | SETTOOLTYPE / DELETETOOLTYPE | PASS; values, flags, enable/disable, delete/no-op, quoted values, exact-key matching and protected graphical entries |
 | TEST | PASS for the 14 standard fixtures on the physical A600; the failed disposable rule was invalid for its binary sample, while corrected filename/content rules passed immediate and rebooted native recognition on WinUAE |
 
@@ -286,10 +300,11 @@ databases retain SHA-256
 
 The protected-destination implementation is **complete**, the full host
 regression and focused output-protection suites are **verified**, and the
-current production executable is **68000 cross-compile and core native INI
-verified**. Native custom-handler/link runtime verification of the
-BACKUP/IMPORT/DELETE policy remains outstanding. RESTORE remains deliberately
-outside this refusal policy because it is the installation command.
+current production executable is **68000-built and source-aligned with the
+audited command reference**. Native custom-handler/link runtime verification of
+the BACKUP/IMPORT/DELETE policy remains a portability gap. RESTORE remains
+deliberately outside this refusal policy because it is the installation
+command.
 
 ## 2. Platforms and compatibility
 
@@ -329,7 +344,9 @@ may describe superseded implementations.
 
 ## 3. Implemented commands
 
-The forms below use AmigaDOS keyword arguments. Quote paths containing spaces.
+The 19 public primary command families below use AmigaDOS keyword arguments.
+`CHECK ALL` is the additional documented form of `CHECK`. Quote paths containing
+spaces.
 Command and type lookup is ASCII case-insensitive; a case-insensitive type
 collision is rejected as ambiguous. `UNSAFE` may be added to each family
 below except TEST. It is not a persistent setting.
@@ -338,20 +355,29 @@ below except TEST. It is not a persistent setting.
 |---|---|
 | `LIST [FLAT\|VERBOSE\|ICONS\|INHERITED] [DATABASE=<path>]` | Tree by default; FLAT is names only; VERBOSE adds hierarchy; ICONS and INHERITED use persistent icon inventory. At most one mode. |
 | `INFO TYPE=<name> [DATABASE=<path>]` | One type's hierarchy and independent active/persistent icon resolution and association comparison. |
-| `CHECK [VERBOSE] [TYPE=<name>] [DATABASE=<path>]` | Read-only structural, editor-compatibility, persistent icon, inheritance and Default Tool diagnostics. |
+| `CHECK [VERBOSE] [TYPE=<name>] [DATABASE=<path>]` | Read-only structural, editor-compatibility, icon, inheritance and Default Tool diagnostics for one selected database. |
+| `CHECK ALL [VERBOSE\|QUIET]` | Independently validates active and persistent databases, semantic relationship, associated icons and bounded recovery artifacts; it does not repair configuration. |
 | `EXPORT INI [TYPE=<name>] [DATABASE=<path>]` | Deterministic INI on stdout: full ordered database by default, or one portable type. |
-| `IMPORT INI FILE=<ini-file> [DATABASE=<path>] [REPLACE\|FIRST\|LAST\|BEFORE=<type>\|AFTER=<type>] [OUTPUT=<prefs-file>\|DRYRUN\|APPLY\|SAVE]` | One type only; insert under its parent, default LAST, or replace. OUTPUT is create-only; direct modes edit installed recognition databases transactionally. |
-| `DELETE TYPE=<name> [DATABASE=<path>] [OUTPUT=<prefs-file>\|DRYRUN\|APPLY\|SAVE]` | Remove one existing leaf into an offline or installed database; no icon deletion. |
+| `IMPORT INI FILE=<ini-file> [DATABASE=<path>] [REPLACE\|FIRST\|LAST\|BEFORE=<type>\|AFTER=<type>] [OUTPUT=<prefs-file>\|DRYRUN\|APPLY\|SAVE]` | Import one `Scope=Type`, or reconstruct an entire `Scope=Database` with explicit REPLACE. |
+| `DELETE TYPE=<name> [RECURSIVE] [DATABASE=<path>] [OUTPUT=<prefs-file>\|DRYRUN\|APPLY\|SAVE]` | Remove one leaf, or its complete subtree with RECURSIVE; no icon deletion. |
+| `MOVE TYPE=<name> [PARENT=<parent>] [FIRST\|LAST\|BEFORE=<type>\|AFTER=<type>] [DATABASE=<path>] [OUTPUT=<prefs-file>\|DRYRUN\|APPLY\|SAVE]` | Reposition or reparent one complete subtree. |
+| `RENAME TYPE=<name> NEWNAME=<new-name> [DATABASE=<path>] [OUTPUT=<prefs-file>\|DRYRUN\|APPLY\|SAVE]` | Rename a type without moving its subtree or changing associated icon filenames. |
 | `CLONEICON TYPE=<name> [DRYRUN\|APPLY\|SAVE]` | Create a dedicated byte-identical copy of an inherited or fallback icon; never overwrite. |
 | `SETICON TYPE=<name> ICON=<path> [DRYRUN\|APPLY\|SAVE] [REPLACE] [USESOURCE]` | Install a supplied DiskObject; default preserves each target scope's effective Default Tool, USESOURCE uses the source's tool and ToolTypes. |
 | `SETTOOL TYPE=<name> {TOOL=<path>\|CLEAR} [DRYRUN\|APPLY\|SAVE] [REPLACE]` | Set or explicitly clear Default Tool on a dedicated icon; TOOL and CLEAR are mutually exclusive. Missing tool executable is a warning. USESOURCE is invalid. |
 | `BACKUP FILE=<backup-file> [DATABASE=<path>]` | Validate and copy a selected database to a new, verified recovery file outside protected ENV/ENVARC roots and the installed SYS archive preference. |
-| `RESTORE FILE=<backup-file> [DATABASE=<path>]` | Validate a backup and replace/create the explicit destination, or the default installed destinations. |
+| `RESTORE FILE=<backup-file> [DATABASE=<path>] [DRYRUN\|APPLY\|SAVE]` | Validate a backup and preview, restore active, restore persistent plus active, or target one explicit destination. Omitted mode retains legacy installed restore and writes immediately. |
 | `TEST <filename> [EXPECT <type>]` | Query the active native identification hook and icon metadata; DATABASE and UNSAFE are rejected. |
+| `DELETEICON TYPE=<name> [DRYRUN\|APPLY\|SAVE]` | Remove dedicated default icons without changing recognition rules. |
+| `BACKUPICON TYPE=<name> FILE=<backup> [SCOPE=ACTIVE\|PERSISTENT\|EFFECTIVE] [REPLACE]` | Copy a resolved complete icon file with source attribution. |
+| `RESTOREICON TYPE=<name> FILE=<backup> [DRYRUN\|APPLY\|SAVE] [REPLACE]` | Restore a complete validated icon file byte-for-byte. |
+| `SETTOOLTYPE TYPE=<name> KEY=<key> {VALUE=<value>\|FLAG\|ENABLE\|DISABLE} [DRYRUN\|APPLY\|SAVE] [REPLACE]` | Add, replace, flag, enable or disable one application ToolType. |
+| `DELETETOOLTYPE TYPE=<name> KEY=<key> [DRYRUN\|APPLY\|SAVE] [REPLACE]` | Remove one application ToolType; a missing key is a successful no-op. |
 
 `OUTPUT`, `DRYRUN`, `APPLY` and `SAVE` are mutually exclusive. Omitting all four
-on IMPORT/DELETE defaults to DRYRUN. `DATABASE` is accepted for offline OUTPUT
-and DRYRUN, but direct APPLY/SAVE always use `ENV:DefIcons.prefs`.
+on IMPORT, DELETE, MOVE or RENAME defaults to DRYRUN. `DATABASE` is accepted
+for offline OUTPUT and DRYRUN, but direct APPLY/SAVE always use
+`ENV:DefIcons.prefs` as the active source/destination.
 `REPLACE` on icon mutation authorizes replacing an existing target;
 it has a different meaning for IMPORT. Icon mutation commands reject
 `DATABASE`. IMPORT positioning switches are mutually exclusive and cannot be
@@ -424,16 +450,19 @@ does not independently execute the parsed rules to classify arbitrary files.
 TEST delegates identification to the running native provider.
 
 `EXPORT INI` emits ordered `Scope=Database` or selected `Scope=Type` data.
-Only one `Scope=Type` definition can be imported; full-database INI import
-is not implemented. A root has an empty `Parent` value. Strict syntax,
+IMPORT accepts one `Scope=Type` definition or a complete `Scope=Database`.
+Complete-database input requires explicit REPLACE and no positioning switch;
+it is reconstructed, validated and serialized as a complete database rather
+than merged record by record. A root has an empty `Parent` value. Strict syntax,
 action order and limits are specified in the
 [INI specification](DEFICONS_INI_SPECIFICATION.md).
 
 Insertion rejects a duplicate type and defaults to the parent's last child.
-REPLACE requires a uniquely existing type and matching parent; it changes
+Type REPLACE requires a uniquely existing type and matching parent; it changes
 only the recognition action stream, preserving stored spelling, position,
 hierarchy and descendants. It is not an upsert, move or rename. DELETE
-rejects parents, missing/ambiguous names and removal of the final type.
+rejects parent removal unless RECURSIVE is explicit, missing/ambiguous names,
+and removal of the final database entry.
 Deleting and reimporting without restoring position can change rule
 precedence.
 
@@ -701,6 +730,8 @@ Production objects are specified by `AMIGA_OBJECTS` in [Makefile](../Makefile):
   return mapping and diagnostics.
 - `deficons_database`, `deficons_parser`, `deficons_serializer`:
   source selection, validated hierarchy/raw records and binary reconstruction.
+- `deficons_requester`: invocation-wide process-local DOS requester
+  suppression with exact state restoration.
 - `deficons_ini`, `deficons_import_args`, `deficons_import_amiga`,
   `deficons_merge`, `deficons_compatibility`: INI exchange, offline editing,
   output protection, positioning and editor guard.
@@ -717,6 +748,8 @@ Production objects are specified by `AMIGA_OBJECTS` in [Makefile](../Makefile):
 - `icon_clone`, `icon_mutation`, `icon_clone_amiga`: icon planning and
   destination identity preflight, staged binary/DiskObject backends and
   Amiga DOS lock classification.
+- `icon_tooltypes`: bounded application ToolType parsing and transformation,
+  disabled/standalone entries and protection of graphical `IM1`-`IM8` data.
 - `deficons_test`, `deficons_test_amiga`: native provider identification,
   report ownership and metadata.
 
@@ -768,6 +801,13 @@ reproduced 7 protected-output failures (41/48 scenarios); after the fix,
 BACKUP/RESTORE is 49/49 and IMPORT/DELETE is 9/9. The complete host `make test`
 suite passed, including the focused clone and mutation tests.
 
+The current 0.9.0 source state at
+`6e893f566ea95eb6662a0ae5769a33324cec22c9` completed the full `make test`
+suite on 4 December 2026. This source state produces the 207,200-byte
+development executable identified at the top of this document. Historical
+PASS counts below remain scoped to their recorded binaries and must not be
+substituted for the current suite.
+
 On 27 November 2026 the retained Phase 2 worktree cross-compiled for Motorola
 68000 and the complete host `make test` run passed with 336 `PASS` markers.
 The resulting `build/DefIconsCLI` is **146,104 bytes**, SHA-256
@@ -800,6 +840,7 @@ established by the cited evidence, not necessarily a failure.
 
 | Feature / tested build | Implemented | Host | WinUAE | Hardware | Editor |
 |---|---|---|---|---|---|
+| Current 0.9.0 `B22D...4210` / commit `6e893f5` | Yes | Full `make test` pass on 4 Dec 2026; command syntax audited against production dispatch | Phase 3B direct database, CHECK ALL, RESTORE and requester acceptance on WinUAE | Phase 3B physical A600 CHECK/RESTORE and corrected recognition acceptance | Exact-80 compatibility and representative generated databases accepted in prior editor evidence |
 | Parser, LIST/INFO, CHECK; historical 0.7.0 JSON build `19F0...400C` | Yes | Pass | 44-case OS 3.2 baseline pass; CHECK may warn | Earlier versions passed selected cases | N/A |
 | Earlier 0.8.0 INI build `78D5...B410` | Yes | Full `make test` pass, 124 records | 44/44 extended cases; 124/124 type exports; all positions; leaf replace/delete; 80/128 policy | Not established | Original, all insertion positions, replacement, deletion and exact-80 database opened; original/combined/80 Save As and reopen byte-identical |
 | INI exchange and offline edits; older 0.8.0 build `574E...1E8A` | Yes | Pass, 124 records | Historical run blocked at endpoint | Not established | Not established |
@@ -810,13 +851,13 @@ established by the cited evidence, not necessarily a failure.
 | A600 release acceptance Phase 2, production `10E2...B10` | Yes | Full `make -B test`: 336 PASS markers | — | All 29 SAVEs passed on AmigaOS 3.2, both scopes verified, no DOS 203 | N/A |
 | A600 release acceptance Phase 3B, same production `10E2...B10` | Yes | Same 336 PASS build evidence | — | 45/45 calls (15 previews, 16 mutations, 14 intended refusals); CLONEICON/SETICON/SETTOOL APPLY/SAVE, CLEAR, REPLACE, USESOURCE, repeat/rejection cases and 3 representative formats; no DOS 203; baseline restored | N/A |
 | A600 release acceptance Phase 3C, same production `10E2...B10` | Yes | Same 336 PASS build evidence; independent Python binary and INI verification | A600-generated fixtures verified in separate 68030 WinUAE | 84/84 calls; BACKUP, EXPORT, all 5 insertion modes, leaf/parent REPLACE, DELETE, explicit RESTORE, offline CHECK and expected refusal cases; installed data unchanged | 4/4 fixtures in editor 47.21 (inserted leaf, replaced parent, deleted leaf, restored); byte-identical Save As |
-| Post-replay reboot, native TEST and Workbench integration (Phase 3A) | Yes (CLI); cache reload external | — | Historical native TEST coverage only for earlier build | NOT RUN for current accepted build after replay | N/A |
+| Post-replay reboot, native TEST and Workbench integration (Phase 3A/3B) | Yes | — | Native TEST, direct recognition activation and reboot persistence passed | 14 standard fixtures and corrected-rule recognition/reboot evidence passed on tested A600 reports; physical visual Workbench inspection remains not repeated | WinUAE visual and Information-dialog evidence passed |
 | Phase 2 traditional/CLEAR completion | Harnesses prepared | Matrix probe builds; host mutation tests pass | Not completed: `amigentd` did not return after stopping a malformed-script runaway | Not established | N/A |
 | APPLY destination identity protection, current worktree | Yes | Synthetic distinct-path file/parent aliases, absent-target identity, physical SYS archive aliases and indeterminate identity pass; writers remain uncalled on refusal | Cross-compile only for this change; native handler/link verification outstanding | Not established for this change | N/A |
 | BACKUP/RESTORE, `AEBB...DC83` | Yes | 49/49 current transaction/protection scenarios for present worktree; historical 39/39 fault scenarios for identified build | Explicit cases, 10/50 cycles and 8 initial rollback cases passed for identified older build; 300-cycle JIT-enabled run failed; JIT-off rerun passed | Not established | Restored files: awaiting verification |
 | Shared BACKUP/IMPORT/DELETE output protection, current worktree | Yes | Before fix: 7/48 cases reproduced the defect; after fix: 49/49 BACKUP/RESTORE, 9/9 IMPORT/DELETE and full `make test` passed | 68000 production cross-compile passed; native runtime outstanding | Not established | N/A |
 | TEST native provider | Yes | Comparison/report support tested | Representative 25 Nov 0.8.0 run passed on 68030, DefIcons 47.9; report does not record executable hash | Not established | N/A |
-| Live installed restore and rule activation | Restore implemented; activation not implemented | Transaction simulation only | Not verified | Not verified | Not verified |
+| Live installed RESTORE and rule activation | Yes | Transaction and fault coverage pass | APPLY/SAVE and restoration pass; controlled direct-edit activation is separately established | RESTORE/rollback and reboot state passed; RESTORE-specific changed-rule activation is not separately isolated from direct-import acceptance | N/A |
 | Workbench guard | Yes | Version matrix passed | V47 pass and V40 rejection; authorized V40 UNSAFE operations crashed | Not established for current guard | N/A |
 
 The earlier native milestone is documented in the
@@ -911,8 +952,9 @@ unreliable; after debugger errors check status and resume the CPU if needed.
 - Direct installed recognition-database IMPORT/REPLACE/DELETE and native
   recognition activation are now validated on the physical A600, including
   APPLY scope discard and SAVE persistence after reboot. Live installed
-  RESTORE activation remains separately unvalidated; that command is not
-  proven by the direct-edit acceptance.
+  RESTORE state and restoration transactions are separately validated, but
+  a changed-rule RESTORE activation sequence was not isolated as its own
+  experiment and must not be inferred solely from direct-edit acceptance.
 - The historical 0.8.0 native INI and offline edit/recovery acceptance is verified
   on the A600, including representative parent replacement and malformed input.
   Broader malformed-input permutations and native custom-handler output
@@ -933,14 +975,16 @@ unreliable; after debugger errors check status and resume the CPU if needed.
   filesystem identity.
 - Current parser supports a bounded subset of known database formats and
   actions; evaluator semantics and a live HUNK_CODE example remain uncertain.
-  INI bulk import is intentionally unsupported.
+  Complete `Scope=Database` INI REPLACE is supported, but other historical
+  exchange formats are not linked into production.
 - Icon format coverage is representative, not exhaustive; production
   SETICON/SETTOOL verification does not compare every image or metadata
   field, and icon file metadata is not retained by clone.
-- Phase 3B confirmed representative icon operations, but did not exercise
-  an isolated persistent-only CLONEICON refusal, visual Workbench launches,
-  cache refresh or reboot persistence. Repeated identical SAVEs still retain
-  persistent recovery files; some invalid inputs have generic diagnostics.
+- Representative icon reboot and persistence cases passed in later
+  Phase 2C/2D and Phase 3B evidence. Remaining icon coverage gaps include an
+  isolated persistent-only CLONEICON refusal, physical Workbench visual launch
+  and cache refresh, and some custom-handler cases. Repeated identical SAVEs
+  can retain recovery evidence; some invalid inputs have generic diagnostics.
   These are limited coverage or usability observations, not demonstrated
   data-loss defects.
 - Active/persistent observations and filesystem paths do not establish the
@@ -955,9 +999,6 @@ unreliable; after debugger errors check status and resume the CPU if needed.
   investigation.
 - The target identity historically associated with `192.168.0.86` is
   contradictory; resolve from independent evidence before making claims.
-- The built-in usage text describes LIST ICONS/INHERITED as active
-  inspection, whereas their implementation is persistent-first. This
-  pre-existing source/help discrepancy requires separate correction.
 
 ## 12. Outstanding development and verification
 
@@ -968,36 +1009,33 @@ identified builds. The following are the remaining recommended release
 gates; they are not yet recorded as passes. Subject to explicit
 authorization and the safety rules above:
 
-1. **Phase 3A: Physical A600 integration.** Reboot with approval, verify the
-   53-icon persistent configuration and unchanged database, exercise native
-   TEST on representative recognized files (including expectation mismatch
-   and file-associated icon versus native default template), and verify
-   representative Workbench launches after restart. Use disposable files
-   where needed. Existing SMUS/MJPEG or other recognition-rule limitations
-   must be distinguished from CLI defects. Phase 1 reboot verified the
-   original baseline, not persistence of the Phase 2 updated configuration.
-2. **Focused RESTORE and alias completion on disposable WinUAE.**
-   Phase 2B and physical-A600 Phase 4 completed installed direct
-   IMPORT/REPLACE/DELETE, active-shadow fault injection, changed recognition,
-   reboot persistence and exact recovery. The remaining work is installed
-   BACKUP/RESTORE with a demonstrably changed database plus an independently
-   configured native alias/refusal topology for APPLY (including absent
-   targets, alternative assigns and known physical archive identities).
-   Existing host and injected WinUAE tests remain applicable evidence. Keep
-   the ordinary installed A600 preferences out of these failure tests.
+1. **Final physical visual/launch check, if release policy requires it.**
+   Database and icon persistence, corrected recognition, CHECK and requester
+   handling are already accepted on tested WinUAE and physical targets.
+   Remaining physical-only Workbench evidence is display refresh, Information
+   dialog and representative double-click launching. Do not use this gap to
+   relabel completed recognition or transaction passes.
+2. **Focused alias/handler completion on disposable WinUAE.**
+   RESTORE APPLY/SAVE and direct database persistence are complete on the
+   final acceptance build. Remaining work is an independently configured
+   native alias/refusal topology for BACKUP/IMPORT/DELETE and icon APPLY
+   (including absent targets, alternative assigns, custom handlers and known
+   physical archive identities). Existing host and injected native tests
+   remain applicable evidence; keep installed physical A600 preferences out
+   of failure tests.
 3. **Bounded stability retest.** Retest the historical
    BACKUP/RESTORE `80000004` exception on the identified production
    executable under controlled conditions; if it recurs capture actual
    fault PC, registers and task state. Do not equate JIT-off with a fix.
    Record any unresolved non-reproduced historical limitation.
-4. **Phase 5: Final documentation and 1.0.0 release build/package.**
-   Align README, examples, changelog and known limitations with version 1.0.0,
+4. **Phase 5: Final documentation and release build/package.**
+   Align README, examples, changelog and known limitations with the selected
+   release identity,
    then perform a stock 68000 smoke test on supported Workbench V47+; review
    source provenance and the recorded patch, produce a clean identified
    release commit/build, compare binary SHA-256 and revalidate differences if
-   needed. Run the host suite, check the unsupported-Workbench guard, correct
-   the LIST ICONS/INHERITED help discrepancy, and validate the actual
-   distribution archive from a clean installation.
+   needed. Re-run the host suite, check the unsupported-Workbench guard and
+   validate the actual distribution archive from a clean installation.
 
 ### Deferred or conditional verification
 
@@ -1016,8 +1054,8 @@ require them:
 - Contradictory historical endpoint provenance at `192.168.0.86`;
   do not rely on that address alone.
 - Expanded diagnostics or optimization of repeated identical SAVEs,
-  full-database INI import, and automatic Workbench refresh or provider
-  reload are not required new features for 1.0.0.
+  additional exchange formats, and automatic Workbench refresh or provider
+  reload are not required new features for the first release.
 
 Release sign-off should require no unresolved reproducible normal-use
 crashes or data-loss defects on supported configurations, completed
@@ -1028,11 +1066,19 @@ regression is identified.
 
 ## 13. Supporting documentation
 
+- [DefIcons technical reference](DefIcons_Technical_Reference.md) and
+  [research evidence index](research/DefIcons_Technical_Reference_Evidence_Index.md):
+  independent reverse-engineered format, recognition, icon, environment and
+  runtime documentation. The first edition distinguishes official,
+  source-verified, binary-verified and native evidence from unresolved
+  questions without treating DefIconsCLI policies as operating-system rules.
 - [A600 rollback acceptance](A600_ROLLBACK_REPORT.md),
   [real workload replay](A600_REPLAY_REPORT.md),
-  [icon management acceptance](A600_ICON_MANAGEMENT_ACCEPTANCE_REPORT.md),
-  and [database command acceptance](A600_DATABASE_ACCEPTANCE_REPORT.md):
-  1 December 2026 physical hardware and associated editor evidence.
+  [physical icon acceptance](../DEFAULT_ICON_MANAGEMENT_A600_PHASE2D_ACCEPTANCE_REPORT.md),
+  and [direct-database acceptance](DIRECT_DATABASE_EDIT_A600_PHASE4_ACCEPTANCE_REPORT.md):
+  retained physical hardware and associated editor evidence. The separately
+  named 45-call icon and 84-call offline-database reports are not present in
+  this checkout.
 - [README](../README.md) and [changelog](../CHANGELOG.md): usage and history;
   some older prose may lag this source-reconciled status.
 - [Original status archive](archive/PROJECT_STATUS_20261125.md): full
