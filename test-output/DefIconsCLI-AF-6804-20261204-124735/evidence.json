@@ -1,0 +1,230 @@
+{
+  "endpoint": "127.0.0.1:6804",
+  "amigent_client": "installed Python amigent 1.6.0 / AmigaChannel with explicit address and port",
+  "protocol": 6,
+  "requested_guest": "Amiga Forever Amiga 500 Plus (standard + dev folder map)",
+  "identity": {
+    "cpu": "68000",
+    "label": "Workbench 2.x (2.04)",
+    "kickstart": "40.63",
+    "workbench": "37.67",
+    "workbench_library": "40.5",
+    "dos_library": "40.3",
+    "exec_version": "40.10",
+    "rom_generation_note": "Kickstart 3.1 ROM (40.63) with Workbench 2.04 (37.67)",
+    "baseline_match": true
+  },
+  "preflight": {
+    "commands": [
+      {
+        "command": "Version",
+        "rc": 0,
+        "output": "Kickstart version 40.63. Workbench version 37.67\n"
+      },
+      {
+        "command": "Version workbench.library",
+        "rc": 0,
+        "output": "workbench.library version 40.5\n"
+      },
+      {
+        "command": "Version dos.library",
+        "rc": 0,
+        "output": "dos.library version 40.3\n"
+      },
+      {
+        "command": "Echo DEFICONSCLI_6804_PRECHECK_OK",
+        "rc": 0,
+        "output": "DEFICONSCLI_6804_PRECHECK_OK\n"
+      }
+    ]
+  },
+  "drawer": "RAM:DefIconsCLI-AF-6804-20261204-124735",
+  "binary": {
+    "host_path": "C:\\Amiga\\Programming\\DefIconsCLI\\build\\DefIconsCLI",
+    "expected_sha256": "b22def4f036b6ab3297323bf0cdd262713c3644a3e0e14e465be9ab1f9384210",
+    "actual_host_sha256": "b22def4f036b6ab3297323bf0cdd262713c3644a3e0e14e465be9ab1f9384210",
+    "match": true
+  },
+  "fixtures_staged": {
+    "DefIconsCLI": {
+      "guest_path": "RAM:DefIconsCLI-AF-6804-20261204-124735/DefIconsCLI",
+      "length": 207200,
+      "sha256": "b22def4f036b6ab3297323bf0cdd262713c3644a3e0e14e465be9ab1f9384210",
+      "upload_readback_length": 207200,
+      "upload_readback_sha256": "b22def4f036b6ab3297323bf0cdd262713c3644a3e0e14e465be9ab1f9384210",
+      "upload_readback_match": true,
+      "final_length": 207200,
+      "final_sha256": "b22def4f036b6ab3297323bf0cdd262713c3644a3e0e14e465be9ab1f9384210",
+      "unchanged": true
+    },
+    "deficons-124.prefs": {
+      "guest_path": "RAM:DefIconsCLI-AF-6804-20261204-124735/deficons-124.prefs",
+      "length": 2752,
+      "sha256": "3ce79c999844ec6de265c97e050399753a82a2deb70d142e1c12b07e7d8fddba",
+      "upload_readback_length": 2752,
+      "upload_readback_sha256": "3ce79c999844ec6de265c97e050399753a82a2deb70d142e1c12b07e7d8fddba",
+      "upload_readback_match": true,
+      "final_length": 2752,
+      "final_sha256": "3ce79c999844ec6de265c97e050399753a82a2deb70d142e1c12b07e7d8fddba",
+      "unchanged": true
+    },
+    "flac.ini": {
+      "guest_path": "RAM:DefIconsCLI-AF-6804-20261204-124735/flac.ini",
+      "length": 157,
+      "sha256": "4090566e31ef93d650bdbcd7be623fb662ca7cb355ed0f66e7b842d5975d9485",
+      "upload_readback_length": 157,
+      "upload_readback_sha256": "4090566e31ef93d650bdbcd7be623fb662ca7cb355ed0f66e7b842d5975d9485",
+      "upload_readback_match": true,
+      "final_length": 157,
+      "final_sha256": "4090566e31ef93d650bdbcd7be623fb662ca7cb355ed0f66e7b842d5975d9485",
+      "unchanged": true
+    },
+    "notes.txt": {
+      "guest_path": "RAM:DefIconsCLI-AF-6804-20261204-124735/notes.txt",
+      "length": 70,
+      "sha256": "4c07fcf7c29d08777aba498b0d7a0ddd5aee3be38d49aaaff25ec18d1ec5170e",
+      "upload_readback_length": 70,
+      "upload_readback_sha256": "4c07fcf7c29d08777aba498b0d7a0ddd5aee3be38d49aaaff25ec18d1ec5170e",
+      "upload_readback_match": true,
+      "final_length": 70,
+      "final_sha256": "4c07fcf7c29d08777aba498b0d7a0ddd5aee3be38d49aaaff25ec18d1ec5170e",
+      "unchanged": true
+    }
+  },
+  "installed_before": [
+    {
+      "path": "ENV:deficons.prefs",
+      "present": false,
+      "error": "object not found",
+      "code": 1
+    },
+    {
+      "path": "ENVARC:deficons.prefs",
+      "present": false,
+      "error": "object not found",
+      "code": 1
+    },
+    {
+      "path": "SYS:Prefs/Env-Archive/deficons.prefs",
+      "present": false,
+      "error": "object not found",
+      "code": 1
+    }
+  ],
+  "cases": [
+    {
+      "case": "LIST",
+      "command": "RAM:DefIconsCLI-AF-6804-20261204-124735/DefIconsCLI LIST DATABASE=RAM:DefIconsCLI-AF-6804-20261204-124735/deficons-124.prefs",
+      "capture_method": "Amigent EXEC combined output",
+      "rc": 10,
+      "output": "DefIconsCLI: Error: Unsupported installed Workbench; V47 or later is required.\nworkbench.library V40.5; Exec V40.10; DOS V40.3\nDefIconsCLI: Info: No database or application operation was attempted.\nRAM:DefIconsCLI-AF-6804-20261204-124735/DefIconsCLI failed returncode 10\n",
+      "followup_command": "Echo DEFICONSCLI_LIST_FOLLOWUP_OK",
+      "followup_rc": 0,
+      "followup_output": "DEFICONSCLI_LIST_FOLLOWUP_OK\n",
+      "classification": "PASS"
+    },
+    {
+      "case": "CHECK",
+      "command": "RAM:DefIconsCLI-AF-6804-20261204-124735/DefIconsCLI CHECK DATABASE=RAM:DefIconsCLI-AF-6804-20261204-124735/deficons-124.prefs",
+      "capture_method": "Amigent EXEC combined output",
+      "rc": 10,
+      "output": "DefIconsCLI: Error: Unsupported installed Workbench; V47 or later is required.\nworkbench.library V40.5; Exec V40.10; DOS V40.3\nDefIconsCLI: Info: No database or application operation was attempted.\nRAM:DefIconsCLI-AF-6804-20261204-124735/DefIconsCLI failed returncode 10\n",
+      "followup_command": "Echo DEFICONSCLI_CHECK_FOLLOWUP_OK",
+      "followup_rc": 0,
+      "followup_output": "DEFICONSCLI_CHECK_FOLLOWUP_OK\n",
+      "classification": "PASS"
+    },
+    {
+      "case": "TEST",
+      "command": "RAM:DefIconsCLI-AF-6804-20261204-124735/DefIconsCLI TEST RAM:DefIconsCLI-AF-6804-20261204-124735/notes.txt EXPECT text",
+      "capture_method": "Amigent EXEC combined output",
+      "rc": 10,
+      "output": "DefIconsCLI: Error: Unsupported installed Workbench; V47 or later is required.\nworkbench.library V40.5; Exec V40.10; DOS V40.3\nDefIconsCLI: Info: No database or application operation was attempted.\nRAM:DefIconsCLI-AF-6804-20261204-124735/DefIconsCLI failed returncode 10\n",
+      "followup_command": "Echo DEFICONSCLI_TEST_FOLLOWUP_OK",
+      "followup_rc": 0,
+      "followup_output": "DEFICONSCLI_TEST_FOLLOWUP_OK\n",
+      "classification": "PASS"
+    },
+    {
+      "case": "IMPORT INI",
+      "command": "RAM:DefIconsCLI-AF-6804-20261204-124735/DefIconsCLI IMPORT INI FILE=RAM:DefIconsCLI-AF-6804-20261204-124735/flac.ini DATABASE=RAM:DefIconsCLI-AF-6804-20261204-124735/deficons-124.prefs LAST OUTPUT=RAM:DefIconsCLI-AF-6804-20261204-124735/import-output.prefs",
+      "capture_method": "Amigent EXEC combined output",
+      "rc": 10,
+      "output": "DefIconsCLI: Error: Unsupported installed Workbench; V47 or later is required.\nworkbench.library V40.5; Exec V40.10; DOS V40.3\nDefIconsCLI: Info: No database or application operation was attempted.\nRAM:DefIconsCLI-AF-6804-20261204-124735/DefIconsCLI failed returncode 10\n",
+      "followup_command": "Echo DEFICONSCLI_IMPORT_FOLLOWUP_OK",
+      "followup_rc": 0,
+      "followup_output": "DEFICONSCLI_IMPORT_FOLLOWUP_OK\n",
+      "classification": "PASS"
+    }
+  ],
+  "import_output_after": {
+    "path": "RAM:DefIconsCLI-AF-6804-20261204-124735/import-output.prefs",
+    "present": false,
+    "error": "object not found",
+    "code": 1
+  },
+  "installed_after": [
+    {
+      "path": "ENV:deficons.prefs",
+      "present": false,
+      "error": "object not found",
+      "code": 1
+    },
+    {
+      "path": "ENVARC:deficons.prefs",
+      "present": false,
+      "error": "object not found",
+      "code": 1
+    },
+    {
+      "path": "SYS:Prefs/Env-Archive/deficons.prefs",
+      "present": false,
+      "error": "object not found",
+      "code": 1
+    }
+  ],
+  "final_followup": {
+    "command": "Echo DEFICONSCLI_FINAL_SHELL_OK",
+    "rc": 0,
+    "output": "DEFICONSCLI_FINAL_SHELL_OK\n"
+  },
+  "guest_final_sysinfo": {
+    "chip_free": "1512112",
+    "chip_total": "2096128",
+    "chip_largest": "1509112",
+    "fast_free": "7252992",
+    "fast_total": "8388608",
+    "fast_largest": "7219560",
+    "total_free": "8765104",
+    "screen_paused": "0",
+    "uptime": "739",
+    "daemon_uptime": "601",
+    "exec_version": "40.10",
+    "kickstart": "40.63",
+    "bsdsocket": "4.1",
+    "graphics": "40.24",
+    "cpu": "68000",
+    "attn_flags": "0",
+    "deflate_fast": "569",
+    "deflate_best": "255",
+    "inflate": "638",
+    "text": "1",
+    "debug": "1",
+    "note": "1",
+    "readfrom": "1",
+    "loaded": "1",
+    "poke": "0",
+    "probe": "1",
+    "emu68": "0",
+    "execbase": "00200830",
+    "self": "Amiga:Software/Amigent/amigentd.000",
+    "zz9000": "0",
+    "ports": "ConClip.rendezvous|AMIGENT|IPrefs.rendezvous|SetPatch Port",
+    "tasks": "UAE fs automounter|iprefs 37.8 (31.5.91)  |conclip|amigentd reader|ramlib|CON|console.device|Workbench|trackdisk.device|amigentd.000|input.device|amigent-status|DH0|DF0|RAM|UAE fs worker"
+  },
+  "unsafe_used": false,
+  "reset_used": false,
+  "connection_lost": false,
+  "overall_result": "PASS",
+  "overall_scope": "Graceful refusal on Workbench 2.x (2.04), Kickstart 3.1 40.63, 68000 via explicit Amigent endpoint 127.0.0.1:6804"
+}

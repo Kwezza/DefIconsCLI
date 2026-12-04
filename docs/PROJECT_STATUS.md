@@ -332,6 +332,12 @@ command.
   the guest, and authorized later `UNSAFE` LIST and JSON IMPORT experiments
   also produced `80000004`. A normal V40.5 guard check returned 10 before
   database access. The guard does not fix those underlying faults.
+- On 4 December 2026, the current 0.9.0 binary was smoke-tested on a mixed
+  Workbench 2.04 / Kickstart 3.1 (40.63) 68000 guest. LIST, CHECK, TEST and
+  IMPORT INI all **passed graceful refusal** with RC 10 at the V47 guard: each
+  returned control to the Shell, attempted no database operation and caused
+  no crash or reset. This verifies the guard on that baseline, not older-OS
+  support. See the [smoke report](../test-output/DefIconsCLI-AF-6804-20261204-124735/REPORT.md).
 - Those 3.1 defects block an older-OS compatibility claim; no separate
   decision that they block the current V47-supported release is established.
   Traditional eager-copy ENV arrangements are a storage layout, not an
@@ -858,7 +864,7 @@ established by the cited evidence, not necessarily a failure.
 | Shared BACKUP/IMPORT/DELETE output protection, current worktree | Yes | Before fix: 7/48 cases reproduced the defect; after fix: 49/49 BACKUP/RESTORE, 9/9 IMPORT/DELETE and full `make test` passed | 68000 production cross-compile passed; native runtime outstanding | Not established | N/A |
 | TEST native provider | Yes | Comparison/report support tested | Representative 25 Nov 0.8.0 run passed on 68030, DefIcons 47.9; report does not record executable hash | Not established | N/A |
 | Live installed RESTORE and rule activation | Yes | Transaction and fault coverage pass | APPLY/SAVE and restoration pass; controlled direct-edit activation is separately established | RESTORE/rollback and reboot state passed; RESTORE-specific changed-rule activation is not separately isolated from direct-import acceptance | N/A |
-| Workbench guard | Yes | Version matrix passed | V47 pass and V40 rejection; authorized V40 UNSAFE operations crashed | Not established for current guard | N/A |
+| Workbench guard | Yes | Version matrix passed | V47 pass; 4 Dec mixed Workbench 2.04/Kickstart 3.1 V40 rejection passed graceful refusal; authorized V40 UNSAFE operations crashed | Not established for current guard | N/A |
 
 The earlier native milestone is documented in the
 [native INI regression report](NATIVE_INI_REGRESSION_REPORT.md). It verifies

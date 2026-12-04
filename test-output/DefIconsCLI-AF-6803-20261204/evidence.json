@@ -1,0 +1,77 @@
+{
+  "endpoint": "127.0.0.1:6803",
+  "guest_expected_name": "Copy of Amiga 4000",
+  "preflight": {
+    "kickstart": "40.68",
+    "workbench_library": "40.5",
+    "dos_library": "40.3",
+    "cpu": "68030",
+    "protocol": 6,
+    "echo_rc": 0,
+    "echo_output": "DEFICONSCLI_PRECHECK_OK\n"
+  },
+  "captures": {
+    "safe-01-list.stdout": {
+      "length": 198,
+      "sha256": "a26dac6a30fe44a918a4ec90347b6a52bd89b87dcac01f9b9b76c1581e27ab6d",
+      "text": "DefIconsCLI: Error: Unsupported installed Workbench; V47 or later is required.\nworkbench.library V40.5; Exec V40.10; DOS V40.3\nDefIconsCLI: Info: No database or application operation was attempted.\n"
+    },
+    "safe-02-check.stdout": {
+      "length": 198,
+      "sha256": "a26dac6a30fe44a918a4ec90347b6a52bd89b87dcac01f9b9b76c1581e27ab6d",
+      "text": "DefIconsCLI: Error: Unsupported installed Workbench; V47 or later is required.\nworkbench.library V40.5; Exec V40.10; DOS V40.3\nDefIconsCLI: Info: No database or application operation was attempted.\n"
+    },
+    "safe-11-test.stdout": {
+      "length": 3626,
+      "sha256": "0cbdbf9f3164df863283a541f01b2fd32edaad9c14e6fd63cd8d196c3669174f",
+      "text": "DefIconsCLI: Error: Invalid command-line arguments.\nUsage:\n  DefIconsCLI BACKUP FILE=<backup-file> [DATABASE=<path>]\n  DefIconsCLI RESTORE FILE=<backup-file> [DATABASE=<path>] [DRYRUN|APPLY|SAVE]\n  DefIconsCLI EXPORT INI [TYPE=<name>] [DATABASE=<path>]\n  DefIconsCLI IMPORT INI FILE=<ini-file> [DATABASE=<prefs-file>] [REPLACE|FIRST|LAST|BEFORE=<type>|AFTER=<type>] [OUTPUT=<prefs-file>|DRYRUN|APPLY|SAVE]\n  DefIconsCLI DELETE TYPE=<name> [DATABASE=<source-prefs-file>] [RECURSIVE] [OUTPUT=<new-prefs-file>|DRYRUN|APPLY|SAVE]\n  DefIconsCLI MOVE TYPE=<name> [PARENT=<parent>] [FIRST|LAST|BEFORE=<type>|AFTER=<type>] [DATABASE=<source-prefs-file>] [OUTPUT=<new-prefs-file>|DRYRUN|APPLY|SAVE]\n  DefIconsCLI RENAME TYPE=<name> NEWNAME=<new-name> [DATABASE=<source-prefs-file>] [OUTPUT=<new-prefs-file>|DRYRUN|APPLY|SAVE]\n  DefIconsCLI LIST [FLAT|VERBOSE|ICONS|INHERITED] [DATABASE=<path>]\n  DefIconsCLI CHECK [VERBOSE] [TYPE=<name>] [DATABASE=<path>]\n  DefIconsCLI CHECK ALL [VERBOSE|QUIET]\n  DefIconsCLI INFO TYPE=<name> [DATABASE=<path>]\n  DefIconsCLI TEST <filename> [EXPECT <type>]\n  DefIconsCLI CLONEICON TYPE=<name> [DRYRUN|APPLY|SAVE]\n  DefIconsCLI SETICON TYPE=<name> ICON=<path> [DRYRUN|APPLY|SAVE] [REPLACE] [USESOURCE]\n  DefIconsCLI SETTOOL TYPE=<name> {TOOL=<path>|CLEAR} [DRYRUN|APPLY|SAVE] [REPLACE]\n  DefIconsCLI DELETEICON TYPE=<name> [DRYRUN|APPLY|SAVE]\n  DefIconsCLI BACKUPICON TYPE=<name> FILE=<backup> [SCOPE=ACTIVE|PERSISTENT|EFFECTIVE] [REPLACE]\n  DefIconsCLI RESTOREICON TYPE=<name> FILE=<backup> [DRYRUN|APPLY|SAVE] [REPLACE]\n  DefIconsCLI SETTOOLTYPE TYPE=<name> KEY=<key> {VALUE=<value>|FLAG|ENABLE|DISABLE} [DRYRUN|APPLY|SAVE] [REPLACE]\n  DefIconsCLI DELETETOOLTYPE TYPE=<name> KEY=<key> [DRYRUN|APPLY|SAVE] [REPLACE]\n  BACKUP           Back up the selected DefIcons database to a new file\n  RESTORE          Restore a verified DefIcons database backup\n  EXPORT INI       Export the full database or one portable type as INI\n                   TYPE selects one type definition; DATABASE selects the input\n  IMPORT INI       Merge or replace a type; omitted output mode is DRYRUN\n  DELETE           Remove a leaf or an explicit RECURSIVE subtree\n  MOVE             Reposition or reparent an existing subtree\n  RENAME           Rename a type without changing its children\n  APPLY            Directly update ENV:DefIcons.prefs\n  SAVE             Update ENVARC:DefIcons.prefs and synchronise ENV:\n  LIST             Display the DefIcons type hierarchy\n  LIST FLAT        Print one type name per line\n  LIST VERBOSE     Include parent, generation and child status\n  LIST ICONS       Inspect persistent default icons\n  LIST INHERITED   List types without a dedicated persistent default icon\n  CHECK            Validate the database, icons, inheritance and Default Tools\n  INFO TYPE=<name> Inspect one type; DATABASE selects the hierarchy\n  TEST             Identify a file using the active DefIcons recognition system\n  CLONEICON        Create a dedicated default icon from an inherited icon; default mode is DRYRUN\n  SETICON          Install a supplied default icon; default mode is DRYRUN\n  SETTOOL          Set or CLEAR a default icon's Default Tool; default mode is DRYRUN\n  DELETEICON       Delete only the type's dedicated default icon\n  BACKUPICON       Copy one resolved default icon to a backup file\n  RESTOREICON      Restore one icon backup to APPLY active or SAVE both roots\n  SETTOOLTYPE      Add, modify, enable or disable one application ToolType\n  DELETETOOLTYPE   Delete one application ToolType without changing other metadata\n  UNSAFE           Allow this invocation on Workbench below V47\n"
+    },
+    "safe-12-import.stdout": {
+      "length": 3626,
+      "sha256": "0cbdbf9f3164df863283a541f01b2fd32edaad9c14e6fd63cd8d196c3669174f",
+      "text": "DefIconsCLI: Error: Invalid command-line arguments.\nUsage:\n  DefIconsCLI BACKUP FILE=<backup-file> [DATABASE=<path>]\n  DefIconsCLI RESTORE FILE=<backup-file> [DATABASE=<path>] [DRYRUN|APPLY|SAVE]\n  DefIconsCLI EXPORT INI [TYPE=<name>] [DATABASE=<path>]\n  DefIconsCLI IMPORT INI FILE=<ini-file> [DATABASE=<prefs-file>] [REPLACE|FIRST|LAST|BEFORE=<type>|AFTER=<type>] [OUTPUT=<prefs-file>|DRYRUN|APPLY|SAVE]\n  DefIconsCLI DELETE TYPE=<name> [DATABASE=<source-prefs-file>] [RECURSIVE] [OUTPUT=<new-prefs-file>|DRYRUN|APPLY|SAVE]\n  DefIconsCLI MOVE TYPE=<name> [PARENT=<parent>] [FIRST|LAST|BEFORE=<type>|AFTER=<type>] [DATABASE=<source-prefs-file>] [OUTPUT=<new-prefs-file>|DRYRUN|APPLY|SAVE]\n  DefIconsCLI RENAME TYPE=<name> NEWNAME=<new-name> [DATABASE=<source-prefs-file>] [OUTPUT=<new-prefs-file>|DRYRUN|APPLY|SAVE]\n  DefIconsCLI LIST [FLAT|VERBOSE|ICONS|INHERITED] [DATABASE=<path>]\n  DefIconsCLI CHECK [VERBOSE] [TYPE=<name>] [DATABASE=<path>]\n  DefIconsCLI CHECK ALL [VERBOSE|QUIET]\n  DefIconsCLI INFO TYPE=<name> [DATABASE=<path>]\n  DefIconsCLI TEST <filename> [EXPECT <type>]\n  DefIconsCLI CLONEICON TYPE=<name> [DRYRUN|APPLY|SAVE]\n  DefIconsCLI SETICON TYPE=<name> ICON=<path> [DRYRUN|APPLY|SAVE] [REPLACE] [USESOURCE]\n  DefIconsCLI SETTOOL TYPE=<name> {TOOL=<path>|CLEAR} [DRYRUN|APPLY|SAVE] [REPLACE]\n  DefIconsCLI DELETEICON TYPE=<name> [DRYRUN|APPLY|SAVE]\n  DefIconsCLI BACKUPICON TYPE=<name> FILE=<backup> [SCOPE=ACTIVE|PERSISTENT|EFFECTIVE] [REPLACE]\n  DefIconsCLI RESTOREICON TYPE=<name> FILE=<backup> [DRYRUN|APPLY|SAVE] [REPLACE]\n  DefIconsCLI SETTOOLTYPE TYPE=<name> KEY=<key> {VALUE=<value>|FLAG|ENABLE|DISABLE} [DRYRUN|APPLY|SAVE] [REPLACE]\n  DefIconsCLI DELETETOOLTYPE TYPE=<name> KEY=<key> [DRYRUN|APPLY|SAVE] [REPLACE]\n  BACKUP           Back up the selected DefIcons database to a new file\n  RESTORE          Restore a verified DefIcons database backup\n  EXPORT INI       Export the full database or one portable type as INI\n                   TYPE selects one type definition; DATABASE selects the input\n  IMPORT INI       Merge or replace a type; omitted output mode is DRYRUN\n  DELETE           Remove a leaf or an explicit RECURSIVE subtree\n  MOVE             Reposition or reparent an existing subtree\n  RENAME           Rename a type without changing its children\n  APPLY            Directly update ENV:DefIcons.prefs\n  SAVE             Update ENVARC:DefIcons.prefs and synchronise ENV:\n  LIST             Display the DefIcons type hierarchy\n  LIST FLAT        Print one type name per line\n  LIST VERBOSE     Include parent, generation and child status\n  LIST ICONS       Inspect persistent default icons\n  LIST INHERITED   List types without a dedicated persistent default icon\n  CHECK            Validate the database, icons, inheritance and Default Tools\n  INFO TYPE=<name> Inspect one type; DATABASE selects the hierarchy\n  TEST             Identify a file using the active DefIcons recognition system\n  CLONEICON        Create a dedicated default icon from an inherited icon; default mode is DRYRUN\n  SETICON          Install a supplied default icon; default mode is DRYRUN\n  SETTOOL          Set or CLEAR a default icon's Default Tool; default mode is DRYRUN\n  DELETEICON       Delete only the type's dedicated default icon\n  BACKUPICON       Copy one resolved default icon to a backup file\n  RESTOREICON      Restore one icon backup to APPLY active or SAVE both roots\n  SETTOOLTYPE      Add, modify, enable or disable one application ToolType\n  DELETETOOLTYPE   Delete one application ToolType without changing other metadata\n  UNSAFE           Allow this invocation on Workbench below V47\n"
+    }
+  },
+  "fixtures_final": {
+    "DefIconsCLI": {
+      "length": 207200,
+      "sha256": "b22def4f036b6ab3297323bf0cdd262713c3644a3e0e14e465be9ab1f9384210"
+    },
+    "deficons-124.prefs": {
+      "length": 2752,
+      "sha256": "3ce79c999844ec6de265c97e050399753a82a2deb70d142e1c12b07e7d8fddba"
+    },
+    "flac.ini": {
+      "length": 157,
+      "sha256": "4090566e31ef93d650bdbcd7be623fb662ca7cb355ed0f66e7b842d5975d9485"
+    },
+    "notes.txt": {
+      "length": 70,
+      "sha256": "4c07fcf7c29d08777aba498b0d7a0ddd5aee3be38d49aaaff25ec18d1ec5170e"
+    }
+  },
+  "installed_final": [
+    {
+      "path": "ENV:deficons.prefs",
+      "present": false,
+      "error": "object not found"
+    },
+    {
+      "path": "ENVARC:deficons.prefs",
+      "present": false,
+      "error": "object not found"
+    },
+    {
+      "path": "SYS:Prefs/Env-Archive/deficons.prefs",
+      "present": false,
+      "error": "object not found"
+    }
+  ],
+  "import_output_absent": true,
+  "guest_final": {
+    "kickstart": "40.68",
+    "cpu": "68030",
+    "uptime": "898",
+    "daemon_uptime": "853"
+  }
+}
