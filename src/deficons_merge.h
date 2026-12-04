@@ -38,7 +38,12 @@ typedef enum DeficonsMergeStatus {
     DEFICONS_MERGE_REFERENCE_NOT_SIBLING,
     DEFICONS_MERGE_REFERENCE_IS_IMPORTED,
     DEFICONS_MERGE_REFERENCE_IS_PARENT,
-    DEFICONS_MERGE_PARENT_MISMATCH
+    DEFICONS_MERGE_PARENT_MISMATCH,
+    DEFICONS_MERGE_CYCLE,
+    DEFICONS_MERGE_REFERENCE_IS_SELECTED,
+    DEFICONS_MERGE_NO_MOVE,
+    DEFICONS_MERGE_INVALID_NAME,
+    DEFICONS_MERGE_NO_CHANGE
 } DeficonsMergeStatus;
 
 typedef struct DeficonsMergeError {
@@ -57,8 +62,20 @@ typedef struct DeficonsMergeResult {
 typedef struct DeficonsDeleteResult {
     DeficonsDatabase *database;
     size_t deleted_index;
+    size_t deleted_end_index;
+    size_t deleted_count;
     size_t original_type_count;
 } DeficonsDeleteResult;
+
+typedef struct DeficonsHierarchyResult {
+    DeficonsDatabase *database;
+    size_t selected_index;
+    size_t destination_parent_index;
+    size_t original_type_count;
+    size_t descendant_count;
+    size_t original_parent_index;
+    int changed;
+} DeficonsHierarchyResult;
 
 typedef struct DeficonsReplaceResult {
     DeficonsDatabase *database;
@@ -86,6 +103,28 @@ DeficonsMergeStatus deficons_merge_delete_leaf(
     DeficonsDeleteResult *result_out,
     DeficonsMergeError *error_out);
 
+DeficonsMergeStatus deficons_merge_delete_subtree(
+    const DeficonsDatabase *source,
+    const char *type_name,
+    DeficonsDeleteResult *result_out,
+    DeficonsMergeError *error_out);
+
+DeficonsMergeStatus deficons_merge_move_subtree(
+    const DeficonsDatabase *source,
+    const char *type_name,
+    const char *parent_name,
+    DeficonsMergePosition position,
+    const char *reference_type,
+    DeficonsHierarchyResult *result_out,
+    DeficonsMergeError *error_out);
+
+DeficonsMergeStatus deficons_merge_rename_type(
+    const DeficonsDatabase *source,
+    const char *type_name,
+    const char *new_name,
+    DeficonsHierarchyResult *result_out,
+    DeficonsMergeError *error_out);
+
 DeficonsMergeStatus deficons_merge_replace_type(
     const DeficonsDatabase *source,
     const DeficonsImportedType *imported,
@@ -94,6 +133,7 @@ DeficonsMergeStatus deficons_merge_replace_type(
 
 void deficons_merge_result_free(DeficonsMergeResult *result);
 void deficons_delete_result_free(DeficonsDeleteResult *result);
+void deficons_hierarchy_result_free(DeficonsHierarchyResult *result);
 void deficons_replace_result_free(DeficonsReplaceResult *result);
 const char *deficons_merge_status_message(DeficonsMergeStatus status);
 

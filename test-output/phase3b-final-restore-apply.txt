@@ -1,0 +1,17 @@
+DefIconsCLI: Error: Cannot install the restored destination.
+  Destination: ENV:deficons.prefs
+  DOS error: 203.
+DefIconsCLI: Error: Restore failed.
+
+Results
+DefIconsCLI: Error: Rollback could not restore ENV:deficons.prefs.
+  DOS error: 203.
+  ENV:deficons.prefs: Recovery required
+
+Status: Failed
+Rollback failed.
+DefIconsCLI: Warning: Manual recovery is required.
+  Destination: ENV:deficons.prefs
+  Held original: ENV:DBK45cc0003040a6500-held.prefs
+  Recovery copy: ENV:DBK45cc0003040a6500-recovery.prefs
+Do not delete the recovery files.

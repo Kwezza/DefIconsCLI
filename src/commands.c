@@ -154,6 +154,130 @@ int command_check(const DeficonsDatabase *database,
     return COMMAND_SUCCESS;
 }
 
+int command_check_all(const DeficonsDatabase *database,
+                      IconResolver *resolver,
+                      int verbose,
+                      int quiet,
+                      DeficonsCheckToolProbeFn tool_probe,
+                      void *tool_probe_context,
+                      DeficonsCheckRecoveryProbeFn recovery_probe,
+                      const DeficonsCheckDatabaseScope *active_database,
+                      const DeficonsCheckDatabaseScope *persistent_database,
+                      const char *database_source)
+{
+    DeficonsCheckSummary summary;
+    DeficonsCheckSummary database_summary;
+    CheckOutputContext output;
+    int completed;
+    DeficonsCheckDatabaseComparison comparison =
+        deficons_check_compare_databases(
+            active_database, persistent_database);
+
+    memset(&output, 0, sizeof(output));
+    output.verbose = verbose && !quiet;
+    if (printf("DefIconsCLI %s - Comprehensive DefIcons Health Check\n\n"
+               "Recognition databases\n"
+               "  Active:                %s (%s, %lu types)\n"
+               "  Persistent:            %s (%s, %lu types)\n"
+               "  Comparison:            %s\n"
+               "  Icon-check source:     %s\n\n",
+               DEFICONS_CLI_VERSION,
+               active_database->path,
+               deficons_check_database_state_name(active_database->state),
+               (unsigned long)active_database->type_count,
+               persistent_database->path,
+               deficons_check_database_state_name(
+                   persistent_database->state),
+               (unsigned long)persistent_database->type_count,
+               deficons_check_database_comparison_name(comparison),
+               database_source) < 0)
+    {
+        return COMMAND_OUTPUT_ERROR;
+    }
+
+    if (!deficons_check_run_database_scopes(
+            active_database, persistent_database, output.verbose,
+            print_check_finding, &output, &database_summary))
+    {
+        return COMMAND_OUT_OF_MEMORY;
+    }
+    memset(&summary, 0, sizeof(summary));
+    if (database != NULL && resolver != NULL)
+    {
+        completed = deficons_check_run_all(
+            database, resolver, output.verbose,
+            tool_probe, tool_probe_context,
+            print_check_finding, &output, &summary);
+        if (!completed)
+        {
+            return COMMAND_OUT_OF_MEMORY;
+        }
+    }
+    summary.ok_entries += database_summary.ok_entries;
+    summary.infos += database_summary.infos;
+    summary.warnings += database_summary.warnings;
+    summary.errors += database_summary.errors;
+    summary.unverified += database_summary.unverified;
+    if (recovery_probe != NULL &&
+        !recovery_probe(
+            print_check_finding, &output, &summary))
+    {
+        return COMMAND_OUT_OF_MEMORY;
+    }
+    if (output.failed)
+    {
+        return COMMAND_OUTPUT_ERROR;
+    }
+    if (printf("Default icons\n"
+               "  Types checked:         %lu\n"
+               "  Dedicated icons:       %lu\n"
+               "  Inherited types:       %lu\n"
+               "  Missing effective:     %lu\n"
+               "  Corrupt icons:         %lu\n"
+               "  Active overrides:      %lu\n"
+               "  Session-only icons:    %lu\n\n"
+               "Recovery artifacts\n"
+               "  Possible artifacts:     %lu\n\n"
+               "Default Tools\n"
+               "  Missing applications:  %lu\n"
+               "  Unverified paths:      %lu\n"
+               "  Unset applications:    %lu\n\n"
+               "Health check complete\n"
+               "  Errors:                %lu\n"
+               "  Warnings:              %lu\n"
+               "  Unverified findings:   %lu\n"
+               "  Informational findings:%lu\n\n"
+               "No configuration files modified.\n",
+               (unsigned long)summary.types_checked,
+               (unsigned long)summary.direct_icons,
+               (unsigned long)summary.inherited_types,
+               (unsigned long)summary.missing_icons,
+               (unsigned long)summary.invalid_icons,
+               (unsigned long)summary.active_overrides,
+               (unsigned long)summary.session_only_icons,
+               (unsigned long)summary.recovery_artifacts,
+               (unsigned long)summary.tools_missing,
+               (unsigned long)summary.tools_unverified,
+               (unsigned long)summary.tools_unset,
+               (unsigned long)summary.errors,
+               (unsigned long)summary.warnings,
+               (unsigned long)summary.unverified,
+               (unsigned long)summary.infos) < 0 ||
+        fflush(stdout) != 0 || ferror(stdout))
+    {
+        return COMMAND_OUTPUT_ERROR;
+    }
+    if (summary.errors != 0)
+    {
+        return COMMAND_RESOLUTION_ERROR;
+    }
+    if (summary.warnings != 0 || summary.unverified != 0)
+    {
+        return COMMAND_WARNINGS;
+    }
+    return COMMAND_SUCCESS;
+}
+
 static const char *default_tool_text(const char *default_tool)
 {
     return default_tool != NULL ? default_tool : "(not set)";
@@ -467,11 +591,60 @@ static int print_resolution_line(const char *label,
     }
     else if (resolution->status != ICON_STATUS_MISSING)
     {
+        IconToolTypeSummary tooltype_summary;
+        size_t tooltype_index;
         if (printf("  Icon type: %d\n", resolution->icon_type) < 0 ||
             printf("  Default Tool: %s\n",
-                   default_tool_text(resolution->default_tool)) < 0)
+                   default_tool_text(resolution->default_tool)) < 0 ||
+            printf("  ToolTypes: %lu total, %lu empty; %s\n",
+                   (unsigned long)resolution->tooltype_count,
+                   (unsigned long)resolution->empty_tooltype_count,
+                   resolution->tooltypes_readable
+                       ? "readable (graphical payloads omitted)"
+                       : "not fully readable") < 0)
         {
             return 0;
+        }
+        if (resolution->tooltypes_readable &&
+            icon_tooltype_summarize(
+                resolution->tooltypes, &tooltype_summary))
+        {
+            if (printf("\n  Application ToolTypes:\n") < 0)
+            {
+                return 0;
+            }
+            if (tooltype_summary.application_count == 0 &&
+                printf("    (none)\n") < 0)
+            {
+                return 0;
+            }
+            for (tooltype_index = 0;
+                 tooltype_index < resolution->tooltype_count;
+                 tooltype_index++)
+            {
+                char key[DEFICONS_TOOLTYPE_KEY_MAX];
+                const char *entry =
+                    resolution->tooltypes[tooltype_index];
+                if (icon_tooltype_classify(
+                        entry, key, sizeof(key), NULL) > 0 &&
+                    printf("    %s\n", entry) < 0)
+                {
+                    return 0;
+                }
+            }
+            if (printf("  Graphical ToolTypes: %s\n"
+                       "  Duplicate application keys: %s%s%s\n",
+                       tooltype_summary.graphical_count != 0
+                           ? "Present" : "None",
+                       tooltype_summary.duplicate_count != 0
+                           ? tooltype_summary.duplicate_key : "None",
+                       tooltype_summary.duplicate_count > 1
+                           ? " (+additional)" : "",
+                       tooltype_summary.malformed_count != 0
+                           ? "; malformed entries present" : "") < 0)
+            {
+                return 0;
+            }
         }
     }
     return 1;
@@ -1059,6 +1232,20 @@ static int print_mutation_transaction(
     return 1;
 }
 
+static const char *backup_scope_name(IconBackupScope scope)
+{
+    switch (scope)
+    {
+        case ICON_BACKUP_SCOPE_ACTIVE:
+            return "ACTIVE";
+        case ICON_BACKUP_SCOPE_PERSISTENT:
+            return "PERSISTENT";
+        case ICON_BACKUP_SCOPE_EFFECTIVE:
+        default:
+            return "EFFECTIVE";
+    }
+}
+
 int command_icon_mutation(const IconMutationReport *report,
                           const char *database_source)
 {
@@ -1069,13 +1256,127 @@ int command_icon_mutation(const IconMutationReport *report,
     {
         return COMMAND_OUTPUT_ERROR;
     }
+    if (report->kind == ICON_MUTATION_BACKUPICON ||
+        report->kind == ICON_MUTATION_RESTOREICON)
+    {
+        if (printf("DefIconsCLI %s - %s\n\n"
+                   "Database:          %s\n"
+                   "Operation:         %s\n"
+                   "Type:              %s\n"
+                   "Mode:              %s\n"
+                   "Status:            %s\n"
+                   "Source icon:       %s\n"
+                   "Effective source:  %s\n"
+                   "Resolved scope:    %s\n"
+                   "Requested scope:   %s\n"
+                   "Backup file:       %s\n"
+                   "Active target:     %s (%s)\n"
+                   "Persistent target: %s (%s)\n",
+                   DEFICONS_CLI_VERSION,
+                   report->kind == ICON_MUTATION_BACKUPICON
+                       ? "Backup Default Icon"
+                       : "Restore Default Icon",
+                   database_source,
+                   report->kind == ICON_MUTATION_BACKUPICON
+                       ? "BACKUPICON"
+                       : "RESTOREICON",
+                   report->type_name,
+                   mutation_mode_name(report->mode),
+                   mutation_report_status(report),
+                   report->source_path[0] != '\0'
+                       ? report->source_path
+                       : "(none)",
+                   report->effective_source_type[0] != '\0'
+                       ? report->effective_source_type
+                       : "(none)",
+                   icon_scope_name(report->source_scope),
+                   backup_scope_name(report->backup_scope),
+                   report->backup_file[0] != '\0'
+                       ? report->backup_file
+                       : "(none)",
+                   report->active_destination[0] != '\0'
+                       ? report->active_destination
+                       : "(none)",
+                   icon_clone_target_state_name(report->active_state),
+                   report->persistent_destination[0] != '\0'
+                       ? report->persistent_destination
+                       : "(none)",
+                   icon_clone_target_state_name(report->persistent_state)) < 0)
+        {
+            return COMMAND_OUTPUT_ERROR;
+        }
+        if (report->active_backup[0] != '\0' &&
+            printf("Active backup:     %s\n", report->active_backup) < 0)
+        {
+            return COMMAND_OUTPUT_ERROR;
+        }
+        if (report->persistent_backup[0] != '\0' &&
+            printf("Persistent backup: %s\n", report->persistent_backup) < 0)
+        {
+            return COMMAND_OUTPUT_ERROR;
+        }
+        if (report->status != ICON_MUTATION_SUCCESS ||
+            mutation_transaction_has_warning(&report->active_transaction) ||
+            mutation_transaction_has_warning(
+                &report->persistent_transaction))
+        {
+            if (!print_mutation_transaction("Persistent",
+                                            &report->persistent_transaction) ||
+                !print_mutation_transaction("Active",
+                                            &report->active_transaction))
+            {
+                return COMMAND_OUTPUT_ERROR;
+            }
+        }
+        if (report->status != ICON_MUTATION_SUCCESS)
+        {
+            fprintf(stderr, "DefIconsCLI: Error: %s failed.\n",
+                    report->kind == ICON_MUTATION_BACKUPICON
+                        ? "BACKUPICON"
+                        : "RESTOREICON");
+            if (report->reason != ICON_CLONE_REASON_NONE)
+            {
+                fprintf(stderr, "  Reason: %s.\n",
+                        icon_clone_reason_name(report->reason));
+            }
+            if (report->error_code != 0)
+            {
+                deficons_diagnostic_dos_error(report->error_code);
+            }
+        }
+        if (fflush(stdout) != 0 || ferror(stdout))
+        {
+            return COMMAND_OUTPUT_ERROR;
+        }
+        if (report->status != ICON_MUTATION_SUCCESS)
+        {
+            return COMMAND_RESOLUTION_ERROR;
+        }
+        return mutation_transaction_has_warning(&report->active_transaction) ||
+               mutation_transaction_has_warning(
+                   &report->persistent_transaction)
+            ? COMMAND_WARNINGS : COMMAND_SUCCESS;
+    }
     operation = report->kind == ICON_MUTATION_SETICON
-        ? "SETICON" : "SETTOOL";
+        ? "SETICON"
+        : report->kind == ICON_MUTATION_SETTOOL
+            ? "SETTOOL"
+            : report->kind == ICON_MUTATION_SETTOOLTYPE
+                ? "SETTOOLTYPE"
+                : report->kind == ICON_MUTATION_DELETETOOLTYPE
+                    ? "DELETETOOLTYPE"
+                    : report->kind == ICON_MUTATION_DELETEICON
+                        ? "DELETEICON" : "UNKNOWN";
     policy = report->kind == ICON_MUTATION_SETTOOL
         ? (report->clear_default_tool
                ? "CLEAR DEFAULT TOOL" : "CHANGE DEFAULT TOOL")
-        : (report->policy == ICON_MUTATION_USE_SOURCE
-               ? "USESOURCE" : "PRESERVETOOL");
+        : report->kind == ICON_MUTATION_SETTOOLTYPE ||
+          report->kind == ICON_MUTATION_DELETETOOLTYPE
+            ? "PRESERVE ICON METADATA"
+            : report->kind == ICON_MUTATION_DELETEICON
+                ? "REMOVE DEDICATED ICON"
+            : (report->policy == ICON_MUTATION_USE_SOURCE
+                   ? "USESOURCE" : "PRESERVETOOL");
 
     if (printf("DefIconsCLI %s - %s\n\n"
                "Database:          %s\n"
@@ -1092,7 +1393,9 @@ int command_icon_mutation(const IconMutationReport *report,
                "Persistent target: %s (%s)\n",
                DEFICONS_CLI_VERSION,
                report->kind == ICON_MUTATION_SETICON
-                   ? "Set Default Icon" : "Set Default Tool",
+                   ? "Set Default Icon"
+                   : report->kind == ICON_MUTATION_DELETEICON
+                       ? "Delete Default Icon" : "Set Default Tool",
                database_source, operation,
                report->type_name, mutation_mode_name(report->mode),
                mutation_report_status(report),
@@ -1114,6 +1417,25 @@ int command_icon_mutation(const IconMutationReport *report,
     {
         return COMMAND_OUTPUT_ERROR;
     }
+    if ((report->kind == ICON_MUTATION_SETTOOLTYPE ||
+         report->kind == ICON_MUTATION_DELETETOOLTYPE) &&
+        printf("ToolType key:      %s\n"
+               "ToolType action:   %s\n"
+               "ToolType result:   %s\n",
+               report->tooltype_key,
+               report->tooltype_action == ICON_TOOLTYPE_VALUE
+                   ? "VALUE"
+                   : report->tooltype_action == ICON_TOOLTYPE_FLAG
+                       ? "FLAG"
+                       : report->tooltype_action == ICON_TOOLTYPE_ENABLE
+                           ? "ENABLE"
+                           : report->tooltype_action ==
+                             ICON_TOOLTYPE_DISABLE
+                               ? "DISABLE" : "DELETE",
+               icon_tooltype_status_name(report->tooltype_status)) < 0)
+    {
+        return COMMAND_OUTPUT_ERROR;
+    }
 
     if (report->active_backup[0] != '\0' &&
         printf("Active backup:     %s\n", report->active_backup) < 0)
@@ -1129,7 +1451,11 @@ int command_icon_mutation(const IconMutationReport *report,
         report->status == ICON_MUTATION_SUCCESS &&
         printf("\nAction: Would update the %s.\n",
                report->kind == ICON_MUTATION_SETICON
-                   ? "default icon" : "Default Tool") < 0)
+                   ? "default icon"
+                   : report->kind == ICON_MUTATION_SETTOOL
+                       ? "Default Tool"
+                       : report->kind == ICON_MUTATION_DELETEICON
+                           ? "dedicated icon" : "ToolTypes") < 0)
     {
         return COMMAND_OUTPUT_ERROR;
     }
@@ -1150,13 +1476,26 @@ int command_icon_mutation(const IconMutationReport *report,
     if (report->mode == ICON_MUTATION_SAVE &&
         report->status == ICON_MUTATION_PARTIAL)
     {
+        int persistent_rolled_back =
+            report->persistent_transaction.state ==
+                ICON_MUTATION_TRANSACTION_FAILED_ROLLED_BACK;
+        int persistent_recovery_failed =
+            report->persistent_transaction.state ==
+                ICON_MUTATION_TRANSACTION_FAILED_ROLLBACK;
         if (printf("\nResults\n"
-                   "  Persistent (ENVARC:): Saved and verified\n"
-                   "  Active (ENV:):        Update failed\n") < 0)
+                   "  Persistent (ENVARC:): %s\n"
+                   "  Active (ENV:):        %s\n",
+                   persistent_rolled_back ? "Restored after rollback"
+                       : persistent_recovery_failed
+                           ? "Rollback incomplete"
+                           : "Saved and verified",
+                   report->kind == ICON_MUTATION_DELETEICON
+                       ? "Deletion failed" : "Update failed") < 0)
         {
             return COMMAND_OUTPUT_ERROR;
         }
-        if (report->active_backup[0] != '\0' &&
+        if (report->kind != ICON_MUTATION_DELETEICON &&
+            report->active_backup[0] != '\0' &&
             printf("\nRestore the active icon from the reported backup, or rerun SAVE "
                    "after fixing the active destination.\n") < 0)
         {

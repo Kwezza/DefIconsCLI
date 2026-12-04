@@ -14,6 +14,10 @@ static const char *transaction_name(IconMutationTransactionState state)
 {
     switch (state)
     {
+        case ICON_MUTATION_TRANSACTION_SUCCESS:
+            return "SUCCESS";
+        case ICON_MUTATION_TRANSACTION_COMMITTED_WITH_CLEANUP_ERROR:
+            return "COMMITTED_WITH_CLEANUP_ERROR";
         case ICON_MUTATION_TRANSACTION_FAILED_WITHOUT_CHANGE:
             return "FAILED_WITHOUT_CHANGE";
         case ICON_MUTATION_TRANSACTION_FAILED_ROLLED_BACK:
@@ -100,6 +104,57 @@ static void remove_icon(const char *path)
     {
         DeleteFile((STRPTR)path);
     }
+}
+
+static int run_delete_case(
+    const char *label,
+    const char *source,
+    const char *root,
+    IconCloneAmigaFault fault,
+    int target_existed,
+    IconMutationInstallStatus expected_status,
+    IconMutationTransactionState expected_state,
+    int expected_destination_present)
+{
+    char destination[DEFICONS_ICON_PATH_MAX];
+    char backup[DEFICONS_ICON_PATH_MAX];
+    IconMutationTransaction transaction;
+    IconMutationInstallStatus status;
+    int result;
+
+    sprintf(destination, "%s/def_delete.info", root);
+    remove_icon(destination);
+    if (target_existed && !write_icon(source, destination))
+    {
+        return expect(0, label);
+    }
+    if (fault != ICON_CLONE_AMIGA_FAULT_NONE)
+    {
+        icon_clone_amiga_test_set_fault(
+            fault, 1, ERROR_WRITE_PROTECTED);
+    }
+    status = icon_clone_amiga_mutation_file_ops()->delete_icon_detailed(
+        destination, backup, sizeof(backup), &transaction, NULL);
+    printf("DELETE=%s STATE=%s STATUS=%d PRIMARY=%ld ROLLBACK=%ld "
+           "CLEANUP=%ld RECOVERY=%s HELD=%s TRIGGERED=%d\n",
+           label, transaction_name(transaction.state), (int)status,
+           transaction.primary_error, transaction.rollback_error,
+           transaction.cleanup_error, transaction.recovery_path,
+           transaction.held_original_path,
+           icon_clone_amiga_test_fault_triggered());
+    result = status == expected_status &&
+             transaction.state == expected_state &&
+             icon_exists(destination) == expected_destination_present &&
+             (fault == ICON_CLONE_AMIGA_FAULT_NONE ||
+              icon_clone_amiga_test_fault_triggered());
+    if (expected_state == ICON_MUTATION_TRANSACTION_FAILED_ROLLBACK)
+    {
+        result = result && transaction.recovery_path[0] != '\0' &&
+                 transaction.held_original_path[0] != '\0' &&
+                 icon_exists(transaction.held_original_path);
+    }
+    icon_clone_amiga_test_clear_fault();
+    return expect(result, label);
 }
 
 static int run_active_case(
@@ -202,6 +257,41 @@ static void run_direct_tests(const char *source, const char *root)
                     source, root,
                     ICON_CLONE_AMIGA_FAULT_RESTORE_LOCK, 0,
                     ICON_MUTATION_TRANSACTION_FAILED_ROLLBACK);
+    run_delete_case("D21 delete recovery backup failure preserves original",
+                    source, root,
+                    ICON_CLONE_AMIGA_FAULT_DELETE_BACKUP, 1,
+                    ICON_MUTATION_INSTALL_FAILED,
+                    ICON_MUTATION_TRANSACTION_FAILED_WITHOUT_CHANGE, 1);
+    run_delete_case("D22 delete rename failure preserves original",
+                    source, root,
+                    ICON_CLONE_AMIGA_FAULT_DELETE_RENAME, 1,
+                    ICON_MUTATION_INSTALL_FAILED,
+                    ICON_MUTATION_TRANSACTION_FAILED_WITHOUT_CHANGE, 1);
+    run_delete_case("D23 delete verification failure rolls back original",
+                    source, root,
+                    ICON_CLONE_AMIGA_FAULT_DELETE_VERIFY, 1,
+                    ICON_MUTATION_INSTALL_FAILED,
+                    ICON_MUTATION_TRANSACTION_FAILED_ROLLED_BACK, 1);
+    run_delete_case("D24 failed deletion rollback retains held recovery",
+                    source, root,
+                    ICON_CLONE_AMIGA_FAULT_DELETE_ROLLBACK, 1,
+                    ICON_MUTATION_INSTALL_FAILED,
+                    ICON_MUTATION_TRANSACTION_FAILED_ROLLBACK, 0);
+    run_delete_case("D25 held-original cleanup failure remains committed",
+                    source, root,
+                    ICON_CLONE_AMIGA_FAULT_DELETE_HELD_CLEANUP, 1,
+                    ICON_MUTATION_INSTALL_SUCCESS,
+                    ICON_MUTATION_TRANSACTION_COMMITTED_WITH_CLEANUP_ERROR, 0);
+    run_delete_case("D26 transaction cleanup failure remains committed",
+                    source, root,
+                    ICON_CLONE_AMIGA_FAULT_DELETE_DIRECTORY_CLEANUP, 1,
+                    ICON_MUTATION_INSTALL_SUCCESS,
+                    ICON_MUTATION_TRANSACTION_COMMITTED_WITH_CLEANUP_ERROR, 0);
+    run_delete_case("D27 absent delete is a verified no-op",
+                    source, root,
+                    ICON_CLONE_AMIGA_FAULT_NONE, 0,
+                    ICON_MUTATION_INSTALL_SUCCESS,
+                    ICON_MUTATION_TRANSACTION_SUCCESS, 0);
 }
 
 static int run_collision_case(const char *label, const char *source,
@@ -215,6 +305,7 @@ static int run_collision_case(const char *label, const char *source,
     int expected_success = collisions < 32;
 
     sprintf(destination, "%s/def_%lu.info", root, collisions);
+    remove_icon(destination);
     if (collisions != 0)
     {
         icon_clone_amiga_test_set_fault(

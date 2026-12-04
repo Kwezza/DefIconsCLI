@@ -133,6 +133,20 @@ static int expect_invalid(const char *label,
     return expect(status != DEFICONS_INI_OK, label);
 }
 
+static int expect_invalid_database(const char *label,
+                                   const unsigned char *data,
+                                   size_t data_size)
+{
+    DeficonsDatabase *database = NULL;
+    DeficonsIniError error;
+    DeficonsIniStatus status;
+
+    status = deficons_ini_import_database(
+        data, data_size, &database, &error);
+    deficons_free_database(database);
+    return expect(status != DEFICONS_INI_OK, label);
+}
+
 static int test_allocation_failure(const MemoryWriter *source)
 {
     DeficonsImportedType imported;
@@ -263,6 +277,7 @@ int main(int argc, char **argv)
     DeficonsIniWriter failing_writer;
     DeficonsIniError ini_error;
     DeficonsImportedType imported;
+    DeficonsDatabase *imported_full = NULL;
     int success = 1;
     size_t index;
 
@@ -306,6 +321,21 @@ int main(int argc, char **argv)
                 "full INI export is ordered and source-independent"))
     {
         success = 0;
+    }
+    if (success)
+    {
+        DeficonsIniStatus full_status = deficons_ini_import_database(
+            full.data, full.size, &imported_full, &ini_error);
+        if (!expect(full_status == DEFICONS_INI_OK,
+                    "database-scope INI imports to a production database") ||
+            !expect(imported_full != NULL &&
+                        export_full(imported_full, &roundtrip) &&
+                        roundtrip.size == full.size &&
+                        memcmp(roundtrip.data, full.data, full.size) == 0,
+                    "database-scope INI round-trips deterministically"))
+        {
+            success = 0;
+        }
     }
     for (index = 0; index < database->type_count; index++)
     {
@@ -376,7 +406,6 @@ int main(int argc, char **argv)
             "",
             "[DefIcons]\n",
             "[DefIcons]\nVersion=2\nScope=Type\n",
-            "[DefIcons]\nVersion=1\nScope=Database\n",
             "[DefIcons]\nVersion=1\nVersion=1\nScope=Type\n",
             "[DefIcons]\nVersion=1\nScope=Type\n[Type]\nName=x\n"
             "Parent=\n[Rules]\nRule2=END\n",
@@ -415,7 +444,7 @@ int main(int argc, char **argv)
         };
         const char *labels[] = {
             "empty input is rejected", "incomplete header is rejected",
-            "unsupported version is rejected", "database scope is not importable",
+            "unsupported version is rejected",
             "duplicate version is rejected", "rule numbering is strict",
             "odd hexadecimal input is rejected", "length mismatch is rejected",
             "unknown opcode is rejected", "leading OR is rejected",
@@ -450,6 +479,46 @@ int main(int argc, char **argv)
             else if (!expect_invalid(
                          labels[item], (const unsigned char *)invalid[item],
                          strlen(invalid[item])))
+            {
+                success = 0;
+            }
+        }
+    }
+    {
+        static const char *invalid_database[] = {
+            "[DefIcons]\nVersion=1\nScope=Database\nTypeCount=1\n"
+            "\n[Type]\nIndex=2\nName=root\nParent=\n"
+            "\n[Rules]\nRule1=END\n",
+            "[DefIcons]\nVersion=1\nScope=Database\nTypeCount=2\n"
+            "\n[Type]\nIndex=1\nName=dup\nParent=\n"
+            "\n[Rules]\nRule1=END\n"
+            "\n[Type]\nIndex=2\nName=dup\nParent=\n"
+            "\n[Rules]\nRule1=END\n",
+            "[DefIcons]\nVersion=1\nScope=Database\nTypeCount=1\n"
+            "\n[Type]\nIndex=1\nName=child\nParent=missing\n"
+            "\n[Rules]\nRule1=END\n",
+            "[DefIcons]\nVersion=1\nScope=Database\nTypeCount=2\n"
+            "\n[Type]\nIndex=1\nName=child\nParent=parent\n"
+            "\n[Rules]\nRule1=END\n"
+            "\n[Type]\nIndex=2\nName=parent\nParent=\n"
+            "\n[Rules]\nRule1=END\n"
+        };
+        const char *labels[] = {
+            "database scope requires contiguous indexes",
+            "database scope rejects duplicate type names",
+            "database scope rejects missing parents",
+            "database scope rejects parent ordering violations"
+        };
+        size_t item;
+
+        for (item = 0;
+             item < sizeof(invalid_database) / sizeof(invalid_database[0]);
+             item++)
+        {
+            if (!expect_invalid_database(
+                    labels[item],
+                    (const unsigned char *)invalid_database[item],
+                    strlen(invalid_database[item])))
             {
                 success = 0;
             }
@@ -500,6 +569,7 @@ int main(int argc, char **argv)
 
 cleanup:
     deficons_ini_import_free(&imported);
+    deficons_free_database(imported_full);
     deficons_free_database(serialized_database);
     deficons_free_database(database);
     free(serialized);

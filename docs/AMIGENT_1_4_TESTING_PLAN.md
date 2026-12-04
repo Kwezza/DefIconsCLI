@@ -103,8 +103,15 @@ After a communication failure:
    failure, not evidence that DefIconsCLI crashed.
 5. Prefer a completed-command log, exported database, screenshot, or parser
    comparison over advanced debugger features.
-6. Do not restart WinUAE, change its configuration, or modify assignments or
-   startup files merely to restore an Amigent transport.
+6. Do not change emulator configuration or modify assignments or startup files
+   merely to restore an Amigent transport.
+7. If Amigent fails to respond after several bounded attempts for the emulated
+   WinUAE target, the agent may recover it without waiting for human
+   confirmation: first verify the target identity as `WinUAE` at
+   `127.0.0.1`, then run `scripts\RestartWINUAE.ps1`. Wait for
+   `amiga_wait_up`, then verify the machine again with `amiga_status` before
+   continuing. Never apply this automatic recovery to the physical A600 or
+   another machine.
 
 ### Mandatory automatic crash detection
 
@@ -129,9 +136,13 @@ screen was visually inspected. Use screen text only as complementary evidence
 because it cannot represent picture-drawn requesters or buttons.
 
 On a detected crash, stop starting further tests. Preserve screenshots, logs,
-the requester and task state. Do not dismiss, Suspend, Reboot or recover the
-emulator without explicit authorisation. If Amigent is unavailable, use an
-independent WinUAE host-side screenshot/debug mechanism if one is safely
+the requester and task state. Do not dismiss or Suspend it. If Amigent remains
+responsive for the confirmed WinUAE target, preserve evidence before recovery.
+If Amigent itself is unavailable after several bounded attempts, the automatic
+WinUAE recovery procedure above may reboot the emulated machine without waiting
+for human confirmation. A physical Amiga is never rebooted by this procedure.
+If Amigent is unavailable and the target is not the confirmed WinUAE emulator,
+use an independent host-side screenshot/debug mechanism only if it is safely
 available; otherwise document that the crash state could not be inspected.
 
 Classify and document Amigent incidents separately from functional failures in

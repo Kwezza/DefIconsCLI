@@ -1,0 +1,42 @@
+rc=0
+DefIconsCLI 0.9.0 - Configuration Check
+
+Database: ENV:DefIcons.prefs
+
+DATABASE
+  Structure:             Valid
+  Recognition types:     124
+  Type hierarchy:        Valid
+
+FINDINGS
+  INFO: TYPE=loadmodule
+    Source: tool
+    Path:   Workbench:Prefs/Env-Archive/Sys/def_tool.info
+    Detail: Default Tool: <unset> (resolved icon)
+  OK: TYPE=loadmodule
+    Source: tool
+    Path:   Workbench:Prefs/Env-Archive/Sys/def_tool.info
+    Detail: Inherited
+ICONS
+  Types checked:         1
+  Direct icons:          0
+  Inherited types:       1
+  Generic fallbacks:     0
+  Missing icons:         0
+  Invalid icons:         0
+  Unique icons inspected: 1
+
+DEFAULT TOOLS
+  Unique tools checked:  0
+  Tools found:           0
+  Missing tools:         0
+  Unset tools:           1
+  Unverified tools:      0
+
+RESULT
+  Errors:                0
+  Warnings:              0
+  Unverified:            0
+
+No files modified.
+

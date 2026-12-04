@@ -39,6 +39,8 @@ int main(void)
 {
     DeficonsImportArgs arguments;
     DeficonsDeleteArgs delete_arguments;
+    DeficonsMoveArgs move_arguments;
+    DeficonsRenameArgs rename_arguments;
     int success = 1;
 
     memset(&arguments, 0, sizeof(arguments));
@@ -311,5 +313,37 @@ int main(void)
     success &= expect_delete(&delete_arguments,
                              DEFICONS_DELETE_ARGS_MODE_CONFLICT,
                              "DELETE rejects OUTPUT with SAVE");
+
+    memset(&move_arguments, 0, sizeof(move_arguments));
+    move_arguments.type = "bbasic";
+    move_arguments.parent = "ascii";
+    move_arguments.output = "RAM:moved.prefs";
+    move_arguments.raw_command_line =
+        "MOVE TYPE=bbasic PARENT=ascii OUTPUT=RAM:moved.prefs";
+    success &= deficons_move_validate_args(&move_arguments) ==
+        DEFICONS_DELETE_ARGS_OK;
+    move_arguments.first = 1;
+    move_arguments.last = 1;
+    success &= deficons_move_validate_args(&move_arguments) ==
+        DEFICONS_DELETE_ARGS_MODE_CONFLICT;
+    move_arguments.first = 0;
+    move_arguments.last = 0;
+    move_arguments.output = NULL;
+    move_arguments.parent = NULL;
+    success &= deficons_move_validate_args(&move_arguments) ==
+        DEFICONS_DELETE_ARGS_UNKNOWN_ARGUMENTS;
+
+    memset(&rename_arguments, 0, sizeof(rename_arguments));
+    rename_arguments.type = "basic";
+    rename_arguments.new_name = "basiclang";
+    rename_arguments.dryrun = 1;
+    rename_arguments.raw_command_line =
+        "RENAME TYPE=basic NEWNAME=basiclang DRYRUN";
+    success &= deficons_rename_validate_args(&rename_arguments) ==
+        DEFICONS_DELETE_ARGS_OK;
+    rename_arguments.database = "RAM:source.prefs";
+    rename_arguments.save = 1;
+    success &= deficons_rename_validate_args(&rename_arguments) ==
+        DEFICONS_DELETE_ARGS_MODE_CONFLICT;
     return success ? 0 : 1;
 }

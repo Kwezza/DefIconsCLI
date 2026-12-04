@@ -541,10 +541,92 @@ static int test_direct_database_modes(void)
     CHECK(file_equals(persistent, database_path));
     CHECK(deficons_delete_amiga_run_mode(
               "flac", "ENV:DefIcons.prefs", NULL,
-              DEFICONS_DATABASE_EDIT_SAVE) ==
+              DEFICONS_DATABASE_EDIT_SAVE, 0) ==
           DEFICONS_IMPORT_AMIGA_OK);
     CHECK(file_equals(active, database_path));
     CHECK(file_equals(persistent, database_path));
+    return 1;
+}
+
+static int test_database_scope_requires_replace_and_modes(void)
+{
+    static const char database_scope_ini[] =
+        "[DefIcons]\nVersion=1\nScope=Database\nTypeCount=1\n"
+        "\n[Type]\nIndex=1\nName=dbroot\nParent=\n"
+        "\n[Rules]\nRule1=END\n";
+    char ini_path[TEST_PATH_MAX];
+    char output_path[TEST_PATH_MAX];
+    char active[TEST_PATH_MAX];
+    char persistent[TEST_PATH_MAX];
+
+    reset_fixture();
+    join_path(TEST_ROOT, "User/database.ini", ini_path, sizeof(ini_path));
+    CHECK(write_text(ini_path, database_scope_ini));
+    join_path(TEST_ROOT, "ENV/DefIcons.prefs", active, sizeof(active));
+    CHECK(CopyFileA(database_path, active, FALSE));
+    CHECK(deficons_import_amiga_run_mode(
+              ini_path, "ENV:DefIcons.prefs", NULL,
+              DEFICONS_DATABASE_EDIT_DRYRUN,
+              DEFICONS_MERGE_LAST_CHILD, NULL, 0) ==
+          DEFICONS_IMPORT_AMIGA_ERROR);
+    CHECK(strstr(diagnostics, "requires REPLACE") != NULL);
+
+    reset_fixture();
+    join_path(TEST_ROOT, "User/database.ini", ini_path, sizeof(ini_path));
+    CHECK(write_text(ini_path, database_scope_ini));
+    join_path(TEST_ROOT, "ENV/DefIcons.prefs", active, sizeof(active));
+    CHECK(CopyFileA(database_path, active, FALSE));
+    CHECK(deficons_import_amiga_run_mode(
+              ini_path, "ENV:DefIcons.prefs", NULL,
+              DEFICONS_DATABASE_EDIT_DRYRUN,
+              DEFICONS_MERGE_FIRST_CHILD, NULL, 1) ==
+          DEFICONS_IMPORT_AMIGA_ERROR);
+    CHECK(strstr(diagnostics, "does not accept FIRST, LAST, BEFORE or AFTER") != NULL);
+
+    reset_fixture();
+    join_path(TEST_ROOT, "User/database.ini", ini_path, sizeof(ini_path));
+    CHECK(write_text(ini_path, database_scope_ini));
+    join_path(TEST_ROOT, "ENV/DefIcons.prefs", active, sizeof(active));
+    join_path(TEST_ROOT, "ENVARC/DefIcons.prefs", persistent,
+              sizeof(persistent));
+    CHECK(CopyFileA(database_path, active, FALSE));
+    CHECK(CopyFileA(database_path, persistent, FALSE));
+    CHECK(deficons_import_amiga_run_mode(
+              ini_path, "ENV:DefIcons.prefs", NULL,
+              DEFICONS_DATABASE_EDIT_DRYRUN,
+              DEFICONS_MERGE_LAST_CHILD, NULL, 1) ==
+          DEFICONS_IMPORT_AMIGA_OK);
+    CHECK(file_equals(active, database_path));
+    CHECK(file_equals(persistent, database_path));
+
+    CHECK(deficons_import_amiga_run_mode(
+              ini_path, "ENV:DefIcons.prefs", NULL,
+              DEFICONS_DATABASE_EDIT_APPLY,
+              DEFICONS_MERGE_LAST_CHILD, NULL, 1) ==
+          DEFICONS_IMPORT_AMIGA_OK);
+    CHECK(!file_equals(active, database_path));
+    CHECK(file_equals(persistent, database_path));
+
+    CHECK(deficons_import_amiga_run_mode(
+              ini_path, "ENV:DefIcons.prefs", NULL,
+              DEFICONS_DATABASE_EDIT_SAVE,
+              DEFICONS_MERGE_LAST_CHILD, NULL, 1) ==
+          DEFICONS_IMPORT_AMIGA_OK);
+    CHECK(file_equals(active, persistent));
+    CHECK(!file_equals(active, database_path));
+
+    reset_fixture();
+    join_path(TEST_ROOT, "User/database.ini", ini_path, sizeof(ini_path));
+    CHECK(write_text(ini_path, database_scope_ini));
+    join_path(TEST_ROOT, "User/database-output.prefs",
+              output_path, sizeof(output_path));
+    CHECK(CopyFileA(database_path, active, FALSE));
+    CHECK(deficons_import_amiga_run_mode(
+              ini_path, "ENV:DefIcons.prefs", output_path,
+              DEFICONS_DATABASE_EDIT_OFFLINE,
+              DEFICONS_MERGE_LAST_CHILD, NULL, 1) ==
+          DEFICONS_IMPORT_AMIGA_OK);
+    CHECK(file_exists(output_path));
     return 1;
 }
 
@@ -558,8 +640,8 @@ static int test_direct_apply_rolls_back(void)
               sizeof(active));
     CHECK(CopyFileA(database_path, active, FALSE));
     fault = host_dos_add_fault(
-        HOST_DOS_FAULT_OPEN, "ENV:deficons.prefs", NULL,
-        1, 4, HOST_DOS_FAULT_FAIL);
+        HOST_DOS_FAULT_WRITE, "ENV:deficons.prefs", NULL,
+        0, 1, HOST_DOS_FAULT_FAIL);
     CHECK(fault >= 0);
     CHECK(deficons_import_amiga_run_mode(
               definition_path, "ENV:DefIcons.prefs", NULL,
@@ -598,6 +680,43 @@ static int test_direct_cleanup_warning(void)
     CHECK(host_dos_fault_was_triggered(fault));
     CHECK(!file_equals(active, database_path));
     CHECK(strstr(diagnostics, "Cannot remove") != NULL);
+    return 1;
+}
+
+static int test_identical_active_persistent_paths(void)
+{
+    char shared_root[TEST_PATH_MAX];
+    char sys_root[TEST_PATH_MAX];
+    char shared[TEST_PATH_MAX];
+
+    reset_fixture();
+    join_path(TEST_ROOT, "ENV", shared_root, sizeof(shared_root));
+    join_path(TEST_ROOT, "SYS", sys_root, sizeof(sys_root));
+    join_path(shared_root, "DefIcons.prefs", shared, sizeof(shared));
+    CHECK(CopyFileA(database_path, shared, FALSE));
+    host_dos_configure(shared_root, shared_root, sys_root);
+
+    CHECK(deficons_move_amiga_run_mode(
+              "wav", NULL, "ENV:DefIcons.prefs", NULL,
+              DEFICONS_DATABASE_EDIT_APPLY,
+              DEFICONS_MERGE_FIRST_CHILD, NULL) ==
+          DEFICONS_IMPORT_AMIGA_ERROR);
+    CHECK(file_equals(shared, database_path));
+    CHECK(strstr(diagnostics, "same physical database") != NULL);
+    CHECK(deficons_move_amiga_run_mode(
+              "wav", NULL, "ENV:DefIcons.prefs", NULL,
+              DEFICONS_DATABASE_EDIT_SAVE,
+              DEFICONS_MERGE_FIRST_CHILD, NULL) ==
+          DEFICONS_IMPORT_AMIGA_OK);
+    CHECK(!file_equals(shared, database_path));
+    host_dos_reset_activity();
+    CHECK(deficons_move_amiga_run_mode(
+              "wav", NULL, "ENV:DefIcons.prefs", NULL,
+              DEFICONS_DATABASE_EDIT_SAVE,
+              DEFICONS_MERGE_FIRST_CHILD, NULL) ==
+          DEFICONS_IMPORT_AMIGA_OK);
+    CHECK(host_dos_create_dir_count() == 0);
+    CHECK(!file_equals(shared, database_path));
     return 1;
 }
 
@@ -642,10 +761,14 @@ int main(int argc, char **argv)
              test_import_uninspectable_protected_parent);
     run_test("IMPORT and DELETE support direct database modes",
              test_direct_database_modes);
+    run_test("Scope=Database import requires REPLACE and supports all modes",
+             test_database_scope_requires_replace_and_modes);
     run_test("direct APPLY rolls back failed replacement",
              test_direct_apply_rolls_back);
     run_test("direct commit reports cleanup failure as warning",
              test_direct_cleanup_warning);
+    run_test("identical active and persistent paths are safe",
+             test_identical_active_persistent_paths);
 
     (void)remove_tree(TEST_ROOT);
     printf("%d of %d IMPORT and DELETE output-protection tests passed\n",

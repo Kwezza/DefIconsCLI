@@ -16,8 +16,17 @@ typedef struct FakeMutationFs {
     int classify_indeterminate;
     int alias_source_to_active;
     int active_reflects_persistent;
+    int persistent_install_materializes_active;
     int fail_active_install;
     int fail_persistent_install;
+    int fail_active_delete;
+    int fail_persistent_delete;
+    int fail_backup_install;
+    int tooltype_no_change;
+    int force_invalid_icon;
+    int seticon_active_destination;
+    char *request_key_to_poison;
+    char *request_value_to_poison;
     IconMutationTransactionState active_transaction_state;
     IconMutationTransactionState persistent_transaction_state;
     long install_primary_error;
@@ -25,8 +34,12 @@ typedef struct FakeMutationFs {
     long install_rollback_error;
     int program_exists;
     unsigned int install_calls;
+    unsigned int exact_install_calls;
+    unsigned int delete_calls;
+    int backup_present;
     char active_tool[DEFICONS_ICON_PATH_MAX];
     char persistent_tool[DEFICONS_ICON_PATH_MAX];
+    char backup_tool[DEFICONS_ICON_PATH_MAX];
     char installed_source[DEFICONS_ICON_PATH_MAX];
     char installed_active_tool[DEFICONS_ICON_PATH_MAX];
     char installed_persistent_tool[DEFICONS_ICON_PATH_MAX];
@@ -41,6 +54,7 @@ typedef struct Fixture {
 static const char active_target[] = "ENV:Sys/def_mod.info";
 static const char persistent_target[] = "ENVARC:Sys/def_mod.info";
 static const char source_icon[] = "Work:Icons/ZIP.info";
+static const char backup_icon[] = "Work:Backups/mod-backup.info";
 static const char music_active[] = "ENV:Sys/def_music.info";
 static const char music_persistent[] = "ENVARC:Sys/def_music.info";
 static const char source_tool[] = "Work:Tools/Source Player";
@@ -66,12 +80,51 @@ static char *duplicate_text(const char *text)
     return copy;
 }
 
+static const char *path_tool(const FakeMutationFs *fs,
+                             const char *path,
+                             int *present_out)
+{
+    if (strcmp(path, source_icon) == 0)
+    {
+        *present_out = fs->source_present;
+        return source_tool;
+    }
+    if (strcmp(path, active_target) == 0 ||
+        strcmp(path, "RAM Disk:ENV/Sys/def_mod.info") == 0)
+    {
+        *present_out = fs->active_present;
+        return fs->active_tool;
+    }
+    if (strcmp(path, persistent_target) == 0 ||
+        strcmp(path, "Workbench:Prefs/Env-Archive/Sys/def_mod.info") == 0)
+    {
+        *present_out = fs->persistent_present;
+        return fs->persistent_tool;
+    }
+    if (strcmp(path, backup_icon) == 0)
+    {
+        *present_out = fs->backup_present;
+        return fs->backup_tool;
+    }
+    if (strcmp(path, music_active) == 0 ||
+        strcmp(path, music_persistent) == 0 ||
+        strcmp(path, "RAM Disk:ENV/Sys/def_music.info") == 0 ||
+        strcmp(path, "Workbench:Prefs/Env-Archive/Sys/def_music.info") == 0)
+    {
+        *present_out = 1;
+        return music_tool;
+    }
+    *present_out = 0;
+    return NULL;
+}
+
 static IconProbeStatus fake_probe(const char *path,
                                  int *icon_type_out,
                                  IconScope *source_scope_out,
                                  int *used_fallback_out,
                                  char **resolved_path_out,
                                  char **default_tool_out,
+                                 char ***tooltypes_out,
                                  size_t *tooltype_count_out,
                                  size_t *empty_tooltype_count_out,
                                  int *tooltypes_readable_out,
@@ -88,6 +141,7 @@ static IconProbeStatus fake_probe(const char *path,
     *used_fallback_out = 0;
     *resolved_path_out = NULL;
     *default_tool_out = NULL;
+    *tooltypes_out = NULL;
     *tooltype_count_out = 0;
     *empty_tooltype_count_out = 0;
     *tooltypes_readable_out = 1;
@@ -151,6 +205,16 @@ static IconClonePathStatus fake_inspect(const char *path,
 
     *error_code_out = 0;
     canonical_path[0] = '\0';
+    if (fs->request_key_to_poison != NULL)
+    {
+        fs->request_key_to_poison[0] = '\0';
+        fs->request_key_to_poison = NULL;
+    }
+    if (fs->request_value_to_poison != NULL)
+    {
+        fs->request_value_to_poison[0] = '\0';
+        fs->request_value_to_poison = NULL;
+    }
     if (strcmp(path, active_target) == 0)
     {
         if (fs->active_error)
@@ -175,6 +239,31 @@ static IconClonePathStatus fake_inspect(const char *path,
     {
         present = fs->source_present;
         canonical = "Work:Icons/ZIP.info";
+    }
+    else if (strcmp(path, "RAM Disk:ENV/Sys/def_mod.info") == 0)
+    {
+        present = fs->active_present;
+        canonical = "RAM Disk:ENV/Sys/def_mod.info";
+    }
+    else if (strcmp(path, "Workbench:Prefs/Env-Archive/Sys/def_mod.info") == 0)
+    {
+        present = fs->persistent_present;
+        canonical = "Workbench:Prefs/Env-Archive/Sys/def_mod.info";
+    }
+    else if (strcmp(path, "RAM Disk:ENV/Sys/def_music.info") == 0)
+    {
+        present = 1;
+        canonical = "RAM Disk:ENV/Sys/def_music.info";
+    }
+    else if (strcmp(path, "Workbench:Prefs/Env-Archive/Sys/def_music.info") == 0)
+    {
+        present = 1;
+        canonical = "Workbench:Prefs/Env-Archive/Sys/def_music.info";
+    }
+    else if (strcmp(path, backup_icon) == 0)
+    {
+        present = fs->backup_present;
+        canonical = backup_icon;
     }
     if (!present)
     {
@@ -221,6 +310,10 @@ static IconCloneOperationStatus fake_canonicalize(
     {
         canonical = "Work:Icons/ZIP.info";
     }
+    else if (strcmp(path, backup_icon) == 0)
+    {
+        canonical = backup_icon;
+    }
     if (!copy_path(canonical_path, canonical_path_size, canonical))
     {
         *error_code_out = 120;
@@ -237,47 +330,23 @@ static IconMutationIconStatus fake_inspect_icon(
     void *context)
 {
     FakeMutationFs *fs = (FakeMutationFs *)context;
-    const char *tool = NULL;
+    const char *tool;
+    int present = 0;
 
     *error_code_out = 0;
-    if (strcmp(path, source_icon) == 0 && fs->source_present)
-    {
-        tool = source_tool;
-    }
-    else if (strcmp(path, active_target) == 0 && fs->active_present)
-    {
-        tool = fs->active_tool;
-    }
-    else if (strcmp(path, "RAM Disk:ENV/Sys/def_mod.info") == 0 &&
-             fs->active_present)
-    {
-        tool = fs->active_tool;
-    }
-    else if (strcmp(path,
-                    "Workbench:Prefs/Env-Archive/Sys/def_mod.info") == 0 &&
-             fs->persistent_present)
-    {
-        tool = fs->persistent_tool;
-    }
-    else if (strcmp(path, persistent_target) == 0 && fs->persistent_present)
-    {
-        tool = fs->persistent_tool;
-    }
-    else if (strcmp(path, music_active) == 0 ||
-             strcmp(path, music_persistent) == 0 ||
-              strcmp(path,
-                  "RAM Disk:ENV/Sys/def_music.info") == 0 ||
-             strcmp(path,
-                    "Workbench:Prefs/Env-Archive/Sys/def_music.info") == 0)
-    {
-        tool = music_tool;
-    }
-    else
+    if (fs->force_invalid_icon)
     {
         *error_code_out = 205;
         return ICON_MUTATION_ICON_INVALID;
     }
-    if (tool == NULL || !copy_path(default_tool, default_tool_size, tool))
+    tool = path_tool(fs, path, &present);
+    if (!present || tool == NULL)
+    {
+        *error_code_out = 205;
+        return ICON_MUTATION_ICON_INVALID;
+    }
+    if (default_tool != NULL && default_tool_size != 0 &&
+        !copy_path(default_tool, default_tool_size, tool))
     {
         *error_code_out = 120;
         return ICON_MUTATION_ICON_INVALID;
@@ -382,6 +451,11 @@ static IconMutationInstallStatus fake_install(
         return ICON_MUTATION_INSTALL_FAILED;
     }
     *present = 1;
+    if (fs->persistent_install_materializes_active &&
+        strcmp(destination_path, persistent_target) == 0)
+    {
+        fs->active_present = 1;
+    }
     return ICON_MUTATION_INSTALL_SUCCESS;
 }
 
@@ -456,15 +530,219 @@ static IconMutationIconStatus fake_verify_icon(
     return ICON_MUTATION_ICON_INVALID;
 }
 
+static IconMutationInstallStatus fake_delete_detailed(
+    const char *destination_path,
+    char *backup_path,
+    size_t backup_path_size,
+    IconMutationTransaction *transaction_out,
+    void *context)
+{
+    FakeMutationFs *fs = (FakeMutationFs *)context;
+    int *present;
+    int fail;
+
+    fs->delete_calls++;
+    memset(transaction_out, 0, sizeof(*transaction_out));
+    copy_path(transaction_out->destination_path,
+              sizeof(transaction_out->destination_path), destination_path);
+    if (strcmp(destination_path, active_target) == 0)
+    {
+        present = &fs->active_present;
+        fail = fs->fail_active_delete;
+    }
+    else
+    {
+        present = &fs->persistent_present;
+        fail = fs->fail_persistent_delete;
+    }
+    if (fail)
+    {
+        transaction_out->state =
+            ICON_MUTATION_TRANSACTION_FAILED_WITHOUT_CHANGE;
+        transaction_out->primary_error = 222;
+        return ICON_MUTATION_INSTALL_FAILED;
+    }
+    if (*present)
+    {
+        copy_path(backup_path, backup_path_size,
+                  "RAM:DefIconsCLI-test-backup/original.info");
+        *present = 0;
+    }
+    transaction_out->state = ICON_MUTATION_TRANSACTION_SUCCESS;
+    transaction_out->destination_verified = 1;
+    return ICON_MUTATION_INSTALL_SUCCESS;
+}
+
+static IconMutationInstallStatus fake_install_exact_detailed(
+    const char *source_path,
+    const char *destination_path,
+    int replace,
+    char *backup_path,
+    size_t backup_path_size,
+    IconMutationTransaction *transaction_out,
+    void *context)
+{
+    FakeMutationFs *fs = (FakeMutationFs *)context;
+    int source_present = 0;
+    const char *source_tool_text = path_tool(fs, source_path, &source_present);
+    int *destination_present = NULL;
+    char *destination_tool = NULL;
+
+    fs->exact_install_calls++;
+    memset(transaction_out, 0, sizeof(*transaction_out));
+    copy_path(transaction_out->source_path,
+              sizeof(transaction_out->source_path), source_path);
+    copy_path(transaction_out->destination_path,
+              sizeof(transaction_out->destination_path), destination_path);
+    copy_path(transaction_out->phase, sizeof(transaction_out->phase),
+              "replacement");
+    copy_path(transaction_out->operation,
+              sizeof(transaction_out->operation), "Copy icon bytes");
+
+    if (!source_present || source_tool_text == NULL)
+    {
+        transaction_out->primary_error = 205;
+        transaction_out->state =
+            ICON_MUTATION_TRANSACTION_FAILED_WITHOUT_CHANGE;
+        return ICON_MUTATION_INSTALL_FAILED;
+    }
+    if (strcmp(destination_path, active_target) == 0)
+    {
+        destination_present = &fs->active_present;
+        destination_tool = fs->active_tool;
+        if (fs->fail_active_install)
+        {
+            transaction_out->primary_error = 221;
+            transaction_out->state =
+                ICON_MUTATION_TRANSACTION_FAILED_WITHOUT_CHANGE;
+            return ICON_MUTATION_INSTALL_FAILED;
+        }
+    }
+    else if (strcmp(destination_path, persistent_target) == 0)
+    {
+        destination_present = &fs->persistent_present;
+        destination_tool = fs->persistent_tool;
+        if (fs->fail_persistent_install)
+        {
+            transaction_out->primary_error = 221;
+            transaction_out->state =
+                ICON_MUTATION_TRANSACTION_FAILED_WITHOUT_CHANGE;
+            return ICON_MUTATION_INSTALL_FAILED;
+        }
+    }
+    else if (strcmp(destination_path, backup_icon) == 0)
+    {
+        destination_present = &fs->backup_present;
+        destination_tool = fs->backup_tool;
+        if (fs->fail_backup_install)
+        {
+            transaction_out->primary_error = 221;
+            transaction_out->state =
+                ICON_MUTATION_TRANSACTION_FAILED_WITHOUT_CHANGE;
+            return ICON_MUTATION_INSTALL_FAILED;
+        }
+    }
+    else
+    {
+        transaction_out->primary_error = 225;
+        transaction_out->state =
+            ICON_MUTATION_TRANSACTION_FAILED_WITHOUT_CHANGE;
+        return ICON_MUTATION_INSTALL_FAILED;
+    }
+
+    if (*destination_present && !replace)
+    {
+        transaction_out->primary_error = 203;
+        transaction_out->state =
+            ICON_MUTATION_TRANSACTION_FAILED_WITHOUT_CHANGE;
+        return ICON_MUTATION_INSTALL_FAILED;
+    }
+    if (*destination_present)
+    {
+        copy_path(backup_path, backup_path_size,
+                  "RAM:DefIconsCLI-test-backup/original.info");
+        copy_path(transaction_out->recovery_path,
+                  sizeof(transaction_out->recovery_path),
+                  "RAM:DefIconsCLI-test-backup/original.info");
+    }
+    *destination_present = 1;
+    copy_path(destination_tool, DEFICONS_ICON_PATH_MAX, source_tool_text);
+    transaction_out->destination_verified = 1;
+    transaction_out->state = ICON_MUTATION_TRANSACTION_SUCCESS;
+    return ICON_MUTATION_INSTALL_SUCCESS;
+}
+
+static IconToolTypeStatus fake_inspect_tooltype_change(
+    const char *path,
+    const IconToolTypeChange *change,
+    long *error_code_out,
+    void *context)
+{
+    (void)path;
+    (void)context;
+    *error_code_out = 0;
+    if (change->key == NULL || change->key[0] == '\0')
+    {
+        return ICON_TOOLTYPE_INVALID_KEY;
+    }
+    return ((FakeMutationFs *)context)->tooltype_no_change
+        ? ICON_TOOLTYPE_NO_CHANGE : ICON_TOOLTYPE_OK;
+}
+
+static IconMutationInstallStatus fake_install_tooltype_detailed(
+    const char *source_path,
+    const char *destination_path,
+    const IconToolTypeChange *change,
+    int replace,
+    char *backup_path,
+    size_t backup_path_size,
+    IconMutationTransaction *transaction_out,
+    int active_destination,
+    void *context)
+{
+    (void)change;
+    (void)active_destination;
+    return fake_install_detailed(
+        source_path, destination_path, 0, NULL, replace,
+        backup_path, backup_path_size, transaction_out, context);
+}
+
+static IconMutationInstallStatus fake_install_seticon_detailed(
+    const char *source_path,
+    const char *metadata_source_path,
+    const char *destination_path,
+    int override_default_tool,
+    const char *default_tool,
+    int replace,
+    char *backup_path,
+    size_t backup_path_size,
+    IconMutationTransaction *transaction_out,
+    int active_destination,
+    void *context)
+{
+    FakeMutationFs *fs = (FakeMutationFs *)context;
+
+    (void)metadata_source_path;
+    fs->seticon_active_destination = active_destination;
+    return fake_install_detailed(
+        source_path, destination_path, override_default_tool, default_tool,
+        replace, backup_path, backup_path_size, transaction_out, context);
+}
+
 static const IconMutationFileOps fake_file_ops = {
     fake_inspect,
     fake_canonicalize,
     fake_classify_paths,
     fake_inspect_icon,
+    fake_inspect_tooltype_change,
     fake_program_exists,
     fake_install,
     fake_install_detailed,
+    fake_install_seticon_detailed,
     fake_install_detailed,
+    fake_install_tooltype_detailed,
+    fake_delete_detailed,
+    fake_install_exact_detailed,
     fake_verify_icon
 };
 
@@ -481,9 +759,11 @@ static void initialize_fixture(Fixture *fixture)
     fixture->types[2].parent_index = 0;
     fixture->types[2].generation = 2;
     fixture->fs.source_present = 1;
+    fixture->fs.backup_present = 0;
     fixture->fs.program_exists = 1;
     strcpy(fixture->fs.active_tool, active_tool);
     strcpy(fixture->fs.persistent_tool, persistent_tool);
+    strcpy(fixture->fs.backup_tool, source_tool);
     if (!icon_resolver_init(&fixture->resolver, fixture->types, 3,
                             fake_probe, &fixture->fs))
     {
@@ -537,6 +817,83 @@ int main(void)
 
     initialize_fixture(&fixture);
     memset(&request, 0, sizeof(request));
+    {
+        char key[] = "MODE";
+        char value[] = "FAST";
+        request.kind = ICON_MUTATION_SETTOOLTYPE;
+        request.mode = ICON_MUTATION_SAVE;
+        request.type_name = "mod";
+        request.replace = 1;
+        request.tooltype_change.action = ICON_TOOLTYPE_VALUE;
+        request.tooltype_change.key = key;
+        request.tooltype_change.value = value;
+        fixture.fs.active_present = 1;
+        fixture.fs.persistent_present = 1;
+        fixture.fs.tooltype_no_change = 1;
+        fixture.fs.active_reflects_persistent = 1;
+        strcpy(fixture.fs.installed_persistent_tool, source_tool);
+        failed += !expect(
+            run_mutation(&fixture, &request, &report) ==
+                ICON_MUTATION_SUCCESS &&
+            fixture.fs.install_calls == 0 &&
+            report.active_transaction.destination_verified,
+            "ToolType genuine SAVE no-op avoids both rewrites");
+    }
+    dispose_fixture(&fixture);
+
+    initialize_fixture(&fixture);
+    memset(&request, 0, sizeof(request));
+    request.kind = ICON_MUTATION_SETICON;
+    request.mode = ICON_MUTATION_SAVE;
+    request.policy = ICON_MUTATION_PRESERVE_TOOL;
+    request.type_name = "mod";
+    request.icon_path = source_icon;
+    fixture.fs.persistent_install_materializes_active = 1;
+    failed += !expect(
+        run_mutation(&fixture, &request, &report) ==
+            ICON_MUTATION_SUCCESS &&
+        fixture.fs.install_calls == 2 &&
+        fixture.fs.active_present &&
+        fixture.fs.persistent_present &&
+        report.active_state == ICON_CLONE_TARGET_CREATED &&
+        report.persistent_state == ICON_CLONE_TARGET_CREATED,
+        "SAVE replaces active target materialized by persistent lazy ENV");
+    dispose_fixture(&fixture);
+
+    initialize_fixture(&fixture);
+    memset(&request, 0, sizeof(request));
+    {
+        char key[] = "MODE";
+        char value[] = "FAST";
+        request.kind = ICON_MUTATION_SETTOOLTYPE;
+        request.mode = ICON_MUTATION_DRYRUN;
+        request.type_name = "mod";
+        request.replace = 1;
+        request.tooltype_change.action = ICON_TOOLTYPE_VALUE;
+        request.tooltype_change.key = key;
+        request.tooltype_change.value = value;
+        fixture.fs.persistent_present = 1;
+        fixture.fs.request_key_to_poison = key;
+        fixture.fs.request_value_to_poison = value;
+        IconMutationStatus status = run_mutation(&fixture, &request, &report);
+        if (status != ICON_MUTATION_SUCCESS ||
+            strcmp(report.tooltype_key, "MODE") != 0 ||
+            strcmp(report.tooltype_value, "FAST") != 0)
+        {
+            fprintf(stderr, "owned request status=%d key=<%s> value=<%s>\n",
+                    (int)status, report.tooltype_key,
+                    report.tooltype_value);
+        }
+        failed += !expect(
+            status == ICON_MUTATION_SUCCESS &&
+            strcmp(report.tooltype_key, "MODE") == 0 &&
+            strcmp(report.tooltype_value, "FAST") == 0,
+            "ToolType command owns ReadArgs strings before resolver calls");
+    }
+    dispose_fixture(&fixture);
+
+    initialize_fixture(&fixture);
+    memset(&request, 0, sizeof(request));
     request.kind = ICON_MUTATION_SETICON;
     request.mode = ICON_MUTATION_DRYRUN;
     request.policy = ICON_MUTATION_PRESERVE_TOOL;
@@ -562,6 +919,7 @@ int main(void)
                      active_tool) == 0 &&
                  strcmp(fixture.fs.installed_persistent_tool,
                      persistent_tool) == 0 &&
+                 fixture.fs.seticon_active_destination &&
                  strcmp(report.resulting_default_tool,
                      active_tool) == 0 &&
                  strcmp(report.persistent_default_tool,
@@ -914,6 +1272,163 @@ int main(void)
         !report.clear_default_tool &&
         strcmp(report.type_name, "mod") == 0,
         "Empty TOOL is invalid and is not misreported as CLEAR");
+    dispose_fixture(&fixture);
+
+    initialize_fixture(&fixture);
+    memset(&request, 0, sizeof(request));
+    request.kind = ICON_MUTATION_DELETEICON;
+    request.mode = ICON_MUTATION_DRYRUN;
+    request.type_name = "mod";
+    fixture.fs.active_present = 1;
+    fixture.fs.persistent_present = 1;
+    failed += !expect(
+        run_mutation(&fixture, &request, &report) ==
+            ICON_MUTATION_SUCCESS &&
+        fixture.fs.delete_calls == 0 &&
+        fixture.fs.active_present && fixture.fs.persistent_present,
+        "DELETEICON DRYRUN preserves active and archived icons");
+    dispose_fixture(&fixture);
+
+    initialize_fixture(&fixture);
+    request.mode = ICON_MUTATION_APPLY;
+    fixture.fs.active_present = 1;
+    fixture.fs.persistent_present = 1;
+    failed += !expect(
+        run_mutation(&fixture, &request, &report) ==
+            ICON_MUTATION_REFUSED &&
+        fixture.fs.delete_calls == 0 &&
+        fixture.fs.active_present && fixture.fs.persistent_present,
+        "DELETEICON APPLY refuses an archived dedicated icon");
+    dispose_fixture(&fixture);
+
+    initialize_fixture(&fixture);
+    request.mode = ICON_MUTATION_APPLY;
+    fixture.fs.active_present = 1;
+    failed += !expect(
+        run_mutation(&fixture, &request, &report) ==
+            ICON_MUTATION_SUCCESS &&
+        fixture.fs.delete_calls == 1 &&
+        !fixture.fs.active_present &&
+        !fixture.fs.persistent_present,
+        "DELETEICON APPLY removes only the session dedicated icon");
+    dispose_fixture(&fixture);
+
+    initialize_fixture(&fixture);
+    request.mode = ICON_MUTATION_SAVE;
+    fixture.fs.active_present = 1;
+    fixture.fs.persistent_present = 1;
+    failed += !expect(
+        run_mutation(&fixture, &request, &report) ==
+            ICON_MUTATION_SUCCESS &&
+        fixture.fs.delete_calls == 2 &&
+        !fixture.fs.active_present &&
+        !fixture.fs.persistent_present,
+        "DELETEICON SAVE removes both dedicated icons");
+    dispose_fixture(&fixture);
+
+    initialize_fixture(&fixture);
+    request.mode = ICON_MUTATION_SAVE;
+    fixture.fs.active_present = 1;
+    fixture.fs.persistent_present = 1;
+    fixture.fs.fail_active_delete = 1;
+    failed += !expect(
+        run_mutation(&fixture, &request, &report) ==
+            ICON_MUTATION_PARTIAL &&
+        fixture.fs.active_present &&
+        fixture.fs.persistent_present &&
+        fixture.fs.install_calls == 1 &&
+        report.persistent_transaction.state ==
+            ICON_MUTATION_TRANSACTION_FAILED_ROLLED_BACK,
+        "DELETEICON SAVE rolls archive back when active deletion fails");
+    dispose_fixture(&fixture);
+
+    initialize_fixture(&fixture);
+    memset(&request, 0, sizeof(request));
+    request.kind = ICON_MUTATION_BACKUPICON;
+    request.mode = ICON_MUTATION_DRYRUN;
+    request.type_name = "mod";
+    request.backup_path = backup_icon;
+    request.backup_scope = ICON_BACKUP_SCOPE_EFFECTIVE;
+    fixture.fs.active_present = 0;
+    fixture.fs.persistent_present = 1;
+    failed += !expect(
+        run_mutation(&fixture, &request, &report) ==
+            ICON_MUTATION_SUCCESS &&
+        fixture.fs.exact_install_calls == 1 &&
+        fixture.fs.backup_present &&
+        report.source_scope == ICON_SCOPE_PERSISTENT &&
+        strcmp(report.effective_source_type, "mod") == 0 &&
+        strcmp(report.source_path,
+               "Workbench:Prefs/Env-Archive/Sys/def_mod.info") == 0,
+        "BACKUPICON EFFECTIVE reports inherited source and copies exact bytes");
+    dispose_fixture(&fixture);
+
+    initialize_fixture(&fixture);
+    memset(&request, 0, sizeof(request));
+    request.kind = ICON_MUTATION_BACKUPICON;
+    request.mode = ICON_MUTATION_DRYRUN;
+    request.type_name = "mod";
+    request.backup_path = backup_icon;
+    request.backup_scope = ICON_BACKUP_SCOPE_ACTIVE;
+    fixture.fs.active_present = 1;
+    fixture.fs.backup_present = 1;
+    failed += !expect(
+        run_mutation(&fixture, &request, &report) ==
+            ICON_MUTATION_REFUSED &&
+        fixture.fs.exact_install_calls == 0,
+        "BACKUPICON requires REPLACE when backup destination exists");
+    dispose_fixture(&fixture);
+
+    initialize_fixture(&fixture);
+    memset(&request, 0, sizeof(request));
+    request.kind = ICON_MUTATION_RESTOREICON;
+    request.mode = ICON_MUTATION_APPLY;
+    request.type_name = "mod";
+    request.backup_path = backup_icon;
+    fixture.fs.backup_present = 1;
+    strcpy(fixture.fs.backup_tool, "Work:Tools/Backup Player");
+    failed += !expect(
+        run_mutation(&fixture, &request, &report) ==
+            ICON_MUTATION_SUCCESS &&
+        fixture.fs.exact_install_calls == 1 &&
+        fixture.fs.active_present &&
+        !fixture.fs.persistent_present &&
+        strcmp(fixture.fs.active_tool, "Work:Tools/Backup Player") == 0,
+        "RESTOREICON APPLY writes only the active icon from backup bytes");
+    dispose_fixture(&fixture);
+
+    initialize_fixture(&fixture);
+    memset(&request, 0, sizeof(request));
+    request.kind = ICON_MUTATION_RESTOREICON;
+    request.mode = ICON_MUTATION_SAVE;
+    request.type_name = "mod";
+    request.backup_path = backup_icon;
+    request.replace = 1;
+    fixture.fs.backup_present = 1;
+    fixture.fs.fail_active_install = 1;
+    failed += !expect(
+        run_mutation(&fixture, &request, &report) ==
+            ICON_MUTATION_PARTIAL &&
+        fixture.fs.exact_install_calls == 2 &&
+        fixture.fs.persistent_present &&
+        report.persistent_state == ICON_CLONE_TARGET_CREATED &&
+        report.active_state == ICON_CLONE_TARGET_ERROR,
+        "RESTOREICON SAVE keeps persistent commit when active restore fails");
+    dispose_fixture(&fixture);
+
+    initialize_fixture(&fixture);
+    memset(&request, 0, sizeof(request));
+    request.kind = ICON_MUTATION_RESTOREICON;
+    request.mode = ICON_MUTATION_APPLY;
+    request.type_name = "mod";
+    request.backup_path = backup_icon;
+    fixture.fs.backup_present = 1;
+    fixture.fs.force_invalid_icon = 1;
+    failed += !expect(
+        run_mutation(&fixture, &request, &report) ==
+            ICON_MUTATION_ERROR &&
+        fixture.fs.exact_install_calls == 0,
+        "RESTOREICON rejects invalid backup icon content before writes");
     dispose_fixture(&fixture);
 
     if (failed != 0)

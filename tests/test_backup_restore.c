@@ -1247,9 +1247,9 @@ static int test_rollback_existing_failure(void)
     char pattern[TEST_PATH_MAX];
     WIN32_FIND_DATAA found;
     HANDLE search;
-    char retained_dir[TEST_PATH_MAX];
     char held[TEST_PATH_MAX];
     char recovery[TEST_PATH_MAX];
+    size_t held_length;
 
     reset_fixture();
     CHECK(put_backup(backup, sizeof(backup)));
@@ -1273,14 +1273,17 @@ static int test_rollback_existing_failure(void)
     CHECK(strstr(diagnostics, "Manual recovery is required") != NULL);
     CHECK(strstr(diagnostics, "Recovery required") != NULL);
     CHECK(strstr(diagnostics, "Held original:") != NULL);
-    join_path(TEST_ROOT "/User", "DBK*", pattern, sizeof(pattern));
+    join_path(TEST_ROOT "/User", "DBK*-held.prefs", pattern,
+              sizeof(pattern));
     search = FindFirstFileA(pattern, &found);
     CHECK(search != INVALID_HANDLE_VALUE);
-    join_path(TEST_ROOT "/User", found.cFileName, retained_dir,
-              sizeof(retained_dir));
+    join_path(TEST_ROOT "/User", found.cFileName, held, sizeof(held));
     FindClose(search);
-    join_path(retained_dir, "held.prefs", held, sizeof(held));
-    join_path(retained_dir, "recovery.prefs", recovery, sizeof(recovery));
+    CHECK(strlen(held) < sizeof(recovery));
+    strcpy(recovery, held);
+    held_length = strlen(recovery);
+    CHECK(held_length >= 10);
+    strcpy(recovery + held_length - 10, "recovery.prefs");
     CHECK(file_equals(held, alternate.data, alternate.size));
     CHECK(file_equals(recovery, alternate.data, alternate.size));
     CHECK(strstr(diagnostics, recovery) != NULL);

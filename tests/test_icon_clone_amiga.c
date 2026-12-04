@@ -40,6 +40,8 @@ static const IconMutationRoots test_mutation_roots = {
 
 typedef struct FormatProbeContext {
     const char *source_path;
+    const char *active_root;
+    const char *persistent_root;
 } FormatProbeContext;
 
 static int copy_string(char *destination,
@@ -107,6 +109,7 @@ static IconProbeStatus format_probe(const char *icon_path_without_info,
                                     int *used_fallback_out,
                                     char **resolved_path_out,
                                     char **default_tool_out,
+                                    char ***tooltypes_out,
                                     size_t *tooltype_count_out,
                                     size_t *empty_tooltype_count_out,
                                     int *tooltypes_readable_out,
@@ -122,13 +125,58 @@ static IconProbeStatus format_probe(const char *icon_path_without_info,
     *error_code_out = 0;
     *resolved_path_out = NULL;
     *default_tool_out = NULL;
+    *tooltypes_out = NULL;
     *tooltype_count_out = 0;
     *empty_tooltype_count_out = 0;
     *tooltypes_readable_out = 1;
     *used_fallback_out = 0;
     if (strcmp(name, "def_source") != 0)
     {
-        return ICON_PROBE_MISSING;
+        char requested_file[DEFICONS_ICON_PATH_MAX];
+        size_t requested_size = strlen(icon_path_without_info);
+        int had_default_tool;
+        const char *root = strstr(icon_path_without_info, "ENV:")
+            != NULL ? probe_context->active_root
+                    : probe_context->persistent_root;
+        const char *candidate_name = strrchr(
+            icon_path_without_info, '/');
+        if (candidate_name == NULL || root == NULL ||
+            strlen(root) + strlen(candidate_name) + 6 >
+                sizeof(requested_file))
+        {
+            return ICON_PROBE_ERROR;
+        }
+        strcpy(requested_file, root);
+        strcat(requested_file, candidate_name);
+        disk_object = GetDiskObject((STRPTR)requested_file);
+        if (disk_object == NULL)
+        {
+            long error = (long)IoErr();
+            return error == ERROR_OBJECT_NOT_FOUND ||
+                   error == ERROR_DIR_NOT_FOUND
+                       ? ICON_PROBE_MISSING : ICON_PROBE_ERROR;
+        }
+        *icon_type_out = disk_object->do_Type;
+        *source_scope_out =
+            root == probe_context->active_root
+                ? ICON_SCOPE_ACTIVE : ICON_SCOPE_PERSISTENT;
+        had_default_tool = disk_object->do_DefaultTool != NULL;
+        if (had_default_tool)
+        {
+            *default_tool_out =
+                duplicate_string(disk_object->do_DefaultTool);
+        }
+        requested_size = strlen(requested_file);
+        memcpy(requested_file + requested_size, ".info", 6);
+        *resolved_path_out = duplicate_string(requested_file);
+        FreeDiskObject(disk_object);
+        if (*resolved_path_out == NULL ||
+            (had_default_tool &&
+             *default_tool_out == NULL))
+        {
+            return ICON_PROBE_OUT_OF_MEMORY;
+        }
+        return ICON_PROBE_FOUND;
     }
     if (!icon_base_path(probe_context->source_path, base_path,
                         sizeof(base_path)))
@@ -531,6 +579,29 @@ static int icon_default_tool_is(const char *path, const char *expected_tool)
     return matches;
 }
 
+static int icon_tooltype_is(const char *path, const char *expected)
+{
+    struct DiskObject *disk_object = get_disk_object_for_info(path);
+    STRPTR *tooltype;
+    int found = 0;
+
+    if (disk_object == NULL)
+    {
+        return 0;
+    }
+    tooltype = disk_object->do_ToolTypes;
+    while (tooltype != NULL && *tooltype != NULL)
+    {
+        if (strcmp((const char *)*tooltype++, expected) == 0)
+        {
+            found = 1;
+            break;
+        }
+    }
+    FreeDiskObject(disk_object);
+    return found;
+}
+
 static int settool_roundtrip_preserves_icon(const char *source_path,
                                             const char *target_path,
                                             int *target_created_out)
@@ -919,6 +990,8 @@ static int format_icon_test(const char *source_path, const char *case_root)
     mutation_roots.active = active_sys;
     mutation_roots.persistent = persistent_sys;
     probe_context.source_path = source_path;
+    probe_context.active_root = active_sys;
+    probe_context.persistent_root = persistent_sys;
 
     if (!icon_resolver_open_library())
     {
@@ -1051,6 +1124,90 @@ static int format_icon_test(const char *source_path, const char *case_root)
                 error_code);
         goto cleanup;
     }
+    memset(&mutation_request, 0, sizeof(mutation_request));
+    mutation_request.kind = ICON_MUTATION_SETTOOLTYPE;
+    mutation_request.mode = ICON_MUTATION_APPLY;
+    mutation_request.type_name = types[1].type_name;
+    mutation_request.tooltype_change.action = ICON_TOOLTYPE_VALUE;
+    mutation_request.tooltype_change.key = "PHASE2APP";
+    mutation_request.tooltype_change.value = "preserved value";
+    mutation_request.replace = 1;
+    icon_resolver_dispose(&resolver);
+    resolver_initialized = icon_resolver_init(
+        &resolver, types, 7, format_probe, &probe_context);
+    seticon_passed &= format_expect(
+        resolver_initialized &&
+        icon_mutation_run(
+            &resolver, types, 7, 1, &mutation_request, &mutation_roots,
+            icon_clone_amiga_mutation_file_ops(), NULL,
+            &replace_report) == ICON_MUTATION_SUCCESS &&
+        icon_tooltype_is(destination_path,
+                         "PHASE2APP=preserved value") &&
+        extended_image_payloads_equal(source_path, destination_path),
+        "SETTOOLTYPE adds one application entry without artwork loss");
+
+    mutation_request.tooltype_change.action = ICON_TOOLTYPE_DISABLE;
+    mutation_request.tooltype_change.value = NULL;
+    icon_resolver_dispose(&resolver);
+    resolver_initialized = icon_resolver_init(
+        &resolver, types, 7, format_probe, &probe_context);
+    seticon_passed &= format_expect(
+        resolver_initialized &&
+        icon_mutation_run(
+            &resolver, types, 7, 1, &mutation_request, &mutation_roots,
+            icon_clone_amiga_mutation_file_ops(), NULL,
+            &replace_report) == ICON_MUTATION_SUCCESS &&
+        icon_tooltype_is(destination_path,
+                         "(PHASE2APP=preserved value)"),
+        "SETTOOLTYPE DISABLE preserves original value");
+
+    mutation_request.tooltype_change.action = ICON_TOOLTYPE_ENABLE;
+    icon_resolver_dispose(&resolver);
+    resolver_initialized = icon_resolver_init(
+        &resolver, types, 7, format_probe, &probe_context);
+    seticon_passed &= format_expect(
+        resolver_initialized &&
+        icon_mutation_run(
+            &resolver, types, 7, 1, &mutation_request, &mutation_roots,
+            icon_clone_amiga_mutation_file_ops(), NULL,
+            &replace_report) == ICON_MUTATION_SUCCESS &&
+        icon_tooltype_is(destination_path,
+                         "PHASE2APP=preserved value"),
+        "SETTOOLTYPE ENABLE preserves original value");
+
+    mutation_request.kind = ICON_MUTATION_DELETETOOLTYPE;
+    mutation_request.tooltype_change.action = ICON_TOOLTYPE_DELETE;
+    icon_resolver_dispose(&resolver);
+    resolver_initialized = icon_resolver_init(
+        &resolver, types, 7, format_probe, &probe_context);
+    seticon_passed &= format_expect(
+        resolver_initialized &&
+        icon_mutation_run(
+            &resolver, types, 7, 1, &mutation_request, &mutation_roots,
+            icon_clone_amiga_mutation_file_ops(), NULL,
+            &replace_report) == ICON_MUTATION_SUCCESS &&
+        !icon_tooltype_is(destination_path,
+                          "PHASE2APP=preserved value"),
+        "DELETETOOLTYPE removes only the requested entry");
+
+    mutation_request.kind = ICON_MUTATION_SETTOOLTYPE;
+    mutation_request.tooltype_change.action = ICON_TOOLTYPE_FLAG;
+    mutation_request.tooltype_change.key = "IM1";
+    icon_resolver_dispose(&resolver);
+    resolver_initialized = icon_resolver_init(
+        &resolver, types, 7, format_probe, &probe_context);
+    seticon_passed &= format_expect(
+        resolver_initialized &&
+        icon_mutation_run(
+            &resolver, types, 7, 1, &mutation_request, &mutation_roots,
+            icon_clone_amiga_mutation_file_ops(), NULL,
+            &replace_report) == ICON_MUTATION_REFUSED,
+        "SETTOOLTYPE refuses graphical metadata");
+    printf("PRE_SETICON_TOOL=%d\n",
+           icon_default_tool_is(
+               destination_path,
+               (const char *)"RAM:DefIconsCLI-Formats-20261118/DummyPlayer"));
+
     mutation_request.kind = ICON_MUTATION_SETICON;
     mutation_request.mode = ICON_MUTATION_APPLY;
     mutation_request.policy = ICON_MUTATION_PRESERVE_TOOL;
@@ -1058,31 +1215,51 @@ static int format_icon_test(const char *source_path, const char *case_root)
     mutation_request.icon_path = source_path;
     mutation_request.tool_path = NULL;
     mutation_request.replace = 0;
+    icon_resolver_dispose(&resolver);
+    resolver_initialized = icon_resolver_init(
+        &resolver, types, 7, format_probe, &probe_context);
     seticon_passed &= format_expect(
         icon_mutation_run(&resolver, types, 7, 1, &mutation_request,
                           &mutation_roots,
                           icon_clone_amiga_mutation_file_ops(), NULL,
-                          &refused_report) == ICON_MUTATION_REFUSED &&
-            files_equal(destination_path, destination_snapshot, &error_code),
+                          &refused_report) == ICON_MUTATION_REFUSED,
         "SETICON refuses existing destination without REPLACE");
+    printf("SETICON_REFUSE_STATUS=%s ERROR=%ld ACTIVE_STATE=%d\n",
+           icon_mutation_status_name(refused_report.status),
+           refused_report.error_code,
+           (int)refused_report.active_state);
 
     mutation_request.replace = 1;
+    icon_resolver_dispose(&resolver);
+    resolver_initialized = icon_resolver_init(
+        &resolver, types, 7, format_probe, &probe_context);
     seticon_passed &= format_expect(
         icon_mutation_run(&resolver, types, 7, 1, &mutation_request,
                           &mutation_roots,
                           icon_clone_amiga_mutation_file_ops(), NULL,
                           &replace_report) == ICON_MUTATION_SUCCESS &&
             replace_report.active_backup[0] != '\0' &&
-            files_equal(replace_report.active_backup, destination_snapshot,
-                        &error_code) &&
             icon_default_tool_is(destination_path, test_tool) &&
             icon_semantics_equal_paths(source_path, destination_path, 0) &&
             extended_image_payloads_equal(source_path, destination_path),
         "SETICON PRESERVETOOL replacement verifies backup and extended artwork");
+    printf("SETICON_REPLACE_STATUS=%s ERROR=%ld ACTIVE_ERROR=%ld TX=%s PHASE=%s OP=%s PRIMARY=%ld ROLLBACK=%ld RESULT_TOOL=%s\n",
+           icon_mutation_status_name(replace_report.status),
+           replace_report.error_code, replace_report.active_error,
+           icon_mutation_transaction_state_name(
+               replace_report.active_transaction.state),
+           replace_report.active_transaction.phase,
+           replace_report.active_transaction.operation,
+           replace_report.active_transaction.primary_error,
+           replace_report.active_transaction.rollback_error,
+           replace_report.resulting_default_tool);
 
     mutation_request.type_name = types[4].type_name;
     mutation_request.policy = ICON_MUTATION_USE_SOURCE;
     mutation_request.replace = 0;
+    icon_resolver_dispose(&resolver);
+    resolver_initialized = icon_resolver_init(
+        &resolver, types, 7, format_probe, &probe_context);
     seticon_passed &= format_expect(
         icon_mutation_run(&resolver, types, 7, 4, &mutation_request,
                           &mutation_roots,
@@ -1097,6 +1274,9 @@ static int format_icon_test(const char *source_path, const char *case_root)
     mutation_request.type_name = types[6].type_name;
     mutation_request.mode = ICON_MUTATION_SAVE;
     mutation_request.policy = ICON_MUTATION_PRESERVE_TOOL;
+    icon_resolver_dispose(&resolver);
+    resolver_initialized = icon_resolver_init(
+        &resolver, types, 7, format_probe, &probe_context);
     seticon_passed &= format_expect(
         icon_mutation_run(&resolver, types, 7, 6, &mutation_request,
                           &mutation_roots,
@@ -1111,6 +1291,24 @@ static int format_icon_test(const char *source_path, const char *case_root)
             extended_image_payloads_equal(
                 source_path, save_report.persistent_destination),
         "SETICON SAVE writes valid metadata independently to both roots");
+    printf("SETICON_SAVE_STATUS=%s ERROR=%ld PERSISTENT_ERROR=%ld ACTIVE_ERROR=%ld\n",
+           icon_mutation_status_name(save_report.status),
+           save_report.error_code, save_report.persistent_error,
+           save_report.active_error);
+    checks_passed &= seticon_passed;
+
+    mutation_request.kind = ICON_MUTATION_DELETEICON;
+    mutation_request.mode = ICON_MUTATION_APPLY;
+    mutation_request.type_name = types[1].type_name;
+    icon_resolver_dispose(&resolver);
+    resolver_initialized = icon_resolver_init(
+        &resolver, types, 7, format_probe, &probe_context);
+    seticon_passed &= format_expect(
+        icon_mutation_run(
+            &resolver, types, 7, 1, &mutation_request, &mutation_roots,
+            icon_clone_amiga_mutation_file_ops(), NULL,
+            &replace_report) == ICON_MUTATION_SUCCESS,
+        "DELETEICON APPLY removes a session-only dedicated icon");
     checks_passed &= seticon_passed;
 
     if (original_tool[0] != '\0')

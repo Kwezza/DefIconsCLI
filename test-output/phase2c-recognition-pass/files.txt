@@ -1,0 +1,14 @@
+FILE         14 2026-12-02 13:55:23 ----rwed unknown.bin
+FILE       4144 2026-12-02 13:55:23 ----rwed triangle.8svx
+FILE        837 2026-12-02 13:55:23 ----rwed sunrise.jpg
+FILE        324 2026-12-02 13:55:23 ----rwed sunrise.ilbm
+FILE       4156 2026-12-02 13:55:23 ----rwed signal-flags.mod
+FILE         40 2026-12-02 13:55:23 ----rwed return-zero
+FILE         70 2026-12-02 13:55:23 ----rwed notes.txt
+FILE        104 2026-12-02 13:55:23 ----rwed notes.lha
+FILE       4156 2026-12-02 13:55:23 ----rwed music.txt
+FILE       4156 2026-12-02 13:55:22 ----rwed music.mod
+FILE       4156 2026-12-02 13:55:22 ----rwed music
+FILE       4156 2026-12-02 13:55:22 ----rwed mod.music
+FILE         50 2026-12-02 13:55:22 -s--rwed hello.script
+FILE          0 2026-12-02 13:55:22 ----rwed empty

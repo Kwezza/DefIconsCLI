@@ -1,0 +1,9 @@
+C:\VBCC/bin/vc +aos68k -c99 -cpu=68000 -O2 -size -Isrc -c src/icon_clone.c -o build/icon_clone.o
+C:\VBCC/bin/vc +aos68k -c99 -cpu=68000 -O2 -size -Isrc -c src/icon_mutation.c -o build/icon_mutation.o
+C:\VBCC/bin/vc +aos68k -c99 -cpu=68000 -O2 -size -Isrc -c src/icon_tooltypes.c -o build/icon_tooltypes.o
+C:\VBCC/bin/vc +aos68k -c99 -cpu=68000 -O2 -size -Isrc -c src/icon_resolver.c -o build/icon_resolver.o
+C:\VBCC/bin/vc +aos68k -c99 -cpu=68000 -O2 -size -Isrc -c src/icon_resolver_amiga.c -o build/icon_resolver_amiga.o
+C:\VBCC/bin/vc +aos68k -c99 -cpu=68000 -O2 -size -Isrc -c src/deficons_diagnostics.c -o build/deficons_diagnostics.o
+C:\VBCC/bin/vc +aos68k -c99 -cpu=68000 -O2 -size -Isrc -DDEFICONS_ICON_NATIVE_FAULT_TEST -c src/icon_clone_amiga.c -o build/icon_clone_amiga_fault.o
+C:\VBCC/bin/vc +aos68k -c99 -cpu=68000 -O2 -size -Isrc -DDEFICONS_ICON_NATIVE_FAULT_TEST -c tests/native/test_icon_transaction_faults.c -o build/test_icon_transaction_faults.o
+C:\VBCC/bin/vc +aos68k -cpu=68000 -O2 -size -final -lamiga -lauto -o build/test_icon_transaction_faults build/test_icon_transaction_faults.o build/icon_clone_amiga_fault.o build/icon_clone.o build/icon_mutation.o build/icon_tooltypes.o build/icon_resolver.o build/icon_resolver_amiga.o build/deficons_diagnostics.o

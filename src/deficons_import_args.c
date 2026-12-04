@@ -324,6 +324,7 @@ DeficonsDeleteArgsStatus deficons_delete_validate_args(
         (token_keyword_count(arguments->raw_command_line, "TYPE") > 1 ||
          token_keyword_count(arguments->raw_command_line, "OUTPUT") > 1 ||
          token_keyword_count(arguments->raw_command_line, "DATABASE") > 1 ||
+         token_keyword_count(arguments->raw_command_line, "RECURSIVE") > 1 ||
          token_keyword_count(arguments->raw_command_line, "DRYRUN") > 1 ||
          token_keyword_count(arguments->raw_command_line, "APPLY") > 1 ||
          token_keyword_count(arguments->raw_command_line, "SAVE") > 1))
@@ -348,6 +349,132 @@ DeficonsDeleteArgsStatus deficons_delete_validate_args(
     return DEFICONS_DELETE_ARGS_OK;
 }
 
+DeficonsDeleteArgsStatus deficons_move_validate_args(
+    const DeficonsMoveArgs *arguments)
+{
+    int position_count;
+    int mode_count;
+
+    if (arguments == NULL || arguments->type == NULL)
+    {
+        return DEFICONS_DELETE_ARGS_MISSING_TYPE;
+    }
+    if (arguments->type[0] == '\0')
+    {
+        return DEFICONS_DELETE_ARGS_EMPTY_TYPE;
+    }
+    if ((arguments->parent != NULL && arguments->parent[0] == '\0') ||
+        (arguments->before != NULL && arguments->before[0] == '\0') ||
+        (arguments->after != NULL && arguments->after[0] == '\0'))
+    {
+        return DEFICONS_DELETE_ARGS_UNKNOWN_ARGUMENTS;
+    }
+    if (arguments->forbidden_switches)
+    {
+        return DEFICONS_DELETE_ARGS_UNKNOWN_ARGUMENTS;
+    }
+    position_count = arguments->first + arguments->last +
+        (arguments->before != NULL) + (arguments->after != NULL);
+    if (position_count > 1)
+    {
+        return DEFICONS_DELETE_ARGS_MODE_CONFLICT;
+    }
+    if (position_count == 0 && arguments->parent == NULL)
+    {
+        return DEFICONS_DELETE_ARGS_UNKNOWN_ARGUMENTS;
+    }
+    mode_count = arguments->dryrun + arguments->apply + arguments->save;
+    if (mode_count > 1 || (arguments->output != NULL && mode_count != 0))
+    {
+        return DEFICONS_DELETE_ARGS_MODE_CONFLICT;
+    }
+    if (arguments->database != NULL &&
+        (arguments->apply || arguments->save))
+    {
+        return DEFICONS_DELETE_ARGS_DATABASE_WITH_DIRECT_MODE;
+    }
+    if (arguments->output != NULL && arguments->output[0] == '\0')
+    {
+        return DEFICONS_DELETE_ARGS_EMPTY_OUTPUT;
+    }
+    if (arguments->database != NULL && arguments->database[0] == '\0')
+    {
+        return DEFICONS_DELETE_ARGS_EMPTY_DATABASE;
+    }
+    if (arguments->raw_command_line != NULL &&
+        (token_keyword_count(arguments->raw_command_line, "TYPE") > 1 ||
+         token_keyword_count(arguments->raw_command_line, "PARENT") > 1 ||
+         token_keyword_count(arguments->raw_command_line, "OUTPUT") > 1 ||
+         token_keyword_count(arguments->raw_command_line, "DATABASE") > 1 ||
+         token_keyword_count(arguments->raw_command_line, "FIRST") > 1 ||
+         token_keyword_count(arguments->raw_command_line, "LAST") > 1 ||
+         token_keyword_count(arguments->raw_command_line, "BEFORE") > 1 ||
+         token_keyword_count(arguments->raw_command_line, "AFTER") > 1 ||
+         token_keyword_count(arguments->raw_command_line, "DRYRUN") > 1 ||
+         token_keyword_count(arguments->raw_command_line, "APPLY") > 1 ||
+         token_keyword_count(arguments->raw_command_line, "SAVE") > 1 ||
+         token_keyword_has_value(arguments->raw_command_line, "FIRST") ||
+         token_keyword_has_value(arguments->raw_command_line, "LAST") ||
+         (token_keyword_count(arguments->raw_command_line, "BEFORE") &&
+          arguments->before == NULL) ||
+         (token_keyword_count(arguments->raw_command_line, "AFTER") &&
+          arguments->after == NULL)))
+    {
+        return DEFICONS_DELETE_ARGS_DUPLICATE;
+    }
+    return DEFICONS_DELETE_ARGS_OK;
+}
+
+DeficonsDeleteArgsStatus deficons_rename_validate_args(
+    const DeficonsRenameArgs *arguments)
+{
+    int mode_count;
+
+    if (arguments == NULL || arguments->type == NULL)
+    {
+        return DEFICONS_DELETE_ARGS_MISSING_TYPE;
+    }
+    if (arguments->type[0] == '\0')
+    {
+        return DEFICONS_DELETE_ARGS_EMPTY_TYPE;
+    }
+    if (arguments->new_name == NULL || arguments->new_name[0] == '\0' ||
+        arguments->forbidden_switches)
+    {
+        return DEFICONS_DELETE_ARGS_UNKNOWN_ARGUMENTS;
+    }
+    mode_count = arguments->dryrun + arguments->apply + arguments->save;
+    if (mode_count > 1 || (arguments->output != NULL && mode_count != 0))
+    {
+        return DEFICONS_DELETE_ARGS_MODE_CONFLICT;
+    }
+    if (arguments->database != NULL &&
+        (arguments->apply || arguments->save))
+    {
+        return DEFICONS_DELETE_ARGS_DATABASE_WITH_DIRECT_MODE;
+    }
+    if (arguments->output != NULL && arguments->output[0] == '\0')
+    {
+        return DEFICONS_DELETE_ARGS_EMPTY_OUTPUT;
+    }
+    if (arguments->database != NULL && arguments->database[0] == '\0')
+    {
+        return DEFICONS_DELETE_ARGS_EMPTY_DATABASE;
+    }
+    if (arguments->raw_command_line != NULL &&
+        (token_keyword_count(arguments->raw_command_line, "TYPE") > 1 ||
+         token_keyword_count(arguments->raw_command_line, "NEWNAME") > 1 ||
+         token_keyword_count(arguments->raw_command_line, "OUTPUT") > 1 ||
+         token_keyword_count(arguments->raw_command_line, "DATABASE") > 1 ||
+         token_keyword_count(arguments->raw_command_line, "DRYRUN") > 1 ||
+         token_keyword_count(arguments->raw_command_line, "APPLY") > 1 ||
+         token_keyword_count(arguments->raw_command_line, "SAVE") > 1))
+    {
+        return DEFICONS_DELETE_ARGS_DUPLICATE;
+    }
+    return DEFICONS_DELETE_ARGS_OK;
+}
+
 const char *deficons_delete_args_status_message(
     DeficonsDeleteArgsStatus status)
 {
@@ -364,7 +491,7 @@ const char *deficons_delete_args_status_message(
         case DEFICONS_DELETE_ARGS_EMPTY_DATABASE:
             return "DELETE DATABASE value is empty";
         case DEFICONS_DELETE_ARGS_UNKNOWN_ARGUMENTS:
-            return "DELETE accepts only TYPE, DATABASE, and OUTPUT";
+            return "the command contains missing or unsupported arguments";
         case DEFICONS_DELETE_ARGS_DUPLICATE:
             return "DELETE arguments must not be repeated";
         case DEFICONS_DELETE_ARGS_MODE_CONFLICT:

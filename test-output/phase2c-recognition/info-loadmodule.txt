@@ -1,0 +1,39 @@
+rc=0
+DefIconsCLI 0.9.0 - Type Information
+
+Database:       ENV:DefIcons.prefs
+Type:           loadmodule
+Parent:         tool
+Generation:     3
+Has children:   No
+
+Resolution basis: filesystem-derived; not the live Workbench cache
+
+ACTIVE (ENV:Sys) - Inherited
+  Source type:  tool
+  Logical path: ENV:Sys/def_tool.info
+  Physical path: RAM Disk:ENV/sys/def_tool.info
+  Icon type: 3
+  Default Tool: (not set)
+  ToolTypes: 1 total, 0 empty; readable (graphical payloads omitted)
+
+  Application ToolTypes:
+    (none)
+  Graphical ToolTypes: None
+  Duplicate application keys: None; malformed entries present
+
+PERSISTENT (ENVARC:Sys) - Inherited
+  Source type:  tool
+  Logical path: ENVARC:Sys/def_tool.info
+  Physical path: Workbench:Prefs/Env-Archive/Sys/def_tool.info
+  Icon type: 3
+  Default Tool: (not set)
+  ToolTypes: 1 total, 0 empty; readable (graphical payloads omitted)
+
+  Application ToolTypes:
+    (none)
+  Graphical ToolTypes: None
+  Duplicate application keys: None; malformed entries present
+
+Active/persistent association: Same
+

@@ -1510,6 +1510,118 @@ cleanup:
     return result;
 }
 
+static int test_hierarchy_mutations(void)
+{
+    static const ShapeType shape[] = {
+        {"ascii", -1},
+        {"basic", 0},
+        {"bbasic", 1},
+        {"deep", 2},
+        {"c", 0},
+        {"cpp", 0},
+        {"picture", -1},
+        {"bitmap", 6}
+    };
+    DeficonsDatabase *database = NULL;
+    DeficonsDeleteResult deleted;
+    DeficonsHierarchyResult moved;
+    DeficonsHierarchyResult renamed;
+    DeficonsMergeError error;
+    int success = 1;
+
+    memset(&deleted, 0, sizeof(deleted));
+    memset(&moved, 0, sizeof(moved));
+    memset(&renamed, 0, sizeof(renamed));
+    if (!build_database(shape, 8, &database))
+    {
+        return 0;
+    }
+    success &= deficons_merge_delete_leaf(
+                   database, "basic", &deleted, &error) ==
+                   DEFICONS_MERGE_TYPE_HAS_CHILDREN;
+    deficons_delete_result_free(&deleted);
+    success &= deficons_merge_delete_subtree(
+                   database, "basic", &deleted, &error) ==
+                   DEFICONS_MERGE_OK &&
+               deleted.deleted_count == 3 &&
+               deleted.database->type_count == 5 &&
+               strcmp(deleted.database->types[1].type_name, "c") == 0 &&
+               strcmp(deleted.database->types[2].type_name, "cpp") == 0 &&
+               verify_serializable(deleted.database);
+    deficons_delete_result_free(&deleted);
+    success &= deficons_merge_delete_subtree(
+                   database, "ascii", &deleted, &error) ==
+                   DEFICONS_MERGE_OK &&
+               deleted.database->type_count == 2;
+    deficons_delete_result_free(&deleted);
+
+    success &= deficons_merge_move_subtree(
+                   database, "bbasic", "ascii",
+                   DEFICONS_MERGE_LAST_CHILD, NULL,
+                   &moved, &error) == DEFICONS_MERGE_OK &&
+               moved.descendant_count == 1 &&
+               strcmp(moved.database->types[4].type_name, "bbasic") == 0 &&
+               moved.database->types[4].parent_index == 0 &&
+               moved.database->types[5].parent_index == 4 &&
+               verify_serializable(moved.database);
+    deficons_hierarchy_result_free(&moved);
+    success &= deficons_merge_move_subtree(
+                   database, "cpp", NULL, DEFICONS_MERGE_FIRST_CHILD,
+                   NULL, &moved, &error) == DEFICONS_MERGE_OK &&
+               strcmp(moved.database->types[1].type_name, "cpp") == 0 &&
+               moved.database->types[1].parent_index == 0;
+    deficons_hierarchy_result_free(&moved);
+    success &= deficons_merge_move_subtree(
+                   database, "basic", "bbasic",
+                   DEFICONS_MERGE_LAST_CHILD, NULL,
+                   &moved, &error) == DEFICONS_MERGE_CYCLE;
+    deficons_hierarchy_result_free(&moved);
+    success &= deficons_merge_move_subtree(
+                   database, "c", NULL, DEFICONS_MERGE_BEFORE_TYPE,
+                   "cpp", &moved, &error) == DEFICONS_MERGE_OK &&
+               !moved.changed;
+    deficons_hierarchy_result_free(&moved);
+
+    success &= deficons_merge_rename_type(
+                   database, "basic", "basiclang",
+                   &renamed, &error) == DEFICONS_MERGE_OK &&
+               strcmp(renamed.database->types[1].type_name,
+                      "basiclang") == 0 &&
+               renamed.database->types[2].parent_index == 1 &&
+               verify_serializable(renamed.database);
+    deficons_hierarchy_result_free(&renamed);
+    success &= deficons_merge_rename_type(
+                   database, "basic", "BASIC",
+                   &renamed, &error) == DEFICONS_MERGE_OK &&
+               renamed.changed &&
+               strcmp(renamed.database->types[1].type_name, "BASIC") == 0;
+    deficons_hierarchy_result_free(&renamed);
+    success &= deficons_merge_rename_type(
+                   database, "basic", "bad/name",
+                   &renamed, &error) == DEFICONS_MERGE_INVALID_NAME;
+    deficons_hierarchy_result_free(&renamed);
+    success &= deficons_merge_rename_type(
+                   database, "basic", "basic",
+                   &renamed, &error) == DEFICONS_MERGE_OK &&
+               !renamed.changed;
+    deficons_hierarchy_result_free(&renamed);
+    success &= deficons_merge_delete_subtree(
+                   database, "missing", &deleted, &error) ==
+                   DEFICONS_MERGE_TYPE_NOT_FOUND;
+
+    deficons_delete_result_free(&deleted);
+    deficons_free_database(database);
+    if (!success)
+    {
+        fprintf(stderr, "FAIL hierarchical delete, move and rename coverage\n");
+    }
+    else
+    {
+        printf("PASS hierarchical subtree delete, move and rename coverage\n");
+    }
+    return success;
+}
+
 int main(int argc, char **argv)
 {
     int success;
@@ -1526,6 +1638,7 @@ int main(int argc, char **argv)
               test_position_failures() &&
               test_replacement_shapes() &&
               test_identical_replacement_positions() &&
+              test_hierarchy_mutations() &&
               test_failures();
     return success ? 0 : 1;
 }

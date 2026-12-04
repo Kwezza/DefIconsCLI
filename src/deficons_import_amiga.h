@@ -38,11 +38,28 @@ DeficonsImportAmigaStatus deficons_delete_amiga_run_mode(
     const char *type_name,
     const char *database_path,
     const char *output_path,
-    DeficonsDatabaseEditMode edit_mode);
+    DeficonsDatabaseEditMode edit_mode,
+    int recursive);
 
 DeficonsImportAmigaStatus deficons_delete_amiga_run(
     const char *type_name,
     const char *database_path,
     const char *output_path);
+
+DeficonsImportAmigaStatus deficons_move_amiga_run_mode(
+    const char *type_name,
+    const char *parent_name,
+    const char *database_path,
+    const char *output_path,
+    DeficonsDatabaseEditMode edit_mode,
+    DeficonsMergePosition position,
+    const char *reference_type);
+
+DeficonsImportAmigaStatus deficons_rename_amiga_run_mode(
+    const char *type_name,
+    const char *new_name,
+    const char *database_path,
+    const char *output_path,
+    DeficonsDatabaseEditMode edit_mode);
 
 #endif

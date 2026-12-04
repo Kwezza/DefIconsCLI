@@ -1,5 +1,48 @@
 # Changelog
 
+## Current development
+
+- Add `CHECK ALL [VERBOSE|QUIET]` with independent active/persistent database
+  validation, semantic comparison, associated-icon checks and bounded
+  transaction-recovery reporting.
+- Expose RESTORE `DRYRUN`, `APPLY` and `SAVE` while preserving legacy RESTORE.
+- Fix RESTORE APPLY on lazy ENV storage by using the verified active direct-write
+  transaction path, preserving persistent storage on active-only updates.
+
+## 0.9.0
+
+- Change the pre-release identity to 0.9.0 / Amiga `$VER` 0.9.
+- Add recursive `DELETE` subtree removal while preserving leaf-only behavior
+  when `RECURSIVE` is absent.
+- Add `MOVE` for FIRST/LAST/BEFORE/AFTER sibling ordering and complete-subtree
+  reparenting, including no-op detection and cycle protection.
+- Add `RENAME` with case-insensitive duplicate checks, printable/icon-safe name
+  validation, case-only spelling changes and preservation of descendants.
+- Route all hierarchy mutations through the existing create-only output,
+  DRYRUN, verified APPLY/SAVE transaction and rollback services.
+- Reject active-only APPLY when active and persistent preference paths resolve
+  to the same physical database; retain single-write SAVE alias behavior.
+- Add semantic multilevel hierarchy tests and disposable WinUAE acceptance for
+  recursive deletion, reparenting and rename.
+- Fix MOVE/RENAME SAVE no-op handling so persistent storage is synchronized
+  even when the active mutation is already satisfied.
+- Reject multiple-root promotion as native-editor incompatible; MOVE ROOT is
+  not exposed.
+- Add `DELETEICON`, `SETTOOLTYPE` and `DELETETOOLTYPE` for dedicated icon and
+  individual ToolType management. The commands reuse staged icon
+  transactions, preserve unrelated DiskObject metadata and protect NewIcons
+  graphical ToolTypes. DELETEICON APPLY refuses when a persistent dedicated
+  icon could be reloaded into ENV.
+- Make SETICON preserve the target's application ToolTypes by default while
+  retaining the supplied icon's NewIcons graphical entries. USESOURCE continues
+  to retain the complete supplied metadata set.
+- Stabilize native ToolType KEY/VALUE arguments across ReadArgs buffer reuse and
+  avoid genuine SAVE no-op rewrites after semantic verification.
+- Route metadata-preserving SETICON active updates through the verified lazy-ENV
+  shadow path, avoiding DOS 203 rename collisions and rollback ambiguity.
+- Preserve legacy binary NewIcons attribution entries in CHECK/INFO diagnostics
+  instead of reporting them as malformed application ToolTypes.
+
 ## 0.8.0
 
 - Add direct recognition-database editing to IMPORT INI and DELETE. OUTPUT,

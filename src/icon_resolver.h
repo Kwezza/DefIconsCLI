@@ -3,6 +3,7 @@
 
 #include <stddef.h>
 #include "deficons_types.h"
+#include "icon_tooltypes.h"
 
 #define DEFICONS_ICON_PATH_MAX 512
 #define DEFICONS_ICON_TOOLTYPE_ENTRY_MAX 512
@@ -37,6 +38,7 @@ typedef struct IconCandidate {
     long error_code;
     char *resolved_path;
     char *default_tool;
+    char **tooltypes;
     size_t tooltype_count;
     size_t empty_tooltype_count;
     int tooltypes_readable;
@@ -48,6 +50,7 @@ typedef IconProbeStatus (*IconProbeFn)(const char *icon_path_without_info,
                                       int *used_fallback_out,
                                       char **resolved_path_out,
                                       char **default_tool_out,
+                                      char ***tooltypes_out,
                                       size_t *tooltype_count_out,
                                       size_t *empty_tooltype_count_out,
                                       int *tooltypes_readable_out,
@@ -75,6 +78,7 @@ typedef struct IconResolution {
     int icon_type;
     long error_code;
     const char *default_tool;
+    char **tooltypes;
     size_t tooltype_count;
     size_t empty_tooltype_count;
     int tooltypes_readable;

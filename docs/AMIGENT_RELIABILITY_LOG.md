@@ -5,6 +5,84 @@ infrastructure results. A communication failure is not classified as a
 DefIconsCLI crash or test failure unless independent command, screen, task or
 output evidence establishes one.
 
+## 2026-12-03 physical A600 Phase 2D and WinUAE retest
+
+The physical target was positively identified as `A600` at
+`192.168.11.195` before mutations. A power interruption occurred during the
+acceptance session; reconnection and a controlled reboot both reidentified the
+same 68040/FPU AmigaOS 3.2 machine. The interruption preserved saved databases
+and icon state, and the subsequent restoration removed every Phase 2D
+transaction artifact.
+
+The A600 test exposed a genuine DOS 203 lazy-ENV race, separate from transport
+reliability. A persistent create made the previously absent active icon visible
+through `ENV:` before the active stage inspected it. The production fix passed
+host regression, stock 68000 build, a WinUAE retest and a physical A600 retest.
+
+`amiga_screenshot` remained unavailable because the MCP image type could not
+be serialized. `amiga_screen_diff` could save a physical window image, but the
+opened fixture drawer did not populate its icon pane; no visual success claim
+was made.
+
+One full A600 CHECK exceeded the Amigent ARexx request timeout and remained as
+a real DefIconsCLI background process. It completed during a subsequent wait.
+The same run reached the pre-existing `System:Prefs/Pointer` request and the
+user cancelled that requester. No CHECK command was repeated.
+
+WinUAE was offline at the start of the corrected-build retest. The registry
+identified the confirmed loopback target as `WinUAE` at `127.0.0.1`; the
+documented WinUAE-only restart was used, followed by fresh status
+identification. The lazy-ENV retest passed. Database SAVE/DELETE returned RC 5
+because empty DBK cleanup directories remained locked. A WinUAE reboot released
+them and only the two named empty directories were removed. Both WinUAE
+databases were restored byte-for-byte.
+
+## 2026-12-02 Phase 2C icon-acceptance interruptions
+
+The authorised WinUAE target was reidentified as `WinUAE` at `127.0.0.1`
+before every recovered batch. Amigent intermittently lost its command/data
+channel during bounded file reads, an upload, a long multi-command script,
+one SAVE and post-reboot inspections. Reconnection was not attempted in a
+retry loop: completed state was inspected after the documented WinUAE-only
+restart, and interrupted transactions were not blindly repeated.
+
+Recovery distinguished:
+
+- Amigent communications loss, where `amiga_status` history recorded a
+  daemon/channel failure;
+- the user-observed WinUAE boot failure (`DefIcons: Cannot load preferences
+  because device or volume is not mounted`);
+- an actual DefIconsCLI DOS 203 SETICON transaction defect, independently
+  reproduced and corrected;
+- successful planned reboots for APPLY, SAVE, deletion and recognition tests.
+
+Screenshot capture failed to serialize its MCP image type. No capture device
+was configured and ffmpeg was unavailable. The project Windows-side fallback
+`scripts\Save-WinUAEScreenshot.ps1` succeeded. Workbench menu-driven Update,
+Select contents and Information actions then produced visual evidence for
+Classic, NewIcons and Colour normal/selected states and the generated MOD
+Information metadata. The fallback therefore completed the visual gate.
+
+All installed databases and the modified `def_mod.info` were restored and
+independently verified after a final reboot. Phase 2C DIC/DBK recovery
+directories were removed individually after hash verification. No physical
+A600, assignment change, startup edit, memory change or fleet operation
+occurred.
+
+## 2026-12-02 Phase 1 editor interaction incident
+
+Disposable hierarchy APPLY/SAVE and fault-injection testing completed before
+the incident. During subsequent official-editor navigation, an editor list
+interaction caused `amigentd` to stop answering. Bounded `wait_up` calls timed
+out. WinUAE GDB status still reported `running`; its earlier detailed status
+reported `host-paused`, so an explicit resume was issued and a following status
+again reported `running`.
+
+The daemon remained unavailable. No force restart, power action, memory
+modification, installed-database change or physical-A600 command was attempted.
+Runtime recognition/reboot tests and further editor save/reopen cases are
+therefore recorded as NOT TESTED, not as DefIconsCLI failures.
+
 ## 2026-11-27 SAVE Phase 1 cleanup incident
 
 The isolated cross-volume SAVE matrix completed and its native logs were

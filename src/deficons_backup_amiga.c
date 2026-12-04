@@ -42,11 +42,13 @@ typedef struct BackupInput {
 
 typedef struct RestoreDestination {
     char path[BACKUP_PATH_MAX];
+    char physical_path[BACKUP_PATH_MAX];
     char directory[BACKUP_PATH_MAX];
     char stage[BACKUP_PATH_MAX];
     char recovery[BACKUP_PATH_MAX];
     char held[BACKUP_PATH_MAX];
     int exists;
+    int recovery_created;
     int committed;
     int staged;
     int held_original;
@@ -54,6 +56,7 @@ typedef struct RestoreDestination {
     int commit_attempted;
     int rollback_complete;
     int direct_write;
+    int physical_shadow_write;
 } RestoreDestination;
 
 static int split_path(const char *path,
@@ -375,6 +378,71 @@ static int create_temp_directory(const char *parent,
     return 0;
 }
 
+static BPTR create_restore_stage_file(
+    const char *parent,
+    RestoreDestination *destination,
+    LONG *dos_error_out)
+{
+    struct DateStamp stamp;
+    unsigned long attempt;
+
+    DateStamp(&stamp);
+    for (attempt = 0; attempt < BACKUP_TEMP_ATTEMPTS; attempt++)
+    {
+        char prefix[32];
+        char name[64];
+        int length = sprintf(prefix, "DBK%04lx%06lx%04lx%02lx",
+                             (unsigned long)stamp.ds_Days,
+                             (unsigned long)stamp.ds_Minute,
+                             (unsigned long)stamp.ds_Tick,
+                             attempt);
+        BPTR file;
+
+        if (length < 0 || (size_t)length >= sizeof(prefix))
+        {
+            *dos_error_out = ERROR_LINE_TOO_LONG;
+            return 0;
+        }
+        sprintf(name, "%s-stage.prefs", prefix);
+        if (!append_component(parent, name, destination->stage,
+                              sizeof(destination->stage)))
+        {
+            *dos_error_out = ERROR_LINE_TOO_LONG;
+            return 0;
+        }
+        file = Open((STRPTR)destination->stage, MODE_NEWFILE);
+        if (file != 0)
+        {
+            sprintf(name, "%s-recovery.prefs", prefix);
+            if (!append_component(parent, name, destination->recovery,
+                                  sizeof(destination->recovery)))
+            {
+                Close(file);
+                DeleteFile((STRPTR)destination->stage);
+                *dos_error_out = ERROR_LINE_TOO_LONG;
+                return 0;
+            }
+            sprintf(name, "%s-held.prefs", prefix);
+            if (!append_component(parent, name, destination->held,
+                                  sizeof(destination->held)))
+            {
+                Close(file);
+                DeleteFile((STRPTR)destination->stage);
+                *dos_error_out = ERROR_LINE_TOO_LONG;
+                return 0;
+            }
+            return file;
+        }
+        *dos_error_out = IoErr();
+        if (*dos_error_out != ERROR_OBJECT_EXISTS)
+        {
+            return 0;
+        }
+    }
+    *dos_error_out = ERROR_OBJECT_EXISTS;
+    return 0;
+}
+
 static int write_all(BPTR file,
                      const unsigned char *data,
                      size_t size,
@@ -515,6 +583,92 @@ static int output_bytes_equal(const char *path,
     }
     Close(file);
     return 1;
+}
+
+static int overwrite_file(const char *source,
+                          const char *destination,
+                          LONG *dos_error_out)
+{
+#ifdef _WIN32
+    return copy_file(source, destination, dos_error_out);
+#else
+    unsigned char buffer[BACKUP_BUFFER_SIZE];
+    BPTR source_file = Open((STRPTR)source, MODE_OLDFILE);
+    BPTR destination_file;
+    size_t bytes_written = 0;
+    LONG count;
+
+    if (source_file == 0)
+    {
+        *dos_error_out = IoErr();
+        return 0;
+    }
+    destination_file = Open((STRPTR)destination, MODE_READWRITE);
+    if (destination_file == 0)
+    {
+        *dos_error_out = IoErr();
+        if (*dos_error_out != ERROR_OBJECT_NOT_FOUND &&
+            *dos_error_out != ERROR_DIR_NOT_FOUND)
+        {
+            Close(source_file);
+            return 0;
+        }
+        destination_file = Open((STRPTR)destination, MODE_NEWFILE);
+        if (destination_file == 0)
+        {
+            *dos_error_out = IoErr();
+            Close(source_file);
+            return 0;
+        }
+    }
+    if (Seek(destination_file, 0, OFFSET_BEGINNING) < 0)
+    {
+        *dos_error_out = IoErr();
+        Close(destination_file);
+        Close(source_file);
+        return 0;
+    }
+    while ((count = Read(source_file, buffer, sizeof(buffer))) > 0)
+    {
+        if (Write(destination_file, buffer, count) != count)
+        {
+            *dos_error_out = IoErr();
+            if (*dos_error_out == 0)
+            {
+                *dos_error_out = ERROR_DISK_FULL;
+            }
+            Close(destination_file);
+            Close(source_file);
+            return 0;
+        }
+        bytes_written += (size_t)count;
+    }
+    if (count < 0 ||
+        SetFileSize(destination_file, (LONG)bytes_written,
+                    OFFSET_BEGINNING) != (LONG)bytes_written ||
+        !Flush(destination_file))
+    {
+        if (*dos_error_out == 0)
+        {
+            *dos_error_out = IoErr();
+        }
+        Close(destination_file);
+        Close(source_file);
+        return 0;
+    }
+    if (!Close(destination_file))
+    {
+        *dos_error_out = IoErr();
+        Close(source_file);
+        return 0;
+    }
+    if (!Close(source_file))
+    {
+        *dos_error_out = IoErr();
+        return 0;
+    }
+    return 1;
+#endif
 }
 
 static int files_equal(const char *left,
@@ -952,40 +1106,18 @@ static int prepare_destination(RestoreDestination *destination,
     destination->exists = lock != 0;
     if (lock != 0)
     {
+#ifndef _WIN32
+        if (!NameFromLock(lock, (STRPTR)destination->physical_path,
+                          sizeof(destination->physical_path)))
+        {
+            destination->physical_path[0] = '\0';
+        }
+#endif
         UnLock(lock);
     }
-    if (!create_temp_directory(parent, destination->directory,
-                               sizeof(destination->directory), &dos_error))
-    {
-        deficons_diagnostic_printf(
-                "DefIconsCLI: Error: Cannot create the restore staging directory.\n"
-                "  Destination: %s\n"
-                "  DOS error: %ld.\n",
-                destination->path, (long)dos_error);
-        return 0;
-    }
-    destination->directory_created = 1;
-    if (!append_component(destination->directory, "stage.prefs",
-                           destination->stage,
-                           sizeof(destination->stage)) ||
-        !append_component(destination->directory, "recovery.prefs",
-                          destination->recovery,
-                          sizeof(destination->recovery)) ||
-        !append_component(destination->directory, "held.prefs",
-                          destination->held,
-                          sizeof(destination->held)))
-    {
-        deficons_diagnostic_printf(
-                "DefIconsCLI: Error: Cannot prepare the restore staging paths.\n"
-                "  Destination: %s.\n",
-                destination->path);
-        return 0;
-    }
-
-    file = Open((STRPTR)destination->stage, MODE_NEWFILE);
+    file = create_restore_stage_file(parent, destination, &dos_error);
     if (file == 0)
     {
-        dos_error = IoErr();
         deficons_diagnostic_printf(
                 "DefIconsCLI: Error: Cannot create the staged restore.\n"
                 "  Destination: %s\n"
@@ -1034,6 +1166,7 @@ static int prepare_destination(RestoreDestination *destination,
                 (long)dos_error);
         return 0;
     }
+    destination->recovery_created = destination->exists;
     if (destination->exists &&
         !files_equal(destination->path, destination->recovery,
                      &dos_error))
@@ -1055,7 +1188,45 @@ static int commit_destination(RestoreDestination *destination)
     destination->commit_attempted = 1;
     if (destination->direct_write)
     {
-        if (!copy_file(destination->stage, destination->path, &dos_error))
+        if (files_equal(destination->stage, destination->path, &dos_error))
+        {
+            destination->committed = 1;
+            destination->staged = 1;
+            return 1;
+        }
+        if (!destination->exists)
+        {
+            if (!copy_file(destination->stage, destination->path, &dos_error))
+            {
+                deficons_diagnostic_printf(
+                        "DefIconsCLI: Error: Cannot create the active shadow.\n"
+                        "  Destination: %s\n"
+                        "  DOS error: %ld.\n",
+                        destination->path, (long)dos_error);
+                return 0;
+            }
+            destination->staged = 1;
+            destination->committed = 1;
+            return 1;
+        }
+        if (destination->physical_shadow_write &&
+            destination->physical_path[0] != '\0' &&
+            !DeleteFile((STRPTR)destination->physical_path))
+        {
+            dos_error = IoErr();
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: Error: Cannot replace the active shadow.\n"
+                    "  Destination: %s\n"
+                    "  DOS error: %ld.\n",
+                    destination->path, (long)dos_error);
+            return 0;
+        }
+        if (!(destination->physical_shadow_write &&
+                  destination->physical_path[0] != '\0'
+                  ? copy_file(destination->stage,
+                              destination->physical_path, &dos_error)
+                  : overwrite_file(destination->stage,
+                                   destination->path, &dos_error)))
         {
             deficons_diagnostic_printf(
                     "DefIconsCLI: Error: Cannot install the active shadow.\n"
@@ -1108,8 +1279,27 @@ static int rollback_destination(RestoreDestination *destination)
         LONG dos_error = 0;
         if (destination->exists)
         {
-            if (!copy_file(destination->recovery, destination->path,
-                           &dos_error) ||
+            if (destination->physical_shadow_write &&
+                destination->physical_path[0] != '\0')
+            {
+                BPTR shadow = Lock(
+                    (STRPTR)destination->physical_path, ACCESS_READ);
+                if (shadow != 0)
+                {
+                    UnLock(shadow);
+                    if (!DeleteFile(
+                            (STRPTR)destination->physical_path))
+                    {
+                        dos_error = IoErr();
+                    }
+                }
+            }
+            if (!(destination->physical_shadow_write &&
+                      destination->physical_path[0] != '\0'
+                      ? copy_file(destination->recovery,
+                                  destination->physical_path, &dos_error)
+                      : overwrite_file(destination->recovery,
+                                       destination->path, &dos_error)) ||
                 !files_equal(destination->recovery, destination->path,
                              &dos_error))
             {
@@ -1192,20 +1382,42 @@ static int rollback_destination(RestoreDestination *destination)
 
 static int delete_released_object(const char *path)
 {
+#ifndef _WIN32
+    char physical_path[BACKUP_PATH_MAX];
+#endif
     unsigned int attempt;
 
     /* The 3.2 ENV handler can retain a short-lived lock after a shadow write. */
     for (attempt = 0; attempt < 5; attempt++)
     {
+        LONG dos_error;
+
         if (DeleteFile((STRPTR)path))
         {
             return 1;
         }
-        if (IoErr() != ERROR_OBJECT_IN_USE)
+        dos_error = IoErr();
+        if (dos_error != ERROR_OBJECT_IN_USE &&
+            dos_error != ERROR_OBJECT_NOT_FOUND)
         {
             return 0;
         }
 #ifndef _WIN32
+        if (dos_error == ERROR_OBJECT_NOT_FOUND)
+        {
+            BPTR object_lock = Lock((STRPTR)path, ACCESS_READ);
+            if (object_lock != 0)
+            {
+                int named = NameFromLock(
+                    object_lock, (STRPTR)physical_path,
+                    sizeof(physical_path));
+                UnLock(object_lock);
+                if (named && DeleteFile((STRPTR)physical_path))
+                {
+                    return 1;
+                }
+            }
+        }
         Delay(10);
 #endif
     }
@@ -1224,13 +1436,21 @@ static int cleanup_destination(RestoreDestination *destination)
         }
         else
         {
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: Warning: Cannot remove held original %s.\n"
+                    "  DOS error: %ld.\n",
+                    destination->held, (long)IoErr());
             result = 0;
         }
     }
-    if (destination->exists)
+    if (destination->recovery_created)
     {
         if (!delete_released_object(destination->recovery))
         {
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: Warning: Cannot remove recovery file %s.\n"
+                    "  DOS error: %ld.\n",
+                    destination->recovery, (long)IoErr());
             result = 0;
         }
     }
@@ -1238,6 +1458,10 @@ static int cleanup_destination(RestoreDestination *destination)
     {
         if (!delete_released_object(destination->stage))
         {
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: Warning: Cannot remove staged file %s.\n"
+                    "  DOS error: %ld.\n",
+                    destination->stage, (long)IoErr());
             result = 0;
         }
     }
@@ -1291,6 +1515,19 @@ DeficonsBackupStatus deficons_install_generated_database(
     {
         strncpy(destinations[0].path, DATABASE_ACTIVE_PATH,
                 sizeof(destinations[0].path) - 1);
+        if (same_lock_paths(DATABASE_ACTIVE_PATH,
+                            DATABASE_PERSISTENT_PATH) ||
+            same_physical_path(DATABASE_ACTIVE_PATH,
+                               DATABASE_PERSISTENT_PATH))
+        {
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: Error: APPLY cannot guarantee active-only "
+                    "storage because ENV:DefIcons.prefs and "
+                    "ENVARC:DefIcons.prefs resolve to the same physical "
+                    "database.\n"
+                    "Use SAVE, or separate the assignments, before writing.\n");
+            return DEFICONS_BACKUP_ERROR;
+        }
     }
 
     for (index = 0; index < destination_count; index++)
@@ -1420,6 +1657,15 @@ DeficonsBackupStatus deficons_restore_run(
     const char *backup_path,
     const char *explicit_database_path)
 {
+    return deficons_restore_run_mode(
+        backup_path, explicit_database_path, DEFICONS_RESTORE_LEGACY);
+}
+
+DeficonsBackupStatus deficons_restore_run_mode(
+    const char *backup_path,
+    const char *explicit_database_path,
+    DeficonsRestoreMode mode)
+{
     BackupInput backup;
     RestoreDestination destinations[2];
     RestoreDestination *active = &destinations[0];
@@ -1471,6 +1717,11 @@ DeficonsBackupStatus deficons_restore_run(
         strncpy(active->path, explicit_database_path,
                 sizeof(active->path) - 1);
     }
+    else if (mode == DEFICONS_RESTORE_APPLY)
+    {
+        strncpy(destinations[0].path, DATABASE_ACTIVE_PATH,
+                sizeof(destinations[0].path) - 1);
+    }
     else
     {
         strncpy(destinations[0].path, DATABASE_PERSISTENT_PATH,
@@ -1504,6 +1755,29 @@ DeficonsBackupStatus deficons_restore_run(
         }
     }
 
+    if (mode == DEFICONS_RESTORE_DRYRUN)
+    {
+        deficons_diagnostic_printf(
+            "DefIconsCLI %s - Database Restore Preview\n\n"
+            "Source:       %s\n"
+            "Types: %lu\n"
+            "Bytes to restore: %lu\n\n"
+            "Destinations\n",
+            DEFICONS_CLI_VERSION, backup_path, (unsigned long)type_count,
+            (unsigned long)backup.size);
+        for (index = 0; index < destination_count; index++)
+        {
+            deficons_diagnostic_printf(
+                "  %s: Validated; no changes made\n",
+                destinations[index].path);
+        }
+        deficons_diagnostic_printf(
+            "\nStatus: Preview completed successfully\n"
+            "No files modified.\n");
+        free(backup.data);
+        return DEFICONS_BACKUP_OK;
+    }
+
     for (index = 0; index < destination_count; index++)
     {
         if (!prepare_destination(&destinations[index],
@@ -1513,6 +1787,19 @@ DeficonsBackupStatus deficons_restore_run(
             success = 0;
             break;
         }
+        destinations[index].direct_write =
+#ifndef _WIN32
+            explicit_database_path == NULL &&
+            ((mode == DEFICONS_RESTORE_APPLY &&
+              destination_count == 1 && index == 0) ||
+             (mode != DEFICONS_RESTORE_APPLY &&
+              destination_count == 2 && index == 1))
+#else
+            0
+#endif
+            ;
+        destinations[index].physical_shadow_write =
+            0;
     }
     if (!success)
     {

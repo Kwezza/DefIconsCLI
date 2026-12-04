@@ -1,0 +1,39 @@
+rc=0
+DefIconsCLI 0.9.0 - Type Information
+
+Database:       ENV:DefIcons.prefs
+Type:           mod
+Parent:         music
+Generation:     3
+Has children:   No
+
+Resolution basis: filesystem-derived; not the live Workbench cache
+
+ACTIVE (ENV:Sys) - Own
+  Source type:  mod
+  Logical path: ENV:Sys/def_mod.info
+  Physical path: RAM Disk:ENV/sys/def_mod.info
+  Icon type: 4
+  Default Tool: Workbench:Programs/Eagleplayer2/Eagleplayer
+  ToolTypes: 0 total, 0 empty; readable (graphical payloads omitted)
+
+  Application ToolTypes:
+    (none)
+  Graphical ToolTypes: None
+  Duplicate application keys: None
+
+PERSISTENT (ENVARC:Sys) - Own
+  Source type:  mod
+  Logical path: ENVARC:Sys/def_mod.info
+  Physical path: Workbench:Prefs/Env-Archive/Sys/def_mod.info
+  Icon type: 4
+  Default Tool: Workbench:Programs/Eagleplayer2/Eagleplayer
+  ToolTypes: 0 total, 0 empty; readable (graphical payloads omitted)
+
+  Application ToolTypes:
+    (none)
+  Graphical ToolTypes: None
+  Duplicate application keys: None
+
+Active/persistent association: Same
+

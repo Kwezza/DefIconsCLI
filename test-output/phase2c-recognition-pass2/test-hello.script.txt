@@ -1,0 +1,42 @@
+rc=0
+DefIconsCLI 0.9.0 - File Identification Test
+
+File:              RAM:DefIconsFixtures-433eab53/files/hello.script
+Identification:    Identified
+Identification hook: Available
+Identified type:   script
+Parent type:       ascii
+Root category:     project
+Real .info file:   No
+Hierarchy source:  ENV:DefIcons.prefs
+
+FILE-ASSOCIATED ICON
+  Available:     Yes
+  Kind:          generated/default DiskObject
+  Workbench:     WBPROJECT (4)
+  Default Tool:  SYS:Tools/TextEdit
+  Stack:         4096
+  Dimensions:    54x22
+  ToolTypes:     0
+
+NATIVE DEFAULT TEMPLATE
+  Available:     Yes
+  Kind:          generated/default DiskObject
+  Workbench:     WBPROJECT (4)
+  Default Tool:  SYS:Tools/TextEdit
+  Stack:         4096
+  Dimensions:    54x22
+  ToolTypes:     0
+
+INFERRED TEMPLATE CANDIDATES
+  Basis: Filesystem and hierarchy inference only.
+  Runtime icon source: Not established by this section.
+  Active (ENV:Sys): Own; source=script; logical=ENV:Sys/def_script.info; candidate=RAM Disk:ENV/sys/def_script.info
+  Persistent (ENVARC:Sys): Own; source=script; logical=ENVARC:Sys/def_script.info; candidate=Workbench:Prefs/Env-Archive/Sys/def_script.info
+
+Expected type:   script
+Identified type: script
+Result:          PASS
+
+No files modified.
+

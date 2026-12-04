@@ -1,0 +1,39 @@
+rc=0
+DefIconsCLI 0.9.0 - Type Information
+
+Database:       ENV:DefIcons.prefs
+Type:           ilbm
+Parent:         picture
+Generation:     3
+Has children:   No
+
+Resolution basis: filesystem-derived; not the live Workbench cache
+
+ACTIVE (ENV:Sys) - Inherited
+  Source type:  picture
+  Logical path: ENV:Sys/def_picture.info
+  Physical path: RAM Disk:ENV/sys/def_picture.info
+  Icon type: 4
+  Default Tool: SYS:Utilities/MultiView
+  ToolTypes: 0 total, 0 empty; readable (graphical payloads omitted)
+
+  Application ToolTypes:
+    (none)
+  Graphical ToolTypes: None
+  Duplicate application keys: None
+
+PERSISTENT (ENVARC:Sys) - Inherited
+  Source type:  picture
+  Logical path: ENVARC:Sys/def_picture.info
+  Physical path: Workbench:Prefs/Env-Archive/Sys/def_picture.info
+  Icon type: 4
+  Default Tool: SYS:Utilities/MultiView
+  ToolTypes: 0 total, 0 empty; readable (graphical payloads omitted)
+
+  Application ToolTypes:
+    (none)
+  Graphical ToolTypes: None
+  Duplicate application keys: None
+
+Active/persistent association: Same
+

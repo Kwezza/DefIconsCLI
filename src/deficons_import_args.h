@@ -68,8 +68,37 @@ typedef struct DeficonsDeleteArgs {
     int dryrun;
     int apply;
     int save;
+    int recursive;
     const char *raw_command_line;
 } DeficonsDeleteArgs;
+
+typedef struct DeficonsMoveArgs {
+    const char *type;
+    const char *parent;
+    int first;
+    int last;
+    const char *before;
+    const char *after;
+    const char *output;
+    const char *database;
+    int dryrun;
+    int apply;
+    int save;
+    int forbidden_switches;
+    const char *raw_command_line;
+} DeficonsMoveArgs;
+
+typedef struct DeficonsRenameArgs {
+    const char *type;
+    const char *new_name;
+    const char *output;
+    const char *database;
+    int dryrun;
+    int apply;
+    int save;
+    int forbidden_switches;
+    const char *raw_command_line;
+} DeficonsRenameArgs;
 
 DeficonsImportArgsStatus deficons_import_validate_args(
     const DeficonsImportArgs *arguments);
@@ -79,5 +108,9 @@ DeficonsDeleteArgsStatus deficons_delete_validate_args(
     const DeficonsDeleteArgs *arguments);
 const char *deficons_delete_args_status_message(
     DeficonsDeleteArgsStatus status);
+DeficonsDeleteArgsStatus deficons_move_validate_args(
+    const DeficonsMoveArgs *arguments);
+DeficonsDeleteArgsStatus deficons_rename_validate_args(
+    const DeficonsRenameArgs *arguments);
 
 #endif

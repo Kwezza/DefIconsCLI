@@ -2,11 +2,23 @@
 #define DEFICONS_ICON_MUTATION_H
 
 #include "icon_clone.h"
+#include "icon_tooltypes.h"
 
 typedef enum IconMutationKind {
     ICON_MUTATION_SETICON = 0,
-    ICON_MUTATION_SETTOOL
+    ICON_MUTATION_SETTOOL,
+    ICON_MUTATION_SETTOOLTYPE,
+    ICON_MUTATION_DELETETOOLTYPE,
+    ICON_MUTATION_DELETEICON,
+    ICON_MUTATION_BACKUPICON,
+    ICON_MUTATION_RESTOREICON
 } IconMutationKind;
+
+typedef enum IconBackupScope {
+    ICON_BACKUP_SCOPE_EFFECTIVE = 0,
+    ICON_BACKUP_SCOPE_ACTIVE,
+    ICON_BACKUP_SCOPE_PERSISTENT
+} IconBackupScope;
 
 typedef enum IconMutationMode {
     ICON_MUTATION_DRYRUN = 0,
@@ -70,7 +82,10 @@ typedef struct IconMutationRequest {
     const char *type_name;
     const char *icon_path;
     const char *tool_path;
+    const char *backup_path;
+    IconBackupScope backup_scope;
     int clear_default_tool;
+    IconToolTypeChange tooltype_change;
     int replace;
 } IconMutationRequest;
 
@@ -101,6 +116,11 @@ typedef struct IconMutationFileOps {
                                            size_t default_tool_size,
                                            long *error_code_out,
                                            void *context);
+    IconToolTypeStatus (*inspect_tooltype_change)(
+        const char *path,
+        const IconToolTypeChange *change,
+        long *error_code_out,
+        void *context);
     int (*program_exists)(const char *path,
                           long *error_code_out,
                           void *context);
@@ -124,11 +144,47 @@ typedef struct IconMutationFileOps {
         size_t backup_path_size,
         IconMutationTransaction *transaction_out,
         void *context);
+    IconMutationInstallStatus (*install_seticon_detailed)(
+        const char *source_path,
+        const char *metadata_source_path,
+        const char *destination_path,
+        int override_default_tool,
+        const char *default_tool,
+        int replace,
+        char *backup_path,
+        size_t backup_path_size,
+        IconMutationTransaction *transaction_out,
+        int active_destination,
+        void *context);
     IconMutationInstallStatus (*install_active_icon_detailed)(
         const char *source_path,
         const char *destination_path,
         int override_default_tool,
         const char *default_tool,
+        int replace,
+        char *backup_path,
+        size_t backup_path_size,
+        IconMutationTransaction *transaction_out,
+        void *context);
+    IconMutationInstallStatus (*install_tooltype_detailed)(
+        const char *source_path,
+        const char *destination_path,
+        const IconToolTypeChange *change,
+        int replace,
+        char *backup_path,
+        size_t backup_path_size,
+        IconMutationTransaction *transaction_out,
+        int active_destination,
+        void *context);
+    IconMutationInstallStatus (*delete_icon_detailed)(
+        const char *destination_path,
+        char *backup_path,
+        size_t backup_path_size,
+        IconMutationTransaction *transaction_out,
+        void *context);
+    IconMutationInstallStatus (*install_exact_icon_detailed)(
+        const char *source_path,
+        const char *destination_path,
         int replace,
         char *backup_path,
         size_t backup_path_size,
@@ -152,6 +208,7 @@ typedef struct IconMutationReport {
     int clear_default_tool;
     char type_name[DEFICONS_MAX_TYPE_NAME];
     char source_path[DEFICONS_ICON_PATH_MAX];
+    char backup_file[DEFICONS_ICON_PATH_MAX];
     char effective_source_type[DEFICONS_MAX_TYPE_NAME];
     char active_destination[DEFICONS_ICON_PATH_MAX];
     char persistent_destination[DEFICONS_ICON_PATH_MAX];
@@ -160,8 +217,15 @@ typedef struct IconMutationReport {
     char source_default_tool[DEFICONS_ICON_PATH_MAX];
     char resulting_default_tool[DEFICONS_ICON_PATH_MAX];
     char persistent_default_tool[DEFICONS_ICON_PATH_MAX];
+    char tooltype_key[DEFICONS_TOOLTYPE_KEY_MAX];
+    char tooltype_value[DEFICONS_TOOLTYPE_VALUE_MAX];
+    IconToolTypeAction tooltype_action;
+    IconToolTypeStatus tooltype_status;
     IconCloneTargetState active_state;
     IconCloneTargetState persistent_state;
+    IconBackupScope backup_scope;
+    IconScope source_scope;
+    int source_used_fallback;
     long error_code;
     long active_error;
     long persistent_error;

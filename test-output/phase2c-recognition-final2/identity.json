@@ -1,0 +1,88 @@
+{
+ "amiga": "WinUAE",
+ "address": "127.0.0.1",
+ "running_for": "6 min",
+ "system": {
+  "os": "AmigaOS 3.2",
+  "kickstart": "47.111",
+  "workbench": "47.5",
+  "cpu": "68030",
+  "fpu": "68882",
+  "processor": "68030 with 68882 FPU"
+ },
+ "sysinfo": {
+  "chip_free": "2064272",
+  "chip_total": "2080768",
+  "chip_largest": "2064160",
+  "fast_free": "261515136",
+  "fast_total": "268435456",
+  "fast_largest": "260830696",
+  "total_free": "263579408",
+  "screen_paused": "0",
+  "uptime": "370",
+  "daemon_uptime": "359",
+  "exec_version": "47.10",
+  "kickstart": "47.111",
+  "bsdsocket": "4.1",
+  "graphics": "47.10",
+  "cpu": "68030",
+  "attn_flags": "32823",
+  "deflate_fast": "15410",
+  "deflate_best": "7027",
+  "inflate": "14817",
+  "text": "1",
+  "debug": "1",
+  "note": "1",
+  "readfrom": "1",
+  "loaded": "1",
+  "poke": "0",
+  "probe": "1",
+  "emu68": "0",
+  "execbase": "400008d4",
+  "self": "Workbench:C/amigentd",
+  "zz9000": "0"
+ },
+ "volumes": [
+  {
+   "name": "RAM Disk:",
+   "used": 467968,
+   "free": 262873088,
+   "capacity": 263341056,
+   "blocksize": 1024
+  },
+  {
+   "name": "Work:",
+   "used": 6221594624,
+   "free": 9182314496,
+   "capacity": 15403909120,
+   "blocksize": 4096
+  },
+  {
+   "name": "PC:",
+   "used": 424373157888,
+   "free": 84551090176,
+   "capacity": 508924248064,
+   "blocksize": 16384
+  },
+  {
+   "name": "Workbench:",
+   "used": 102406144,
+   "free": 359859712,
+   "capacity": 462265856,
+   "blocksize": 512
+  }
+ ],
+ "recording": {
+  "screen_text": true,
+  "debug_output": true
+ },
+ "packing": {
+  "mode": "auto",
+  "from_amiga": "off",
+  "to_amiga": "off",
+  "line_kbs": 28401.1,
+  "amiga_packs_kbs": 15410,
+  "amiga_packs_best_kbs": 7027,
+  "amiga_unpacks_kbs": 14817
+ }
+}

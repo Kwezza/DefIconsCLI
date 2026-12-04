@@ -6,6 +6,7 @@
 #include "deficons_diagnostics.h"
 #include "deficons_import_args.h"
 #include "deficons_import_amiga.h"
+#include "deficons_requester.h"
 #include "deficons_ini.h"
 #include "deficons_merge.h"
 #include "deficons_parser.h"
@@ -28,34 +29,51 @@
 #define DATABASE_DEFAULT_PATH "SYS:Prefs/Env-Archive/deficons.prefs"
 #define DATABASE_BUFFER_SIZE (DEFICONS_MAX_DATABASE_SIZE + 1UL)
 
-const char version_tag[] = "\0$VER: DefIconsCLI 1.0 (2.12.2026)";
+const char version_tag[] = "\0$VER: DefIconsCLI 0.9 (2.12.2026)";
 
 static void print_usage(void)
 {
     deficons_diagnostic_printf(
             "Usage:\n"
             "  DefIconsCLI BACKUP FILE=<backup-file> [DATABASE=<path>]\n"
-            "  DefIconsCLI RESTORE FILE=<backup-file> [DATABASE=<path>]\n"
+            "  DefIconsCLI RESTORE FILE=<backup-file> "
+            "[DATABASE=<path>] [DRYRUN|APPLY|SAVE]\n"
             "  DefIconsCLI EXPORT INI [TYPE=<name>] [DATABASE=<path>]\n"
             "  DefIconsCLI IMPORT INI FILE=<ini-file> "
             "[DATABASE=<prefs-file>] [REPLACE|FIRST|LAST|BEFORE=<type>|AFTER=<type>] "
             "[OUTPUT=<prefs-file>|DRYRUN|APPLY|SAVE]\n"
             "  DefIconsCLI DELETE TYPE=<name> "
             "[DATABASE=<source-prefs-file>] "
+            "[RECURSIVE] "
+            "[OUTPUT=<new-prefs-file>|DRYRUN|APPLY|SAVE]\n"
+            "  DefIconsCLI MOVE TYPE=<name> [PARENT=<parent>] "
+            "[FIRST|LAST|BEFORE=<type>|AFTER=<type>] "
+            "[DATABASE=<source-prefs-file>] "
+            "[OUTPUT=<new-prefs-file>|DRYRUN|APPLY|SAVE]\n"
+            "  DefIconsCLI RENAME TYPE=<name> NEWNAME=<new-name> "
+            "[DATABASE=<source-prefs-file>] "
             "[OUTPUT=<new-prefs-file>|DRYRUN|APPLY|SAVE]\n"
             "  DefIconsCLI LIST [FLAT|VERBOSE|ICONS|INHERITED] [DATABASE=<path>]\n"
             "  DefIconsCLI CHECK [VERBOSE] [TYPE=<name>] [DATABASE=<path>]\n"
+            "  DefIconsCLI CHECK ALL [VERBOSE|QUIET]\n"
             "  DefIconsCLI INFO TYPE=<name> [DATABASE=<path>]\n"
             "  DefIconsCLI TEST <filename> [EXPECT <type>]\n"
             "  DefIconsCLI CLONEICON TYPE=<name> [DRYRUN|APPLY|SAVE]\n"
             "  DefIconsCLI SETICON TYPE=<name> ICON=<path> [DRYRUN|APPLY|SAVE] [REPLACE] [USESOURCE]\n"
             "  DefIconsCLI SETTOOL TYPE=<name> {TOOL=<path>|CLEAR} [DRYRUN|APPLY|SAVE] [REPLACE]\n"
+            "  DefIconsCLI DELETEICON TYPE=<name> [DRYRUN|APPLY|SAVE]\n"
+            "  DefIconsCLI BACKUPICON TYPE=<name> FILE=<backup> [SCOPE=ACTIVE|PERSISTENT|EFFECTIVE] [REPLACE]\n"
+            "  DefIconsCLI RESTOREICON TYPE=<name> FILE=<backup> [DRYRUN|APPLY|SAVE] [REPLACE]\n"
+            "  DefIconsCLI SETTOOLTYPE TYPE=<name> KEY=<key> {VALUE=<value>|FLAG|ENABLE|DISABLE} [DRYRUN|APPLY|SAVE] [REPLACE]\n"
+            "  DefIconsCLI DELETETOOLTYPE TYPE=<name> KEY=<key> [DRYRUN|APPLY|SAVE] [REPLACE]\n"
             "  BACKUP           Back up the selected DefIcons database to a new file\n"
             "  RESTORE          Restore a verified DefIcons database backup\n"
             "  EXPORT INI       Export the full database or one portable type as INI\n"
             "                   TYPE selects one type definition; DATABASE selects the input\n"
             "  IMPORT INI       Merge or replace a type; omitted output mode is DRYRUN\n"
-            "  DELETE           Remove one leaf type; omitted output mode is DRYRUN\n"
+            "  DELETE           Remove a leaf or an explicit RECURSIVE subtree\n"
+            "  MOVE             Reposition or reparent an existing subtree\n"
+            "  RENAME           Rename a type without changing its children\n"
             "  APPLY            Directly update ENV:DefIcons.prefs\n"
             "  SAVE             Update ENVARC:DefIcons.prefs and synchronise ENV:\n"
             "  LIST             Display the DefIcons type hierarchy\n"
@@ -69,6 +87,11 @@ static void print_usage(void)
             "  CLONEICON        Create a dedicated default icon from an inherited icon; default mode is DRYRUN\n"
             "  SETICON          Install a supplied default icon; default mode is DRYRUN\n"
             "  SETTOOL          Set or CLEAR a default icon's Default Tool; default mode is DRYRUN\n"
+            "  DELETEICON       Delete only the type's dedicated default icon\n"
+            "  BACKUPICON       Copy one resolved default icon to a backup file\n"
+            "  RESTOREICON      Restore one icon backup to APPLY active or SAVE both roots\n"
+            "  SETTOOLTYPE      Add, modify, enable or disable one application ToolType\n"
+            "  DELETETOOLTYPE   Delete one application ToolType without changing other metadata\n"
             "  UNSAFE           Allow this invocation on Workbench below V47\n");
 }
 
@@ -174,6 +197,62 @@ cleanup:
     return result;
 }
 
+static int load_check_database_scope(
+    DeficonsCheckDatabaseScope *scope)
+{
+    unsigned char *data = NULL;
+    size_t data_size = 0;
+    LONG dos_error = 0;
+    DeficonsParseError parse_error;
+    int read_result = read_database_path(
+        scope->path, &data, &data_size, &dos_error);
+
+    memset(&parse_error, 0, sizeof(parse_error));
+    scope->error_code = (long)dos_error;
+    scope->parse_status = DEFICONS_PARSE_OK;
+    scope->parse_offset = 0;
+    scope->type_count = 0;
+    scope->database = NULL;
+
+    if (read_result == -1)
+    {
+        scope->state = DEFICONS_CHECK_DATABASE_OUT_OF_MEMORY;
+        return 0;
+    }
+    if (read_result == 0)
+    {
+        scope->state = dos_error == ERROR_OBJECT_NOT_FOUND ||
+                       dos_error == ERROR_DIR_NOT_FOUND
+            ? DEFICONS_CHECK_DATABASE_UNAVAILABLE
+            : DEFICONS_CHECK_DATABASE_READ_ERROR;
+        return 1;
+    }
+    if (read_result != 1)
+    {
+        scope->state = DEFICONS_CHECK_DATABASE_READ_ERROR;
+        return 1;
+    }
+
+    scope->parse_status = deficons_parse_database(
+        data, data_size, &scope->database, &parse_error);
+    free(data);
+    scope->parse_offset = parse_error.offset;
+    if (scope->parse_status == DEFICONS_PARSE_OUT_OF_MEMORY)
+    {
+        scope->state = DEFICONS_CHECK_DATABASE_OUT_OF_MEMORY;
+        return 0;
+    }
+    if (scope->parse_status != DEFICONS_PARSE_OK)
+    {
+        scope->state = DEFICONS_CHECK_DATABASE_INVALID;
+        return 1;
+    }
+    scope->state = DEFICONS_CHECK_DATABASE_VALID;
+    scope->type_count = scope->database->type_count;
+    scope->error_code = 0;
+    return 1;
+}
+
 typedef struct MainDatabaseReadContext {
     unsigned char **data_out;
     size_t *size_out;
@@ -247,11 +326,11 @@ static int read_database(unsigned char **data_out,
     return result;
 }
 
-int main(void)
+static int deficons_main(void)
 {
-    LONG arguments[20] = {
+    LONG arguments[31] = {
         0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+        0,         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
     };
     struct RDArgs *read_args;
     const char *command;
@@ -265,6 +344,11 @@ int main(void)
     const char *output_path_text;
     const char *expected_type_text;
     const char *reference_type_text = NULL;
+    const char *parent_type_text;
+    const char *new_name_text;
+    const char *tooltype_key_text;
+    const char *tooltype_value_text;
+    const char *scope_text;
     const char *raw_command_line;
     char type_text_copy[DEFICONS_MAX_TYPE_NAME];
     char icon_path_copy[DEFICONS_ICON_PATH_MAX];
@@ -275,6 +359,10 @@ int main(void)
     char output_path_copy[DEFICONS_ICON_PATH_MAX];
     char expected_type_copy[DEFICONS_MAX_TYPE_NAME];
     char reference_type_copy[DEFICONS_MAX_TYPE_NAME];
+    char parent_type_copy[DEFICONS_MAX_TYPE_NAME];
+    char new_name_copy[DEFICONS_MAX_TYPE_NAME];
+    char tooltype_key_copy[DEFICONS_TOOLTYPE_KEY_MAX];
+    char tooltype_value_copy[DEFICONS_TOOLTYPE_VALUE_MAX];
     DeficonsListMode mode = DEFICONS_LIST_TREE;
     int is_info_command = 0;
     int is_clone_command = 0;
@@ -282,14 +370,19 @@ int main(void)
     int is_export_command = 0;
     int is_import_command = 0;
     int is_delete_command = 0;
+    int is_move_command = 0;
+    int is_rename_command = 0;
     int is_backup_command = 0;
     int is_restore_command = 0;
     int is_check_command = 0;
     int is_test_command = 0;
+    int is_backupicon_command = 0;
+    int is_restoreicon_command = 0;
     int uses_icon_resolver = 0;
     IconCloneMode clone_mode = ICON_CLONE_DRYRUN;
     IconMutationMode mutation_mode = ICON_MUTATION_DRYRUN;
     IconMutationKind mutation_kind = ICON_MUTATION_SETICON;
+    IconBackupScope mutation_backup_scope = ICON_BACKUP_SCOPE_EFFECTIVE;
     IconMutationPolicy mutation_policy = ICON_MUTATION_PRESERVE_TOOL;
     unsigned char *database = NULL;
     size_t database_size = 0;
@@ -301,6 +394,8 @@ int main(void)
     DeficonsParseError parse_error;
     DeficonsParseStatus parse_status;
     DeficonsDatabase *parsed_database = NULL;
+    DeficonsCheckDatabaseScope active_database_scope;
+    DeficonsCheckDatabaseScope persistent_database_scope;
     DosOutput ini_output;
     DeficonsIniWriter ini_writer;
     DeficonsIniError ini_error;
@@ -310,6 +405,8 @@ int main(void)
     DeficonsImportAmigaStatus import_status;
     DeficonsImportArgs import_arguments;
     DeficonsDeleteArgs delete_arguments;
+    DeficonsMoveArgs move_arguments;
+    DeficonsRenameArgs rename_arguments;
     DeficonsMergePosition import_position = DEFICONS_MERGE_LAST_CHILD;
     size_t info_type_index = 0;
     int type_lookup;
@@ -321,7 +418,10 @@ int main(void)
     int mutation_replace = 0;
     int mutation_usesource = 0;
     int mutation_clear = 0;
+    IconToolTypeAction tooltype_action = ICON_TOOLTYPE_VALUE;
     int check_verbose = 0;
+    int check_all = 0;
+    int check_quiet = 0;
     int unsafe_enabled = 0;
     DeficonsWorkbenchVersions workbench_versions;
     DeficonsWorkbenchDecision workbench_decision;
@@ -349,6 +449,13 @@ int main(void)
         DEFICONS_DATABASE_EDIT_OFFLINE;
 
     memset(&resolver, 0, sizeof(resolver));
+    memset(&active_database_scope, 0, sizeof(active_database_scope));
+    memset(&persistent_database_scope, 0,
+           sizeof(persistent_database_scope));
+    active_database_scope.label = "Active";
+    active_database_scope.path = DATABASE_ACTIVE_PATH;
+    persistent_database_scope.label = "Persistent";
+    persistent_database_scope.path = DATABASE_PERSISTENT_PATH;
     raw_command_line = (const char *)GetArgStr();
     read_args = ReadArgs(DEFICONS_READARGS_TEMPLATE, arguments, NULL);
     if (read_args == NULL)
@@ -406,6 +513,24 @@ int main(void)
     file_path_text = (const char *)(ULONG)arguments[11];
     output_path_text = (const char *)(ULONG)arguments[12];
     expected_type_text = (const char *)(ULONG)arguments[17];
+    parent_type_text = (const char *)(ULONG)arguments[20];
+    new_name_text = (const char *)(ULONG)arguments[21];
+    tooltype_key_text = (const char *)(ULONG)arguments[23];
+    tooltype_value_text = (const char *)(ULONG)arguments[24];
+    scope_text = (const char *)(ULONG)arguments[28];
+    if ((tooltype_key_text != NULL || tooltype_value_text != NULL ||
+         arguments[25] != 0 || arguments[26] != 0 ||
+         arguments[27] != 0) &&
+        !icon_resolver_name_equal(command, "SETTOOLTYPE") &&
+        !icon_resolver_name_equal(command, "DELETETOOLTYPE"))
+    {
+        deficons_diagnostic_printf(
+                "DefIconsCLI: Error: ToolType arguments are valid only for "
+                "SETTOOLTYPE and DELETETOOLTYPE.\n");
+        print_usage();
+        FreeArgs(read_args);
+        return RETURN_ERROR;
+    }
     selected_clone_modes = (arguments[5] != 0) +
                            (arguments[6] != 0) +
                            (arguments[7] != 0);
@@ -414,11 +539,34 @@ int main(void)
                              (arguments[14] != 0) +
                              (arguments[15] != 0) +
                              (arguments[16] != 0);
+    if ((parent_type_text != NULL &&
+         !icon_resolver_name_equal(command, "MOVE")) ||
+        (new_name_text != NULL &&
+         !icon_resolver_name_equal(command, "RENAME")) ||
+        (arguments[22] != 0 &&
+         !icon_resolver_name_equal(command, "DELETE")))
+    {
+        deficons_diagnostic_printf(
+                "DefIconsCLI: Error: PARENT, NEWNAME or RECURSIVE "
+                "was supplied to an unsupported command.\n");
+        print_usage();
+        FreeArgs(read_args);
+        return RETURN_ERROR;
+    }
     if (expected_type_text != NULL &&
         !icon_resolver_name_equal(command, "TEST"))
     {
         deficons_diagnostic_printf(
                 "DefIconsCLI: Error: EXPECT is only valid with TEST.\n");
+        print_usage();
+        FreeArgs(read_args);
+        return RETURN_ERROR;
+    }
+    if (scope_text != NULL &&
+        !icon_resolver_name_equal(command, "BACKUPICON"))
+    {
+        deficons_diagnostic_printf(
+                "DefIconsCLI: Error: SCOPE is valid only for BACKUPICON.\n");
         print_usage();
         FreeArgs(read_args);
         return RETURN_ERROR;
@@ -511,6 +659,7 @@ int main(void)
         delete_arguments.dryrun = arguments[5] != 0;
         delete_arguments.apply = arguments[6] != 0;
         delete_arguments.save = arguments[7] != 0;
+        delete_arguments.recursive = arguments[22] != 0;
         delete_arguments.forbidden_switches =
             arguments[8] != 0 || arguments[9] != 0;
         delete_arguments.raw_command_line = raw_command_line;
@@ -521,6 +670,98 @@ int main(void)
             deficons_diagnostic_printf( "DefIconsCLI: Error: %s.\n",
                     deficons_delete_args_status_message(
                         delete_args_status));
+            print_usage();
+            FreeArgs(read_args);
+            return RETURN_ERROR;
+        }
+        database_edit_mode = arguments[6] != 0
+            ? DEFICONS_DATABASE_EDIT_APPLY
+            : arguments[7] != 0
+                ? DEFICONS_DATABASE_EDIT_SAVE
+                : output_path_text == NULL
+                    ? DEFICONS_DATABASE_EDIT_DRYRUN
+                    : DEFICONS_DATABASE_EDIT_OFFLINE;
+    }
+    else if (icon_resolver_name_equal(command, "MOVE"))
+    {
+        is_move_command = 1;
+        move_arguments.type = type_text;
+        move_arguments.parent = parent_type_text;
+        move_arguments.first = arguments[13] != 0;
+        move_arguments.last = arguments[14] != 0;
+        move_arguments.before = (const char *)(ULONG)arguments[15];
+        move_arguments.after = (const char *)(ULONG)arguments[16];
+        move_arguments.output = output_path_text;
+        move_arguments.database = database_path_text;
+        move_arguments.dryrun = arguments[5] != 0;
+        move_arguments.apply = arguments[6] != 0;
+        move_arguments.save = arguments[7] != 0;
+        move_arguments.forbidden_switches =
+            mode_text != NULL || icon_path_text != NULL ||
+            tool_path_text != NULL || ini_path_text != NULL ||
+            arguments[8] != 0 || arguments[9] != 0 ||
+            arguments[19] != 0 || new_name_text != NULL ||
+            arguments[22] != 0;
+        move_arguments.raw_command_line = raw_command_line;
+        delete_args_status =
+            deficons_move_validate_args(&move_arguments);
+        if (delete_args_status != DEFICONS_DELETE_ARGS_OK)
+        {
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: Error: MOVE arguments are invalid: %s.\n",
+                    deficons_delete_args_status_message(delete_args_status));
+            print_usage();
+            FreeArgs(read_args);
+            return RETURN_ERROR;
+        }
+        database_edit_mode = arguments[6] != 0
+            ? DEFICONS_DATABASE_EDIT_APPLY
+            : arguments[7] != 0
+                ? DEFICONS_DATABASE_EDIT_SAVE
+                : output_path_text == NULL
+                    ? DEFICONS_DATABASE_EDIT_DRYRUN
+                    : DEFICONS_DATABASE_EDIT_OFFLINE;
+        if (move_arguments.first)
+        {
+            import_position = DEFICONS_MERGE_FIRST_CHILD;
+        }
+        else if (move_arguments.before != NULL)
+        {
+            import_position = DEFICONS_MERGE_BEFORE_TYPE;
+            reference_type_text = move_arguments.before;
+        }
+        else if (move_arguments.after != NULL)
+        {
+            import_position = DEFICONS_MERGE_AFTER_TYPE;
+            reference_type_text = move_arguments.after;
+        }
+    }
+    else if (icon_resolver_name_equal(command, "RENAME"))
+    {
+        is_rename_command = 1;
+        rename_arguments.type = type_text;
+        rename_arguments.new_name = new_name_text;
+        rename_arguments.output = output_path_text;
+        rename_arguments.database = database_path_text;
+        rename_arguments.dryrun = arguments[5] != 0;
+        rename_arguments.apply = arguments[6] != 0;
+        rename_arguments.save = arguments[7] != 0;
+        rename_arguments.forbidden_switches =
+            mode_text != NULL || icon_path_text != NULL ||
+            tool_path_text != NULL || ini_path_text != NULL ||
+            arguments[8] != 0 || arguments[9] != 0 ||
+            arguments[13] != 0 || arguments[14] != 0 ||
+            arguments[15] != 0 || arguments[16] != 0 ||
+            arguments[19] != 0 || parent_type_text != NULL ||
+            arguments[22] != 0;
+        rename_arguments.raw_command_line = raw_command_line;
+        delete_args_status =
+            deficons_rename_validate_args(&rename_arguments);
+        if (delete_args_status != DEFICONS_DELETE_ARGS_OK)
+        {
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: Error: RENAME arguments are invalid: %s.\n",
+                    deficons_delete_args_status_message(delete_args_status));
             print_usage();
             FreeArgs(read_args);
             return RETURN_ERROR;
@@ -592,12 +833,12 @@ int main(void)
         if (file_path_text == NULL ||
             mode_text != NULL || type_text != NULL ||
             icon_path_text != NULL || tool_path_text != NULL ||
-            selected_clone_modes != 0 || arguments[8] != 0 ||
+            selected_clone_modes > 1 || arguments[8] != 0 ||
             arguments[9] != 0 || output_path_text != NULL ||
             selected_position_args != 0)
         {
             deficons_diagnostic_printf(
-                    "DefIconsCLI: Error: RESTORE requires FILE=<backup-file> and accepts only DATABASE=<path>.\n");
+                    "DefIconsCLI: Error: RESTORE requires FILE=<backup-file>, permits DATABASE=<path>, and accepts at most one of DRYRUN, APPLY and SAVE.\n");
             print_usage();
             FreeArgs(read_args);
             return RETURN_ERROR;
@@ -672,23 +913,35 @@ int main(void)
     }
     else if (icon_resolver_name_equal(command, "CHECK"))
     {
+        int positional_all =
+            mode_text != NULL && icon_resolver_name_equal(mode_text, "ALL");
+        int positional_verbose =
+            mode_text != NULL &&
+            icon_resolver_name_equal(mode_text, "VERBOSE");
+        int switch_verbose = arguments[29] != 0;
+        int switch_quiet = arguments[30] != 0;
+
         is_check_command = 1;
         if ((mode_text != NULL &&
-             !icon_resolver_name_equal(mode_text, "VERBOSE")) ||
+             !positional_all && !positional_verbose) ||
             icon_path_text != NULL || tool_path_text != NULL ||
             selected_clone_modes != 0 || arguments[8] != 0 ||
             arguments[9] != 0 || ini_path_text != NULL ||
-            output_path_text != NULL || selected_position_args != 0)
+            output_path_text != NULL || selected_position_args != 0 ||
+            ((positional_verbose || switch_verbose) && switch_quiet) ||
+            ((switch_verbose || switch_quiet) && !positional_all) ||
+            (positional_all && type_text != NULL) ||
+            (positional_all && database_path_text != NULL))
         {
             deficons_diagnostic_printf(
-                    "DefIconsCLI: Error: CHECK accepts only VERBOSE, TYPE=<name> and DATABASE=<path>.\n");
+                    "DefIconsCLI: Error: CHECK accepts VERBOSE, TYPE=<name> and DATABASE=<path>, or CHECK ALL with one of VERBOSE and QUIET.\n");
             print_usage();
             FreeArgs(read_args);
             return RETURN_ERROR;
         }
-        check_verbose =
-            mode_text != NULL &&
-            icon_resolver_name_equal(mode_text, "VERBOSE");
+        check_all = positional_all;
+        check_verbose = positional_verbose || switch_verbose;
+        check_quiet = switch_quiet;
         uses_icon_resolver = 1;
     }
     else if (icon_resolver_name_equal(command, "CLONEICON"))
@@ -717,12 +970,99 @@ int main(void)
         }
         uses_icon_resolver = 1;
     }
-    else if (icon_resolver_name_equal(command, "SETICON") ||
-             icon_resolver_name_equal(command, "SETTOOL"))
+    else if (icon_resolver_name_equal(command, "BACKUPICON"))
     {
+        is_backupicon_command = 1;
+        is_mutation_command = 1;
+        mutation_kind = ICON_MUTATION_BACKUPICON;
+        mutation_replace = arguments[8] != 0;
+        if (mode_text != NULL || type_text == NULL || file_path_text == NULL ||
+            icon_path_text != NULL || tool_path_text != NULL ||
+            selected_mutation_flags != 0 || arguments[9] != 0 ||
+            database_path_text != NULL || output_path_text != NULL ||
+            selected_position_args != 0 || arguments[19] != 0)
+        {
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: Error: BACKUPICON requires TYPE=<name> and FILE=<backup>, with optional SCOPE and REPLACE.\n");
+            print_usage();
+            FreeArgs(read_args);
+            return RETURN_ERROR;
+        }
+        if (scope_text != NULL)
+        {
+            if (icon_resolver_name_equal(scope_text, "ACTIVE"))
+            {
+                mutation_backup_scope = ICON_BACKUP_SCOPE_ACTIVE;
+            }
+            else if (icon_resolver_name_equal(scope_text, "PERSISTENT"))
+            {
+                mutation_backup_scope = ICON_BACKUP_SCOPE_PERSISTENT;
+            }
+            else if (icon_resolver_name_equal(scope_text, "EFFECTIVE"))
+            {
+                mutation_backup_scope = ICON_BACKUP_SCOPE_EFFECTIVE;
+            }
+            else
+            {
+                deficons_diagnostic_printf(
+                        "DefIconsCLI: Error: SCOPE must be ACTIVE, PERSISTENT or EFFECTIVE.\n");
+                FreeArgs(read_args);
+                return RETURN_ERROR;
+            }
+        }
+        uses_icon_resolver = 1;
+    }
+    else if (icon_resolver_name_equal(command, "RESTOREICON"))
+    {
+        is_restoreicon_command = 1;
+        is_mutation_command = 1;
+        mutation_kind = ICON_MUTATION_RESTOREICON;
+        mutation_replace = arguments[8] != 0;
+        if (mode_text != NULL || type_text == NULL || file_path_text == NULL ||
+            icon_path_text != NULL || tool_path_text != NULL ||
+            selected_mutation_flags > 1 || arguments[9] != 0 ||
+            database_path_text != NULL || output_path_text != NULL ||
+            selected_position_args != 0 || arguments[19] != 0)
+        {
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: Error: RESTOREICON requires TYPE=<name>, FILE=<backup> and at most one mode.\n");
+            print_usage();
+            FreeArgs(read_args);
+            return RETURN_ERROR;
+        }
+        if (arguments[6] != 0)
+        {
+            mutation_mode = ICON_MUTATION_APPLY;
+        }
+        else if (arguments[7] != 0)
+        {
+            mutation_mode = ICON_MUTATION_SAVE;
+        }
+        uses_icon_resolver = 1;
+    }
+    else if (icon_resolver_name_equal(command, "SETICON") ||
+             icon_resolver_name_equal(command, "SETTOOL") ||
+             icon_resolver_name_equal(command, "SETTOOLTYPE") ||
+             icon_resolver_name_equal(command, "DELETETOOLTYPE") ||
+             icon_resolver_name_equal(command, "DELETEICON"))
+    {
+        int is_tooltype_command =
+            icon_resolver_name_equal(command, "SETTOOLTYPE") ||
+            icon_resolver_name_equal(command, "DELETETOOLTYPE");
+        int selected_tooltype_actions =
+            (tooltype_value_text != NULL) + (arguments[25] != 0) +
+            (arguments[26] != 0) + (arguments[27] != 0);
+
         is_mutation_command = 1;
         mutation_kind = icon_resolver_name_equal(command, "SETICON")
-            ? ICON_MUTATION_SETICON : ICON_MUTATION_SETTOOL;
+            ? ICON_MUTATION_SETICON
+            : icon_resolver_name_equal(command, "SETTOOL")
+                ? ICON_MUTATION_SETTOOL
+                : icon_resolver_name_equal(command, "SETTOOLTYPE")
+                    ? ICON_MUTATION_SETTOOLTYPE
+                    : icon_resolver_name_equal(command, "DELETETOOLTYPE")
+                        ? ICON_MUTATION_DELETETOOLTYPE
+                        : ICON_MUTATION_DELETEICON;
         mutation_replace = arguments[8] != 0;
         mutation_usesource = arguments[9] != 0;
         mutation_clear = arguments[19] != 0;
@@ -734,6 +1074,20 @@ int main(void)
             (((tool_path_text == NULL) != mutation_clear) ||
              icon_path_text != NULL ||
               mutation_usesource)) ||
+            (is_tooltype_command &&
+             (tooltype_key_text == NULL ||
+              icon_path_text != NULL || tool_path_text != NULL ||
+              mutation_clear || mutation_usesource ||
+              (mutation_kind == ICON_MUTATION_DELETETOOLTYPE &&
+               selected_tooltype_actions != 0) ||
+              (mutation_kind == ICON_MUTATION_SETTOOLTYPE &&
+               selected_tooltype_actions != 1))) ||
+            (!is_tooltype_command &&
+             (tooltype_key_text != NULL ||
+              selected_tooltype_actions != 0)) ||
+            (mutation_kind == ICON_MUTATION_DELETEICON &&
+             (icon_path_text != NULL || tool_path_text != NULL ||
+              mutation_replace || mutation_usesource || mutation_clear)) ||
             selected_position_args != 0 ||
             database_path_text != NULL || ini_path_text != NULL ||
             output_path_text != NULL)
@@ -744,6 +1098,26 @@ int main(void)
             print_usage();
             FreeArgs(read_args);
             return RETURN_ERROR;
+        }
+        if (tooltype_value_text != NULL)
+        {
+            tooltype_action = ICON_TOOLTYPE_VALUE;
+        }
+        else if (arguments[25] != 0)
+        {
+            tooltype_action = ICON_TOOLTYPE_FLAG;
+        }
+        else if (arguments[26] != 0)
+        {
+            tooltype_action = ICON_TOOLTYPE_ENABLE;
+        }
+        else if (arguments[27] != 0)
+        {
+            tooltype_action = ICON_TOOLTYPE_DISABLE;
+        }
+        else
+        {
+            tooltype_action = ICON_TOOLTYPE_DELETE;
         }
         if (arguments[6] != 0)
         {
@@ -771,7 +1145,8 @@ int main(void)
              icon_path_text != NULL || tool_path_text != NULL ||
              arguments[8] != 0 || arguments[9] != 0 ||
              selected_position_args != 0 ||
-             ini_path_text != NULL || output_path_text != NULL)
+             ini_path_text != NULL || output_path_text != NULL ||
+             scope_text != NULL)
     {
         deficons_diagnostic_printf(
                 "DefIconsCLI: Error: LIST accepts only one display mode and DATABASE=<path>.\n");
@@ -851,6 +1226,34 @@ int main(void)
         memcpy(tool_path_copy, tool_path_text, path_length + 1);
         tool_path_text = tool_path_copy;
     }
+    if (tooltype_key_text != NULL)
+    {
+        size_t key_length = strlen(tooltype_key_text);
+        if (key_length >= sizeof(tooltype_key_copy))
+        {
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: Error: The ToolType KEY exceeds %u characters.\n",
+                    (unsigned int)(sizeof(tooltype_key_copy) - 1));
+            FreeArgs(read_args);
+            return RETURN_ERROR;
+        }
+        memcpy(tooltype_key_copy, tooltype_key_text, key_length + 1);
+        tooltype_key_text = tooltype_key_copy;
+    }
+    if (tooltype_value_text != NULL)
+    {
+        size_t value_length = strlen(tooltype_value_text);
+        if (value_length >= sizeof(tooltype_value_copy))
+        {
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: Error: The ToolType VALUE exceeds %u characters.\n",
+                    (unsigned int)(sizeof(tooltype_value_copy) - 1));
+            FreeArgs(read_args);
+            return RETURN_ERROR;
+        }
+        memcpy(tooltype_value_copy, tooltype_value_text, value_length + 1);
+        tooltype_value_text = tooltype_value_copy;
+    }
     if (database_path_text != NULL)
     {
         size_t path_length = strlen(database_path_text);
@@ -878,7 +1281,8 @@ int main(void)
         }
         memcpy(ini_path_copy, ini_path_text, path_length + 1);
         ini_path_text = ini_path_copy;
-        if (is_backup_command || is_restore_command)
+        if (is_backup_command || is_restore_command ||
+            is_backupicon_command || is_restoreicon_command)
         {
             memcpy(file_path_copy, ini_path_text, path_length + 1);
             file_path_text = file_path_copy;
@@ -912,6 +1316,28 @@ int main(void)
                reference_length + 1);
         reference_type_text = reference_type_copy;
     }
+    if (parent_type_text != NULL)
+    {
+        size_t length = strlen(parent_type_text);
+        if (length >= sizeof(parent_type_copy))
+        {
+            FreeArgs(read_args);
+            return RETURN_ERROR;
+        }
+        memcpy(parent_type_copy, parent_type_text, length + 1);
+        parent_type_text = parent_type_copy;
+    }
+    if (new_name_text != NULL)
+    {
+        size_t length = strlen(new_name_text);
+        if (length >= sizeof(new_name_copy))
+        {
+            FreeArgs(read_args);
+            return RETURN_ERROR;
+        }
+        memcpy(new_name_copy, new_name_text, length + 1);
+        new_name_text = new_name_copy;
+    }
     FreeArgs(read_args);
 
     if (is_backup_command)
@@ -925,8 +1351,14 @@ int main(void)
     }
     if (is_restore_command)
     {
+        DeficonsRestoreMode restore_mode =
+            arguments[5] != 0 ? DEFICONS_RESTORE_DRYRUN
+            : arguments[6] != 0 ? DEFICONS_RESTORE_APPLY
+            : arguments[7] != 0 ? DEFICONS_RESTORE_SAVE
+            : DEFICONS_RESTORE_LEGACY;
         DeficonsBackupStatus restore_status =
-            deficons_restore_run(file_path_text, database_path_text);
+            deficons_restore_run_mode(
+                file_path_text, database_path_text, restore_mode);
         return restore_status == DEFICONS_BACKUP_OK
             ? RETURN_OK
             : restore_status == DEFICONS_BACKUP_OUT_OF_MEMORY
@@ -968,6 +1400,43 @@ int main(void)
         }
         import_status = deficons_delete_amiga_run_mode(
             type_text, source_path, output_path_text,
+            database_edit_mode, delete_arguments.recursive);
+        return import_status == DEFICONS_IMPORT_AMIGA_OK
+            ? RETURN_OK
+            : import_status == DEFICONS_IMPORT_AMIGA_WARNING
+                ? RETURN_WARN
+            : import_status == DEFICONS_IMPORT_AMIGA_OUT_OF_MEMORY
+                ? RETURN_FAIL : RETURN_ERROR;
+    }
+    if (is_move_command)
+    {
+        const char *source_path = database_path_text;
+        if (database_edit_mode != DEFICONS_DATABASE_EDIT_OFFLINE &&
+            source_path == NULL)
+        {
+            source_path = DATABASE_ACTIVE_PATH;
+        }
+        import_status = deficons_move_amiga_run_mode(
+            type_text, parent_type_text,
+            source_path, output_path_text,
+            database_edit_mode, import_position, reference_type_text);
+        return import_status == DEFICONS_IMPORT_AMIGA_OK
+            ? RETURN_OK
+            : import_status == DEFICONS_IMPORT_AMIGA_WARNING
+                ? RETURN_WARN
+            : import_status == DEFICONS_IMPORT_AMIGA_OUT_OF_MEMORY
+                ? RETURN_FAIL : RETURN_ERROR;
+    }
+    if (is_rename_command)
+    {
+        const char *source_path = database_path_text;
+        if (database_edit_mode != DEFICONS_DATABASE_EDIT_OFFLINE &&
+            source_path == NULL)
+        {
+            source_path = DATABASE_ACTIVE_PATH;
+        }
+        import_status = deficons_rename_amiga_run_mode(
+            type_text, new_name_text, source_path, output_path_text,
             database_edit_mode);
         return import_status == DEFICONS_IMPORT_AMIGA_OK
             ? RETURN_OK
@@ -977,7 +1446,47 @@ int main(void)
                 ? RETURN_FAIL : RETURN_ERROR;
     }
 
-    if (is_test_command)
+    if (is_check_command && check_all)
+    {
+        int active_loaded =
+            load_check_database_scope(&active_database_scope);
+        int persistent_loaded =
+            load_check_database_scope(&persistent_database_scope);
+
+        if (!active_loaded || !persistent_loaded)
+        {
+            deficons_free_database(active_database_scope.database);
+            deficons_free_database(persistent_database_scope.database);
+            return RETURN_FAIL;
+        }
+        if (active_database_scope.state ==
+                DEFICONS_CHECK_DATABASE_VALID)
+        {
+            parsed_database = active_database_scope.database;
+            database_source = active_database_scope.path;
+        }
+        else if (persistent_database_scope.state ==
+                     DEFICONS_CHECK_DATABASE_VALID)
+        {
+            parsed_database = persistent_database_scope.database;
+            database_source = persistent_database_scope.path;
+        }
+        else
+        {
+            parsed_database = NULL;
+            database_source =
+                "(no valid installed recognition database)";
+        }
+        if (parsed_database != NULL)
+        {
+            types = parsed_database->types;
+            type_count = parsed_database->type_count;
+        }
+        parse_status = DEFICONS_PARSE_OK;
+        database_available = parsed_database != NULL;
+        read_result = 1;
+    }
+    else if (is_test_command)
     {
         database_source = DATABASE_ACTIVE_PATH;
         read_result = read_database_path(database_source,
@@ -996,7 +1505,7 @@ int main(void)
         read_result = read_database(&database, &database_size, &dos_error,
                                     &database_source);
     }
-    if (read_result == 0)
+    if (!(is_check_command && check_all) && read_result == 0)
     {
         if (is_test_command)
         {
@@ -1037,7 +1546,7 @@ int main(void)
         }
         database_available = 0;
     }
-    if (read_result == -1)
+    if (!(is_check_command && check_all) && read_result == -1)
     {
         deficons_diagnostic_printf(
                 "DefIconsCLI: Error: Insufficient memory to read the DefIcons database.\n");
@@ -1047,7 +1556,7 @@ int main(void)
         }
         database_available = 0;
     }
-    if (read_result == -2)
+    if (!(is_check_command && check_all) && read_result == -2)
     {
         deficons_diagnostic_printf(
                 "DefIconsCLI: Error: The DefIcons database exceeds the %lu-byte limit.\n",
@@ -1058,7 +1567,7 @@ int main(void)
         }
         database_available = 0;
     }
-    if (read_result == -3)
+    if (!(is_check_command && check_all) && read_result == -3)
     {
         deficons_diagnostic_printf(
                 "DefIconsCLI: Error: Cannot read the DefIcons database.\n"
@@ -1071,7 +1580,8 @@ int main(void)
         }
         database_available = 0;
     }
-    if (database_available && !is_test_command &&
+    if (!(is_check_command && check_all) &&
+        database_available && !is_test_command &&
         database_path_text == NULL &&
         strcmp(database_source, DATABASE_ACTIVE_PATH) != 0)
     {
@@ -1081,10 +1591,14 @@ int main(void)
                 database_source);
     }
 
-    if (!database_available)
+    if (!database_available && !(is_check_command && check_all))
     {
         parse_status = DEFICONS_PARSE_OK;
         database_source = "(DefIcons database unavailable; hierarchy omitted)";
+    }
+    else if ((is_check_command && check_all))
+    {
+        parse_status = DEFICONS_PARSE_OK;
     }
     else if (is_export_command || is_check_command)
     {
@@ -1376,7 +1890,9 @@ int main(void)
             {
                 IconMutationStatus mutation_status;
 
-                if (!icon_mutation_library_version_supported(
+                if ((mutation_kind == ICON_MUTATION_SETICON ||
+                     mutation_kind == ICON_MUTATION_SETTOOL) &&
+                    !icon_mutation_library_version_supported(
                         icon_resolver_library_version()))
                 {
                     deficons_diagnostic_printf(
@@ -1394,8 +1910,17 @@ int main(void)
                     mutation_request.type_name = type_text;
                     mutation_request.icon_path = icon_path_text;
                     mutation_request.tool_path = tool_path_text;
+                    mutation_request.backup_path = file_path_text;
+                    mutation_request.backup_scope = mutation_backup_scope;
                     mutation_request.clear_default_tool = mutation_clear;
                     mutation_request.replace = mutation_replace;
+                    mutation_request.tooltype_change.action =
+                        tooltype_action;
+                    mutation_request.tooltype_change.key =
+                        tooltype_key_text;
+                    mutation_request.tooltype_change.value =
+                        tooltype_action == ICON_TOOLTYPE_VALUE
+                            ? tooltype_value_text : NULL;
                     mutation_status = icon_mutation_run(
                         &resolver, types, type_count, info_type_index,
                         &mutation_request, &mutation_roots,
@@ -1423,11 +1948,19 @@ int main(void)
             }
             else if (is_check_command)
             {
-                command_result = command_check(
-                    parsed_database, &resolver, info_type_index,
-                    type_text != NULL, check_verbose,
-                    deficons_check_probe_tool_amiga, NULL,
-                    database_source);
+                command_result = check_all
+                    ? command_check_all(
+                        parsed_database, &resolver, check_verbose,
+                        check_quiet, deficons_check_probe_tool_amiga, NULL,
+                        deficons_check_probe_recovery_amiga,
+                        &active_database_scope,
+                        &persistent_database_scope,
+                        database_source)
+                    : command_check(
+                        parsed_database, &resolver, info_type_index,
+                        type_text != NULL, check_verbose,
+                        deficons_check_probe_tool_amiga, NULL,
+                        database_source);
             }
             else if (mode == DEFICONS_LIST_ICONS)
             {
@@ -1494,7 +2027,12 @@ int main(void)
     {
         deficons_test_report_dispose(&test_report);
     }
-    if (is_check_command)
+    if (is_check_command && check_all)
+    {
+        deficons_free_database(active_database_scope.database);
+        deficons_free_database(persistent_database_scope.database);
+    }
+    else if (is_check_command)
     {
         deficons_free_database(parsed_database);
     }
@@ -1503,4 +2041,15 @@ int main(void)
         deficons_free_types(types);
     }
     return exit_code;
+}
+
+int main(void)
+{
+    DeficonsRequesterState requester_state;
+    int result;
+
+    deficons_requester_suppress(&requester_state);
+    result = deficons_main();
+    deficons_requester_restore(&requester_state);
+    return result;
 }

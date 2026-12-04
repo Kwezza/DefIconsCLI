@@ -1,1 +1,15 @@
 build/DefIconsCLI_test.script text eol=lf
+# Preserve fixture bytes and keep the development collection out of exports.
+/tests/fixtures/files export-ignore
+/tests/fixtures/files/** -text export-ignore
+/tests/fixtures/icons export-ignore
+/tests/fixtures/icons/** -text export-ignore
+/tests/fixtures/manifest.csv text eol=lf export-ignore
+/tests/fixtures/SOURCES.md export-ignore
+/tests/fixtures/README.md export-ignore
+/tests/fixtures/return-zero.s export-ignore
+/tests/fixtures/winuae-baseline.json export-ignore
+/tests/generate_recognition_fixtures.py export-ignore
+/tests/verify_recognition_fixtures.py export-ignore
+/tests/run_recognition_winuae.py export-ignore
+/FILE_RECOGNITION_FIXTURES_IMPLEMENTATION_REPORT.md export-ignore

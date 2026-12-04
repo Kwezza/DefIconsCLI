@@ -48,6 +48,7 @@ static IconProbeStatus fake_probe(const char *path,
                                   int *used_fallback_out,
                                   char **resolved_path_out,
                                   char **default_tool_out,
+                                  char ***tooltypes_out,
                                   size_t *tooltype_count_out,
                                   size_t *empty_tooltype_count_out,
                                   int *tooltypes_readable_out,
@@ -75,6 +76,7 @@ static IconProbeStatus fake_probe(const char *path,
                              path, ICON_SCOPE_ACTIVE) == 1;
     *resolved_path_out = NULL;
     *default_tool_out = NULL;
+    *tooltypes_out = NULL;
     *tooltype_count_out = 0;
     *empty_tooltype_count_out = 0;
     *tooltypes_readable_out = 1;

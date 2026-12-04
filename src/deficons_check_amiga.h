@@ -8,4 +8,9 @@ DeficonsCheckToolStatus deficons_check_probe_tool_amiga(
     long *error_code_out,
     void *context);
 
+int deficons_check_probe_recovery_amiga(
+    DeficonsCheckFindingFn finding_callback,
+    void *finding_context,
+    DeficonsCheckSummary *summary);
+
 #endif

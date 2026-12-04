@@ -134,6 +134,8 @@ int deficons_command_accepts_unsafe(const char *command)
         "EXPORT",
         "IMPORT",
         "DELETE",
+        "MOVE",
+        "RENAME",
         "BACKUP",
         "RESTORE",
         "LIST",
@@ -141,7 +143,12 @@ int deficons_command_accepts_unsafe(const char *command)
         "INFO",
         "CLONEICON",
         "SETICON",
-        "SETTOOL"
+        "SETTOOL",
+        "SETTOOLTYPE",
+        "DELETETOOLTYPE",
+        "DELETEICON",
+        "BACKUPICON",
+        "RESTOREICON"
     };
     size_t index;
 

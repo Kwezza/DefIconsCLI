@@ -1,0 +1,798 @@
+{
+  "database_sha256": "3ce79c999844ec6de265c97e050399753a82a2deb70d142e1c12b07e7d8fddba",
+  "files": {
+    "empty": {
+      "type": "project",
+      "real_info": "No",
+      "associated": {
+        "available": true,
+        "kind": "generated/default DiskObject",
+        "workbench": "WBPROJECT (4)",
+        "default_tool": "MultiView",
+        "dimensions": "40x36",
+        "tooltypes": [
+          "\u00bb\u00bb\u00bb\u00bb Icon by Martin Huttenloher \u00ab\u00ab\u00ab\u00ab"
+        ],
+        "duplicate_application_keys": []
+      },
+      "template": {
+        "available": true,
+        "kind": "generated/default DiskObject",
+        "workbench": "WBPROJECT (4)",
+        "default_tool": "MultiView",
+        "dimensions": "40x36",
+        "tooltypes": [
+          "\u00bb\u00bb\u00bb\u00bb Icon by Martin Huttenloher \u00ab\u00ab\u00ab\u00ab"
+        ],
+        "duplicate_application_keys": []
+      },
+      "active_candidate": {
+        "status": "Own",
+        "source": "project",
+        "logical": "ENV:Sys/def_project.info",
+        "candidate": "RAM Disk:ENV/sys/def_project.info"
+      },
+      "persistent_candidate": {
+        "status": "Own",
+        "source": "project",
+        "logical": "ENVARC:Sys/def_project.info",
+        "candidate": "Workbench:Prefs/Env-Archive/Sys/def_project.info"
+      }
+    },
+    "hello.script": {
+      "type": "script",
+      "real_info": "No",
+      "associated": {
+        "available": true,
+        "kind": "generated/default DiskObject",
+        "workbench": "WBPROJECT (4)",
+        "default_tool": "SYS:Tools/TextEdit",
+        "dimensions": "54x22",
+        "tooltypes": [],
+        "duplicate_application_keys": []
+      },
+      "template": {
+        "available": true,
+        "kind": "generated/default DiskObject",
+        "workbench": "WBPROJECT (4)",
+        "default_tool": "SYS:Tools/TextEdit",
+        "dimensions": "54x22",
+        "tooltypes": [],
+        "duplicate_application_keys": []
+      },
+      "active_candidate": {
+        "status": "Own",
+        "source": "script",
+        "logical": "ENV:Sys/def_script.info",
+        "candidate": "RAM Disk:ENV/sys/def_script.info"
+      },
+      "persistent_candidate": {
+        "status": "Own",
+        "source": "script",
+        "logical": "ENVARC:Sys/def_script.info",
+        "candidate": "Workbench:Prefs/Env-Archive/Sys/def_script.info"
+      }
+    },
+    "mod.music": {
+      "type": "mod",
+      "real_info": "No",
+      "associated": {
+        "available": true,
+        "kind": "generated/default DiskObject",
+        "workbench": "WBPROJECT (4)",
+        "default_tool": "Workbench:Programs/Eagleplayer2/Eagleplayer",
+        "dimensions": "54x22",
+        "tooltypes": [],
+        "duplicate_application_keys": []
+      },
+      "template": {
+        "available": true,
+        "kind": "generated/default DiskObject",
+        "workbench": "WBPROJECT (4)",
+        "default_tool": "Workbench:Programs/Eagleplayer2/Eagleplayer",
+        "dimensions": "54x22",
+        "tooltypes": [],
+        "duplicate_application_keys": []
+      },
+      "active_candidate": {
+        "status": "Own",
+        "source": "mod",
+        "logical": "ENV:Sys/def_mod.info",
+        "candidate": "RAM Disk:ENV/sys/def_mod.info"
+      },
+      "persistent_candidate": {
+        "status": "Own",
+        "source": "mod",
+        "logical": "ENVARC:Sys/def_mod.info",
+        "candidate": "Workbench:Prefs/Env-Archive/Sys/def_mod.info"
+      }
+    },
+    "music": {
+      "type": "project",
+      "real_info": "No",
+      "associated": {
+        "available": true,
+        "kind": "generated/default DiskObject",
+        "workbench": "WBPROJECT (4)",
+        "default_tool": "MultiView",
+        "dimensions": "40x36",
+        "tooltypes": [
+          "\u00bb\u00bb\u00bb\u00bb Icon by Martin Huttenloher \u00ab\u00ab\u00ab\u00ab"
+        ],
+        "duplicate_application_keys": []
+      },
+      "template": {
+        "available": true,
+        "kind": "generated/default DiskObject",
+        "workbench": "WBPROJECT (4)",
+        "default_tool": "MultiView",
+        "dimensions": "40x36",
+        "tooltypes": [
+          "\u00bb\u00bb\u00bb\u00bb Icon by Martin Huttenloher \u00ab\u00ab\u00ab\u00ab"
+        ],
+        "duplicate_application_keys": []
+      },
+      "active_candidate": {
+        "status": "Own",
+        "source": "project",
+        "logical": "ENV:Sys/def_project.info",
+        "candidate": "RAM Disk:ENV/sys/def_project.info"
+      },
+      "persistent_candidate": {
+        "status": "Own",
+        "source": "project",
+        "logical": "ENVARC:Sys/def_project.info",
+        "candidate": "Workbench:Prefs/Env-Archive/Sys/def_project.info"
+      }
+    },
+    "music.mod": {
+      "type": "mod",
+      "real_info": "No",
+      "associated": {
+        "available": true,
+        "kind": "generated/default DiskObject",
+        "workbench": "WBPROJECT (4)",
+        "default_tool": "Workbench:Programs/Eagleplayer2/Eagleplayer",
+        "dimensions": "54x22",
+        "tooltypes": [],
+        "duplicate_application_keys": []
+      },
+      "template": {
+        "available": true,
+        "kind": "generated/default DiskObject",
+        "workbench": "WBPROJECT (4)",
+        "default_tool": "Workbench:Programs/Eagleplayer2/Eagleplayer",
+        "dimensions": "54x22",
+        "tooltypes": [],
+        "duplicate_application_keys": []
+      },
+      "active_candidate": {
+        "status": "Own",
+        "source": "mod",
+        "logical": "ENV:Sys/def_mod.info",
+        "candidate": "RAM Disk:ENV/sys/def_mod.info"
+      },
+      "persistent_candidate": {
+        "status": "Own",
+        "source": "mod",
+        "logical": "ENVARC:Sys/def_mod.info",
+        "candidate": "Workbench:Prefs/Env-Archive/Sys/def_mod.info"
+      }
+    },
+    "music.txt": {
+      "type": "project",
+      "real_info": "No",
+      "associated": {
+        "available": true,
+        "kind": "generated/default DiskObject",
+        "workbench": "WBPROJECT (4)",
+        "default_tool": "MultiView",
+        "dimensions": "40x36",
+        "tooltypes": [
+          "\u00bb\u00bb\u00bb\u00bb Icon by Martin Huttenloher \u00ab\u00ab\u00ab\u00ab"
+        ],
+        "duplicate_application_keys": []
+      },
+      "template": {
+        "available": true,
+        "kind": "generated/default DiskObject",
+        "workbench": "WBPROJECT (4)",
+        "default_tool": "MultiView",
+        "dimensions": "40x36",
+        "tooltypes": [
+          "\u00bb\u00bb\u00bb\u00bb Icon by Martin Huttenloher \u00ab\u00ab\u00ab\u00ab"
+        ],
+        "duplicate_application_keys": []
+      },
+      "active_candidate": {
+        "status": "Own",
+        "source": "project",
+        "logical": "ENV:Sys/def_project.info",
+        "candidate": "RAM Disk:ENV/sys/def_project.info"
+      },
+      "persistent_candidate": {
+        "status": "Own",
+        "source": "project",
+        "logical": "ENVARC:Sys/def_project.info",
+        "candidate": "Workbench:Prefs/Env-Archive/Sys/def_project.info"
+      }
+    },
+    "notes.lha": {
+      "type": "lharc",
+      "real_info": "No",
+      "associated": {
+        "available": true,
+        "kind": "generated/default DiskObject",
+        "workbench": "WBPROJECT (4)",
+        "default_tool": "SYS:Programs/Voodoo-X/Voodoo-X",
+        "dimensions": "54x22",
+        "tooltypes": [],
+        "duplicate_application_keys": []
+      },
+      "template": {
+        "available": true,
+        "kind": "generated/default DiskObject",
+        "workbench": "WBPROJECT (4)",
+        "default_tool": "SYS:Programs/Voodoo-X/Voodoo-X",
+        "dimensions": "54x22",
+        "tooltypes": [],
+        "duplicate_application_keys": []
+      },
+      "active_candidate": {
+        "status": "Own",
+        "source": "lharc",
+        "logical": "ENV:Sys/def_lharc.info",
+        "candidate": "RAM Disk:ENV/sys/def_lharc.info"
+      },
+      "persistent_candidate": {
+        "status": "Own",
+        "source": "lharc",
+        "logical": "ENVARC:Sys/def_lharc.info",
+        "candidate": "Workbench:Prefs/Env-Archive/Sys/def_lharc.info"
+      }
+    },
+    "notes.txt": {
+      "type": "ascii",
+      "real_info": "No",
+      "associated": {
+        "available": true,
+        "kind": "generated/default DiskObject",
+        "workbench": "WBPROJECT (4)",
+        "default_tool": "SYS:Utilities/MultiView",
+        "dimensions": "54x22",
+        "tooltypes": [],
+        "duplicate_application_keys": []
+      },
+      "template": {
+        "available": true,
+        "kind": "generated/default DiskObject",
+        "workbench": "WBPROJECT (4)",
+        "default_tool": "SYS:Utilities/MultiView",
+        "dimensions": "54x22",
+        "tooltypes": [],
+        "duplicate_application_keys": []
+      },
+      "active_candidate": {
+        "status": "Own",
+        "source": "ascii",
+        "logical": "ENV:Sys/def_ascii.info",
+        "candidate": "RAM Disk:ENV/sys/def_ascii.info"
+      },
+      "persistent_candidate": {
+        "status": "Own",
+        "source": "ascii",
+        "logical": "ENVARC:Sys/def_ascii.info",
+        "candidate": "Workbench:Prefs/Env-Archive/Sys/def_ascii.info"
+      }
+    },
+    "return-zero": {
+      "type": "loadmodule",
+      "real_info": "No",
+      "associated": {
+        "available": true,
+        "kind": "generated/default DiskObject",
+        "workbench": "WBTOOL (3)",
+        "default_tool": "(not set)",
+        "dimensions": "40x36",
+        "tooltypes": [
+          "\u00bb\u00bb\u00bb\u00bb Icon by Martin Huttenloher \u00ab\u00ab\u00ab\u00ab"
+        ],
+        "duplicate_application_keys": []
+      },
+      "template": {
+        "available": true,
+        "kind": "generated/default DiskObject",
+        "workbench": "WBTOOL (3)",
+        "default_tool": "(not set)",
+        "dimensions": "40x36",
+        "tooltypes": [
+          "\u00bb\u00bb\u00bb\u00bb Icon by Martin Huttenloher \u00ab\u00ab\u00ab\u00ab"
+        ],
+        "duplicate_application_keys": []
+      },
+      "active_candidate": {
+        "status": "Inherited",
+        "source": "tool",
+        "logical": "ENV:Sys/def_tool.info",
+        "candidate": "RAM Disk:ENV/sys/def_tool.info"
+      },
+      "persistent_candidate": {
+        "status": "Inherited",
+        "source": "tool",
+        "logical": "ENVARC:Sys/def_tool.info",
+        "candidate": "Workbench:Prefs/Env-Archive/Sys/def_tool.info"
+      }
+    },
+    "signal-flags.mod": {
+      "type": "mod",
+      "real_info": "No",
+      "associated": {
+        "available": true,
+        "kind": "generated/default DiskObject",
+        "workbench": "WBPROJECT (4)",
+        "default_tool": "Workbench:Programs/Eagleplayer2/Eagleplayer",
+        "dimensions": "54x22",
+        "tooltypes": [],
+        "duplicate_application_keys": []
+      },
+      "template": {
+        "available": true,
+        "kind": "generated/default DiskObject",
+        "workbench": "WBPROJECT (4)",
+        "default_tool": "Workbench:Programs/Eagleplayer2/Eagleplayer",
+        "dimensions": "54x22",
+        "tooltypes": [],
+        "duplicate_application_keys": []
+      },
+      "active_candidate": {
+        "status": "Own",
+        "source": "mod",
+        "logical": "ENV:Sys/def_mod.info",
+        "candidate": "RAM Disk:ENV/sys/def_mod.info"
+      },
+      "persistent_candidate": {
+        "status": "Own",
+        "source": "mod",
+        "logical": "ENVARC:Sys/def_mod.info",
+        "candidate": "Workbench:Prefs/Env-Archive/Sys/def_mod.info"
+      }
+    },
+    "sunrise.ilbm": {
+      "type": "ilbm",
+      "real_info": "No",
+      "associated": {
+        "available": true,
+        "kind": "generated/default DiskObject",
+        "workbench": "WBPROJECT (4)",
+        "default_tool": "SYS:Utilities/MultiView",
+        "dimensions": "54x22",
+        "tooltypes": [],
+        "duplicate_application_keys": []
+      },
+      "template": {
+        "available": true,
+        "kind": "generated/default DiskObject",
+        "workbench": "WBPROJECT (4)",
+        "default_tool": "SYS:Utilities/MultiView",
+        "dimensions": "54x22",
+        "tooltypes": [],
+        "duplicate_application_keys": []
+      },
+      "active_candidate": {
+        "status": "Inherited",
+        "source": "picture",
+        "logical": "ENV:Sys/def_picture.info",
+        "candidate": "RAM Disk:ENV/sys/def_picture.info"
+      },
+      "persistent_candidate": {
+        "status": "Inherited",
+        "source": "picture",
+        "logical": "ENVARC:Sys/def_picture.info",
+        "candidate": "Workbench:Prefs/Env-Archive/Sys/def_picture.info"
+      }
+    },
+    "sunrise.jpg": {
+      "type": "jpeg",
+      "real_info": "No",
+      "associated": {
+        "available": true,
+        "kind": "generated/default DiskObject",
+        "workbench": "WBPROJECT (4)",
+        "default_tool": "SYS:Utilities/MultiView",
+        "dimensions": "54x22",
+        "tooltypes": [],
+        "duplicate_application_keys": []
+      },
+      "template": {
+        "available": true,
+        "kind": "generated/default DiskObject",
+        "workbench": "WBPROJECT (4)",
+        "default_tool": "SYS:Utilities/MultiView",
+        "dimensions": "54x22",
+        "tooltypes": [],
+        "duplicate_application_keys": []
+      },
+      "active_candidate": {
+        "status": "Inherited",
+        "source": "picture",
+        "logical": "ENV:Sys/def_picture.info",
+        "candidate": "RAM Disk:ENV/sys/def_picture.info"
+      },
+      "persistent_candidate": {
+        "status": "Inherited",
+        "source": "picture",
+        "logical": "ENVARC:Sys/def_picture.info",
+        "candidate": "Workbench:Prefs/Env-Archive/Sys/def_picture.info"
+      }
+    },
+    "triangle.8svx": {
+      "type": "iff",
+      "real_info": "No",
+      "associated": {
+        "available": true,
+        "kind": "generated/default DiskObject",
+        "workbench": "WBPROJECT (4)",
+        "default_tool": "SYS:Utilities/MultiView",
+        "dimensions": "54x22",
+        "tooltypes": [],
+        "duplicate_application_keys": []
+      },
+      "template": {
+        "available": true,
+        "kind": "generated/default DiskObject",
+        "workbench": "WBPROJECT (4)",
+        "default_tool": "SYS:Utilities/MultiView",
+        "dimensions": "54x22",
+        "tooltypes": [],
+        "duplicate_application_keys": []
+      },
+      "active_candidate": {
+        "status": "Own",
+        "source": "iff",
+        "logical": "ENV:Sys/def_iff.info",
+        "candidate": "RAM Disk:ENV/sys/def_iff.info"
+      },
+      "persistent_candidate": {
+        "status": "Own",
+        "source": "iff",
+        "logical": "ENVARC:Sys/def_iff.info",
+        "candidate": "Workbench:Prefs/Env-Archive/Sys/def_iff.info"
+      }
+    },
+    "unknown.bin": {
+      "type": "project",
+      "real_info": "No",
+      "associated": {
+        "available": true,
+        "kind": "generated/default DiskObject",
+        "workbench": "WBPROJECT (4)",
+        "default_tool": "MultiView",
+        "dimensions": "40x36",
+        "tooltypes": [
+          "\u00bb\u00bb\u00bb\u00bb Icon by Martin Huttenloher \u00ab\u00ab\u00ab\u00ab"
+        ],
+        "duplicate_application_keys": []
+      },
+      "template": {
+        "available": true,
+        "kind": "generated/default DiskObject",
+        "workbench": "WBPROJECT (4)",
+        "default_tool": "MultiView",
+        "dimensions": "40x36",
+        "tooltypes": [
+          "\u00bb\u00bb\u00bb\u00bb Icon by Martin Huttenloher \u00ab\u00ab\u00ab\u00ab"
+        ],
+        "duplicate_application_keys": []
+      },
+      "active_candidate": {
+        "status": "Own",
+        "source": "project",
+        "logical": "ENV:Sys/def_project.info",
+        "candidate": "RAM Disk:ENV/sys/def_project.info"
+      },
+      "persistent_candidate": {
+        "status": "Own",
+        "source": "project",
+        "logical": "ENVARC:Sys/def_project.info",
+        "candidate": "Workbench:Prefs/Env-Archive/Sys/def_project.info"
+      }
+    }
+  },
+  "standalone_icons": {
+    "classic": {
+      "available": true,
+      "kind": "real icon DiskObject",
+      "workbench": "WBPROJECT (4)",
+      "default_tool": "SYS:Utilities/MultiView",
+      "dimensions": "16x16",
+      "tooltypes": [
+        "MODE=Preview",
+        "(CACHE=Off)",
+        "VERBOSE",
+        "(mode=DuplicateTest)"
+      ],
+      "duplicate_application_keys": [
+        "mode"
+      ]
+    },
+    "newicons": {
+      "available": true,
+      "kind": "real icon DiskObject",
+      "workbench": "WBPROJECT (4)",
+      "default_tool": "SYS:Utilities/MultiView",
+      "dimensions": "16x16",
+      "tooltypes": [
+        "MODE=Preview",
+        "(CACHE=Off)",
+        "VERBOSE"
+      ],
+      "duplicate_application_keys": []
+    },
+    "colour": {
+      "available": true,
+      "kind": "real icon DiskObject",
+      "workbench": "WBPROJECT (4)",
+      "default_tool": "SYS:Utilities/MultiView",
+      "dimensions": "16x16",
+      "tooltypes": [
+        "MODE=Preview",
+        "(CACHE=Off)",
+        "VERBOSE"
+      ],
+      "duplicate_application_keys": []
+    }
+  },
+  "info": {
+    "ascii": {
+      "parent": "project",
+      "active": {
+        "status": "Own",
+        "source": "ascii",
+        "logical": "ENV:Sys/def_ascii.info",
+        "candidate": "RAM Disk:ENV/sys/def_ascii.info",
+        "default_tool": "SYS:Utilities/MultiView",
+        "tooltypes": "0 total, 0 empty; readable (graphical payloads omitted)"
+      },
+      "persistent": {
+        "status": "Own",
+        "source": "ascii",
+        "logical": "ENVARC:Sys/def_ascii.info",
+        "candidate": "Workbench:Prefs/Env-Archive/Sys/def_ascii.info",
+        "default_tool": "SYS:Utilities/MultiView",
+        "tooltypes": "0 total, 0 empty; readable (graphical payloads omitted)"
+      }
+    },
+    "iff": {
+      "parent": "project",
+      "active": {
+        "status": "Own",
+        "source": "iff",
+        "logical": "ENV:Sys/def_iff.info",
+        "candidate": "RAM Disk:ENV/sys/def_iff.info",
+        "default_tool": "SYS:Utilities/MultiView",
+        "tooltypes": "0 total, 0 empty; readable (graphical payloads omitted)"
+      },
+      "persistent": {
+        "status": "Own",
+        "source": "iff",
+        "logical": "ENVARC:Sys/def_iff.info",
+        "candidate": "Workbench:Prefs/Env-Archive/Sys/def_iff.info",
+        "default_tool": "SYS:Utilities/MultiView",
+        "tooltypes": "0 total, 0 empty; readable (graphical payloads omitted)"
+      }
+    },
+    "ilbm": {
+      "parent": "picture",
+      "active": {
+        "status": "Inherited",
+        "source": "picture",
+        "logical": "ENV:Sys/def_picture.info",
+        "candidate": "RAM Disk:ENV/sys/def_picture.info",
+        "default_tool": "SYS:Utilities/MultiView",
+        "tooltypes": "0 total, 0 empty; readable (graphical payloads omitted)"
+      },
+      "persistent": {
+        "status": "Inherited",
+        "source": "picture",
+        "logical": "ENVARC:Sys/def_picture.info",
+        "candidate": "Workbench:Prefs/Env-Archive/Sys/def_picture.info",
+        "default_tool": "SYS:Utilities/MultiView",
+        "tooltypes": "0 total, 0 empty; readable (graphical payloads omitted)"
+      }
+    },
+    "jpeg": {
+      "parent": "picture",
+      "active": {
+        "status": "Inherited",
+        "source": "picture",
+        "logical": "ENV:Sys/def_picture.info",
+        "candidate": "RAM Disk:ENV/sys/def_picture.info",
+        "default_tool": "SYS:Utilities/MultiView",
+        "tooltypes": "0 total, 0 empty; readable (graphical payloads omitted)"
+      },
+      "persistent": {
+        "status": "Inherited",
+        "source": "picture",
+        "logical": "ENVARC:Sys/def_picture.info",
+        "candidate": "Workbench:Prefs/Env-Archive/Sys/def_picture.info",
+        "default_tool": "SYS:Utilities/MultiView",
+        "tooltypes": "0 total, 0 empty; readable (graphical payloads omitted)"
+      }
+    },
+    "lharc": {
+      "parent": "archive",
+      "active": {
+        "status": "Own",
+        "source": "lharc",
+        "logical": "ENV:Sys/def_lharc.info",
+        "candidate": "RAM Disk:ENV/sys/def_lharc.info",
+        "default_tool": "SYS:Programs/Voodoo-X/Voodoo-X",
+        "tooltypes": "0 total, 0 empty; readable (graphical payloads omitted)"
+      },
+      "persistent": {
+        "status": "Own",
+        "source": "lharc",
+        "logical": "ENVARC:Sys/def_lharc.info",
+        "candidate": "Workbench:Prefs/Env-Archive/Sys/def_lharc.info",
+        "default_tool": "SYS:Programs/Voodoo-X/Voodoo-X",
+        "tooltypes": "0 total, 0 empty; readable (graphical payloads omitted)"
+      }
+    },
+    "loadmodule": {
+      "parent": "tool",
+      "active": {
+        "status": "Inherited",
+        "source": "tool",
+        "logical": "ENV:Sys/def_tool.info",
+        "candidate": "RAM Disk:ENV/sys/def_tool.info",
+        "default_tool": "(not set)",
+        "tooltypes": "1 total, 0 empty; readable (graphical payloads omitted)"
+      },
+      "persistent": {
+        "status": "Inherited",
+        "source": "tool",
+        "logical": "ENVARC:Sys/def_tool.info",
+        "candidate": "Workbench:Prefs/Env-Archive/Sys/def_tool.info",
+        "default_tool": "(not set)",
+        "tooltypes": "1 total, 0 empty; readable (graphical payloads omitted)"
+      }
+    },
+    "mod": {
+      "parent": "music",
+      "active": {
+        "status": "Own",
+        "source": "mod",
+        "logical": "ENV:Sys/def_mod.info",
+        "candidate": "RAM Disk:ENV/sys/def_mod.info",
+        "default_tool": "Workbench:Programs/Eagleplayer2/Eagleplayer",
+        "tooltypes": "0 total, 0 empty; readable (graphical payloads omitted)"
+      },
+      "persistent": {
+        "status": "Own",
+        "source": "mod",
+        "logical": "ENVARC:Sys/def_mod.info",
+        "candidate": "Workbench:Prefs/Env-Archive/Sys/def_mod.info",
+        "default_tool": "Workbench:Programs/Eagleplayer2/Eagleplayer",
+        "tooltypes": "0 total, 0 empty; readable (graphical payloads omitted)"
+      }
+    },
+    "project": {
+      "parent": "(none)",
+      "active": {
+        "status": "Own",
+        "source": "project",
+        "logical": "ENV:Sys/def_project.info",
+        "candidate": "RAM Disk:ENV/sys/def_project.info",
+        "default_tool": "MultiView",
+        "tooltypes": "1 total, 0 empty; readable (graphical payloads omitted)"
+      },
+      "persistent": {
+        "status": "Own",
+        "source": "project",
+        "logical": "ENVARC:Sys/def_project.info",
+        "candidate": "Workbench:Prefs/Env-Archive/Sys/def_project.info",
+        "default_tool": "MultiView",
+        "tooltypes": "1 total, 0 empty; readable (graphical payloads omitted)"
+      }
+    },
+    "script": {
+      "parent": "ascii",
+      "active": {
+        "status": "Own",
+        "source": "script",
+        "logical": "ENV:Sys/def_script.info",
+        "candidate": "RAM Disk:ENV/sys/def_script.info",
+        "default_tool": "SYS:Tools/TextEdit",
+        "tooltypes": "0 total, 0 empty; readable (graphical payloads omitted)"
+      },
+      "persistent": {
+        "status": "Own",
+        "source": "script",
+        "logical": "ENVARC:Sys/def_script.info",
+        "candidate": "Workbench:Prefs/Env-Archive/Sys/def_script.info",
+        "default_tool": "SYS:Tools/TextEdit",
+        "tooltypes": "0 total, 0 empty; readable (graphical payloads omitted)"
+      }
+    }
+  },
+  "candidate_icon_sha256": {
+    "ENV:Sys/def_ascii.info": "1193dc1d3ef5fae61b2a1ea206cbc1afd7fdf38cd9d4906001ac39601036b954",
+    "ENVARC:Sys/def_ascii.info": "1193dc1d3ef5fae61b2a1ea206cbc1afd7fdf38cd9d4906001ac39601036b954",
+    "ENV:Sys/def_iff.info": "4580f3570b3fd7e188b69b4f18d49f12a5e501fc7c99eecd2d8399b92bce74af",
+    "ENVARC:Sys/def_iff.info": "4580f3570b3fd7e188b69b4f18d49f12a5e501fc7c99eecd2d8399b92bce74af",
+    "ENV:Sys/def_picture.info": "b749c8438d88bbc8c5da127c7460d72f799c4fda2ba4f4994abe65efac81fecc",
+    "ENVARC:Sys/def_picture.info": "b749c8438d88bbc8c5da127c7460d72f799c4fda2ba4f4994abe65efac81fecc",
+    "ENV:Sys/def_lharc.info": "10b1b1324cd9bc9d560da99492449f8572c2c31020caa2e8613abf9444b84e4d",
+    "ENVARC:Sys/def_lharc.info": "10b1b1324cd9bc9d560da99492449f8572c2c31020caa2e8613abf9444b84e4d",
+    "ENV:Sys/def_tool.info": "1ca6c6059aae3125c90bf4add5d4cab39e4b544f8ac0db2e78b4a5cfff3d0e1b",
+    "ENVARC:Sys/def_tool.info": "1ca6c6059aae3125c90bf4add5d4cab39e4b544f8ac0db2e78b4a5cfff3d0e1b",
+    "ENV:Sys/def_mod.info": "d276b520c07a454050193c072a8eb63704181afefd1df2fd85464f25fd6d34af",
+    "ENVARC:Sys/def_mod.info": "d276b520c07a454050193c072a8eb63704181afefd1df2fd85464f25fd6d34af",
+    "ENV:Sys/def_project.info": "cbc214410843d6059188094d792993722a7d38ac73102c34a67368cd20b13af3",
+    "ENVARC:Sys/def_project.info": "cbc214410843d6059188094d792993722a7d38ac73102c34a67368cd20b13af3",
+    "ENV:Sys/def_script.info": "d6940be95c74c2c124bdc2686ab2e47772a4b3d9d1243678030ebb4559061e98",
+    "ENVARC:Sys/def_script.info": "d6940be95c74c2c124bdc2686ab2e47772a4b3d9d1243678030ebb4559061e98"
+  },
+  "check": {
+    "ascii": {
+      "rc": 0,
+      "errors": 0,
+      "warnings": 0,
+      "unverified": 0
+    },
+    "iff": {
+      "rc": 0,
+      "errors": 0,
+      "warnings": 0,
+      "unverified": 0
+    },
+    "ilbm": {
+      "rc": 0,
+      "errors": 0,
+      "warnings": 0,
+      "unverified": 0
+    },
+    "jpeg": {
+      "rc": 0,
+      "errors": 0,
+      "warnings": 0,
+      "unverified": 0
+    },
+    "lharc": {
+      "rc": 0,
+      "errors": 0,
+      "warnings": 0,
+      "unverified": 0
+    },
+    "loadmodule": {
+      "rc": 0,
+      "errors": 0,
+      "warnings": 0,
+      "unverified": 0
+    },
+    "mod": {
+      "rc": 5,
+      "errors": 0,
+      "warnings": 1,
+      "unverified": 0
+    },
+    "project": {
+      "rc": 5,
+      "errors": 0,
+      "warnings": 0,
+      "unverified": 1
+    },
+    "script": {
+      "rc": 0,
+      "errors": 0,
+      "warnings": 0,
+      "unverified": 0
+    },
+    "all": {
+      "rc": 10,
+      "errors": 2,
+      "warnings": 3,
+      "unverified": 2
+    }
+  }
+}

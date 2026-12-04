@@ -112,10 +112,19 @@ static int build_icon_path(IconScope scope,
 
 static void release_candidate(IconCandidate *candidate)
 {
+    size_t index = 0;
+
     free(candidate->resolved_path);
     candidate->resolved_path = NULL;
     free(candidate->default_tool);
     candidate->default_tool = NULL;
+    while (candidate->tooltypes != NULL &&
+           candidate->tooltypes[index] != NULL)
+    {
+        free(candidate->tooltypes[index++]);
+    }
+    free(candidate->tooltypes);
+    candidate->tooltypes = NULL;
 }
 
 static void release_candidates(IconCandidate *candidates, size_t count)
@@ -140,6 +149,7 @@ static int probe_candidate(IconResolver *resolver,
     long error_code = 0;
     char *resolved_path = NULL;
     char *default_tool = NULL;
+    char **tooltypes = NULL;
     size_t tooltype_count = 0;
     size_t empty_tooltype_count = 0;
     int tooltypes_readable = 0;
@@ -157,7 +167,7 @@ static int probe_candidate(IconResolver *resolver,
             candidate->status = resolver->probe(
                 path, &icon_type, &source_scope, &used_fallback,
                 &resolved_path,
-                &default_tool, &tooltype_count,
+                &default_tool, &tooltypes, &tooltype_count,
                 &empty_tooltype_count, &tooltypes_readable,
                 &error_code, resolver->probe_context);
             candidate->icon_type = icon_type;
@@ -166,6 +176,7 @@ static int probe_candidate(IconResolver *resolver,
             candidate->error_code = error_code;
             candidate->resolved_path = resolved_path;
             candidate->default_tool = default_tool;
+            candidate->tooltypes = tooltypes;
             candidate->tooltype_count = tooltype_count;
             candidate->empty_tooltype_count = empty_tooltype_count;
             candidate->tooltypes_readable = tooltypes_readable;
@@ -193,6 +204,7 @@ static int set_resolution(IconResolution *resolution,
     resolution->icon_type = 0;
     resolution->error_code = error_code;
     resolution->default_tool = NULL;
+    resolution->tooltypes = NULL;
     resolution->tooltype_count = 0;
     resolution->empty_tooltype_count = 0;
     resolution->tooltypes_readable = 0;
@@ -219,6 +231,7 @@ static int set_resolution(IconResolution *resolution,
         resolution->used_fallback = candidate->used_fallback;
         resolution->icon_type = candidate->icon_type;
         resolution->default_tool = candidate->default_tool;
+        resolution->tooltypes = candidate->tooltypes;
         resolution->tooltype_count = candidate->tooltype_count;
         resolution->empty_tooltype_count =
             candidate->empty_tooltype_count;
@@ -553,6 +566,8 @@ int icon_resolver_resolve(IconResolver *resolver,
 int icon_resolutions_equivalent(const IconResolution *left,
                                 const IconResolution *right)
 {
+    size_t index;
+
     if (left == NULL || right == NULL)
     {
         return -1;
@@ -577,9 +592,31 @@ int icon_resolutions_equivalent(const IconResolution *left,
     }
     if (left->default_tool == NULL || right->default_tool == NULL)
     {
-        return left->default_tool == right->default_tool;
+        if (left->default_tool != right->default_tool)
+        {
+            return 0;
+        }
     }
-    return strcmp(left->default_tool, right->default_tool) == 0;
+    else if (strcmp(left->default_tool, right->default_tool) != 0)
+    {
+        return 0;
+    }
+    if (left->tooltype_count != right->tooltype_count ||
+        left->empty_tooltype_count != right->empty_tooltype_count ||
+        left->tooltypes_readable != right->tooltypes_readable)
+    {
+        return 0;
+    }
+    for (index = 0; index < left->tooltype_count; index++)
+    {
+        if (left->tooltypes[index] == NULL ||
+            right->tooltypes[index] == NULL ||
+            strcmp(left->tooltypes[index], right->tooltypes[index]) != 0)
+        {
+            return 0;
+        }
+    }
+    return 1;
 }
 
 const char *icon_status_name(IconStatus status)

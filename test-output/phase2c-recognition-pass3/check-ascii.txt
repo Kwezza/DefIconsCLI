@@ -1,0 +1,42 @@
+rc=0
+DefIconsCLI 0.9.0 - Configuration Check
+
+Database: ENV:DefIcons.prefs
+
+DATABASE
+  Structure:             Valid
+  Recognition types:     124
+  Type hierarchy:        Valid
+
+FINDINGS
+  OK: TYPE=ascii
+    Source: ascii
+    Path:   SYS:Utilities/MultiView
+    Detail: Default Tool path exists
+  OK: TYPE=ascii
+    Source: ascii
+    Path:   Workbench:Prefs/Env-Archive/Sys/def_ascii.info
+    Detail: Own
+ICONS
+  Types checked:         1
+  Direct icons:          1
+  Inherited types:       0
+  Generic fallbacks:     0
+  Missing icons:         0
+  Invalid icons:         0
+  Unique icons inspected: 1
+
+DEFAULT TOOLS
+  Unique tools checked:  1
+  Tools found:           1
+  Missing tools:         0
+  Unset tools:           0
+  Unverified tools:      0
+
+RESULT
+  Errors:                0
+  Warnings:              0
+  Unverified:            0
+
+No files modified.
+

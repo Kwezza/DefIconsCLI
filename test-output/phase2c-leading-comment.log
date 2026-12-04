@@ -1,0 +1,14 @@
+make: Nothing to be done for 'tests\test_icon_tooltypes.exe'.
+PASS modify one exact key case-insensitively
+PASS identical flag is a no-op
+PASS disabled ToolType repeated disable is a no-op
+PASS enable preserves spelling and value
+PASS disable preserves original entry
+PASS delete preserves ordering
+PASS graphical ToolType is protected
+PASS enable requires existing ToolType
+PASS empty key is rejected
+PASS SETICON keeps target application and source graphical ToolTypes
+PASS SETICON retains NewIcons marker entries
+PASS diagnostic summary classifies application and graphical entries
+make: Nothing to be done for 'build\DefIconsCLI'.

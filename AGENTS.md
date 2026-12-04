@@ -53,6 +53,21 @@ Before other Amigent actions, check the returned machine identity with
 an approved hardware test). Stop and ask rather than proceeding based only on
 matching CPU or Kickstart details.
 
+If Amigent fails to respond after several attempts to communicate with the
+emulated WinUAE target, the agent may recover it autonomously without waiting
+for human confirmation. Only reboot WinUAE when the confirmed target identity
+is `WinUAE` at `127.0.0.1`; never use the recovery reboot for the physical
+A600 or any other machine. Run `scripts\RestartWINUAE.ps1`, wait for Amigent
+to return, and verify the connection and machine identity again with
+`amiga_wait_up` and `amiga_status`. Do not keep retrying a stale or failing
+tool catalog; report the WinUAE reboot and verification result.
+
+Use Amigent first whenever you need a screenshot and it is responding. If Amigent cannot provide a screenshot after several attempts, or if it takes longer than expected to reconnect after a reboot, use the Windows-side screenshot script from the project root:
+.\scripts\Save-WinUAEScreenshot.ps1 -Path 'C:\Amiga\CrashLogs\winuae-boot-timeout.png'
+Choose a new .png filename for each capture. The script prints the absolute path to the saved image. Open it and check for a Guru Meditation, an error requester, or a Startup-Sequence message before deciding what to do next. A normal Workbench image may be the last frame of a hung guest.
+If Amigent fails to respond after several attempts, the agent may recover WinUAE autonomously without waiting for human confirmation. Use this recovery only for the confirmed WinUAE target at 127.0.0.1. The physical A600 and all other machines are outside its scope. Capture and inspect the current display before resetting, then run scripts\RestartWINUAE.ps1 if a reboot is warranted.
+After rebooting, wait for Amigent with amiga_wait_up and verify the connection and machine identity with amiga_status. If the wait times out, take another WinUAE screenshot and inspect it before considering a further reset. Stop retrying a stale or failing tool catalog. Report the reboot, the verification result, and the screenshot path and any visible error if a capture was taken.
+
 Ordinary development uses read-only diagnostics or writes to a new, verified-
 disposable `RAM:` path. A documented acceptance plan may explicitly authorise
 controlled changes to installed DefIcons recognition databases. Before such

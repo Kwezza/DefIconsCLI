@@ -1,0 +1,44 @@
+rc=0
+DefIconsCLI 0.9.0 - File Identification Test
+
+File:              RAM:DefIconsFixtures-0fa1b632/files/music
+Identification:    Identified
+Identification hook: Available
+Identified type:   project
+Parent type:       (none)
+Root category:     project
+Real .info file:   No
+Hierarchy source:  ENV:DefIcons.prefs
+
+FILE-ASSOCIATED ICON
+  Available:     Yes
+  Kind:          generated/default DiskObject
+  Workbench:     WBPROJECT (4)
+  Default Tool:  MultiView
+  Stack:         8192
+  Dimensions:    40x36
+  ToolTypes:     1
+    [1] »»»» Icon by Martin Huttenloher ««««
+
+NATIVE DEFAULT TEMPLATE
+  Available:     Yes
+  Kind:          generated/default DiskObject
+  Workbench:     WBPROJECT (4)
+  Default Tool:  MultiView
+  Stack:         8192
+  Dimensions:    40x36
+  ToolTypes:     1
+    [1] »»»» Icon by Martin Huttenloher ««««
+
+INFERRED TEMPLATE CANDIDATES
+  Basis: Filesystem and hierarchy inference only.
+  Runtime icon source: Not established by this section.
+  Active (ENV:Sys): Own; source=project; logical=ENV:Sys/def_project.info; candidate=RAM Disk:ENV/sys/def_project.info
+  Persistent (ENVARC:Sys): Own; source=project; logical=ENVARC:Sys/def_project.info; candidate=Workbench:Prefs/Env-Archive/Sys/def_project.info
+
+Expected type:   project
+Identified type: project
+Result:          PASS
+
+No files modified.
+

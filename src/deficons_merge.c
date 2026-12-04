@@ -32,6 +32,278 @@ static int add_size(size_t *total, size_t value)
     return 1;
 }
 
+static void write_u32(unsigned char *data, unsigned long value);
+static size_t transition_size_for_next(
+    const DeficonType *types, size_t index, size_t count);
+static int append_transitions(
+    const DeficonType *types, size_t index, size_t count,
+    unsigned char *payload, size_t *position);
+
+    static DeficonsMergeStatus rebuild_database(
+        const DeficonsDatabase *source,
+        const size_t *old_indices,
+        const int *new_parents,
+        size_t new_count,
+        size_t renamed_old_index,
+        const char *new_name,
+        DeficonsDatabase **database_out,
+        DeficonsMergeError *error_out)
+    {
+        DeficonsDatabase *candidate = NULL;
+        DeficonsDatabase *parsed = NULL;
+        DeficonsSerializeError serialize_error;
+        DeficonsParseError parse_error;
+        DeficonsCompatibilityReport compatibility;
+        unsigned char *serialized = NULL;
+        size_t *old_to_new = NULL;
+        size_t serialized_size = 0;
+        size_t logical_payload_size = 0;
+        size_t padded_payload_size;
+        size_t raw_size;
+        size_t payload_position = 0;
+        size_t index;
+        DeficonsMergeStatus status = DEFICONS_MERGE_VALIDATION_ERROR;
+
+        *database_out = NULL;
+        if (new_count == 0 || old_indices == NULL || new_parents == NULL)
+        {
+            set_error(error_out, DEFICONS_MERGE_EMPTY_DATABASE, 0, 0);
+            return DEFICONS_MERGE_EMPTY_DATABASE;
+        }
+        old_to_new = (size_t *)malloc(source->type_count * sizeof(size_t));
+        candidate = (DeficonsDatabase *)calloc(1, sizeof(*candidate));
+        if (old_to_new == NULL || candidate == NULL)
+        {
+            set_error(error_out, DEFICONS_MERGE_OUT_OF_MEMORY, 0, 0);
+            goto cleanup;
+        }
+        for (index = 0; index < source->type_count; index++)
+        {
+            old_to_new[index] = (size_t)-1;
+        }
+        for (index = 0; index < new_count; index++)
+        {
+            if (old_indices[index] >= source->type_count ||
+                old_to_new[old_indices[index]] != (size_t)-1)
+            {
+                set_error(error_out, DEFICONS_MERGE_VALIDATION_ERROR,
+                          index, (unsigned long)old_indices[index]);
+                goto cleanup;
+            }
+            old_to_new[old_indices[index]] = index;
+        }
+        candidate->types =
+            (DeficonType *)calloc(new_count, sizeof(DeficonType));
+        candidate->records =
+            (DeficonsRawRecord *)calloc(new_count,
+                                        sizeof(DeficonsRawRecord));
+        if (candidate->types == NULL || candidate->records == NULL)
+        {
+            set_error(error_out, DEFICONS_MERGE_OUT_OF_MEMORY, 0, 0);
+            goto cleanup;
+        }
+        for (index = 0; index < new_count; index++)
+        {
+            size_t old_index = old_indices[index];
+            int old_parent = new_parents[index];
+            size_t name_size;
+
+            candidate->types[index] = source->types[old_index];
+            candidate->types[index].has_children = 0;
+            if (old_parent >= 0)
+            {
+                if ((size_t)old_parent >= source->type_count ||
+                    old_to_new[old_parent] == (size_t)-1 ||
+                    old_to_new[old_parent] >= index)
+                {
+                    set_error(error_out, DEFICONS_MERGE_CYCLE,
+                              index, (unsigned long)old_parent);
+                    goto cleanup;
+                }
+                candidate->types[index].parent_index =
+                    (int)old_to_new[old_parent];
+                candidate->types[index].generation =
+                    candidate->types[old_to_new[old_parent]].generation + 1;
+                candidate->types[old_to_new[old_parent]].has_children = 1;
+            }
+            else
+            {
+                candidate->types[index].parent_index = -1;
+                candidate->types[index].generation = 1;
+            }
+            if (old_index == renamed_old_index && new_name != NULL)
+            {
+                name_size = strlen(new_name);
+                if (name_size == 0 || name_size >= DEFICONS_MAX_TYPE_NAME)
+                {
+                    set_error(error_out, DEFICONS_MERGE_INVALID_NAME,
+                              index, (unsigned long)name_size);
+                    goto cleanup;
+                }
+                strcpy(candidate->types[index].type_name, new_name);
+            }
+            if (candidate->types[index].generation >
+                    DEFICONS_MAX_GENERATION)
+            {
+                set_error(error_out, DEFICONS_MERGE_UNSUPPORTED_DEPTH,
+                          index, candidate->types[index].generation);
+                goto cleanup;
+            }
+        }
+
+        /* Transitions depend on all later types, so calculate their sizes now. */
+        logical_payload_size = 0;
+        for (index = 0; index < new_count; index++)
+        {
+            size_t old_index = old_indices[index];
+            size_t record_size = source->records[old_index].record_size;
+            size_t transition_size;
+            if (old_index == renamed_old_index && new_name != NULL)
+            {
+                record_size = strlen(new_name) + 1 +
+                    (record_size - strlen(source->types[old_index].type_name) - 1);
+            }
+            transition_size =
+                transition_size_for_next(candidate->types, index, new_count);
+            if (transition_size == (size_t)-1 ||
+                !add_size(&logical_payload_size, record_size) ||
+                !add_size(&logical_payload_size, transition_size))
+            {
+                set_error(error_out, DEFICONS_MERGE_VALIDATION_ERROR,
+                          index, (unsigned long)transition_size);
+                goto cleanup;
+            }
+        }
+        if (!add_size(&logical_payload_size, 1) ||
+            logical_payload_size > (size_t)-1 - 3)
+        {
+            set_error(error_out, DEFICONS_MERGE_SIZE_LIMIT,
+                      logical_payload_size, 0);
+            goto cleanup;
+        }
+        padded_payload_size = (logical_payload_size + 3) & ~(size_t)3;
+        if (padded_payload_size > DEFICONS_MAX_DATABASE_SIZE - 4 ||
+            source->payload_offset >
+                DEFICONS_MAX_DATABASE_SIZE - padded_payload_size - 4)
+        {
+            set_error(error_out, DEFICONS_MERGE_SIZE_LIMIT,
+                      padded_payload_size, 0);
+            goto cleanup;
+        }
+        raw_size = source->payload_offset + padded_payload_size + 4;
+        candidate->raw_data = (unsigned char *)malloc(raw_size);
+        if (candidate->raw_data == NULL)
+        {
+            set_error(error_out, DEFICONS_MERGE_OUT_OF_MEMORY, raw_size, 0);
+            goto cleanup;
+        }
+        candidate->raw_size = raw_size;
+        candidate->payload_offset = source->payload_offset;
+        candidate->payload_size = padded_payload_size;
+        candidate->hunk_size_field_offset = source->hunk_size_field_offset;
+        candidate->hunk_data_size_field_offset =
+            source->hunk_data_size_field_offset;
+        candidate->hunk_kind = source->hunk_kind;
+        candidate->type_count = new_count;
+        candidate->validation_cookie = DEFICONS_DATABASE_COOKIE;
+        memcpy(candidate->raw_data, source->raw_data, source->payload_offset);
+
+        for (index = 0; index < new_count; index++)
+        {
+            size_t old_index = old_indices[index];
+            const DeficonsRawRecord *old_record = &source->records[old_index];
+            const unsigned char *record =
+                source->raw_data + source->payload_offset +
+                old_record->payload_offset;
+            size_t old_name_size =
+                strlen(source->types[old_index].type_name);
+            size_t record_size = old_record->record_size;
+            size_t start = payload_position;
+
+            if (old_index == renamed_old_index && new_name != NULL)
+            {
+                size_t new_name_size = strlen(new_name);
+                memcpy(candidate->raw_data + candidate->payload_offset +
+                           payload_position, new_name, new_name_size);
+                payload_position += new_name_size;
+                candidate->raw_data[candidate->payload_offset +
+                                    payload_position++] = 0;
+                memcpy(candidate->raw_data + candidate->payload_offset +
+                           payload_position, record + old_name_size + 1,
+                       old_record->record_size - old_name_size - 1);
+                payload_position +=
+                    old_record->record_size - old_name_size - 1;
+                record_size = new_name_size + 1 +
+                    old_record->record_size - old_name_size - 1;
+            }
+            else
+            {
+                memcpy(candidate->raw_data + candidate->payload_offset +
+                           payload_position, record, record_size);
+                payload_position += record_size;
+            }
+            if (!append_transitions(candidate->types, index, new_count,
+                                    candidate->raw_data +
+                                        candidate->payload_offset,
+                                    &payload_position))
+            {
+                set_error(error_out, DEFICONS_MERGE_VALIDATION_ERROR,
+                          index, 0);
+                goto cleanup;
+            }
+            candidate->records[index].payload_offset = start;
+            candidate->records[index].record_size = record_size;
+            candidate->records[index].transition_size =
+                payload_position - start - record_size;
+        }
+        candidate->raw_data[candidate->payload_offset +
+                            payload_position++] = 0;
+        memset(candidate->raw_data + candidate->payload_offset +
+                   payload_position, 0,
+               padded_payload_size - payload_position);
+        write_u32(candidate->raw_data + raw_size - 4, HUNK_END);
+
+        if (deficons_serialize_size(
+                candidate, &serialized_size, &serialize_error) !=
+                DEFICONS_SERIALIZE_OK)
+        {
+            set_error(error_out, DEFICONS_MERGE_SERIALIZER_ERROR,
+                      serialize_error.offset, 0);
+            goto cleanup;
+        }
+        serialized = (unsigned char *)malloc(serialized_size);
+        if (serialized == NULL)
+        {
+            set_error(error_out, DEFICONS_MERGE_OUT_OF_MEMORY,
+                      serialized_size, 0);
+            goto cleanup;
+        }
+        if (deficons_serialize(
+                candidate, serialized, serialized_size, &serialized_size,
+                &serialize_error) != DEFICONS_SERIALIZE_OK ||
+            deficons_parse_database(
+                serialized, serialized_size, &parsed, &parse_error) !=
+                DEFICONS_PARSE_OK ||
+            parsed->type_count != new_count ||
+            deficons_compatibility_check_database(
+                parsed, &compatibility) != DEFICONS_COMPATIBILITY_OK)
+        {
+            set_error(error_out, DEFICONS_MERGE_VALIDATION_ERROR,
+                      parse_error.offset, 0);
+            goto cleanup;
+        }
+        *database_out = parsed;
+        parsed = NULL;
+        status = DEFICONS_MERGE_OK;
+
+    cleanup:
+        free(serialized);
+        free(old_to_new);
+        deficons_free_database(parsed);
+        deficons_free_database(candidate);
+        return status;
+    }
+
 static void write_u32(unsigned char *data, unsigned long value)
 {
     data[0] = (unsigned char)(value >> 24);
@@ -1589,6 +1861,510 @@ cleanup:
     return status;
 }
 
+DeficonsMergeStatus deficons_merge_delete_subtree(
+    const DeficonsDatabase *source,
+    const char *type_name,
+    DeficonsDeleteResult *result_out,
+    DeficonsMergeError *error_out)
+{
+    size_t *old_indices = NULL;
+    int *new_parents = NULL;
+    size_t target = (size_t)-1;
+    size_t end;
+    size_t count = 0;
+    size_t matches = 0;
+    size_t index;
+    size_t output_index = 0;
+    DeficonsMergeStatus status;
+
+    if (result_out != NULL)
+    {
+        memset(result_out, 0, sizeof(*result_out));
+    }
+    set_error(error_out, DEFICONS_MERGE_OK, 0, 0);
+    if (source == NULL || type_name == NULL || type_name[0] == '\0' ||
+        result_out == NULL)
+    {
+        set_error(error_out, DEFICONS_MERGE_INVALID_ARGUMENT, 0, 0);
+        return DEFICONS_MERGE_INVALID_ARGUMENT;
+    }
+    status = validate_destination_structure(source, error_out);
+    if (status != DEFICONS_MERGE_OK)
+    {
+        return status;
+    }
+    for (index = 0; index < source->type_count; index++)
+    {
+        if (icon_resolver_name_equal(
+                source->types[index].type_name, type_name))
+        {
+            target = index;
+            matches++;
+        }
+    }
+    if (matches == 0)
+    {
+        set_error(error_out, DEFICONS_MERGE_TYPE_NOT_FOUND, 0, 0);
+        return DEFICONS_MERGE_TYPE_NOT_FOUND;
+    }
+    if (matches > 1)
+    {
+        set_error(error_out, DEFICONS_MERGE_AMBIGUOUS_TYPE,
+                  target, (unsigned long)matches);
+        return DEFICONS_MERGE_AMBIGUOUS_TYPE;
+    }
+    end = find_subtree_end(source, target);
+    if (end - target >= source->type_count)
+    {
+        set_error(error_out, DEFICONS_MERGE_EMPTY_DATABASE, target, 0);
+        return DEFICONS_MERGE_EMPTY_DATABASE;
+    }
+    count = source->type_count - (end - target);
+    old_indices = (size_t *)malloc(count * sizeof(size_t));
+    new_parents = (int *)malloc(count * sizeof(int));
+    if (old_indices == NULL || new_parents == NULL)
+    {
+        set_error(error_out, DEFICONS_MERGE_OUT_OF_MEMORY, 0, 0);
+        status = DEFICONS_MERGE_OUT_OF_MEMORY;
+        goto cleanup;
+    }
+    for (index = 0; index < source->type_count; index++)
+    {
+        if (index < target || index >= end)
+        {
+            old_indices[output_index] = index;
+            new_parents[output_index] =
+                source->types[index].parent_index;
+            output_index++;
+        }
+    }
+    status = rebuild_database(
+        source, old_indices, new_parents, count, (size_t)-1, NULL,
+        &result_out->database, error_out);
+    if (status == DEFICONS_MERGE_OK)
+    {
+        result_out->deleted_index = target;
+        result_out->deleted_end_index = end;
+        result_out->deleted_count = end - target;
+        result_out->original_type_count = source->type_count;
+    }
+
+cleanup:
+    free(old_indices);
+    free(new_parents);
+    return status;
+}
+
+DeficonsMergeStatus deficons_merge_move_subtree(
+    const DeficonsDatabase *source,
+    const char *type_name,
+    const char *parent_name,
+    DeficonsMergePosition position,
+    const char *reference_type,
+    DeficonsHierarchyResult *result_out,
+    DeficonsMergeError *error_out)
+{
+    size_t *remaining = NULL;
+    size_t *old_indices = NULL;
+    int *new_parents = NULL;
+    size_t target = (size_t)-1;
+    size_t subtree_end;
+    size_t subtree_count;
+    size_t remaining_count;
+    size_t destination_parent = (size_t)-1;
+    size_t reference = (size_t)-1;
+    size_t insertion = (size_t)-1;
+    size_t index;
+    size_t cursor = 0;
+    size_t matches = 0;
+    int destination_parent_old = -1;
+    DeficonsMergeStatus status;
+
+    if (result_out != NULL)
+    {
+        memset(result_out, 0, sizeof(*result_out));
+    }
+    set_error(error_out, DEFICONS_MERGE_OK, 0, 0);
+    if (source == NULL || type_name == NULL || type_name[0] == '\0' ||
+        result_out == NULL)
+    {
+        set_error(error_out, DEFICONS_MERGE_INVALID_ARGUMENT, 0, 0);
+        return DEFICONS_MERGE_INVALID_ARGUMENT;
+    }
+    status = validate_destination_structure(source, error_out);
+    if (status != DEFICONS_MERGE_OK)
+    {
+        return status;
+    }
+    for (index = 0; index < source->type_count; index++)
+    {
+        if (icon_resolver_name_equal(
+                source->types[index].type_name, type_name))
+        {
+            target = index;
+            matches++;
+        }
+    }
+    if (matches == 0)
+    {
+        set_error(error_out, DEFICONS_MERGE_TYPE_NOT_FOUND, 0, 0);
+        return DEFICONS_MERGE_TYPE_NOT_FOUND;
+    }
+    if (matches > 1)
+    {
+        set_error(error_out, DEFICONS_MERGE_AMBIGUOUS_TYPE,
+                  target, (unsigned long)matches);
+        return DEFICONS_MERGE_AMBIGUOUS_TYPE;
+    }
+    subtree_end = find_subtree_end(source, target);
+    subtree_count = subtree_end - target;
+    remaining_count = source->type_count - subtree_count;
+    destination_parent_old = source->types[target].parent_index;
+    if (parent_name != NULL && parent_name[0] != '\0')
+    {
+        matches = 0;
+        for (index = 0; index < source->type_count; index++)
+        {
+            if (icon_resolver_name_equal(
+                    source->types[index].type_name, parent_name))
+            {
+                destination_parent = index;
+                matches++;
+            }
+        }
+        if (matches == 0)
+        {
+            set_error(error_out, DEFICONS_MERGE_PARENT_NOT_FOUND, 0, 0);
+            return DEFICONS_MERGE_PARENT_NOT_FOUND;
+        }
+        if (matches > 1)
+        {
+            set_error(error_out, DEFICONS_MERGE_AMBIGUOUS_PARENT,
+                      destination_parent, (unsigned long)matches);
+            return DEFICONS_MERGE_AMBIGUOUS_PARENT;
+        }
+        if (destination_parent == target)
+        {
+            set_error(error_out, DEFICONS_MERGE_SELF_PARENT,
+                      destination_parent, 0);
+            return DEFICONS_MERGE_SELF_PARENT;
+        }
+        if (destination_parent > target &&
+            destination_parent < subtree_end)
+        {
+            set_error(error_out, DEFICONS_MERGE_CYCLE,
+                      destination_parent, 0);
+            return DEFICONS_MERGE_CYCLE;
+        }
+        destination_parent_old = (int)destination_parent;
+    }
+    else if (destination_parent_old >= 0)
+    {
+        destination_parent = (size_t)destination_parent_old;
+    }
+
+    if (reference_type != NULL)
+    {
+        matches = 0;
+        for (index = 0; index < source->type_count; index++)
+        {
+            if (icon_resolver_name_equal(
+                    source->types[index].type_name, reference_type))
+            {
+                reference = index;
+                matches++;
+            }
+        }
+        if (matches == 0)
+        {
+            set_error(error_out, DEFICONS_MERGE_REFERENCE_NOT_FOUND, 0, 0);
+            return DEFICONS_MERGE_REFERENCE_NOT_FOUND;
+        }
+        if (matches > 1)
+        {
+            set_error(error_out, DEFICONS_MERGE_AMBIGUOUS_REFERENCE,
+                      reference, (unsigned long)matches);
+            return DEFICONS_MERGE_AMBIGUOUS_REFERENCE;
+        }
+        if (reference >= target && reference < subtree_end)
+        {
+            set_error(error_out, DEFICONS_MERGE_REFERENCE_IS_SELECTED,
+                      reference, 0);
+            return DEFICONS_MERGE_REFERENCE_IS_SELECTED;
+        }
+        if (source->types[reference].parent_index !=
+            destination_parent_old)
+        {
+            set_error(error_out, DEFICONS_MERGE_REFERENCE_NOT_SIBLING,
+                      reference, 0);
+            return DEFICONS_MERGE_REFERENCE_NOT_SIBLING;
+        }
+    }
+
+    remaining = (size_t *)malloc(
+        remaining_count == 0 ? sizeof(size_t) :
+        remaining_count * sizeof(size_t));
+    if (remaining == NULL)
+    {
+        set_error(error_out, DEFICONS_MERGE_OUT_OF_MEMORY, 0, 0);
+        return DEFICONS_MERGE_OUT_OF_MEMORY;
+    }
+    for (index = 0; index < source->type_count; index++)
+    {
+        if (index < target || index >= subtree_end)
+        {
+            remaining[cursor++] = index;
+        }
+    }
+    if (reference != (size_t)-1)
+    {
+        for (index = 0; index < remaining_count; index++)
+        {
+            if (remaining[index] == reference)
+            {
+                insertion = position == DEFICONS_MERGE_BEFORE_TYPE
+                    ? index
+                    : index + (find_subtree_end(source, reference) -
+                               reference);
+                break;
+            }
+        }
+    }
+    else if (destination_parent == (size_t)-1)
+    {
+        if (position == DEFICONS_MERGE_FIRST_CHILD)
+        {
+            insertion = 0;
+        }
+        else
+        {
+            insertion = remaining_count;
+        }
+    }
+    else
+    {
+        for (index = 0; index < remaining_count; index++)
+        {
+            if (remaining[index] == destination_parent)
+            {
+                if (position == DEFICONS_MERGE_FIRST_CHILD)
+                {
+                    insertion = index + 1;
+                }
+                else
+                {
+                    size_t parent_end =
+                        find_subtree_end(source, destination_parent);
+                    insertion = 0;
+                    while (insertion < remaining_count &&
+                           remaining[insertion] < parent_end)
+                    {
+                        insertion++;
+                    }
+                }
+                break;
+            }
+        }
+    }
+    if (insertion > remaining_count)
+    {
+        set_error(error_out, DEFICONS_MERGE_NO_MOVE, 0, 0);
+        status = DEFICONS_MERGE_NO_MOVE;
+        goto cleanup;
+    }
+
+    old_indices = (size_t *)malloc(source->type_count * sizeof(size_t));
+    new_parents = (int *)malloc(source->type_count * sizeof(int));
+    if (old_indices == NULL || new_parents == NULL)
+    {
+        set_error(error_out, DEFICONS_MERGE_OUT_OF_MEMORY, 0, 0);
+        status = DEFICONS_MERGE_OUT_OF_MEMORY;
+        goto cleanup;
+    }
+    for (index = 0; index < insertion; index++)
+    {
+        old_indices[index] = remaining[index];
+    }
+    for (index = 0; index < subtree_count; index++)
+    {
+        old_indices[insertion + index] = target + index;
+    }
+    for (index = insertion; index < remaining_count; index++)
+    {
+        old_indices[index + subtree_count] = remaining[index];
+    }
+    for (index = 0; index < source->type_count; index++)
+    {
+        size_t old_index = old_indices[index];
+        new_parents[index] = old_index == target
+            ? destination_parent_old
+            : source->types[old_index].parent_index;
+    }
+    result_out->changed = 0;
+    for (index = 0; index < source->type_count; index++)
+    {
+        if (old_indices[index] != index ||
+            new_parents[index] !=
+                source->types[old_indices[index]].parent_index)
+        {
+            result_out->changed = 1;
+            break;
+        }
+    }
+    if (!result_out->changed)
+    {
+        status = DEFICONS_MERGE_OK;
+        result_out->database = NULL;
+        result_out->selected_index = target;
+        result_out->destination_parent_index = destination_parent;
+        result_out->original_type_count = source->type_count;
+        result_out->descendant_count = subtree_count - 1;
+        result_out->original_parent_index =
+            source->types[target].parent_index < 0
+                ? (size_t)-1
+                : (size_t)source->types[target].parent_index;
+        goto cleanup;
+    }
+    status = rebuild_database(
+        source, old_indices, new_parents, source->type_count,
+        (size_t)-1, NULL, &result_out->database, error_out);
+    if (status == DEFICONS_MERGE_OK)
+    {
+        result_out->selected_index = target;
+        result_out->destination_parent_index = destination_parent;
+        result_out->original_type_count = source->type_count;
+        result_out->descendant_count = subtree_count - 1;
+        result_out->original_parent_index =
+            source->types[target].parent_index < 0
+                ? (size_t)-1
+                : (size_t)source->types[target].parent_index;
+    }
+
+cleanup:
+    free(remaining);
+    free(old_indices);
+    free(new_parents);
+    return status;
+}
+
+DeficonsMergeStatus deficons_merge_rename_type(
+    const DeficonsDatabase *source,
+    const char *type_name,
+    const char *new_name,
+    DeficonsHierarchyResult *result_out,
+    DeficonsMergeError *error_out)
+{
+    size_t *old_indices = NULL;
+    int *parents = NULL;
+    size_t target = (size_t)-1;
+    size_t matches = 0;
+    size_t new_name_size;
+    size_t index;
+    DeficonsMergeStatus status;
+
+    if (result_out != NULL)
+    {
+        memset(result_out, 0, sizeof(*result_out));
+    }
+    set_error(error_out, DEFICONS_MERGE_OK, 0, 0);
+    if (source == NULL || type_name == NULL || type_name[0] == '\0' ||
+        new_name == NULL || result_out == NULL)
+    {
+        set_error(error_out, DEFICONS_MERGE_INVALID_ARGUMENT, 0, 0);
+        return DEFICONS_MERGE_INVALID_ARGUMENT;
+    }
+    new_name_size = strlen(new_name);
+    if (new_name_size == 0 || new_name_size >= DEFICONS_MAX_TYPE_NAME)
+    {
+        set_error(error_out, DEFICONS_MERGE_INVALID_NAME,
+                  0, (unsigned long)new_name_size);
+        return DEFICONS_MERGE_INVALID_NAME;
+    }
+    for (index = 0; index < new_name_size; index++)
+    {
+        if ((unsigned char)new_name[index] < 0x20 ||
+            (unsigned char)new_name[index] > 0x7e ||
+            new_name[index] == '/' || new_name[index] == ':')
+        {
+            set_error(error_out, DEFICONS_MERGE_INVALID_NAME,
+                      index, (unsigned long)(unsigned char)new_name[index]);
+            return DEFICONS_MERGE_INVALID_NAME;
+        }
+    }
+    status = validate_destination_structure(source, error_out);
+    if (status != DEFICONS_MERGE_OK)
+    {
+        return status;
+    }
+    for (index = 0; index < source->type_count; index++)
+    {
+        if (icon_resolver_name_equal(
+                source->types[index].type_name, type_name))
+        {
+            target = index;
+            matches++;
+        }
+        if (index != target &&
+            icon_resolver_name_equal(
+                source->types[index].type_name, new_name))
+        {
+            set_error(error_out, DEFICONS_MERGE_DUPLICATE_TYPE,
+                      index, 0);
+            return DEFICONS_MERGE_DUPLICATE_TYPE;
+        }
+    }
+    if (matches == 0)
+    {
+        set_error(error_out, DEFICONS_MERGE_TYPE_NOT_FOUND, 0, 0);
+        return DEFICONS_MERGE_TYPE_NOT_FOUND;
+    }
+    if (matches > 1)
+    {
+        set_error(error_out, DEFICONS_MERGE_AMBIGUOUS_TYPE,
+                  target, (unsigned long)matches);
+        return DEFICONS_MERGE_AMBIGUOUS_TYPE;
+    }
+    result_out->selected_index = target;
+    result_out->original_parent_index =
+        source->types[target].parent_index < 0
+            ? (size_t)-1
+            : (size_t)source->types[target].parent_index;
+    result_out->destination_parent_index = result_out->original_parent_index;
+    result_out->original_type_count = source->type_count;
+    result_out->descendant_count =
+        find_subtree_end(source, target) - target - 1;
+    if (strcmp(source->types[target].type_name, new_name) == 0)
+    {
+        result_out->changed = 0;
+        return DEFICONS_MERGE_OK;
+    }
+    old_indices = (size_t *)malloc(source->type_count * sizeof(size_t));
+    parents = (int *)malloc(source->type_count * sizeof(int));
+    if (old_indices == NULL || parents == NULL)
+    {
+        set_error(error_out, DEFICONS_MERGE_OUT_OF_MEMORY, 0, 0);
+        status = DEFICONS_MERGE_OUT_OF_MEMORY;
+        goto cleanup;
+    }
+    for (index = 0; index < source->type_count; index++)
+    {
+        old_indices[index] = index;
+        parents[index] = source->types[index].parent_index;
+    }
+    status = rebuild_database(
+        source, old_indices, parents, source->type_count,
+        target, new_name, &result_out->database, error_out);
+    if (status == DEFICONS_MERGE_OK)
+    {
+        result_out->changed = 1;
+    }
+
+cleanup:
+    free(old_indices);
+    free(parents);
+    return status;
+}
+
 void deficons_merge_result_free(DeficonsMergeResult *result)
 {
     if (result != NULL)
@@ -1599,6 +2375,15 @@ void deficons_merge_result_free(DeficonsMergeResult *result)
 }
 
 void deficons_delete_result_free(DeficonsDeleteResult *result)
+{
+    if (result != NULL)
+    {
+        deficons_free_database(result->database);
+        memset(result, 0, sizeof(*result));
+    }
+}
+
+void deficons_hierarchy_result_free(DeficonsHierarchyResult *result)
 {
     if (result != NULL)
     {
@@ -1670,6 +2455,16 @@ const char *deficons_merge_status_message(DeficonsMergeStatus status)
             return "position reference cannot be the imported parent's type";
         case DEFICONS_MERGE_PARENT_MISMATCH:
             return "replacement type parent does not match the database";
+        case DEFICONS_MERGE_CYCLE:
+            return "move would create a circular hierarchy";
+        case DEFICONS_MERGE_REFERENCE_IS_SELECTED:
+            return "position reference cannot be inside the selected subtree";
+        case DEFICONS_MERGE_NO_MOVE:
+            return "no move was specified";
+        case DEFICONS_MERGE_INVALID_NAME:
+            return "new type name is invalid";
+        case DEFICONS_MERGE_NO_CHANGE:
+            return "operation would not change the database";
         default:
             return "unknown merge error";
     }

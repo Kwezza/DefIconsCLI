@@ -153,6 +153,30 @@ static int run_failed_rollback(const char *original, const char *definition,
                   "failed active rollback is reported and recovery is retained");
 }
 
+static int run_hierarchy_active_fault(const char *original)
+{
+    int fault;
+    DeficonsImportAmigaStatus result;
+
+    if (!reset_databases(original, original))
+    {
+        return 0;
+    }
+    native_dos_fault_reset();
+    fault = native_dos_fault_add(
+        NATIVE_DOS_FAULT_WRITE, ACTIVE, NULL, 1);
+    result = deficons_move_amiga_run_mode(
+        "mp3", NULL, ACTIVE, NULL,
+        DEFICONS_DATABASE_EDIT_APPLY,
+        DEFICONS_MERGE_FIRST_CHILD, NULL);
+    return expect(
+        fault >= 0 && native_dos_fault_triggered(fault) &&
+        result != DEFICONS_IMPORT_AMIGA_OK &&
+        files_equal(ACTIVE, original) &&
+        files_equal(PERSISTENT, original),
+        "MOVE active write failure rolls back");
+}
+
 static int run_cleanup_warning(const char *original,
                                const char *definition,
                                const char *merged)
@@ -253,13 +277,14 @@ int main(int argc, char **argv)
         original, definition, NATIVE_DOS_FAULT_READ, "active.prefs", 2);
     success &= run_cleanup_warning(original, definition, merged);
     success &= run_failed_rollback(original, definition, merged);
+    success &= run_hierarchy_active_fault(original);
 
     success &= expect(copy_file(merged, ACTIVE) &&
                           copy_file(original, PERSISTENT),
                       "prepare divergent scopes for SAVE");
     success &= expect(
         deficons_delete_amiga_run_mode(
-            "flac", ACTIVE, NULL, DEFICONS_DATABASE_EDIT_SAVE) ==
+            "flac", ACTIVE, NULL, DEFICONS_DATABASE_EDIT_SAVE, 0) ==
             DEFICONS_IMPORT_AMIGA_OK &&
         files_equal(ACTIVE, original) &&
         files_equal(PERSISTENT, original),
@@ -278,7 +303,7 @@ int main(int argc, char **argv)
         "REPLACE SAVE preserves hierarchy and verifies both scopes");
     success &= expect(
         deficons_delete_amiga_run_mode(
-            "flac", ACTIVE, NULL, DEFICONS_DATABASE_EDIT_SAVE) ==
+            "flac", ACTIVE, NULL, DEFICONS_DATABASE_EDIT_SAVE, 0) ==
             DEFICONS_IMPORT_AMIGA_OK &&
         files_equal(ACTIVE, original) &&
         files_equal(PERSISTENT, original),
@@ -289,11 +314,72 @@ int main(int argc, char **argv)
                       "prepare missing persistent destination");
     success &= expect(
         deficons_delete_amiga_run_mode(
-            "flac", ACTIVE, NULL, DEFICONS_DATABASE_EDIT_SAVE) ==
+            "flac", ACTIVE, NULL, DEFICONS_DATABASE_EDIT_SAVE, 0) ==
             DEFICONS_IMPORT_AMIGA_OK &&
         files_equal(ACTIVE, original) &&
         files_equal(PERSISTENT, original),
         "SAVE creates and verifies missing persistent destination");
+
+    success &= expect(copy_file(original, ACTIVE) &&
+                          copy_file(original, PERSISTENT),
+                      "prepare MOVE no-op synchronization test");
+    success &= expect(
+        deficons_move_amiga_run_mode(
+            "mp3", NULL, ACTIVE, NULL,
+            DEFICONS_DATABASE_EDIT_APPLY,
+            DEFICONS_MERGE_FIRST_CHILD, NULL) ==
+            DEFICONS_IMPORT_AMIGA_OK &&
+        !files_equal(ACTIVE, original) &&
+        files_equal(PERSISTENT, original),
+        "MOVE APPLY changes active hierarchy only");
+    success &= expect(
+        deficons_move_amiga_run_mode(
+            "mp3", NULL, ACTIVE, NULL,
+            DEFICONS_DATABASE_EDIT_SAVE,
+            DEFICONS_MERGE_FIRST_CHILD, NULL) ==
+            DEFICONS_IMPORT_AMIGA_OK &&
+        files_equal(ACTIVE, PERSISTENT) &&
+        !files_equal(PERSISTENT, original),
+        "MOVE SAVE synchronizes when active operation is a no-op");
+
+    success &= expect(copy_file(original, ACTIVE) &&
+                          copy_file(original, PERSISTENT),
+                      "prepare RENAME no-op synchronization test");
+    success &= expect(
+        deficons_rename_amiga_run_mode(
+            "sound", "audio", ACTIVE, NULL,
+            DEFICONS_DATABASE_EDIT_APPLY) ==
+            DEFICONS_IMPORT_AMIGA_OK &&
+        !files_equal(ACTIVE, original) &&
+        files_equal(PERSISTENT, original),
+        "RENAME APPLY changes active database only");
+    success &= expect(
+        deficons_rename_amiga_run_mode(
+            "audio", "audio", ACTIVE, NULL,
+            DEFICONS_DATABASE_EDIT_SAVE) ==
+            DEFICONS_IMPORT_AMIGA_OK &&
+        files_equal(ACTIVE, PERSISTENT) &&
+        !files_equal(PERSISTENT, original),
+        "RENAME SAVE synchronizes when active name is unchanged");
+
+    success &= expect(copy_file(original, ACTIVE) &&
+                          copy_file(original, PERSISTENT),
+                      "prepare recursive DELETE transaction test");
+    success &= expect(
+        deficons_delete_amiga_run_mode(
+            "sound", ACTIVE, NULL,
+            DEFICONS_DATABASE_EDIT_APPLY, 1) ==
+            DEFICONS_IMPORT_AMIGA_OK &&
+        !files_equal(ACTIVE, original) &&
+        files_equal(PERSISTENT, original),
+        "recursive DELETE APPLY leaves persistent database unchanged");
+    success &= expect(
+        deficons_delete_amiga_run_mode(
+            "picture", ACTIVE, NULL,
+            DEFICONS_DATABASE_EDIT_SAVE, 1) ==
+            DEFICONS_IMPORT_AMIGA_OK &&
+        files_equal(ACTIVE, PERSISTENT),
+        "recursive DELETE SAVE synchronizes both scopes");
 
     return success ? 0 : 1;
 }

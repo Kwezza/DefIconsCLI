@@ -1,0 +1,42 @@
+rc=0
+DefIconsCLI 0.9.0 - File Identification Test
+
+File:              RAM:DefIconsFixtures-4d787693/files/notes.lha
+Identification:    Identified
+Identification hook: Available
+Identified type:   lharc
+Parent type:       archive
+Root category:     project
+Real .info file:   No
+Hierarchy source:  ENV:DefIcons.prefs
+
+FILE-ASSOCIATED ICON
+  Available:     Yes
+  Kind:          generated/default DiskObject
+  Workbench:     WBPROJECT (4)
+  Default Tool:  SYS:Programs/Voodoo-X/Voodoo-X
+  Stack:         4096
+  Dimensions:    54x22
+  ToolTypes:     0
+
+NATIVE DEFAULT TEMPLATE
+  Available:     Yes
+  Kind:          generated/default DiskObject
+  Workbench:     WBPROJECT (4)
+  Default Tool:  SYS:Programs/Voodoo-X/Voodoo-X
+  Stack:         4096
+  Dimensions:    54x22
+  ToolTypes:     0
+
+INFERRED TEMPLATE CANDIDATES
+  Basis: Filesystem and hierarchy inference only.
+  Runtime icon source: Not established by this section.
+  Active (ENV:Sys): Own; source=lharc; logical=ENV:Sys/def_lharc.info; candidate=RAM Disk:ENV/sys/def_lharc.info
+  Persistent (ENVARC:Sys): Own; source=lharc; logical=ENVARC:Sys/def_lharc.info; candidate=Workbench:Prefs/Env-Archive/Sys/def_lharc.info
+
+Expected type:   lharc
+Identified type: lharc
+Result:          PASS
+
+No files modified.
+

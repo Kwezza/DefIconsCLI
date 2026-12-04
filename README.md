@@ -2,8 +2,9 @@
 
 DefIconsCLI is a standalone AmigaShell utility for inspecting the type
 hierarchy in `ENV:deficons.prefs` and the default icons associated with those
-types. Version 0.8.0 adds the read-only `CHECK` diagnostic command alongside
-offline recognition-definition `REPLACE`, positioned import, leaf-type `DELETE`, safe
+types. Version 0.9.0 adds recursive database deletion, subtree movement and
+type renaming alongside
+offline recognition-definition `REPLACE`, positioned import, safe
 `SETICON` and `SETTOOL` management for recognized types, inherited `.info`
 cloning, and offline `IMPORT INI` merging. If the active database is unavailable, it tries
 `ENVARC:deficons.prefs` and then `SYS:Prefs/Env-Archive/deficons.prefs`.
@@ -11,24 +12,30 @@ It does not depend on iTidy2 at build or runtime.
 
 ## Status
 
-Version 0.8.0 implements:
+Version 0.9.0 implements:
 
 - `CHECK [VERBOSE] [TYPE=<name>] [DATABASE=<path>]` for a read-only
   database, persistent icon, inheritance, DiskObject, ToolTypes, and Default
   Tool diagnostic.
+- `CHECK ALL [VERBOSE|QUIET]` for a read-only installation health report,
+  including independent `ENV:`/`ENVARC:` database validation, byte-identical or
+  semantic comparison, associated active/persistent icon differences, and
+  documented DefIconsCLI recovery artifacts. `QUIET` keeps findings and the
+  compact summary suitable for redirection.
 - `TEST <filename> [EXPECT <type>]` for native, active
   DefIcons identification and effective icon metadata inspection.
 - `LIST`, `LIST FLAT`, and `LIST VERBOSE` for the DefIcons hierarchy.
 - `EXPORT INI` for a deterministic, read-only INI representation of the
   complete database or one portable type definition, with optional
   `DATABASE=<path>` input selection.
-- `IMPORT INI` for strict validation and offline FIRST/LAST/BEFORE/AFTER
-  placement of one portable recognition definition into a separate, newly created
-  preferences file.
+- `IMPORT INI` for strict validation and positioned import of one portable
+  definition, or explicit `REPLACE` of a complete `Scope=Database` document.
 - `IMPORT INI ... REPLACE` for replacing only an existing type's recognition
   record while preserving its spelling, position, hierarchy, and descendants.
-- `DELETE TYPE=<name>` for offline removal of one leaf definition into a
-  separate, newly created preferences file.
+- `DELETE TYPE=<name> [RECURSIVE]` for one leaf or an explicitly selected
+  complete subtree.
+- `MOVE TYPE=<name>` for sibling reordering or reparenting an entire subtree.
+- `RENAME TYPE=<name> NEWNAME=<new-name>` for hierarchy-preserving type rename.
 - A write-only AmigaOS 3.2 editor compatibility guard that rejects databases or
   imported rules with recognition operands requiring more than 80 escaped
   display characters. The parser and read-only commands retain their existing
@@ -45,16 +52,35 @@ Version 0.8.0 implements:
 - `SETTOOL TYPE=<name> {TOOL=<path>|CLEAR} [DRYRUN|APPLY|SAVE] [REPLACE]` to
   change or explicitly clear a type's Default Tool, creating a dedicated
   child icon when needed.
+- `DELETEICON TYPE=<name> [DRYRUN|APPLY|SAVE]` to remove only the dedicated
+  icon and restore normal inheritance.
+- `BACKUPICON TYPE=<name> FILE=<backup> [SCOPE=ACTIVE|PERSISTENT|EFFECTIVE]
+  [REPLACE]` to copy the resolved complete icon bytes.
+- `RESTOREICON TYPE=<name> FILE=<backup> [DRYRUN|APPLY|SAVE] [REPLACE]` to
+  restore complete backed-up artwork and metadata byte-for-byte.
+- `SETTOOLTYPE TYPE=<name> KEY=<key> {VALUE=<value>|FLAG|ENABLE|DISABLE}
+  [DRYRUN|APPLY|SAVE] [REPLACE]` to update one application ToolType.
+- `DELETETOOLTYPE TYPE=<name> KEY=<key> [DRYRUN|APPLY|SAVE] [REPLACE]` to
+  remove one ToolType without changing artwork or unrelated metadata.
 - Bounded parsing and resolution that uses the parsed parent indexes, not a
   hard-coded file-type hierarchy.
 
 `CLONEICON` copies the source `.info` file as opaque bytes and never overwrites
-an existing destination. `SETICON` and `SETTOOL` use icon.library DiskObjects
-and staged replacement; they never edit pixels or generate artwork.
-`IMPORT INI`, `REPLACE`, and `DELETE` write only an explicitly named output database.
-They do not install or activate it and never overwrite an existing output.
-`RESTORE` can replace installed database files; it does not establish that the
-running DefIcons engine has reloaded them. No command changes Workbench settings.
+an existing destination. `SETICON` and the metadata commands use icon.library
+DiskObjects and staged replacement. SETICON's default policy combines the
+target's application ToolTypes and Default Tool with the supplied icon's
+artwork and NewIcons graphical ToolTypes. `USESOURCE` retains the supplied
+DiskObject metadata instead. These commands do not edit pixels or generate
+artwork.
+Database-editing commands support create-only `OUTPUT`, preview `DRYRUN`,
+active `APPLY`, and persistent-first `SAVE`. Offline operations never overwrite
+an existing output or source, and no command claims to reload the running
+provider.
+`RESTORE FILE=<backup> [DATABASE=<path>] [DRYRUN|APPLY|SAVE]` can validate a
+backup without mutation, replace the active database, or restore and synchronise
+persistent/active storage. Omitting the mode preserves the legacy installed
+restore behaviour. It does not establish that the running DefIcons engine has
+reloaded the restored data. No command changes Workbench settings.
 
 `BACKUP` creates a recovery copy only. It refuses all logical destinations
 under `ENV:` and `ENVARC:`, direct physical outputs whose parent is the ENV or
@@ -78,8 +104,8 @@ The project classification is **READY WITH KNOWN LIMITATIONS**.
 | Native stability with JIT disabled | Verified for tested workload |
 | Native stability with JIT enabled | Unresolved intermittent exception |
 | Resource leak assessment | Inconclusive |
-| Live installed database restoration | Awaiting verification |
-| DefIcons recognition-rule activation | Awaiting verification |
+| Live installed database restoration | Verified on WinUAE and physical A600 |
+| DefIcons recognition-rule activation | Verified on WinUAE; corrected physical-A600 retest not performed |
 
 The normal workload is expected to be much smaller than the stress test: one
 backup, several definition imports, a few icon or Default Tool changes,
@@ -272,6 +298,9 @@ DefIconsCLI IMPORT INI FILE=<ini-file> [REPLACE] [position] [DRYRUN|APPLY|SAVE]
 DefIconsCLI DELETE TYPE=<name> OUTPUT=<new-prefs-file>
 DefIconsCLI DELETE TYPE=<name> DATABASE=<source-prefs-file> OUTPUT=<new-prefs-file>
 DefIconsCLI DELETE TYPE=<name> [DRYRUN|APPLY|SAVE]
+DefIconsCLI DELETE TYPE=<name> RECURSIVE [DRYRUN|APPLY|SAVE]
+DefIconsCLI MOVE TYPE=<name> [PARENT=<parent>] [FIRST|LAST|BEFORE=<type>|AFTER=<type>] [DRYRUN|APPLY|SAVE]
+DefIconsCLI RENAME TYPE=<name> NEWNAME=<new-name> [DRYRUN|APPLY|SAVE]
 DefIconsCLI LIST
 DefIconsCLI LIST FLAT
 DefIconsCLI LIST VERBOSE
@@ -293,7 +322,16 @@ DefIconsCLI TEST <filename> EXPECT <type>
 DefIconsCLI CLONEICON TYPE=<name> [DRYRUN|APPLY|SAVE]
 DefIconsCLI SETICON TYPE=<name> ICON=<path> [DRYRUN|APPLY|SAVE] [REPLACE] [USESOURCE]
 DefIconsCLI SETTOOL TYPE=<name> {TOOL=<path>|CLEAR} [DRYRUN|APPLY|SAVE] [REPLACE]
+DefIconsCLI BACKUPICON TYPE=<name> FILE=<backup> [SCOPE=ACTIVE|PERSISTENT|EFFECTIVE] [REPLACE]
+DefIconsCLI RESTOREICON TYPE=<name> FILE=<backup> [DRYRUN|APPLY|SAVE] [REPLACE]
 ```
+
+`BACKUPICON` defaults to EFFECTIVE resolution, reports the actual dedicated or
+inherited source, and preserves the complete `.info` bytes. `RESTOREICON`
+restores the backup itself rather than merging metadata: APPLY replaces the
+active icon and SAVE synchronises persistent and active copies. This differs
+from `SETICON`, whose default policy preserves the target's application
+metadata.
 
 `TEST` accepts absolute and relative AmigaDOS paths. Quote paths containing
 spaces. It queries the currently installed global identification hook on each
@@ -315,6 +353,12 @@ subtree. Omitted positioning is LAST. Without `DATABASE`, source selection is th
 ENV/ENVARC/SYS search used by `EXPORT INI`. The selected source is reported
 on standard error; normal INI export output remains uncontaminated.
 
+A `Scope=Database` input reconstructs all types as one complete database.
+It requires `REPLACE` and rejects FIRST/LAST/BEFORE/AFTER because the document
+provides total hierarchy and sibling ordering. All definitions are validated
+before OUTPUT, DRYRUN, APPLY or SAVE starts its transaction; a malformed
+complete document cannot become a partial merge.
+
 With `REPLACE`, the imported name must resolve uniquely to an existing
 definition. The existing database remains authoritative for its exact spelling,
 parent, generation, order and descendants. Root definitions use `parent:
@@ -326,12 +370,33 @@ preserves the known lossless fixture byte-for-byte but still creates the
 requested new output file.
 
 `DELETE` uses the same source-selection policy when `DATABASE` is omitted.
-It accepts only an existing leaf type; parent definitions, unknown or
-ambiguous names, and a deletion that would leave an empty database are
-rejected. It preserves all remaining raw recognition records, parent
+It accepts only an existing leaf type unless `RECURSIVE` is explicitly
+specified. Recursive deletion removes all descendants in one mutation.
+Unknown or ambiguous names and a deletion that would leave an empty database
+are rejected. It preserves all remaining raw recognition records, parent
 relationships, and relative ordering, then validates the serialized database
 before writing. It removes no default icon, Default Tool, ToolType, artwork,
 or other icon metadata, and does not require `icon.library`.
+
+`MOVE` moves a type and all descendants together. Positioning follows IMPORT
+semantics; PARENT alone defaults to LAST. Cycles, self/descendant parents, and
+non-sibling BEFORE/AFTER targets are rejected. `RENAME` preserves all bytes
+after the old name, its parent, ordering and descendants. Exact-name no-ops and
+position no-ops do not rewrite the database. Neither command changes default
+icon files, but inheritance and dedicated-icon association may consequently
+change.
+
+SAVE checks the persistent database independently after an active MOVE or
+RENAME no-op. If APPLY already changed ENV but ENVARC still differs, a later
+SAVE synchronizes it; if both already match, SAVE avoids the transaction.
+Repeating a completed deletion or referring to a renamed type by its old name
+is an error because the active source has already changed.
+
+Existing top-level entries can be reordered, but nested entries are not
+promoted to a new root. The native database parser can decode multiple
+generation-1 records, but the official DefIcons Preferences editor loses the
+original root view in that arrangement and cannot save/reopen it reliably.
+MOVE ROOT is therefore intentionally unsupported in this phase.
 
 The merge preserves every existing record, regenerates hierarchy transitions,
 serializes and reparses the complete output, then creates the requested file
@@ -469,9 +534,10 @@ materialise an archived file in the active RAM environment. The output
 distinguishes the logical path from the physical path and physical scope.
 
 The active/persistent association comparison checks resolution status,
-selected source type, Workbench icon type, and Default Tool. It deliberately
-ignores logical/physical path and storage scope. It does not compare file
-bytes, ToolTypes, stack size, image data, or other icon contents. Missing,
+selected source type, Workbench icon type, Default Tool, ToolType count and
+ToolType entries. It deliberately ignores logical/physical path and storage
+scope. It does not compare complete file bytes, stack size, image data, or
+other opaque icon contents. Missing,
 uninspectable, or fallback-backed results are `NOT COMPARABLE`, not evidence
 that two icons are identical or that the active scope was available.
 
@@ -803,26 +869,54 @@ SETTOOL executable is reported as a warning and does not prevent success.
 memory.
 
 `CHECK` validates the persistent `ENVARC:Sys` inventory and its documented
-`SYS:Prefs/Env-Archive/Sys` fallback. It reuses the production parser and
-resolver, never scans for orphaned `def_*.info` files, and never writes,
-repairs, deletes, launches, or refreshes anything. A successful inherited or
-generic-fallback icon is not a warning. Direct and effective inherited
-icons are decoded once through the resolver cache, and Default Tool paths
-shared by multiple types are checked once. Absolute and assign-based paths
-are opened read-only; bare command names and inaccessible locations are
-reported as unverified rather than incorrectly missing. Existence does not
-prove that a Default Tool is executable or will launch.
+`SYS:Prefs/Env-Archive/Sys` fallback. `CHECK ALL` additionally opens
+`ENV:DefIcons.prefs` and `ENVARC:DefIcons.prefs` independently. It reports each
+scope's availability, readability, structural validity and type count, then
+classifies the pair as byte-identical, semantically equivalent, semantically
+divergent, or not comparable. Harmless trailing hunk padding is ignored by the
+semantic comparison; valid divergence is informational. If one scope is
+unavailable or invalid, the other valid scope can still drive associated-icon
+diagnostics.
+
+CHECK concerns only the DefIcons configuration and icons associated with
+recognized types. It never scans for orphaned or unassociated `def_*.info`
+files, because AmigaOS, Workbench and third-party software can own defaults
+independently. Orphan detection, automatic repair, recovery cleanup and
+classification of unrelated Workbench defaults are deliberately outside
+version 1.0. The read-only recovery section is limited to documented `DBK`
+database and `DIC` icon transaction artifacts in ENV/ENVARC configuration
+roots; uncertain ownership or state is stated explicitly.
+
+CHECK never writes, repairs, deletes, launches, or refreshes anything. A
+successful inherited or generic-fallback icon is not a warning. Direct and
+effective inherited icons are decoded once through the resolver cache, and
+Default Tool paths shared by multiple types are checked once. Absolute and
+assign-based paths are opened read-only; bare command names and inaccessible
+locations are reported as unverified rather than incorrectly missing.
+Existence does not prove that a Default Tool is executable or will launch.
 
 DiskObject inspection is limited to values exposed safely by `icon.library`:
 recognized Workbench icon type, Default Tool, and bounded ToolTypes traversal.
 It deliberately does not perform pixel artwork validation or interpret custom
-ToolTypes as paths. Filesystem reads can materialize environment-backed data
-according to the operating-system assignment in use, but CHECK does not
-change assignments or write installed preferences/icons.
+ToolTypes as paths. CHECK reports case-insensitive duplicate application keys
+and reliably detectable malformed entries, while excluding NewIcons graphical
+keys and separator/header entries. INFO lists application ToolTypes and their
+disabled notation, but omits graphical payload strings. Filesystem reads can materialize environment-backed data according to the
+operating-system assignment in use. CHECK does not deliberately enumerate
+physical cache residency, because that can itself influence a lazy `ENV:`.
+The result remains a logical configuration report rather than a live
+Workbench cache inventory. CHECK does not change assignments or write
+installed preferences/icons.
 
 Diagnostics go to standard error; normal output goes to standard output.
 
 ## Tests and Amiga integration
+
+The development-only [recognition fixture collection](tests/fixtures/README.md)
+covers playable MODs, IFF media, JPEG, text, an AmigaDOS script, a 68000 Hunk,
+an archive, an opaque binary and an empty file. Run `make test-recognition-fixtures`
+for host validation. The WinUAE runner pins the recognition database and
+compares native identification and default icon diagnostics.
 
 Run the host tests with `make test`. They use synthetic hierarchy and icon
 fixtures and cover direct, inherited, nearest-ancestor, fallback, missing,

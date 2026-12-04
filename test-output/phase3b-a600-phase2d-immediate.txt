@@ -1,0 +1,40 @@
+DefIconsCLI 0.9.0 - File Identification Test
+
+File:              Work:DefIcons-Phase2D-20261202-1610/fixtures/files/phase2d-probe.bin
+Identification:    Identified
+Identification hook: Available
+Identified type:   phase2dprobe
+Parent type:       project
+Root category:     project
+Real .info file:   No
+Hierarchy source:  ENV:DefIcons.prefs
+
+FILE-ASSOCIATED ICON
+  Available:     Yes
+  Kind:          generated/default DiskObject
+  Workbench:     WBPROJECT (4)
+  Default Tool:  (not set)
+  Stack:         8000
+  Dimensions:    8x8
+  ToolTypes:     0
+
+NATIVE DEFAULT TEMPLATE
+  Available:     Yes
+  Kind:          generated/default DiskObject
+  Workbench:     WBPROJECT (4)
+  Default Tool:  (not set)
+  Stack:         8000
+  Dimensions:    8x8
+  ToolTypes:     0
+
+INFERRED TEMPLATE CANDIDATES
+  Basis: Filesystem and hierarchy inference only.
+  Runtime icon source: Not established by this section.
+  Active (ENV:Sys): Inherited; source=project; logical=ENV:Sys/def_project.info; candidate=RAM Disk:ENV/sys/def_project.info
+  Persistent (ENVARC:Sys): Inherited; source=project; logical=ENVARC:Sys/def_project.info; candidate=Workbench:Prefs/Env-Archive/Sys/def_project.info
+
+Expected type:   phase2dprobe
+Identified type: phase2dprobe
+Result:          PASS
+
+No files modified.

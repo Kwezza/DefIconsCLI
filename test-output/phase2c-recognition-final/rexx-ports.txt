@@ -1,0 +1,11 @@
+rc=0
+WORKBENCH
+DEFICONS
+REXX
+AREXX
+AMIGENT
+AssignWedge.port
+BarClock
+ConClip.rendezvous
+deficons
+

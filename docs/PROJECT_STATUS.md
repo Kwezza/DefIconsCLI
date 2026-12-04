@@ -1,21 +1,83 @@
 # DefIconsCLI project status
 
-Status date: 2 December 2026 (version 1.0 documentation release update)
+Status date: 3 December 2026 (Phase 3B completed)
 
-Project version: **1.0.0** (Amiga `Version` string: **1.0 (2.12.2026)**);
+Project version: **0.9.0** (Amiga `Version` string: **0.9 (2.12.2026)**);
 production branch: `main`
 
-**Release status: release-ready, pending final documentation updates.**
+**Release status: PHASE 3 COMPLETE - READY FOR FINAL RELEASE PREPARATION.**
+The final 0.9.0 development build is 207,200 bytes, SHA-256
+`B22DEF4F036B6AB3297323BF0CDD262713C3644A3E0E14E465BE9AB1F9384210`.
+CHECK ALL independently validates active and persistent databases, compares
+semantic records while ignoring harmless terminal padding, diagnoses associated
+icons and reports bounded DefIconsCLI recovery artifacts. Full host regression,
+WinUAE APPLY/SAVE and reboot persistence, physical A600 CHECK/RESTORE
+acceptance, and corrected physical filename-rule recognition passed. Orphaned
+default icons, automatic repair and cleanup remain deliberately outside 1.0.
+Physical Workbench visual inspection is not a release blocker and was not
+repeated in Phase 3B.
 
-This is the current-state summary, reconciled with the 1 December 2026 A600
-release acceptance reports. Historical reports below describe the previously
-identified 0.8.0 builds; the version-only 1.0.0 source and `$VER:` update has
-not yet received a new native release build or acceptance run. This is not a
-new test run or release certification.
+Phase 3B is complete. CHECK ALL adds independent installed database-scope
+inspection, semantic comparison, associated active/persistent icon validation,
+and bounded `DBK`/`DIC` recovery reporting without filesystem-wide orphan
+inventory. RESTORE exposes DRYRUN, APPLY and SAVE while retaining legacy
+restore, and its active-only path now correctly uses a direct lazy-ENV shadow
+write. WinUAE and physical A600 tests confirmed restoration, reboot
+persistence and exact return to their original installed database hashes. See
+[the Phase 3B completion report](../PHASE3B_COMPLETION_AND_ACCEPTANCE_REPORT.md).
+
+Default-icon Phase 2 implementation is complete in the current worktree:
+DELETEICON, SETTOOLTYPE and DELETETOOLTYPE are implemented, SETICON preserves
+target application metadata by default, CHECK diagnoses duplicate and malformed
+application ToolTypes, and INFO reports bounded application ToolTypes without
+printing NewIcons payloads. Phase 2C completed native DELETEICON state and
+rollback coverage, SAVE synchronization, the nine-format SETICON matrix,
+ten successive exact-payload Colour edits, real-file recognition, lazy ENV
+behavior, recognition reload/reboot, APPLY/SAVE/deletion reboot persistence,
+final host regressions and a clean stock 68000 build. The Phase 2C WinUAE run
+also fixed stable KEY/VALUE ownership, true SAVE no-op verification, active
+SETICON shadow routing and legacy NewIcons marker classification.
+
+Phase 2C was ready for physical A600 acceptance. Amigent screenshot
+serialization failed, but the documented Windows-side capture script completed
+normal/selected Workbench visual checks for Classic, NewIcons and Colour icons.
+Workbench Information-dialog evidence also verified the generated Default Tool,
+stack, standalone flag and enabled/disabled ToolType state. The installed
+databases and `def_mod.info` were restored byte-for-byte and verified after a
+final reboot. No physical A600 was contacted. See the
+[Phase 2C acceptance report](../DEFAULT_ICON_MANAGEMENT_PHASE2C_ACCEPTANCE_REPORT.md).
+
+Phase 2D then completed the physical A600 pass. It discovered a DOS 203 race
+when a newly created persistent icon became visible through lazy `ENV:` before
+the active SAVE stage. The correction is host tested and was revalidated on
+WinUAE and the physical A600. The final default-icon build is 182,360 bytes
+with SHA-256
+`0B78406A636DA7E214D31E500A012BC21FA5F88C6F4701A9EC29838890E89A05`.
+Physical Classic/NewIcons/Colour, ToolType, APPLY/SAVE/no-op, deletion,
+lazy-ENV, reboot and restoration acceptance passed. The disposable rule's
+failure was later explained: its opaque binary sample was placed below the
+`ascii` predicate. Valid rules below `project` and a content rule both
+activated immediately and survived reboot on WinUAE. See the
+[Phase 2D A600 acceptance report](../DEFAULT_ICON_MANAGEMENT_A600_PHASE2D_ACCEPTANCE_REPORT.md)
+and the
+[runtime recognition activation investigation](../A600_RUNTIME_RECOGNITION_ACTIVATION_INVESTIGATION_REPORT.md).
+The corrected rule was not rerun on the physical A600, and physical visual
+inspection remains not tested. A separate requester correction subsequently
+produced a 182,532-byte 68000 executable with SHA-256
+`27D1F4C336D0159C1B6DC036D7112D20A14EEB92765DE80CC1BFE50547FDECE5`.
+Unavailable-volume CHECK handling passed WinUAE and the physical A600. See
+[the requester investigation report](../CHECK_UNAVAILABLE_VOLUME_REQUESTER_INVESTIGATION_REPORT.md).
+
+This is the current-state summary. Historical reports below describe
+previously identified 0.8.0/1.0 source states and remain scoped to their exact
+builds; they do not validate the new hierarchy implementation.
 Source code is authoritative for implementation; cited reports describe only the
 specific builds and environments tested. The accepted production executable
-was built from a recorded commit plus a working-tree patch; a clean release
-build has not yet been established by these reports. The original
+was built from a recorded commit plus a working-tree patch. The Phase 2C clean
+build was 0.9.0, 182,272 bytes, SHA-256
+`77CE9D9FAF1F5D7DEA2ADEAD268B3C12D10429A189F476F1C412B8038C89CFAD`. Phase 2D
+corrected the physical lazy-ENV race and produced the 182,360-byte binary
+identified above. The original
 status and its historical details are preserved in
 [the dated archive](archive/PROJECT_STATUS_20261125.md).
 
@@ -24,16 +86,39 @@ status and its historical details are preserved in
 DefIconsCLI is a standalone AmigaShell utility, independent of iTidy2 at
 build and runtime. It inspects DefIcons recognition databases and default
 icons, exchanges recognition definitions, creates offline database variants,
-manages icons, identifies files through the native provider, and backs up or
-restores binary databases.
+manages icons, identifies files through the native provider, backs up or
+restores binary databases, imports complete INI databases, and backs up or
+restores complete default-icon files.
 
 The production exchange format is **DefIcons INI version 1**, not JSON.
 The historical `JSON` branch and JSON reference sources/tests remain; JSON
-is not linked into the current production executable. IMPORT/DELETE retain
-create-only offline OUTPUT and also support DRYRUN, APPLY and SAVE for direct
-installed-database editing. RESTORE remains the separate backup installation
-command. Neither operation establishes that the running DefIcons engine has
-reloaded those files.
+is not linked into the current production executable. IMPORT, recursive and
+leaf DELETE, MOVE and RENAME share create-only offline OUTPUT, DRYRUN and
+verified transactional APPLY/SAVE. RESTORE remains the separate database backup
+installation command. Phase 3A adds explicitly authorised full-database INI
+replacement plus byte-preserving BACKUPICON and RESTOREICON. Complete database
+round trips preserve all 124 definitions and all supported recognition rules;
+the pinned baseline serializes canonically with only its historical final
+padding byte normalised. Native identification passed all 14 fixtures before
+and after reconstruction. Neither operation establishes that the running
+DefIcons engine has reloaded those files.
+
+Phase 3A host and targeted WinUAE acceptance completed without contacting the
+physical A600. BACKUPICON and RESTOREICON preserve Classic, NewIcons and Colour
+files byte-for-byte; lazy ENV active writes use in-place or physical-shadow
+transactions as required. The original database and `def_mod.info` hashes were
+restored after testing. A full Phase 3A acceptance report is recorded at
+[PHASE3A_BACKUP_RESTORATION_PORTABILITY_REPORT.md](../PHASE3A_BACKUP_RESTORATION_PORTABILITY_REPORT.md).
+
+Phase 1 hierarchical database management was implemented in version 0.9.0.
+The complete host suite passes, and the stock 68000 WinUAE build completed
+disposable recursive DELETE, reparent MOVE and RENAME acceptance. The generated
+databases passed native CHECK hierarchy validation, and INFO confirmed moved
+parents and renamed types. Disposable isolated APPLY/SAVE transaction acceptance, no-op SAVE
+synchronization, rollback fault injection and active/persistent alias handling
+passed. MOVE ROOT was investigated and rejected because the official editor
+does not preserve a pre-existing root alongside an additional promoted root.
+Runtime reboot/reload persistence and physical A600 coverage remain not tested.
 
 Phase 2 direct recognition-database acceptance completed on disposable WinUAE
 with controlled installed testing. The full host suite passed, native direct
@@ -154,15 +239,18 @@ unchanged. Independent native alias topology and an exclusive official-editor
 Open/Save As/reopen remain outstanding. See
 [the Phase 2B regression report](DIRECT_DATABASE_EDIT_PHASE2B_REGRESSION_REPORT.md).
 
-**Release assessment:** normal icon management, offline database commands and
-live direct recognition-database editing are accepted for the tested
-A600/AmigaOS 3.2 builds. No release blocker surfaced in Phases 2, 3B, 3C or
-Phase 4. Production is therefore **release-ready at 1.0.0, pending final
-documentation updates**. The 1.0.0 release build still needs to be produced
-from the final documentation-aligned source before packaging can be signed
-off; historical binary identities remain 0.8.0 evidence. No broad repetition
-of the completed acceptance matrices is planned unless a functional source
-regression or executable change warrants it.
+**Current acceptance assessment:** the historical 0.8.0 icon, offline-database
+and direct-recognition A600 phases passed on their identified executable.
+The newer 0.9.0 build passes host, WinUAE and representative physical A600
+default-icon acceptance after the Phase 2D lazy-ENV correction. WinUAE
+Workbench visual and Information-dialog verification is complete. The Phase 2D
+disposable-rule failure is resolved as an `ISASCII` parent mismatch; valid
+filename and content rules activate immediately and survive reboot on WinUAE.
+Unavailable-volume and invalid-path operations now complete without modal DOS
+requesters using process-local suppression. Physical full CHECK, native
+restoration-state checks and unavailable input-path checks passed. Physical
+A600 corrected-rule retesting and physical visual inspection remain not tested
+and must not be inferred from WinUAE.
 
 ### Current production command acceptance
 
@@ -170,7 +258,7 @@ regression or executable change warrants it.
 |---|---|
 | LIST | PASS; verbose, icons, inherited, explicit offline database |
 | INFO | PASS; affected types and active/persistent scope divergence |
-| CHECK | PASS; installed and modified offline databases, malformed input rejected |
+| CHECK | PASS; unavailable volumes reported without modal requesters; full unattended WinUAE and physical A600 CHECK passed |
 | EXPORT INI | PASS; full and individual records, explicit database, raw operands |
 | IMPORT INI | Offline forms PASS; direct DRYRUN/APPLY/SAVE and immediate native recognition PASS on WinUAE and the physical A600 |
 | DELETE | Offline leaf-only forms PASS; direct DRYRUN/APPLY/SAVE and reboot persistence PASS on WinUAE and the physical A600 |
@@ -178,17 +266,21 @@ regression or executable change warrants it.
 | SETICON | PASS; DRYRUN, APPLY, SAVE, REPLACE, USESOURCE, representative Classic/NewIcons/Colour Icon formats |
 | SETTOOL | PASS; DRYRUN, APPLY, SAVE, CLEAR, REPLACE and repeated operations |
 | BACKUP | PASS; default/explicit source, exact bytes, representative ordinary-path refusals |
-| RESTORE | PASS for explicit offline new/existing destinations; live installed recovery and activation pending |
-| TEST | Current-build A600 acceptance pending; earlier WinUAE provider evidence exists |
+| RESTORE | PASS; DRYRUN, active APPLY, persistent/active SAVE, legacy syntax and explicit offline destinations are accepted with verified restoration and reboot persistence |
+| DELETEICON | PASS; DRYRUN, active-only APPLY, persistent APPLY refusal, SAVE and no-op |
+| SETTOOLTYPE / DELETETOOLTYPE | PASS; values, flags, enable/disable, delete/no-op, quoted values, exact-key matching and protected graphical entries |
+| TEST | PASS for the 14 standard fixtures on the physical A600; the failed disposable rule was invalid for its binary sample, while corrected filename/content rules passed immediate and rebooted native recognition on WinUAE |
 
 Representative passes do not imply exhaustive option, fault or handler
 coverage. See section 10 for historical and current evidence and section 12
 for remaining release gates.
 
 The current A600 baseline is 124 recognition types, 53 direct icons and
-71 inherited types, zero CHECK errors, five expected unset-tool warnings
-(`project`, `archive`, `diskarchive`, `install`, `anim`) and one existing
-unverified path (`System:Prefs/Pointer`, DOS 218). Both 2,752-byte installed
+71 inherited types. Final Phase 3B CHECK ALL reports the two existing malformed
+application ToolTypes (`officedocs`, `pdf`), five unset-Default-Tool warnings,
+the unverified `System:Prefs/Pointer` path, and 15 retained historical
+transaction directories as informational recovery evidence. The directories
+are not modified or classified as safe to delete. Both 2,752-byte installed
 databases retain SHA-256
 `f9167de6ee7e54d4677a456feb7e22da1e6ac29474a6d17828d6d2edb1442569`.
 

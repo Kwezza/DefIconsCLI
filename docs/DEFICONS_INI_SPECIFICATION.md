@@ -1,12 +1,12 @@
 # DefIcons INI exchange specification
 
-Status: implemented format version 1, 24 November 2026.
+Status: implemented format version 1, updated 3 December 2026.
 
-DefIconsCLI INI is a small, line-oriented exchange format for one recognition
-definition. It does not describe icon files, Default Tools, application
-installation, or live DefIcons preferences. The full-database form is an
-export-only diagnostic/distribution representation; `IMPORT INI` accepts one
-portable definition and intentionally does not implement bulk import.
+DefIconsCLI INI is a line-oriented exchange format for one recognition
+definition or one complete recognition database. It does not describe icon
+files, Default Tools, application installation, or live DefIcons preferences.
+Complete `Scope=Database` import is full replacement and requires explicit
+`REPLACE` authorisation.
 
 ## Byte and line encoding
 
@@ -31,7 +31,7 @@ portable definition and intentionally does not implement bulk import.
 
 ## Portable single-definition document
 
-This is the only form accepted by `IMPORT INI`:
+This is the single-definition form accepted by `IMPORT INI`:
 
 ```ini
 [DefIcons]
@@ -144,7 +144,7 @@ An empty `Parent` is the only root notation. Literal text such as `null`,
 `root`, or `-` is parsed as a parent name and must then resolve in the source
 database.
 
-## Full-database export
+## Full-database document
 
 `DefIconsCLI EXPORT INI` emits:
 
@@ -174,9 +174,11 @@ Rule2=END
 
 For `Scope=Database`, every `[Type]` has a required 1-based `Index`. Type
 order, parent names, and action bytes follow the parsed database exactly.
-Each `RuleN` sequence starts at 1. `TypeCount` is the number of exported
-definitions. This form is intentionally not accepted by `IMPORT INI`; it is
-unambiguous for inspection, comparison, and extraction of one definition.
+Each `RuleN` sequence starts at 1. `TypeCount` is the number of definitions.
+Indexes must be contiguous and start at 1. Names must be unique, every named
+parent must precede its child, and the resulting hierarchy is validated as one
+complete database. `IMPORT INI` accepts this form only with `REPLACE`;
+positioning switches are invalid because the document supplies total ordering.
 
 ## Commands
 
@@ -194,6 +196,8 @@ DefIconsCLI IMPORT INI FILE=<path> BEFORE=<type> OUTPUT=<new-prefs-file>
 DefIconsCLI IMPORT INI FILE=<path> AFTER=<type> OUTPUT=<new-prefs-file>
 DefIconsCLI IMPORT INI FILE=<path> REPLACE OUTPUT=<new-prefs-file>
 DefIconsCLI IMPORT INI FILE=<path> [REPLACE] [DRYRUN|APPLY|SAVE]
+DefIconsCLI IMPORT INI FILE=<full-database.ini> REPLACE OUTPUT=<new-prefs-file>
+DefIconsCLI IMPORT INI FILE=<full-database.ini> REPLACE SAVE
 ```
 
 OUTPUT preserves create-only offline editing. OUTPUT, DRYRUN, APPLY and SAVE
@@ -201,9 +205,10 @@ are mutually exclusive; no destination mode defaults to DRYRUN. DATABASE is
 accepted only with OUTPUT or DRYRUN, while direct modes use the installed
 active database.
 
-All database writes remain offline. Import, replace, and delete require an
-explicitly named output that did not previously exist. They never activate or
-install the resulting preferences file.
+OUTPUT is create-only. Direct DRYRUN/APPLY/SAVE follow the existing installed
+database transaction rules. Full-database replacement validates every record
+before any destination is staged and never falls back to a merge merely because
+the document is incomplete.
 
 ## Error handling and compatibility
 

@@ -43,6 +43,7 @@ void deficons_ini_test_fail_allocations_after(
 #define realloc ini_test_realloc
 #endif
 
+#define HUNK_HEADER 0x000003f3UL
 #define HUNK_CODE 0x000003e9UL
 #define HUNK_DATA 0x000003eaUL
 #define HUNK_END 0x000003f2UL
@@ -87,6 +88,15 @@ typedef struct IniOutput {
     DeficonsIniWriter writer;
     DeficonsIniStatus status;
 } IniOutput;
+
+typedef struct IniImportedDatabaseType {
+    char name[DEFICONS_MAX_TYPE_NAME];
+    char parent_name[DEFICONS_MAX_TYPE_NAME];
+    int has_parent;
+    int parent_index;
+    unsigned char *record;
+    size_t record_size;
+} IniImportedDatabaseType;
 
 static void set_error(IniParser *parser,
                       DeficonsIniStatus status,
@@ -208,6 +218,16 @@ static int bytes_equal(const unsigned char *data,
 {
     size_t text_size = strlen(text);
     return size == text_size && memcmp(data, text, size) == 0;
+}
+
+static int add_size(size_t *total, size_t value)
+{
+    if (value > (size_t)-1 - *total)
+    {
+        return 0;
+    }
+    *total += value;
+    return 1;
 }
 
 static int split_property(IniParser *parser,
@@ -961,6 +981,736 @@ static int parse_rule_key(IniParser *parser,
                     "Rule.order");
     }
     return 1;
+}
+
+static void write_u32(unsigned char *data, unsigned long value)
+{
+    data[0] = (unsigned char)(value >> 24);
+    data[1] = (unsigned char)(value >> 16);
+    data[2] = (unsigned char)(value >> 8);
+    data[3] = (unsigned char)value;
+}
+
+DeficonsIniStatus deficons_ini_detect_scope(
+    const unsigned char *data,
+    size_t data_size,
+    DeficonsIniScope *scope_out,
+    DeficonsIniError *error_out)
+{
+    IniParser parser;
+    const unsigned char *line;
+    size_t line_size;
+    int line_status;
+    int in_header = 0;
+    int scope_seen = 0;
+
+    if (error_out != NULL)
+    {
+        memset(error_out, 0, sizeof(*error_out));
+    }
+    memset(&parser, 0, sizeof(parser));
+    parser.data = data;
+    parser.size = data_size;
+    parser.error = error_out;
+    if (scope_out != NULL)
+    {
+        *scope_out = DEFICONS_INI_SCOPE_TYPE;
+    }
+    if (data == NULL || scope_out == NULL)
+    {
+        fail(&parser, DEFICONS_INI_INVALID_ARGUMENT, "$");
+        return parser.status;
+    }
+    if (data_size > DEFICONS_INI_MAX_FILE_SIZE)
+    {
+        fail(&parser, DEFICONS_INI_LIMIT_EXCEEDED, "$");
+        return parser.status;
+    }
+    while ((line_status = next_line(&parser, &line, &line_size)) > 0)
+    {
+        const unsigned char *trimmed = line;
+        size_t trimmed_size = line_size;
+        const unsigned char *key;
+        size_t key_size;
+        const unsigned char *value;
+        size_t value_size;
+
+        trim(&trimmed, &trimmed_size);
+        if (trimmed_size == 0 || trimmed[0] == ';' || trimmed[0] == '#')
+        {
+            continue;
+        }
+        if (trimmed_size >= 2 && trimmed[0] == '[' &&
+            trimmed[trimmed_size - 1] == ']')
+        {
+            const unsigned char *section_name = trimmed + 1;
+            size_t section_size = trimmed_size - 2;
+            if (!in_header)
+            {
+                if (!bytes_equal(section_name, section_size, "DefIcons"))
+                {
+                    fail(&parser, DEFICONS_INI_SCHEMA, "section");
+                    return parser.status;
+                }
+                in_header = 1;
+                continue;
+            }
+            if (!scope_seen)
+            {
+                fail(&parser, DEFICONS_INI_SCHEMA, "DefIcons.Scope");
+                return parser.status;
+            }
+            return DEFICONS_INI_OK;
+        }
+        if (!in_header ||
+            !split_property(&parser, trimmed, trimmed_size,
+                            &key, &key_size, &value, &value_size))
+        {
+            if (parser.status == DEFICONS_INI_OK)
+            {
+                fail(&parser, DEFICONS_INI_SCHEMA, "DefIcons");
+            }
+            return parser.status;
+        }
+        if (bytes_equal(key, key_size, "Scope"))
+        {
+            if (bytes_equal(value, value_size, "Type"))
+            {
+                *scope_out = DEFICONS_INI_SCOPE_TYPE;
+            }
+            else if (bytes_equal(value, value_size, "Database"))
+            {
+                *scope_out = DEFICONS_INI_SCOPE_DATABASE;
+            }
+            else
+            {
+                fail(&parser, DEFICONS_INI_VALIDATION, "DefIcons.Scope");
+                return parser.status;
+            }
+            scope_seen = 1;
+        }
+    }
+    if (line_status < 0)
+    {
+        return parser.status;
+    }
+    if (!scope_seen)
+    {
+        fail(&parser, DEFICONS_INI_SCHEMA, "DefIcons.Scope");
+        return parser.status;
+    }
+    return DEFICONS_INI_OK;
+}
+
+static void free_imported_database_types(IniImportedDatabaseType *types,
+                                         size_t count)
+{
+    size_t index;
+    if (types == NULL)
+    {
+        return;
+    }
+    for (index = 0; index < count; index++)
+    {
+        free(types[index].record);
+    }
+    free(types);
+}
+
+static int append_database_type(IniParser *parser,
+                                IniImportedDatabaseType **types_out,
+                                size_t *type_count_out,
+                                size_t *capacity_out,
+                                const unsigned char *name,
+                                size_t name_size,
+                                const unsigned char *parent,
+                                size_t parent_size,
+                                const ActionBuffer *actions)
+{
+    IniImportedDatabaseType *types = *types_out;
+    size_t count = *type_count_out;
+    size_t capacity = *capacity_out;
+    size_t index;
+    size_t record_size;
+    unsigned char *record;
+
+    for (index = 0; index < count; index++)
+    {
+        if (strlen(types[index].name) == name_size &&
+            memcmp(types[index].name, name, name_size) == 0)
+        {
+            return fail(parser, DEFICONS_INI_VALIDATION, "Type.Name");
+        }
+    }
+    if (count >= DEFICONS_MAX_TYPES)
+    {
+        return fail(parser, DEFICONS_INI_LIMIT_EXCEEDED, "TypeCount");
+    }
+    if (count == capacity)
+    {
+        size_t new_capacity = capacity == 0 ? 16 : capacity * 2;
+        IniImportedDatabaseType *new_types;
+        if (new_capacity > DEFICONS_MAX_TYPES)
+        {
+            new_capacity = DEFICONS_MAX_TYPES;
+        }
+        new_types = (IniImportedDatabaseType *)realloc(
+            types, new_capacity * sizeof(*new_types));
+        if (new_types == NULL)
+        {
+            return fail(parser, DEFICONS_INI_OUT_OF_MEMORY, "Type");
+        }
+        types = new_types;
+        capacity = new_capacity;
+    }
+    if (actions->size > DEFICONS_INI_MAX_RECORD_SIZE - name_size - 1)
+    {
+        return fail(parser, DEFICONS_INI_LIMIT_EXCEEDED, "Type.record");
+    }
+    record_size = name_size + 1 + actions->size;
+    record = (unsigned char *)malloc(record_size == 0 ? 1 : record_size);
+    if (record == NULL)
+    {
+        return fail(parser, DEFICONS_INI_OUT_OF_MEMORY, "Type.record");
+    }
+    memcpy(types[count].name, name, name_size);
+    types[count].name[name_size] = '\0';
+    types[count].has_parent = parent_size != 0;
+    if (parent_size != 0)
+    {
+        memcpy(types[count].parent_name, parent, parent_size);
+    }
+    types[count].parent_name[parent_size] = '\0';
+    types[count].parent_index = -1;
+    memcpy(record, name, name_size);
+    record[name_size] = '\0';
+    if (actions->size != 0)
+    {
+        memcpy(record + name_size + 1, actions->data, actions->size);
+    }
+    types[count].record = record;
+    types[count].record_size = record_size;
+    *types_out = types;
+    *type_count_out = count + 1;
+    *capacity_out = capacity;
+    return 1;
+}
+
+static int resolve_database_parents(IniParser *parser,
+                                    IniImportedDatabaseType *types,
+                                    size_t type_count)
+{
+    size_t index;
+    size_t guard;
+
+    for (index = 0; index < type_count; index++)
+    {
+        size_t parent_index;
+        int found = 0;
+
+        if (!types[index].has_parent)
+        {
+            continue;
+        }
+        for (parent_index = 0; parent_index < type_count; parent_index++)
+        {
+            if (strcmp(types[parent_index].name,
+                       types[index].parent_name) == 0)
+            {
+                found = 1;
+                types[index].parent_index = (int)parent_index;
+                break;
+            }
+        }
+        if (!found)
+        {
+            return fail(parser, DEFICONS_INI_VALIDATION, "Type.Parent");
+        }
+        if (types[index].parent_index >= (int)index)
+        {
+            return fail(parser, DEFICONS_INI_VALIDATION, "Type.Index");
+        }
+    }
+    for (index = 0; index < type_count; index++)
+    {
+        int parent = types[index].parent_index;
+        guard = 0;
+        while (parent >= 0)
+        {
+            if ((size_t)parent == index)
+            {
+                return fail(parser, DEFICONS_INI_VALIDATION, "Type.Parent");
+            }
+            parent = types[parent].parent_index;
+            guard++;
+            if (guard > type_count)
+            {
+                return fail(parser, DEFICONS_INI_VALIDATION, "Type.Parent");
+            }
+        }
+    }
+    return 1;
+}
+
+static int append_transition_to_next(IniParser *parser,
+                                     const IniImportedDatabaseType *types,
+                                     size_t type_count,
+                                     size_t index,
+                                     unsigned char *payload,
+                                     size_t payload_offset,
+                                     size_t *transition_size_out)
+{
+    int current_parent;
+    int next_parent;
+    size_t transition_size = 0;
+
+    if (index + 1 >= type_count)
+    {
+        *transition_size_out = 0;
+        return 1;
+    }
+    next_parent = types[index + 1].parent_index;
+    current_parent = types[index].parent_index;
+
+    if (next_parent == (int)index)
+    {
+        if (payload != NULL)
+        {
+            payload[payload_offset + transition_size] = 1;
+        }
+        transition_size++;
+    }
+    else
+    {
+        while (current_parent >= 0 && current_parent != next_parent)
+        {
+            if (payload != NULL)
+            {
+                payload[payload_offset + transition_size] = 2;
+            }
+            transition_size++;
+            current_parent = types[current_parent].parent_index;
+        }
+        if (current_parent != next_parent)
+        {
+            return fail(parser, DEFICONS_INI_VALIDATION, "Type.Index");
+        }
+    }
+    *transition_size_out = transition_size;
+    return 1;
+}
+
+static DeficonsIniStatus build_imported_database(
+    IniParser *parser,
+    const IniImportedDatabaseType *types,
+    size_t type_count,
+    DeficonsDatabase **database_out)
+{
+    size_t logical_payload_size = 0;
+    size_t padded_payload_size;
+    size_t raw_size;
+    unsigned char *raw = NULL;
+    size_t payload_offset = 32;
+    size_t payload_write = 0;
+    size_t index;
+    DeficonsParseError parse_error;
+    DeficonsParseStatus parse_status;
+
+    for (index = 0; index < type_count; index++)
+    {
+        size_t transition_size = 0;
+        if (!append_transition_to_next(parser, types, type_count, index,
+                                       NULL, 0, &transition_size))
+        {
+            return parser->status;
+        }
+        if (!add_size(&logical_payload_size, types[index].record_size) ||
+            !add_size(&logical_payload_size, transition_size))
+        {
+            fail(parser, DEFICONS_INI_LIMIT_EXCEEDED, "$");
+            return parser->status;
+        }
+    }
+    if (!add_size(&logical_payload_size, 1))
+    {
+        fail(parser, DEFICONS_INI_LIMIT_EXCEEDED, "$");
+        return parser->status;
+    }
+    if (logical_payload_size > (size_t)-1 - 3)
+    {
+        fail(parser, DEFICONS_INI_LIMIT_EXCEEDED, "$");
+        return parser->status;
+    }
+    padded_payload_size = (logical_payload_size + 3) & ~(size_t)3;
+    raw_size = payload_offset + padded_payload_size + 4;
+    if (raw_size > DEFICONS_MAX_DATABASE_SIZE)
+    {
+        fail(parser, DEFICONS_INI_LIMIT_EXCEEDED, "$");
+        return parser->status;
+    }
+    raw = (unsigned char *)calloc(1, raw_size);
+    if (raw == NULL)
+    {
+        fail(parser, DEFICONS_INI_OUT_OF_MEMORY, "$");
+        return parser->status;
+    }
+    write_u32(raw, HUNK_HEADER);
+    write_u32(raw + 4, 0);
+    write_u32(raw + 8, 1);
+    write_u32(raw + 12, 0);
+    write_u32(raw + 16, 0);
+    write_u32(raw + 20, (unsigned long)(padded_payload_size / 4));
+    write_u32(raw + 24, HUNK_DATA);
+    write_u32(raw + 28, (unsigned long)(padded_payload_size / 4));
+    for (index = 0; index < type_count; index++)
+    {
+        size_t transition_size = 0;
+        memcpy(raw + payload_offset + payload_write,
+               types[index].record, types[index].record_size);
+        payload_write += types[index].record_size;
+        if (!append_transition_to_next(
+                parser, types, type_count, index,
+                raw + payload_offset, payload_write, &transition_size))
+        {
+            free(raw);
+            return parser->status;
+        }
+        payload_write += transition_size;
+    }
+    raw[payload_offset + payload_write] = 0;
+    write_u32(raw + raw_size - 4, HUNK_END);
+    parse_status = deficons_parse_database(
+        raw, raw_size, database_out, &parse_error);
+    free(raw);
+    if (parse_status != DEFICONS_PARSE_OK)
+    {
+        fail(parser, parse_status == DEFICONS_PARSE_OUT_OF_MEMORY
+                ? DEFICONS_INI_OUT_OF_MEMORY
+                : DEFICONS_INI_VALIDATION,
+             "Database");
+        return parser->status;
+    }
+    return DEFICONS_INI_OK;
+}
+
+DeficonsIniStatus deficons_ini_import_database(
+    const unsigned char *data,
+    size_t data_size,
+    DeficonsDatabase **database_out,
+    DeficonsIniError *error_out)
+{
+    IniParser parser;
+    IniImportedDatabaseType *types = NULL;
+    size_t type_count = 0;
+    size_t type_capacity = 0;
+    ActionBuffer actions;
+    unsigned char name[DEFICONS_MAX_TYPE_NAME];
+    unsigned char parent[DEFICONS_MAX_TYPE_NAME];
+    size_t name_size = 0;
+    size_t parent_size = 0;
+    unsigned int header_fields = 0;
+    unsigned int type_fields = 0;
+    unsigned long expected_type_count = 0;
+    enum {
+        DB_INI_INITIAL,
+        DB_INI_HEADER,
+        DB_INI_TYPE,
+        DB_INI_RULES
+    } section = DB_INI_INITIAL;
+    const unsigned char *line;
+    size_t line_size;
+    int line_status;
+    DeficonsIniStatus status;
+
+    if (database_out != NULL)
+    {
+        *database_out = NULL;
+    }
+    if (error_out != NULL)
+    {
+        memset(error_out, 0, sizeof(*error_out));
+    }
+    memset(&parser, 0, sizeof(parser));
+    memset(&actions, 0, sizeof(actions));
+    parser.data = data;
+    parser.size = data_size;
+    parser.error = error_out;
+    if (data == NULL || database_out == NULL)
+    {
+        fail(&parser, DEFICONS_INI_INVALID_ARGUMENT, "$");
+        status = parser.status;
+        goto failed;
+    }
+    if (data_size > DEFICONS_INI_MAX_FILE_SIZE)
+    {
+        fail(&parser, DEFICONS_INI_LIMIT_EXCEEDED, "$");
+        status = parser.status;
+        goto failed;
+    }
+    if (data_size == 0)
+    {
+        fail(&parser, DEFICONS_INI_SCHEMA, "$");
+        status = parser.status;
+        goto failed;
+    }
+
+    while ((line_status = next_line(&parser, &line, &line_size)) > 0)
+    {
+        const unsigned char *trimmed = line;
+        size_t trimmed_size = line_size;
+        const unsigned char *key;
+        size_t key_size;
+        const unsigned char *value;
+        size_t value_size;
+
+        trim(&trimmed, &trimmed_size);
+        if (trimmed_size == 0 || trimmed[0] == ';' || trimmed[0] == '#')
+        {
+            continue;
+        }
+        if (trimmed_size >= 2 && trimmed[0] == '[' &&
+            trimmed[trimmed_size - 1] == ']')
+        {
+            const unsigned char *section_name = trimmed + 1;
+            size_t section_size = trimmed_size - 2;
+
+            if (section == DB_INI_INITIAL &&
+                bytes_equal(section_name, section_size, "DefIcons"))
+            {
+                section = DB_INI_HEADER;
+                continue;
+            }
+            if (section == DB_INI_HEADER &&
+                header_fields == 7U &&
+                bytes_equal(section_name, section_size, "Type"))
+            {
+                section = DB_INI_TYPE;
+                type_fields = 0;
+                name_size = 0;
+                parent_size = 0;
+                continue;
+            }
+            if (section == DB_INI_TYPE &&
+                type_fields == 7U &&
+                bytes_equal(section_name, section_size, "Rules"))
+            {
+                section = DB_INI_RULES;
+                free(actions.data);
+                memset(&actions, 0, sizeof(actions));
+                continue;
+            }
+            if (section == DB_INI_RULES && actions.end_seen &&
+                bytes_equal(section_name, section_size, "Type"))
+            {
+                if (!append_database_type(
+                        &parser, &types, &type_count, &type_capacity,
+                        name, name_size, parent, parent_size, &actions))
+                {
+                    goto failed_status;
+                }
+                section = DB_INI_TYPE;
+                type_fields = 0;
+                name_size = 0;
+                parent_size = 0;
+                free(actions.data);
+                memset(&actions, 0, sizeof(actions));
+                continue;
+            }
+            fail(&parser, section == DB_INI_INITIAL
+                ? DEFICONS_INI_SCHEMA : DEFICONS_INI_SYNTAX,
+                "section");
+            goto failed_status;
+        }
+        if (!split_property(&parser, trimmed, trimmed_size,
+                            &key, &key_size, &value, &value_size))
+        {
+            goto failed_status;
+        }
+        if (section == DB_INI_HEADER)
+        {
+            if (bytes_equal(key, key_size, "Version"))
+            {
+                unsigned long version;
+                if ((header_fields & 1U) != 0 ||
+                    !parse_decimal(&parser, value, value_size, 0,
+                                   0xffffffffUL, &version, NULL,
+                                   "DefIcons.Version") ||
+                    version != DEFICONS_INI_FORMAT_VERSION)
+                {
+                    fail(&parser, (header_fields & 1U) != 0
+                            ? DEFICONS_INI_DUPLICATE_PROPERTY
+                            : DEFICONS_INI_VALIDATION,
+                         "DefIcons.Version");
+                    goto failed_status;
+                }
+                header_fields |= 1U;
+            }
+            else if (bytes_equal(key, key_size, "Scope"))
+            {
+                if ((header_fields & 2U) != 0)
+                {
+                    fail(&parser, DEFICONS_INI_DUPLICATE_PROPERTY,
+                         "DefIcons.Scope");
+                    goto failed_status;
+                }
+                if (!bytes_equal(value, value_size, "Database"))
+                {
+                    fail(&parser, DEFICONS_INI_VALIDATION,
+                         "DefIcons.Scope");
+                    goto failed_status;
+                }
+                header_fields |= 2U;
+            }
+            else if (bytes_equal(key, key_size, "TypeCount"))
+            {
+                if ((header_fields & 4U) != 0 ||
+                    !parse_decimal(&parser, value, value_size, 0,
+                                   DEFICONS_MAX_TYPES,
+                                   &expected_type_count, NULL,
+                                   "DefIcons.TypeCount"))
+                {
+                    fail(&parser, (header_fields & 4U) != 0
+                            ? DEFICONS_INI_DUPLICATE_PROPERTY
+                            : DEFICONS_INI_VALIDATION,
+                         "DefIcons.TypeCount");
+                    goto failed_status;
+                }
+                header_fields |= 4U;
+            }
+            else
+            {
+                fail(&parser, DEFICONS_INI_SCHEMA, "DefIcons.property");
+                goto failed_status;
+            }
+        }
+        else if (section == DB_INI_TYPE)
+        {
+            if (bytes_equal(key, key_size, "Index"))
+            {
+                unsigned long index_value;
+                if ((type_fields & 1U) != 0 ||
+                    !parse_decimal(&parser, value, value_size, 0,
+                                   DEFICONS_MAX_TYPES, &index_value, NULL,
+                                   "Type.Index") ||
+                    index_value != type_count + 1)
+                {
+                    fail(&parser, (type_fields & 1U) != 0
+                            ? DEFICONS_INI_DUPLICATE_PROPERTY
+                            : DEFICONS_INI_VALIDATION,
+                         "Type.Index");
+                    goto failed_status;
+                }
+                type_fields |= 1U;
+            }
+            else if (bytes_equal(key, key_size, "Name"))
+            {
+                if ((type_fields & 2U) != 0 ||
+                    !decode_text(&parser, value, value_size, name,
+                                 sizeof(name) - 1, &name_size,
+                                 "Type.Name") ||
+                    !validate_name(&parser, name, name_size, "Type.Name"))
+                {
+                    if ((type_fields & 2U) != 0)
+                    {
+                        fail(&parser, DEFICONS_INI_DUPLICATE_PROPERTY,
+                             "Type.Name");
+                    }
+                    goto failed_status;
+                }
+                type_fields |= 2U;
+            }
+            else if (bytes_equal(key, key_size, "Parent"))
+            {
+                if ((type_fields & 4U) != 0 ||
+                    !decode_text(&parser, value, value_size, parent,
+                                 sizeof(parent) - 1, &parent_size,
+                                 "Type.Parent"))
+                {
+                    if ((type_fields & 4U) != 0)
+                    {
+                        fail(&parser, DEFICONS_INI_DUPLICATE_PROPERTY,
+                             "Type.Parent");
+                    }
+                    goto failed_status;
+                }
+                if (parent_size != 0 &&
+                    !validate_name(&parser, parent, parent_size,
+                                   "Type.Parent"))
+                {
+                    goto failed_status;
+                }
+                type_fields |= 4U;
+            }
+            else
+            {
+                fail(&parser, DEFICONS_INI_SCHEMA, "Type.property");
+                goto failed_status;
+            }
+        }
+        else if (section == DB_INI_RULES)
+        {
+            if (!parse_rule_key(&parser, key, key_size,
+                                actions.count + 1) ||
+                !parse_rule(&parser, value, value_size, &actions))
+            {
+                goto failed_status;
+            }
+        }
+        else
+        {
+            fail(&parser, DEFICONS_INI_SCHEMA, "property");
+            goto failed_status;
+        }
+    }
+    if (line_status < 0)
+    {
+        goto failed_status;
+    }
+    if (section == DB_INI_RULES)
+    {
+        if (!actions.end_seen ||
+            !append_database_type(
+                &parser, &types, &type_count, &type_capacity,
+                name, name_size, parent, parent_size, &actions))
+        {
+            goto failed_status;
+        }
+    }
+    else if (expected_type_count != 0)
+    {
+        fail(&parser, DEFICONS_INI_SCHEMA, "$.requiredProperty");
+        goto failed_status;
+    }
+    if (header_fields != 7U)
+    {
+        fail(&parser, DEFICONS_INI_SCHEMA, "$.requiredProperty");
+        goto failed_status;
+    }
+    if (type_count != expected_type_count)
+    {
+        fail(&parser, DEFICONS_INI_VALIDATION, "DefIcons.TypeCount");
+        goto failed_status;
+    }
+    if (!resolve_database_parents(&parser, types, type_count))
+    {
+        goto failed_status;
+    }
+    status = build_imported_database(&parser, types, type_count, database_out);
+    if (status != DEFICONS_INI_OK)
+    {
+        goto failed;
+    }
+    free(actions.data);
+    free_imported_database_types(types, type_count);
+    return DEFICONS_INI_OK;
+
+failed_status:
+    status = parser.status == DEFICONS_INI_OK
+        ? DEFICONS_INI_SYNTAX : parser.status;
+failed:
+    free(actions.data);
+    free_imported_database_types(types, type_count);
+    return status;
 }
 
 DeficonsIniStatus deficons_ini_import_type(

@@ -1,0 +1,41 @@
+rc=0
+DefIconsCLI 0.9.0 - File Identification Test
+
+File:              RAM:DefIconsFixtures-ce75587f/icons/colour
+Identification:    Identified
+Identification hook: Available
+Identified type:   ascii
+Parent type:       project
+Root category:     project
+Real .info file:   Yes
+Hierarchy source:  ENV:DefIcons.prefs
+
+FILE-ASSOCIATED ICON
+  Available:     Yes
+  Kind:          real icon DiskObject
+  Workbench:     WBPROJECT (4)
+  Default Tool:  SYS:Utilities/MultiView
+  Stack:         4096
+  Dimensions:    16x16
+  ToolTypes:     3
+    [1] MODE=Preview
+    [2] (CACHE=Off)
+    [3] VERBOSE
+
+NATIVE DEFAULT TEMPLATE
+  Available:     Yes
+  Kind:          generated/default DiskObject
+  Workbench:     WBPROJECT (4)
+  Default Tool:  SYS:Utilities/MultiView
+  Stack:         4096
+  Dimensions:    54x22
+  ToolTypes:     0
+
+INFERRED TEMPLATE CANDIDATES
+  Basis: Filesystem and hierarchy inference only.
+  Runtime icon source: Not established by this section.
+  Active (ENV:Sys): Own; source=ascii; logical=ENV:Sys/def_ascii.info; candidate=RAM Disk:ENV/sys/def_ascii.info
+  Persistent (ENVARC:Sys): Own; source=ascii; logical=ENVARC:Sys/def_ascii.info; candidate=Workbench:Prefs/Env-Archive/Sys/def_ascii.info
+
+No files modified.
+

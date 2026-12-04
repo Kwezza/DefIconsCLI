@@ -44,10 +44,27 @@ typedef struct DeficonsIniError {
     char field[DEFICONS_INI_ERROR_FIELD_SIZE];
 } DeficonsIniError;
 
+typedef enum DeficonsIniScope {
+    DEFICONS_INI_SCOPE_TYPE = 0,
+    DEFICONS_INI_SCOPE_DATABASE
+} DeficonsIniScope;
+
+DeficonsIniStatus deficons_ini_detect_scope(
+    const unsigned char *data,
+    size_t data_size,
+    DeficonsIniScope *scope_out,
+    DeficonsIniError *error_out);
+
 DeficonsIniStatus deficons_ini_import_type(
     const unsigned char *data,
     size_t data_size,
     DeficonsImportedType *type_out,
+    DeficonsIniError *error_out);
+
+DeficonsIniStatus deficons_ini_import_database(
+    const unsigned char *data,
+    size_t data_size,
+    DeficonsDatabase **database_out,
     DeficonsIniError *error_out);
 
 void deficons_ini_import_free(DeficonsImportedType *type);

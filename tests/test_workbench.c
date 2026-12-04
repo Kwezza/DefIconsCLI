@@ -94,7 +94,7 @@ int main(void)
     static const unsigned int rejected_versions[] = { 40, 44, 45, 46 };
     static const char *const commands[] = {
         "EXPORT", "IMPORT", "DELETE", "LIST", "CHECK", "INFO",
-        "CLONEICON", "SETICON", "SETTOOL"
+        "CLONEICON", "SETICON", "SETTOOL", "BACKUPICON", "RESTOREICON"
     };
     DeficonsWorkbenchVersions versions;
     size_t index;
@@ -160,6 +160,15 @@ int main(void)
     else
     {
         printf("PASS global ReadArgs template contains UNSAFE/S\n");
+    }
+    if (strstr(DEFICONS_READARGS_TEMPLATE, "SCOPE/K") == NULL)
+    {
+        fprintf(stderr, "FAIL global ReadArgs template lacks SCOPE/K\n");
+        success = 0;
+    }
+    else
+    {
+        printf("PASS global ReadArgs template contains SCOPE/K\n");
     }
     for (index = 0;
          index < sizeof(commands) / sizeof(commands[0]);

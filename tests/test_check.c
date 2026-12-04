@@ -21,6 +21,7 @@ typedef struct FakeIcon {
     int empty_tooltype;
     int tooltypes_readable;
     unsigned int calls;
+    char **tooltypes;
 } FakeIcon;
 
 typedef struct FakeEnvironment {
@@ -173,6 +174,7 @@ static IconProbeStatus fake_icon_probe(
     int *used_fallback_out,
     char **resolved_path_out,
     char **default_tool_out,
+    char ***tooltypes_out,
     size_t *tooltype_count_out,
     size_t *empty_tooltype_count_out,
     int *tooltypes_readable_out,
@@ -187,6 +189,7 @@ static IconProbeStatus fake_icon_probe(
     *used_fallback_out = 0;
     *resolved_path_out = NULL;
     *default_tool_out = NULL;
+    *tooltypes_out = NULL;
     *tooltype_count_out = 0;
     *empty_tooltype_count_out = 0;
     *tooltypes_readable_out = 1;
@@ -227,6 +230,33 @@ static IconProbeStatus fake_icon_probe(
             }
             *resolved_path_out = copy_text(resolved);
             *default_tool_out = copy_text(icon->default_tool);
+            if (icon->tooltypes != NULL)
+            {
+                size_t count = 0;
+                size_t item;
+                while (icon->tooltypes[count] != NULL)
+                {
+                    count++;
+                }
+                *tooltypes_out = (char **)calloc(
+                    count + 1, sizeof(char *));
+                if (*tooltypes_out == NULL)
+                {
+                    return ICON_PROBE_OUT_OF_MEMORY;
+                }
+                for (item = 0; item < count; item++)
+                {
+                    (*tooltypes_out)[item] =
+                        copy_text(icon->tooltypes[item]);
+                    if ((*tooltypes_out)[item] == NULL)
+                    {
+                        icon_tooltype_free(*tooltypes_out);
+                        *tooltypes_out = NULL;
+                        return ICON_PROBE_OUT_OF_MEMORY;
+                    }
+                }
+                *tooltype_count_out = count;
+            }
             if (*resolved_path_out == NULL ||
                 (icon->default_tool != NULL &&
                  *default_tool_out == NULL))
@@ -307,12 +337,12 @@ static int expect_size(const char *name, size_t actual, size_t expected)
 static int run_comprehensive_check(DeficonsDatabase *database)
 {
     FakeIcon icons[] = {
-        { "def_archive", ICON_PROBE_FOUND, 4, NULL, 0, 0, 1, 0 },
+        { "def_archive", ICON_PROBE_FOUND, 4, NULL, 0, 0, 1, 0, NULL },
         { "def_sibling", ICON_PROBE_FOUND, 3,
-          "Work:Tools/Found", 0, 1, 1, 0 },
-        { "def_broken", ICON_PROBE_ERROR, 0, NULL, 212, 0, 1, 0 },
+          "Work:Tools/Found", 0, 1, 1, 0, NULL },
+        { "def_broken", ICON_PROBE_ERROR, 0, NULL, 212, 0, 1, 0, NULL },
         { "def_project", ICON_PROBE_FOUND, 4,
-          "Work:Tools/Missing", 0, 0, 0, 0 }
+          "Work:Tools/Missing", 0, 0, 0, 0, NULL }
     };
     FakeEnvironment environment;
     FindingCounts findings;
@@ -421,7 +451,7 @@ static int test_missing_icons_and_tools(DeficonsDatabase *database)
 {
     FakeIcon icons[] = {
         { "def_archive", ICON_PROBE_FOUND, 4,
-          "DH9:Unavailable", 0, 0, 1, 0 }
+          "DH9:Unavailable", 0, 0, 1, 0, NULL }
     };
     FakeEnvironment environment;
     DeficonsCheckSummary summary;
@@ -451,6 +481,40 @@ static int test_missing_icons_and_tools(DeficonsDatabase *database)
     return failed == 0;
 }
 
+static int test_comprehensive_baseline(DeficonsDatabase *database)
+{
+    FakeIcon icons[] = {
+        { "def_archive", ICON_PROBE_FOUND, 4,
+          "Work:Tools/Found", 0, 0, 1, 0, NULL }
+    };
+    FakeEnvironment environment;
+    DeficonsCheckSummary summary;
+    IconResolver resolver;
+
+    memset(&environment, 0, sizeof(environment));
+    environment.icons = icons;
+    environment.icon_count = 1;
+    environment.fallback_enabled = 1;
+    if (!icon_resolver_init(
+            &resolver, database->types, database->type_count,
+            fake_icon_probe, &environment))
+    {
+        return 0;
+    }
+    if (!deficons_check_run_all(
+            database, &resolver, 0, fake_tool_probe, &environment,
+            NULL, NULL, &summary))
+    {
+        icon_resolver_dispose(&resolver);
+        return 0;
+    }
+    icon_resolver_dispose(&resolver);
+    return expect_size("CHECK ALL traverses every type",
+                       summary.types_checked, database->type_count) &&
+           expect_size("CHECK ALL has no false scope findings",
+                       summary.infos, 0);
+}
+
 static int test_parser_rejection(const TestBuffer *valid_database)
 {
     DeficonsDatabase *database = NULL;
@@ -466,8 +530,49 @@ static int test_parser_rejection(const TestBuffer *valid_database)
         fprintf(stderr, "FAIL malformed database is rejected\n");
         return 0;
     }
+
     printf("PASS malformed database fails before CHECK traversal\n");
     return 1;
+}
+
+static int test_tooltype_diagnostics(DeficonsDatabase *database)
+{
+    static char *entries[] = {
+        "MODE=FAST", "mode=SLOW", "(BROKEN", "IM1=payload", NULL
+    };
+    FakeIcon icons[] = {
+        { "def_archive", ICON_PROBE_FOUND, 4,
+          "Work:Tools/Found", 0, 0, 1, 0, entries }
+    };
+    FakeEnvironment environment;
+    DeficonsCheckSummary summary;
+    IconResolver resolver;
+    int failed = 0;
+
+    memset(&environment, 0, sizeof(environment));
+    environment.icons = icons;
+    environment.icon_count = 1;
+    if (!icon_resolver_init(
+            &resolver, database->types, database->type_count,
+            fake_icon_probe, &environment) ||
+        !deficons_check_run(
+            database, &resolver, 0, 1, 0,
+            fake_tool_probe, &environment, NULL, NULL, &summary))
+    {
+        return 0;
+    }
+    failed += !expect_size(
+        "CHECK reports duplicate and malformed ToolTypes without graphical false positives",
+        summary.errors, 2);
+    if (command_info(
+            &resolver, database->types, database->type_count, 0,
+            "TEST:deficons.prefs") != COMMAND_SUCCESS)
+    {
+        fprintf(stderr, "FAIL INFO with application ToolTypes\n");
+        failed++;
+    }
+    icon_resolver_dispose(&resolver);
+    return failed == 0;
 }
 
 static int parse_fixture(const TestBuffer *bytes,
@@ -532,7 +637,7 @@ static int test_alternative_database_views(void)
     DeficonsDatabase *replaced = NULL;
     FakeIcon icons[] = {
         { "def_root", ICON_PROBE_FOUND, 4,
-          "Work:Tools/Found", 0, 0, 1, 0 }
+          "Work:Tools/Found", 0, 0, 1, 0, NULL }
     };
     FakeEnvironment environment;
     IconResolver resolver;
@@ -621,6 +726,161 @@ cleanup:
     return success;
 }
 
+static void set_test_u32(TestBuffer *buffer, size_t offset,
+                         unsigned long value)
+{
+    buffer->bytes[offset] = (unsigned char)(value >> 24);
+    buffer->bytes[offset + 1] = (unsigned char)(value >> 16);
+    buffer->bytes[offset + 2] = (unsigned char)(value >> 8);
+    buffer->bytes[offset + 3] = (unsigned char)value;
+}
+
+static int add_terminal_padding(const TestBuffer *source,
+                                TestBuffer *padded)
+{
+    unsigned long words =
+        ((unsigned long)source->bytes[20] << 24) |
+        ((unsigned long)source->bytes[21] << 16) |
+        ((unsigned long)source->bytes[22] << 8) |
+        (unsigned long)source->bytes[23];
+
+    if (source->size + 4 > sizeof(padded->bytes))
+    {
+        return 0;
+    }
+    memcpy(padded->bytes, source->bytes, source->size - 4);
+    memset(padded->bytes + source->size - 4, 0, 4);
+    memcpy(padded->bytes + source->size,
+           source->bytes + source->size - 4, 4);
+    padded->size = source->size + 4;
+    set_test_u32(padded, 20, words + 1);
+    set_test_u32(padded, 28, words + 1);
+    return 1;
+}
+
+static int test_database_scope_comparison(const TestBuffer *bytes)
+{
+    TestBuffer padded_bytes;
+    TestBuffer divergent_bytes;
+    DeficonsDatabase *active = NULL;
+    DeficonsDatabase *equivalent = NULL;
+    DeficonsDatabase *divergent = NULL;
+    DeficonsCheckDatabaseScope active_scope;
+    DeficonsCheckDatabaseScope persistent_scope;
+    DeficonsCheckSummary summary;
+    DeficonsParseError error;
+    int failed = 0;
+
+    if (!add_terminal_padding(bytes, &padded_bytes) ||
+        !build_alternative_database(&divergent_bytes, 0, 1, 0) ||
+        deficons_parse_database(
+            bytes->bytes, bytes->size, &active, &error) !=
+                DEFICONS_PARSE_OK ||
+        deficons_parse_database(
+            padded_bytes.bytes, padded_bytes.size, &equivalent, &error) !=
+                DEFICONS_PARSE_OK ||
+        deficons_parse_database(
+            divergent_bytes.bytes, divergent_bytes.size,
+            &divergent, &error) != DEFICONS_PARSE_OK)
+    {
+        return 0;
+    }
+
+    memset(&active_scope, 0, sizeof(active_scope));
+    memset(&persistent_scope, 0, sizeof(persistent_scope));
+    active_scope.label = "Active";
+    active_scope.path = "ENV:DefIcons.prefs";
+    active_scope.state = DEFICONS_CHECK_DATABASE_VALID;
+    active_scope.database = active;
+    active_scope.type_count = active->type_count;
+    persistent_scope.label = "Persistent";
+    persistent_scope.path = "ENVARC:DefIcons.prefs";
+    persistent_scope.state = DEFICONS_CHECK_DATABASE_VALID;
+    persistent_scope.database = active;
+    persistent_scope.type_count = active->type_count;
+
+    failed += deficons_check_compare_databases(
+        &active_scope, &persistent_scope) !=
+            DEFICONS_CHECK_DATABASE_IDENTICAL;
+    persistent_scope.database = equivalent;
+    persistent_scope.type_count = equivalent->type_count;
+    failed += deficons_check_compare_databases(
+        &active_scope, &persistent_scope) !=
+            DEFICONS_CHECK_DATABASE_EQUIVALENT;
+    persistent_scope.database = divergent;
+    persistent_scope.type_count = divergent->type_count;
+    failed += deficons_check_compare_databases(
+        &active_scope, &persistent_scope) !=
+            DEFICONS_CHECK_DATABASE_DIVERGENT;
+    if (failed != 0)
+    {
+        fprintf(stderr, "FAIL installed database comparison classes\n");
+    }
+    else
+    {
+        printf("PASS installed database comparison classes ignore terminal padding\n");
+    }
+
+    persistent_scope.state = DEFICONS_CHECK_DATABASE_UNAVAILABLE;
+    persistent_scope.database = NULL;
+    persistent_scope.type_count = 0;
+    failed += !deficons_check_run_database_scopes(
+        &active_scope, &persistent_scope, 0, NULL, NULL, &summary);
+    failed += !expect_size("unavailable scope remains an error",
+                           summary.errors, 1);
+    if (summary.types_checked != 0)
+    {
+        fprintf(stderr, "FAIL database scope check traverses no icons\n");
+        failed++;
+    }
+
+    active_scope.state = DEFICONS_CHECK_DATABASE_INVALID;
+    active_scope.database = NULL;
+    active_scope.type_count = 0;
+    failed += deficons_check_compare_databases(
+        &active_scope, &persistent_scope) !=
+            DEFICONS_CHECK_DATABASE_NOT_COMPARABLE;
+    printf("PASS unavailable and invalid scopes are independently reported\n");
+
+    deficons_free_database(divergent);
+    deficons_free_database(equivalent);
+    deficons_free_database(active);
+    return failed == 0;
+}
+
+static int test_recovery_artifact_classification(void)
+{
+    int failed = 0;
+
+    failed += deficons_check_classify_recovery_artifact(
+        "DBK06a8012345123456-recovery.prefs", 0) !=
+            DEFICONS_CHECK_RECOVERY_RETAINED_FILE;
+    failed += deficons_check_classify_recovery_artifact(
+        "DBK06a8012345123456-stage.prefs", 0) !=
+            DEFICONS_CHECK_RECOVERY_TEMPORARY_FILE;
+    failed += deficons_check_classify_recovery_artifact(
+        "DBK06a8012345123456-held.prefs", 0) !=
+            DEFICONS_CHECK_RECOVERY_POSSIBLE_FILE;
+    failed += deficons_check_classify_recovery_artifact(
+        "DBK06a8012345123456", 1) !=
+            DEFICONS_CHECK_RECOVERY_TRANSACTION_DIRECTORY;
+    failed += deficons_check_classify_recovery_artifact(
+        "DIC06a8012345123456", 1) !=
+            DEFICONS_CHECK_RECOVERY_TRANSACTION_DIRECTORY;
+    failed += deficons_check_classify_recovery_artifact(
+        "DBK-not-a-transaction", 1) !=
+            DEFICONS_CHECK_RECOVERY_NONE;
+    failed += deficons_check_classify_recovery_artifact(
+        "unrelated.prefs", 0) != DEFICONS_CHECK_RECOVERY_NONE;
+    if (failed != 0)
+    {
+        fprintf(stderr, "FAIL recovery artifact classification\n");
+        return 0;
+    }
+    printf("PASS recovery artifact classification excludes unrelated files\n");
+    return 1;
+}
+
 int main(int argc, char **argv)
 {
     TestBuffer bytes;
@@ -644,8 +904,12 @@ int main(int argc, char **argv)
     }
     success = run_comprehensive_check(database) && success;
     success = test_missing_icons_and_tools(database) && success;
+    success = test_comprehensive_baseline(database) && success;
+    success = test_tooltype_diagnostics(database) && success;
     success = test_parser_rejection(&bytes) && success;
     success = test_alternative_database_views() && success;
+    success = test_database_scope_comparison(&bytes) && success;
+    success = test_recovery_artifact_classification() && success;
     deficons_free_database(database);
 
     if (!success)
