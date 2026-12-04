@@ -945,6 +945,7 @@ int main(void)
     request.replace = 0;
     failed += !expect(run_mutation(&fixture, &request, &report) ==
                           ICON_MUTATION_REFUSED &&
+                      report.reason == ICON_CLONE_REASON_EXISTING_ICON &&
                       fixture.fs.install_calls == 0,
                       "Existing destination requires explicit REPLACE");
     dispose_fixture(&fixture);
@@ -1272,6 +1273,20 @@ int main(void)
         !report.clear_default_tool &&
         strcmp(report.type_name, "mod") == 0,
         "Empty TOOL is invalid and is not misreported as CLEAR");
+    dispose_fixture(&fixture);
+
+    initialize_fixture(&fixture);
+    memset(&request, 0, sizeof(request));
+    request.kind = ICON_MUTATION_DELETEICON;
+    request.mode = ICON_MUTATION_DRYRUN;
+    request.type_name = "mod";
+    failed += !expect(
+        run_mutation(&fixture, &request, &report) ==
+            ICON_MUTATION_SUCCESS &&
+        report.active_state == ICON_CLONE_TARGET_NOT_PRESENT &&
+        report.persistent_state == ICON_CLONE_TARGET_NOT_PRESENT &&
+        fixture.fs.delete_calls == 0,
+        "DELETEICON DRYRUN preserves a no-op without a dedicated icon");
     dispose_fixture(&fixture);
 
     initialize_fixture(&fixture);

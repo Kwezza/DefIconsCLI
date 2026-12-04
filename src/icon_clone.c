@@ -231,6 +231,7 @@ IconCloneStatus icon_clone_run_with_roots(
     size_t source_index;
     long error_code = 0;
     int writes_persistent;
+    int active_already_verified = 0;
     IconCloneStatus clone_status;
     IconCloneCopyStatus copy_status;
 
@@ -250,6 +251,7 @@ IconCloneStatus icon_clone_run_with_roots(
         file_ops->canonicalize_target == NULL ||
         file_ops->classify_paths == NULL ||
         file_ops->copy_verified == NULL ||
+        file_ops->verify_icon == NULL ||
         type_index >= type_count ||
         (mode != ICON_CLONE_DRYRUN &&
          mode != ICON_CLONE_APPLY &&
@@ -486,8 +488,29 @@ IconCloneStatus icon_clone_run_with_roots(
                        report->persistent_error);
             goto cleanup;
         }
+
+        if (file_ops->verify_icon != NULL)
+        {
+            IconCloneVerifyStatus verify_status =
+                file_ops->verify_icon(
+                    report->source_path, report->active_destination,
+                    &report->active_error, file_context);
+            if (verify_status == ICON_CLONE_VERIFY_VALID)
+            {
+                active_already_verified = 1;
+                report->active_state = ICON_CLONE_TARGET_PRESENT;
+            }
+            else if (verify_status == ICON_CLONE_VERIFY_OUT_OF_MEMORY)
+            {
+                set_reason(report, ICON_CLONE_OUT_OF_MEMORY,
+                           ICON_CLONE_REASON_COPY_ERROR,
+                           report->active_error);
+                goto cleanup;
+            }
+        }
     }
 
+    if (!active_already_verified)
     {
         int destination_created = 0;
 

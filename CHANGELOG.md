@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.0
+
+- Promote the project release identity to 1.0.0.
+- Update the Amiga `$VER` identity to `DefIconsCLI 1.0 (4.12.2026)`.
+- Publish the project under the MIT License.
+- Accept quoted and unquoted `VERBOSE` for `LIST` and `CHECK`.
+- Make plain `make` build the production executable.
+- Remove the duplicate RESTORE held-original cleanup warning.
+- Clarify icon-operation reports and REPLACE refusals.
+- Request a verified 64 KB VBCC application stack for smaller invoking shells.
+- Avoid redundant CLONEICON active writes after verified persistent lazy-ENV
+  materialisation and reject corrupt materialisation as failure.
+- Route explicit active ENV: database destinations through the verified
+  lazy-ENV restoration transaction while preserving ordinary file destinations.
+
 ## Current development
 
 - Add `CHECK ALL [VERBOSE|QUIET]` with independent active/persistent database

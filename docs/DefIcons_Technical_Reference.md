@@ -1005,6 +1005,11 @@ A robust editor should:
 4. Install persistently first where that is the transaction contract.
 5. Handle lazy `ENV:` races, where a persistent creation may become visible
    through `ENV:` before the active stage.
+   `CLONEICON SAVE` must verify complete icon semantics before suppressing the
+   active copy; a different or corrupt lazy-visible icon is not success.
+   Explicit `RESTORE DATABASE=ENV:DefIcons.prefs` destinations select the active
+   lazy-ENV transaction according to logical or physical active identity,
+   while ordinary explicit file destinations keep normal staged replacement.
 6. Verify bytes and structure after each stage.
 7. Report persistent and active outcomes separately.
 8. Roll back what can be proven safe and retain named recovery material when

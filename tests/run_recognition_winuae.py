@@ -215,8 +215,12 @@ def run(args):
                 "tooltypes": metadata["ToolTypes"],
             }
         rc, output = execute(f"check-{name}", f"{cli} CHECK TYPE={name} VERBOSE", (0, 5))
+        if "Configuration Check" not in output or "\nRESULT\n" not in output:
+            raise ValueError(f"{name}: CHECK VERBOSE did not produce a diagnostic report")
         checks[name] = check_summary(rc, output)
-    rc, output = execute("check-all", f"{cli} CHECK VERBOSE", (0, 5, 10))
+    rc, output = execute("check-all", f"{cli} CHECK ALL VERBOSE", (0, 5, 10))
+    if "Comprehensive DefIcons Health Check" not in output or "Health check complete" not in output:
+        raise ValueError("CHECK ALL VERBOSE did not produce a completed report")
     checks["all"] = check_summary(rc, output, allow_errors=True)
 
     after = databases("after")

@@ -889,6 +889,7 @@ static int test_restore_cleanup(void)
     CHECK(deficons_restore_run(backup, destination) == DEFICONS_BACKUP_OK);
     path_user("", user, sizeof(user));
     CHECK(assert_clean_temp(user));
+    CHECK(strstr(diagnostics, "Cannot remove held original") == NULL);
     CHECK(file_equals(backup, valid.data, valid.size));
     return 1;
 }
@@ -1070,6 +1071,31 @@ static int test_explicit_destination_only(void)
     CHECK(strstr(diagnostics, "Restored and verified") != NULL);
     CHECK(strstr(diagnostics, "ENV:deficons.prefs: Restored") == NULL);
     CHECK(strstr(diagnostics, "ENVARC:deficons.prefs: Restored") == NULL);
+    return 1;
+}
+
+static int test_explicit_active_destination(void)
+{
+    char backup[TEST_PATH_MAX];
+    char env_path[TEST_PATH_MAX];
+    char envarc_path[TEST_PATH_MAX];
+    static const unsigned char active_bytes[] = "active original";
+    static const unsigned char persistent_bytes[] = "persistent original";
+
+    reset_fixture();
+    CHECK(put_backup(backup, sizeof(backup)));
+    path_env(env_path, sizeof(env_path));
+    path_envarc(envarc_path, sizeof(envarc_path));
+    CHECK(write_file(env_path, active_bytes, sizeof(active_bytes) - 1));
+    CHECK(write_file(envarc_path, persistent_bytes,
+                     sizeof(persistent_bytes) - 1));
+    CHECK(deficons_restore_run(backup, "ENV:deficons.prefs") ==
+          DEFICONS_BACKUP_OK);
+    CHECK(file_equals(env_path, valid.data, valid.size));
+    CHECK(file_equals(envarc_path, persistent_bytes,
+                      sizeof(persistent_bytes) - 1));
+    CHECK(strstr(diagnostics, "ENV:deficons.prefs") != NULL);
+    CHECK(strstr(diagnostics, "Restored and verified") != NULL);
     return 1;
 }
 
@@ -1421,6 +1447,8 @@ int main(int argc, char **argv)
              test_default_aliased_destinations);
     run_test("RESTORE explicit DATABASE affects only target",
              test_explicit_destination_only);
+    run_test("RESTORE explicit ENV destination affects active only",
+             test_explicit_active_destination);
 
     run_test("FAULT recovery copy creation",
              test_fault_recovery_create);

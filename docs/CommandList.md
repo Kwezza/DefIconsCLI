@@ -83,9 +83,9 @@ This document describes the public commands implemented by the production
 | `IMPORT INI`, `DELETE`, `MOVE`, `RENAME` | `DRYRUN` | No `DATABASE`: installed active database. With `DATABASE`: that independent source. | `OUTPUT` creates a separate file from the selected source. `APPLY` updates active `ENV:DefIcons.prefs`; `SAVE` updates persistent then active. | Offline outputs and backups must be new. Direct installed edits transact replacement internally. `DATABASE` cannot accompany `APPLY` or `SAVE`. |
 | `RESTORE` | Legacy installed restore when omitted | `FILE` is always the backup source. | No `DATABASE`: `DRYRUN` previews installed persistent and active destinations; `APPLY` selects active; `SAVE` and legacy select persistent then active. With `DATABASE`, all accepted modes select that one independent destination. | Replacement is intentional. The backup may not alias a destination. |
 | `CLONEICON` | `DRYRUN` | Inherited/effective active icon for `APPLY`; persistent effective source for `SAVE` | `APPLY` creates only the active dedicated icon. `SAVE` creates persistent and active dedicated copies. | Never overwrites. |
-| `SETICON`, `SETTOOL`, `SETTOOLTYPE`, `DELETETOOLTYPE` | `DRYRUN` | `APPLY` starts from active effective metadata; `SAVE` starts from persistent effective metadata for its persistent stage. | `APPLY` changes active `ENV:Sys`; `SAVE` changes persistent then active. | `REPLACE` is required before changing an existing dedicated target. A change may create a dedicated icon from inherited metadata without deleting its parent. |
+| `SETICON`, `SETTOOL`, `SETTOOLTYPE`, `DELETETOOLTYPE` | `DRYRUN` | `APPLY` starts from active effective metadata; `SAVE` starts from persistent effective metadata for its persistent stage. | `APPLY` changes active `ENV:Sys`; `SAVE` changes persistent then active. | `REPLACE` is required before changing an existing dedicated target, including a `DRYRUN` preview. A change may create a dedicated icon from inherited metadata without deleting its parent. |
 | `DELETEICON` | `DRYRUN` | Dedicated icons only | `APPLY` removes only active; `SAVE` removes persistent and active. | `REPLACE` is not accepted. `APPLY` is refused if a persistent dedicated icon exists, because that icon can be materialised on demand. |
-| `RESTOREICON` | `DRYRUN` | `FILE` is the complete icon source | `APPLY` restores active; `SAVE` restores persistent then active. | `REPLACE` is required before either selected target is replaced. |
+| `RESTOREICON` | `DRYRUN` | `FILE` is the complete icon source | `APPLY` restores active; `SAVE` restores persistent then active. | `REPLACE` is required before either selected target is replaced, including a `DRYRUN` preview. |
 | `BACKUP`, `BACKUPICON` | Immediate copy operation | `BACKUP` reads the selected database. `BACKUPICON` reads active, persistent or effective icon scope. | The `FILE` value is the new output. | The output must be new unless `BACKUPICON REPLACE` is explicit. `BACKUP` has no replace option. |
 
 ### Database editing: `DRYRUN`, `APPLY`, `SAVE` and `OUTPUT`
@@ -128,7 +128,10 @@ For `IMPORT INI`, `DELETE`, `MOVE` and `RENAME`:
   `DATABASE` is absent.
 - `DATABASE=<path>` selects exactly one independent destination. The parser
   accepts omitted mode, `DRYRUN`, `APPLY` or `SAVE`, but the destination remains
-  that one explicit path; the active/persistent pair is not selected.
+  that one explicit path; the active/persistent pair is not selected. If the
+  explicit path resolves to the installed active database, it uses the active
+  lazy-ENV transaction path. Ordinary explicit RAM: or persistent-volume files
+  retain ordinary file transaction behaviour.
 - The source is validated as a parseable DefIcons database before staging.
   Existing destinations are deliberately replaced; staged bytes are verified,
   failures roll back committed stages where possible, and retained recovery
@@ -209,7 +212,7 @@ active.
 ### `CHECK` and `CHECK ALL`
 
 `CHECK` uses one selected database. It accepts optional `TYPE` and `DATABASE`;
-the detailed form must be written as `CHECK VERBOSE`.
+the detailed form is `CHECK VERBOSE`.
 
 `CHECK ALL` reads active and persistent installed databases independently. It
 does not fall back silently when one is invalid or unavailable. Comparison

@@ -2,10 +2,35 @@
 
 Status date: 4 December 2026 (source and command-reference reconciled)
 
-Project version: **0.9.0** (Amiga `Version` string: **0.9 (2.12.2026)**);
+Project version: **1.0.0** (Amiga `Version` string: **1.0 (4.12.2026)**);
 production branch: `main`
 
-**Release status: PHASE 3 COMPLETE - READY FOR FINAL RELEASE PREPARATION.**
+The final compatibility-correction pass adds the documented VBCC
+`size_t __stack = 65536UL` application-stack declaration, verified
+post-persistent CLONEICON lazy-ENV semantic handling, and destination-based
+explicit active RESTORE routing. The clean 68000 executable is 214,280 bytes
+with SHA-256
+`A6B1A7341B46DCABF56FC4973B40CC49A4DF7FF50B4A48943EC1D582B905824F`.
+VBCC assembly and vlink evidence confirms the declaration and startup
+reference. Direct WinUAE 68000 Shell probes from 16 KB and 4 KB invoking
+Shell stacks reported a 64 KB application stack, and direct 4 KB Shell
+`CHECK ALL QUIET` completed. Native CLONEICON SAVE was also verified with a
+temporary recognition type: both dedicated icon scopes matched the source
+bytes exactly, RC 0 was reported, and the original databases and icons were
+restored. See [the compatibility corrections report](V1_68000_COMPATIBILITY_CORRECTIONS_REPORT.md).
+The 4 KB Execute execution method remains untested after earlier Execute
+guest interruptions.
+
+**Release status: PHASE 3 COMPLETE - READY FOR FINAL RELEASE PACKAGING.**
+The focused 1.0 pre-release correction pass is complete. Quoted and unquoted
+`VERBOSE` forms now match, plain `make` selects the production target,
+RESTORE no longer performs a duplicate held-original deletion, and icon
+operation reports and REPLACE refusals identify the command and safety rule.
+The final 68000 host build is 214,000 bytes with SHA-256
+`A1B42E945267A0479043C0CE0887B19FA20348DB493F31BDFC6D8A0F8500E65E`.
+Its `$VER` identity is `DefIconsCLI 1.0 (4.12.2026)`. Full host regression and
+targeted disposable A600 checks passed; WinUAE was not registered in this
+session. See [the corrections report](PRE_RELEASE_V1_CORRECTIONS_REPORT.md).
 The accepted Phase 3 0.9.0 development build remains 207,200 bytes, SHA-256
 `B22DEF4F036B6AB3297323BF0CDD262713C3644A3E0E14E465BE9AB1F9384210`.
 The later help-only worktree build is 212,332 bytes, SHA-256
@@ -242,7 +267,7 @@ mutations with no unexpected failures or DOS 203 on the examined topology.
 | 3B | Remaining icon management commands and safety | PASS; 45/45 invocations; restored Phase 2 configuration |
 | 3C | Offline database command coverage | PASS; 84/84 A600 command cases and 4/4 official-editor checks |
 | 4 | Physical A600 live direct-database recognition, persistence and recovery acceptance | PASS; Phase 2B WinUAE plus physical A600 Phase 4 completed with exact restoration |
-| 5 | Final 1.0.0 stock 68000 build, release-source identity, documentation and packaging | Outstanding |
+| 5 | Final 1.0.0 stock 68000 build, release-source identity, documentation and targeted correction verification | Complete; release packaging remains a packaging task |
 
 Phase 2B direct-database regression passed on WinUAE with an identified
 0.8.0, 153,184 bytes, SHA-256
@@ -340,7 +365,7 @@ command.
   the guest, and authorized later `UNSAFE` LIST and JSON IMPORT experiments
   also produced `80000004`. A normal V40.5 guard check returned 10 before
   database access. The guard does not fix those underlying faults.
-- On 4 December 2026, the current 0.9.0 binary was smoke-tested on a mixed
+- On 4 December 2026, the recorded 0.9.0 binary was smoke-tested on a mixed
   Workbench 2.04 / Kickstart 3.1 (40.63) 68000 guest. LIST, CHECK, TEST and
   IMPORT INI all **passed graceful refusal** with RC 10 at the V47 guard: each
   returned control to the Shell, attempted no database operation and caused
@@ -815,7 +840,7 @@ reproduced 7 protected-output failures (41/48 scenarios); after the fix,
 BACKUP/RESTORE is 49/49 and IMPORT/DELETE is 9/9. The complete host `make test`
 suite passed, including the focused clone and mutation tests.
 
-The current 0.9.0 source state at
+The recorded 0.9.0 source state at
 `6e893f566ea95eb6662a0ae5769a33324cec22c9` completed the full `make test`
 suite on 4 December 2026. This source state produces the 207,200-byte
 development executable identified at the top of this document. Historical
@@ -854,6 +879,7 @@ established by the cited evidence, not necessarily a failure.
 
 | Feature / tested build | Implemented | Host | WinUAE | Hardware | Editor |
 |---|---|---|---|---|---|
+| Final 68000 compatibility corrections, 214,280-byte build `A6B1...824F` | Yes | Full `make test` passed; 50/50 backup/restore and focused CLONEICON lazy-ENV tests passed | 68000/no-FPU 4.12.2026 WinUAE build passed direct 16 KB and 4 KB Shell stack probes, direct 4 KB Shell CHECK ALL, native CLONEICON SAVE lazy-ENV verification, and explicit active/RAM RESTORE RC 0 checks; original ENV/ENVARC hashes were restored exactly; 4 KB Execute remains untested after earlier guest interruptions | Not established | N/A |
 | Accepted Phase 3 0.9.0 `B22D...4210` / commit `6e893f5` | Yes | Full `make test` pass on 4 Dec 2026; command syntax audited against production dispatch | Phase 3B direct database, CHECK ALL, RESTORE and requester acceptance on WinUAE | Phase 3B physical A600 CHECK/RESTORE and corrected recognition acceptance | Exact-80 compatibility and representative generated databases accepted in prior editor evidence |
 | Help-only worktree `CC53...5938` | Yes | Clean VBCC build and full `make test` pass; redirected HELP is LF-only, prompt/control-free and at most 72 columns | Bare/whitespace blurb, mixed-case HELP, specific invalid syntax, white/bold headings and styled interactive HELP, redirected plain HELP, 640x130 and 640x464 Shell paging, Space, Q, Ctrl+C and prompt-line replacement passed; Shell input remained normal afterward | Not established | N/A |
 | Parser, LIST/INFO, CHECK; historical 0.7.0 JSON build `19F0...400C` | Yes | Pass | 44-case OS 3.2 baseline pass; CHECK may warn | Earlier versions passed selected cases | N/A |
@@ -1122,3 +1148,7 @@ regression is identified.
   [OS 3.2 regression](../AMIGAOS32_REGRESSION_REPORT.md),
   [Amigent plan](AMIGENT_1_4_TESTING_PLAN.md) and
   [reliability log](AMIGENT_RELIABILITY_LOG.md).
+- [68000 compatibility corrections](V1_68000_COMPATIBILITY_CORRECTIONS_REPORT.md)
+  records the final 64 KB stack declaration, CLONEICON lazy-ENV verification,
+  explicit active RESTORE routing and the remaining untested 4 KB Execute
+  execution method.

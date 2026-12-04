@@ -341,6 +341,12 @@ static int same_physical_path(const char *left, const char *right)
     return 1;
 }
 
+static int is_active_database_destination(const char *path)
+{
+    return same_lock_paths(path, DATABASE_ACTIVE_PATH) ||
+           same_physical_path(path, DATABASE_ACTIVE_PATH);
+}
+
 static int create_temp_directory(const char *parent,
                                  char *directory,
                                  size_t directory_size,
@@ -1542,6 +1548,17 @@ DeficonsBackupStatus deficons_install_generated_database(
         destinations[index].direct_write =
             (!save && index == 0) ||
             (save && destination_count == 2 && index == 1);
+        if (destinations[index].direct_write &&
+            is_active_database_destination(destinations[index].path))
+        {
+            destinations[index].physical_shadow_write =
+#ifndef _WIN32
+                1
+#else
+                0
+#endif
+                ;
+        }
     }
     if (!success)
     {
@@ -1789,9 +1806,9 @@ DeficonsBackupStatus deficons_restore_run_mode(
         }
         destinations[index].direct_write =
 #ifndef _WIN32
-            explicit_database_path == NULL &&
-            ((mode == DEFICONS_RESTORE_APPLY &&
-              destination_count == 1 && index == 0) ||
+            is_active_database_destination(destinations[index].path) &&
+            (explicit_database_path != NULL ||
+             mode == DEFICONS_RESTORE_APPLY ||
              (mode != DEFICONS_RESTORE_APPLY &&
               destination_count == 2 && index == 1))
 #else
@@ -1799,7 +1816,12 @@ DeficonsBackupStatus deficons_restore_run_mode(
 #endif
             ;
         destinations[index].physical_shadow_write =
-            0;
+#ifndef _WIN32
+            destinations[index].direct_write
+#else
+            0
+#endif
+            ;
     }
     if (!success)
     {
@@ -1933,10 +1955,6 @@ DeficonsBackupStatus deficons_restore_run_mode(
 
     for (index = 0; index < destination_count; index++)
     {
-        if (destinations[index].held_original)
-        {
-            DeleteFile((STRPTR)destinations[index].held);
-        }
         cleanup_destination(&destinations[index]);
     }
     deficons_diagnostic_printf(

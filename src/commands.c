@@ -1172,6 +1172,26 @@ static const char *mutation_report_status(const IconMutationReport *report)
     return "Failed";
 }
 
+static const char *mutation_default_tool_text(
+    const IconMutationReport *report,
+    const char *value,
+    int persistent)
+{
+    if (value != NULL && value[0] != '\0')
+    {
+        return value;
+    }
+    if (report->status == ICON_MUTATION_REFUSED)
+    {
+        return "(not established)";
+    }
+    if (persistent && report->mode == ICON_MUTATION_APPLY)
+    {
+        return "(unchanged)";
+    }
+    return "(not set)";
+}
+
 static int mutation_transaction_has_warning(
     const IconMutationTransaction *transaction)
 {
@@ -1259,49 +1279,61 @@ int command_icon_mutation(const IconMutationReport *report,
     if (report->kind == ICON_MUTATION_BACKUPICON ||
         report->kind == ICON_MUTATION_RESTOREICON)
     {
-        if (printf("DefIconsCLI %s - %s\n\n"
-                   "Database:          %s\n"
-                   "Operation:         %s\n"
-                   "Type:              %s\n"
-                   "Mode:              %s\n"
-                   "Status:            %s\n"
-                   "Source icon:       %s\n"
-                   "Effective source:  %s\n"
-                   "Resolved scope:    %s\n"
-                   "Requested scope:   %s\n"
-                   "Backup file:       %s\n"
-                   "Active target:     %s (%s)\n"
-                   "Persistent target: %s (%s)\n",
-                   DEFICONS_CLI_VERSION,
-                   report->kind == ICON_MUTATION_BACKUPICON
-                       ? "Backup Default Icon"
-                       : "Restore Default Icon",
-                   database_source,
-                   report->kind == ICON_MUTATION_BACKUPICON
-                       ? "BACKUPICON"
-                       : "RESTOREICON",
-                   report->type_name,
-                   mutation_mode_name(report->mode),
-                   mutation_report_status(report),
-                   report->source_path[0] != '\0'
-                       ? report->source_path
-                       : "(none)",
-                   report->effective_source_type[0] != '\0'
-                       ? report->effective_source_type
-                       : "(none)",
-                   icon_scope_name(report->source_scope),
-                   backup_scope_name(report->backup_scope),
-                   report->backup_file[0] != '\0'
-                       ? report->backup_file
-                       : "(none)",
-                   report->active_destination[0] != '\0'
-                       ? report->active_destination
-                       : "(none)",
-                   icon_clone_target_state_name(report->active_state),
-                   report->persistent_destination[0] != '\0'
-                       ? report->persistent_destination
-                       : "(none)",
-                   icon_clone_target_state_name(report->persistent_state)) < 0)
+        int print_result;
+
+        if (report->kind == ICON_MUTATION_BACKUPICON)
+        {
+            print_result = printf(
+                "DefIconsCLI %s - Backup Default Icon\n\n"
+                "Database:          %s\n"
+                "Operation:         BACKUPICON\n"
+                "Type:              %s\n"
+                "Mode:              IMMEDIATE BACKUP\n"
+                "Status:            %s\n"
+                "Selected scope:    %s\n"
+                "Source icon:       %s\n"
+                "Effective source:  %s\n"
+                "Resolved scope:    %s\n"
+                "Backup destination: %s\n",
+                DEFICONS_CLI_VERSION, database_source,
+                report->type_name, mutation_report_status(report),
+                backup_scope_name(report->backup_scope),
+                report->source_path[0] != '\0'
+                    ? report->source_path : "(none)",
+                report->effective_source_type[0] != '\0'
+                    ? report->effective_source_type : "(none)",
+                icon_scope_name(report->source_scope),
+                report->backup_file[0] != '\0'
+                    ? report->backup_file : "(none)");
+        }
+        else
+        {
+            print_result = printf(
+                "DefIconsCLI %s - Restore Default Icon\n\n"
+                "Database:          %s\n"
+                "Operation:         RESTOREICON\n"
+                "Type:              %s\n"
+                "Mode:              %s\n"
+                "Status:            %s\n"
+                "Backup source:     %s\n"
+                "Current source:    %s\n"
+                "Resolved scope:    %s\n"
+                "Active target:     %s (%s)\n"
+                "Persistent target: %s (%s)\n",
+                DEFICONS_CLI_VERSION, database_source,
+                report->type_name, mutation_mode_name(report->mode),
+                mutation_report_status(report),
+                report->backup_file[0] != '\0'
+                    ? report->backup_file : "(none)",
+                report->effective_source_type[0] != '\0'
+                    ? report->effective_source_type : "(none)",
+                icon_scope_name(report->source_scope),
+                report->active_destination,
+                icon_clone_target_state_name(report->active_state),
+                report->persistent_destination,
+                icon_clone_target_state_name(report->persistent_state));
+        }
+        if (print_result < 0)
         {
             return COMMAND_OUTPUT_ERROR;
         }
@@ -1330,10 +1362,31 @@ int command_icon_mutation(const IconMutationReport *report,
         }
         if (report->status != ICON_MUTATION_SUCCESS)
         {
-            fprintf(stderr, "DefIconsCLI: Error: %s failed.\n",
-                    report->kind == ICON_MUTATION_BACKUPICON
-                        ? "BACKUPICON"
-                        : "RESTOREICON");
+            if (report->reason == ICON_CLONE_REASON_EXISTING_ICON &&
+                report->kind == ICON_MUTATION_RESTOREICON)
+            {
+                fprintf(stderr,
+                        "DefIconsCLI: Error: RESTOREICON refused: "
+                        "Type '%s' already has a dedicated icon.\n"
+                        "Specify REPLACE to restore over the existing icon.\n"
+                        "No changes were made.\n",
+                        report->type_name);
+            }
+            else if (report->reason == ICON_CLONE_REASON_EXISTING_ICON)
+            {
+                fprintf(stderr,
+                        "DefIconsCLI: Error: BACKUPICON refused: "
+                        "the backup destination already exists.\n"
+                        "Specify REPLACE to overwrite the backup.\n"
+                        "No changes were made.\n");
+            }
+            else
+            {
+                fprintf(stderr, "DefIconsCLI: Error: %s failed.\n",
+                        report->kind == ICON_MUTATION_BACKUPICON
+                            ? "BACKUPICON"
+                            : "RESTOREICON");
+            }
             if (report->reason != ICON_CLONE_REASON_NONE)
             {
                 fprintf(stderr, "  Reason: %s.\n",
@@ -1395,7 +1448,12 @@ int command_icon_mutation(const IconMutationReport *report,
                report->kind == ICON_MUTATION_SETICON
                    ? "Set Default Icon"
                    : report->kind == ICON_MUTATION_DELETEICON
-                       ? "Delete Default Icon" : "Set Default Tool",
+                       ? "Delete Default Icon"
+                       : report->kind == ICON_MUTATION_SETTOOL
+                           ? "Set Default Tool"
+                           : report->kind == ICON_MUTATION_SETTOOLTYPE
+                               ? "Set Tool Type"
+                               : "Delete Tool Type",
                database_source, operation,
                report->type_name, mutation_mode_name(report->mode),
                mutation_report_status(report),
@@ -1403,12 +1461,10 @@ int command_icon_mutation(const IconMutationReport *report,
                    ? report->source_path : "(none)",
                report->effective_source_type[0] != '\0'
                    ? report->effective_source_type : "(none)",
-               report->resulting_default_tool[0] != '\0'
-                   ? report->resulting_default_tool : "(not set)",
-               report->persistent_default_tool[0] != '\0'
-                   ? report->persistent_default_tool
-                   : (report->mode == ICON_MUTATION_APPLY
-                          ? "(unchanged)" : "(not set)"),
+               mutation_default_tool_text(
+                   report, report->resulting_default_tool, 0),
+               mutation_default_tool_text(
+                   report, report->persistent_default_tool, 1),
                policy,
                report->active_destination,
                icon_clone_target_state_name(report->active_state),
@@ -1432,7 +1488,10 @@ int command_icon_mutation(const IconMutationReport *report,
                            : report->tooltype_action ==
                              ICON_TOOLTYPE_DISABLE
                                ? "DISABLE" : "DELETE",
-               icon_tooltype_status_name(report->tooltype_status)) < 0)
+               report->status == ICON_MUTATION_REFUSED
+                   ? "Not inspected"
+                   : icon_tooltype_status_name(
+                         report->tooltype_status)) < 0)
     {
         return COMMAND_OUTPUT_ERROR;
     }
@@ -1449,13 +1508,17 @@ int command_icon_mutation(const IconMutationReport *report,
     }
     if (report->mode == ICON_MUTATION_DRYRUN &&
         report->status == ICON_MUTATION_SUCCESS &&
-        printf("\nAction: Would update the %s.\n",
-               report->kind == ICON_MUTATION_SETICON
-                   ? "default icon"
-                   : report->kind == ICON_MUTATION_SETTOOL
-                       ? "Default Tool"
-                       : report->kind == ICON_MUTATION_DELETEICON
-                           ? "dedicated icon" : "ToolTypes") < 0)
+        (report->kind == ICON_MUTATION_DELETEICON &&
+         report->active_state == ICON_CLONE_TARGET_NOT_PRESENT &&
+         report->persistent_state == ICON_CLONE_TARGET_NOT_PRESENT
+             ? printf("\nAction: No dedicated icon is present; no change is necessary.\n") < 0
+             : printf("\nAction: Would update the %s.\n",
+                      report->kind == ICON_MUTATION_SETICON
+                          ? "default icon"
+                          : report->kind == ICON_MUTATION_SETTOOL
+                              ? "Default Tool"
+                              : report->kind == ICON_MUTATION_DELETEICON
+                                  ? "dedicated icon" : "ToolTypes") < 0))
     {
         return COMMAND_OUTPUT_ERROR;
     }
@@ -1530,7 +1593,19 @@ int command_icon_mutation(const IconMutationReport *report,
     }
     if (report->status != ICON_MUTATION_SUCCESS)
     {
-        fprintf(stderr, "DefIconsCLI: Error: %s failed.\n", operation);
+        if (report->reason == ICON_CLONE_REASON_EXISTING_ICON)
+        {
+            fprintf(stderr,
+                    "DefIconsCLI: Error: %s refused: Type '%s' already "
+                    "has a dedicated icon.\n"
+                    "Specify REPLACE to modify the existing icon.\n"
+                    "No changes were made.\n",
+                    operation, report->type_name);
+        }
+        else
+        {
+            fprintf(stderr, "DefIconsCLI: Error: %s failed.\n", operation);
+        }
         if (report->reason != ICON_CLONE_REASON_NONE)
         {
             fprintf(stderr, "  Reason: %s.\n",

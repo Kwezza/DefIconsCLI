@@ -46,6 +46,12 @@ typedef enum IconCloneCopyStatus {
     ICON_CLONE_COPY_OUT_OF_MEMORY
 } IconCloneCopyStatus;
 
+typedef enum IconCloneVerifyStatus {
+    ICON_CLONE_VERIFY_VALID = 0,
+    ICON_CLONE_VERIFY_INVALID,
+    ICON_CLONE_VERIFY_OUT_OF_MEMORY
+} IconCloneVerifyStatus;
+
 typedef enum IconClonePathRelation {
     ICON_CLONE_PATH_DISTINCT = 0,
     ICON_CLONE_PATH_ALIAS,
@@ -83,6 +89,10 @@ typedef struct IconCloneFileOps {
     IconCloneCopyStatus (*copy_verified)(const char *source_path,
                                          const char *destination_path,
                                          int *destination_created_out,
+                                         long *error_code_out,
+                                         void *context);
+    IconCloneVerifyStatus (*verify_icon)(const char *source_path,
+                                         const char *destination_path,
                                          long *error_code_out,
                                          void *context);
 } IconCloneFileOps;

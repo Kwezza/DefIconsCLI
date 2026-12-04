@@ -975,6 +975,7 @@ IconMutationStatus icon_mutation_run(
         (report->active_state == ICON_CLONE_TARGET_PRESENT ||
          report->persistent_state == ICON_CLONE_TARGET_PRESENT))
     {
+        report->reason = ICON_CLONE_REASON_EXISTING_ICON;
         set_status(report, ICON_MUTATION_REFUSED, 0);
         return report->status;
     }

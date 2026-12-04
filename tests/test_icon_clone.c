@@ -34,6 +34,8 @@ typedef struct FakeCloneFs {
     int archive_alias;
     int classify_indeterminate;
     int alias_active_to_source;
+    int lazy_materializes_active;
+    int corrupt_lazy_active;
     unsigned int copy_calls;
 } FakeCloneFs;
 
@@ -371,15 +373,66 @@ static IconCloneCopyStatus fake_copy_verified(
         *error_code_out = 103;
         return ICON_CLONE_COPY_FAILED;
     }
+    if (fs->lazy_materializes_active &&
+        strncmp(destination_path, "ENVARC:", 7) == 0)
+    {
+        unsigned char lazy_bytes[TEST_FILE_BYTES];
+        memcpy(lazy_bytes, source->bytes, source->size);
+        if (fs->corrupt_lazy_active)
+        {
+            lazy_bytes[0] ^= 0xff;
+        }
+        if (find_file(fs, "ENV:Sys/def_lha.info") == NULL &&
+            add_file(fs, "ENV:Sys/def_lha.info",
+                     lazy_bytes, source->size) == NULL)
+        {
+            *error_code_out = 103;
+            return ICON_CLONE_COPY_FAILED;
+        }
+    }
     *destination_created_out = 1;
     return ICON_CLONE_COPY_SUCCESS;
+}
+
+static IconCloneVerifyStatus fake_verify_icon(
+    const char *source_path,
+    const char *destination_path,
+    long *error_code_out,
+    void *context)
+{
+    FakeCloneFs *fs = (FakeCloneFs *)context;
+    FakeFile *source = find_file(fs, source_path);
+    FakeFile *destination = find_file(fs, destination_path);
+    size_t index;
+
+    *error_code_out = 0;
+    if (source == NULL || destination == NULL)
+    {
+        *error_code_out = 205;
+        return ICON_CLONE_VERIFY_INVALID;
+    }
+    if (source->size != destination->size)
+    {
+        *error_code_out = 217;
+        return ICON_CLONE_VERIFY_INVALID;
+    }
+    for (index = 0; index < source->size; index++)
+    {
+        if (source->bytes[index] != destination->bytes[index])
+        {
+            *error_code_out = 217;
+            return ICON_CLONE_VERIFY_INVALID;
+        }
+    }
+    return ICON_CLONE_VERIFY_VALID;
 }
 
 static const IconCloneFileOps fake_file_ops = {
     fake_inspect,
     fake_canonicalize_target,
     fake_classify_paths,
-    fake_copy_verified
+    fake_copy_verified,
+    fake_verify_icon
 };
 
 static void initialize_fixture(TestFixture *fixture)
@@ -509,6 +562,38 @@ int main(void)
                           &fixture.fs, source_archive,
                           "ENVARC:Sys/def_lha.info"),
                       "SAVE preserves all source bytes in both scopes");
+    dispose_fixture(&fixture);
+
+    initialize_fixture(&fixture);
+    add_archive_source(&fixture.fs);
+    fixture.fs.lazy_materializes_active = 1;
+    failed += !expect(run_clone(&fixture, 2, ICON_CLONE_SAVE, &report) ==
+                          ICON_CLONE_SUCCESS &&
+                      report.active_state == ICON_CLONE_TARGET_PRESENT &&
+                      report.persistent_state ==
+                          ICON_CLONE_TARGET_CREATED &&
+                      fixture.fs.copy_calls == 1 &&
+                      destinations_equal(
+                          &fixture.fs, source_archive,
+                          "ENV:Sys/def_lha.info") &&
+                      destinations_equal(
+                          &fixture.fs, source_archive,
+                          "ENVARC:Sys/def_lha.info"),
+                      "SAVE accepts verified lazy-ENV materialisation");
+    dispose_fixture(&fixture);
+
+    initialize_fixture(&fixture);
+    add_archive_source(&fixture.fs);
+    fixture.fs.lazy_materializes_active = 1;
+    fixture.fs.corrupt_lazy_active = 1;
+    fixture.fs.fail_active_copy = 1;
+    failed += !expect(run_clone(&fixture, 2, ICON_CLONE_SAVE, &report) ==
+                          ICON_CLONE_PARTIAL &&
+                      report.active_state == ICON_CLONE_TARGET_ERROR &&
+                      report.persistent_state ==
+                          ICON_CLONE_TARGET_CREATED &&
+                      fixture.fs.copy_calls == 2,
+                      "SAVE rejects corrupt lazy-ENV materialisation");
     dispose_fixture(&fixture);
 
     initialize_fixture(&fixture);

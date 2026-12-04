@@ -1424,6 +1424,23 @@ static IconMutationIconStatus mutation_verify_icon(
         ? ICON_MUTATION_ICON_VALID : ICON_MUTATION_ICON_INVALID;
 }
 
+static IconCloneVerifyStatus clone_verify_icon(
+    const char *source_path,
+    const char *destination_path,
+    long *error_code_out,
+    void *context)
+{
+    IconMutationIconStatus status =
+        mutation_verify_icon(source_path, destination_path, 0, "",
+                             error_code_out, context);
+    if (status == ICON_MUTATION_ICON_OUT_OF_MEMORY)
+    {
+        return ICON_CLONE_VERIFY_OUT_OF_MEMORY;
+    }
+    return status == ICON_MUTATION_ICON_VALID
+        ? ICON_CLONE_VERIFY_VALID : ICON_CLONE_VERIFY_INVALID;
+}
+
 static int verify_seticon_merge(
     const char *metadata_source_path,
     const char *source_path,
@@ -2818,7 +2835,8 @@ const IconCloneFileOps *icon_clone_amiga_file_ops(void)
         amiga_inspect,
         canonicalize_target,
         classify_paths,
-        copy_verified
+        copy_verified,
+        clone_verify_icon
     };
     return &file_ops;
 }

@@ -3,6 +3,7 @@ CC = $(VBCC)/bin/vc
 else
 CC = vc
 endif
+.DEFAULT_GOAL := all
 HOST_CC = gcc
 CPU ?= 68000
 

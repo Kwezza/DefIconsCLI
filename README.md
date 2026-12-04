@@ -2,7 +2,7 @@
 
 DefIconsCLI is a standalone AmigaShell utility for inspecting the type
 hierarchy in `ENV:deficons.prefs` and the default icons associated with those
-types. Version 0.9.0 adds recursive database deletion, subtree movement and
+types. Version 1.0.0 adds recursive database deletion, subtree movement and
 type renaming alongside
 offline recognition-definition `REPLACE`, positioned import, safe
 `SETICON` and `SETTOOL` management for recognized types, inherited `.info`
@@ -12,7 +12,7 @@ It does not depend on iTidy2 at build or runtime.
 
 ## Status
 
-Version 0.9.0 implements:
+Version 1.0.0 implements:
 
 - `CHECK [VERBOSE] [TYPE=<name>] [DATABASE=<path>]` for a read-only
   database, persistent icon, inheritance, DiskObject, ToolTypes, and Default
@@ -191,6 +191,9 @@ guard prevents ordinary use on that installation but does not diagnose or fix
 the underlying crash causes.
 
 The Makefile targets 68000 for classic 68k compatibility. From this directory:
+
+The source requests a 64 KB application stack through the VBCC startup
+mechanism, with no routine requirement to enlarge the invoking Shell stack.
 
 ```text
 make
@@ -1029,3 +1032,7 @@ Current limits are 128 KiB per database, 512 types, 128 generations, and 255
 bytes per type name. Results represent the parsed database snapshot, not
 necessarily a live DefIcons provider or Workbench cache. Compatibility with
 additional AmigaOS versions and databases still requires testing.
+
+## License
+
+DefIconsCLI is licensed under the [MIT License](LICENSE).

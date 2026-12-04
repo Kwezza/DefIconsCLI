@@ -26,12 +26,15 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* Request a 64 KB application stack through VBCC startup code. */
+size_t __stack = 65536UL;
+
 #define DATABASE_ACTIVE_PATH "ENV:DefIcons.prefs"
 #define DATABASE_PERSISTENT_PATH "ENVARC:deficons.prefs"
 #define DATABASE_DEFAULT_PATH "SYS:Prefs/Env-Archive/deficons.prefs"
 #define DATABASE_BUFFER_SIZE (DEFICONS_MAX_DATABASE_SIZE + 1UL)
 
-const char version_tag[] = "\0$VER: DefIconsCLI 0.9 (2.12.2026)";
+const char version_tag[] = "\0$VER: DefIconsCLI 1.0 (4.12.2026)";
 
 static void print_usage(void)
 {
@@ -165,6 +168,8 @@ static const char *const help_blocks[] = {
     "  SETICON, DELETEICON, SETTOOL, SETTOOLTYPE, DELETETOOLTYPE and\n"
     "  RESTOREICON also default to DRYRUN. OUTPUT is only for database edits\n"
     "  and creates a new offline database file.\n"
+    "  A mutation against an existing dedicated icon needs REPLACE even\n"
+    "  during DRYRUN; CLONEICON never replaces and DELETEICON rejects it.\n"
     "  APPLY changes active ENV: state. SAVE changes persistent state first\n"
     "  and then synchronises active state. These alternatives are exclusive;\n"
     "  database edits reject DATABASE with APPLY or SAVE.\n"
@@ -1080,8 +1085,7 @@ static int deficons_main(void)
     if (unsafe_enabled && !deficons_command_accepts_unsafe(command))
     {
         deficons_diagnostic_printf(
-                "DefIconsCLI: Error: Unsupported command: %s.\n",
-                command);
+                "DefIconsCLI: Error: TEST does not support UNSAFE.\n");
         print_usage();
         FreeArgs(read_args);
         return RETURN_ERROR;
@@ -1532,7 +1536,8 @@ static int deficons_main(void)
             arguments[9] != 0 || ini_path_text != NULL ||
             output_path_text != NULL || selected_position_args != 0 ||
             ((positional_verbose || switch_verbose) && switch_quiet) ||
-            ((switch_verbose || switch_quiet) && !positional_all) ||
+            (positional_verbose && switch_verbose) ||
+            (switch_quiet && !positional_all) ||
             (positional_all && type_text != NULL) ||
             (positional_all && database_path_text != NULL))
         {
@@ -1750,7 +1755,8 @@ static int deficons_main(void)
              arguments[8] != 0 || arguments[9] != 0 ||
              selected_position_args != 0 ||
              ini_path_text != NULL || output_path_text != NULL ||
-             scope_text != NULL)
+             scope_text != NULL || arguments[30] != 0 ||
+             (arguments[29] != 0 && mode_text != NULL))
     {
         deficons_diagnostic_printf(
                 "DefIconsCLI: Error: LIST accepts only one display mode and DATABASE=<path>.\n");
@@ -1787,6 +1793,21 @@ static int deficons_main(void)
             FreeArgs(read_args);
             return RETURN_ERROR;
         }
+    }
+    else if (arguments[29] != 0)
+    {
+        mode = DEFICONS_LIST_VERBOSE;
+    }
+    if ((arguments[29] != 0 || arguments[30] != 0) &&
+        !icon_resolver_name_equal(command, "CHECK") &&
+        !icon_resolver_name_equal(command, "LIST"))
+    {
+        deficons_diagnostic_printf(
+                "DefIconsCLI: Error: VERBOSE and QUIET are supported only by "
+                "CHECK and LIST modes that accept them.\n");
+        print_usage();
+        FreeArgs(read_args);
+        return RETURN_ERROR;
     }
     if (type_text != NULL)
     {
