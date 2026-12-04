@@ -6,8 +6,16 @@ Project version: **0.9.0** (Amiga `Version` string: **0.9 (2.12.2026)**);
 production branch: `main`
 
 **Release status: PHASE 3 COMPLETE - READY FOR FINAL RELEASE PREPARATION.**
-The final 0.9.0 development build is 207,200 bytes, SHA-256
+The accepted Phase 3 0.9.0 development build remains 207,200 bytes, SHA-256
 `B22DEF4F036B6AB3297323BF0CDD262713C3644A3E0E14E465BE9AB1F9384210`.
+The later help-only worktree build is 212,332 bytes, SHA-256
+`CC53EF73C3AB5F967816AD49766A56269B46C08E099788B9FB79995C2D285938`.
+It adds a no-argument introduction, styled paged `HELP`, early argument
+validation and the audited command reference without changing operational
+command semantics. Its WinUAE checks cover redirected HELP, normal and tall Shell
+paging, Space/Q/Ctrl+C and normal Shell input after exit. The new help build
+does not replace the Phase 3 operational acceptance evidence for the earlier
+binary.
 CHECK ALL independently validates active and persistent databases, compares
 semantic records while ignoring harmless terminal padding, diagnoses associated
 icons and reports bounded DefIconsCLI recovery artifacts. Full host regression,
@@ -846,7 +854,8 @@ established by the cited evidence, not necessarily a failure.
 
 | Feature / tested build | Implemented | Host | WinUAE | Hardware | Editor |
 |---|---|---|---|---|---|
-| Current 0.9.0 `B22D...4210` / commit `6e893f5` | Yes | Full `make test` pass on 4 Dec 2026; command syntax audited against production dispatch | Phase 3B direct database, CHECK ALL, RESTORE and requester acceptance on WinUAE | Phase 3B physical A600 CHECK/RESTORE and corrected recognition acceptance | Exact-80 compatibility and representative generated databases accepted in prior editor evidence |
+| Accepted Phase 3 0.9.0 `B22D...4210` / commit `6e893f5` | Yes | Full `make test` pass on 4 Dec 2026; command syntax audited against production dispatch | Phase 3B direct database, CHECK ALL, RESTORE and requester acceptance on WinUAE | Phase 3B physical A600 CHECK/RESTORE and corrected recognition acceptance | Exact-80 compatibility and representative generated databases accepted in prior editor evidence |
+| Help-only worktree `CC53...5938` | Yes | Clean VBCC build and full `make test` pass; redirected HELP is LF-only, prompt/control-free and at most 72 columns | Bare/whitespace blurb, mixed-case HELP, specific invalid syntax, white/bold headings and styled interactive HELP, redirected plain HELP, 640x130 and 640x464 Shell paging, Space, Q, Ctrl+C and prompt-line replacement passed; Shell input remained normal afterward | Not established | N/A |
 | Parser, LIST/INFO, CHECK; historical 0.7.0 JSON build `19F0...400C` | Yes | Pass | 44-case OS 3.2 baseline pass; CHECK may warn | Earlier versions passed selected cases | N/A |
 | Earlier 0.8.0 INI build `78D5...B410` | Yes | Full `make test` pass, 124 records | 44/44 extended cases; 124/124 type exports; all positions; leaf replace/delete; 80/128 policy | Not established | Original, all insertion positions, replacement, deletion and exact-80 database opened; original/combined/80 Save As and reopen byte-identical |
 | INI exchange and offline edits; older 0.8.0 build `574E...1E8A` | Yes | Pass, 124 records | Historical run blocked at endpoint | Not established | Not established |

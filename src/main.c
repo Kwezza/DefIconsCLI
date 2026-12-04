@@ -2,6 +2,7 @@
 #include "deficons_backup_amiga.h"
 #include "deficons_backup_args.h"
 #include "deficons_check_amiga.h"
+#include "deficons_console_style.h"
 #include "deficons_database.h"
 #include "deficons_diagnostics.h"
 #include "deficons_import_args.h"
@@ -20,6 +21,7 @@
 #include <dos/dos.h>
 #include <exec/types.h>
 #include <proto/dos.h>
+#include <proto/exec.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -34,65 +36,634 @@ const char version_tag[] = "\0$VER: DefIconsCLI 0.9 (2.12.2026)";
 static void print_usage(void)
 {
     deficons_diagnostic_printf(
-            "Usage:\n"
-            "  DefIconsCLI BACKUP FILE=<backup-file> [DATABASE=<path>]\n"
-            "  DefIconsCLI RESTORE FILE=<backup-file> "
-            "[DATABASE=<path>] [DRYRUN|APPLY|SAVE]\n"
-            "  DefIconsCLI EXPORT INI [TYPE=<name>] [DATABASE=<path>]\n"
-            "  DefIconsCLI IMPORT INI FILE=<ini-file> "
-            "[DATABASE=<prefs-file>] [REPLACE|FIRST|LAST|BEFORE=<type>|AFTER=<type>] "
-            "[OUTPUT=<prefs-file>|DRYRUN|APPLY|SAVE]\n"
-            "  DefIconsCLI DELETE TYPE=<name> "
-            "[DATABASE=<source-prefs-file>] "
-            "[RECURSIVE] "
-            "[OUTPUT=<new-prefs-file>|DRYRUN|APPLY|SAVE]\n"
-            "  DefIconsCLI MOVE TYPE=<name> [PARENT=<parent>] "
-            "[FIRST|LAST|BEFORE=<type>|AFTER=<type>] "
-            "[DATABASE=<source-prefs-file>] "
-            "[OUTPUT=<new-prefs-file>|DRYRUN|APPLY|SAVE]\n"
-            "  DefIconsCLI RENAME TYPE=<name> NEWNAME=<new-name> "
-            "[DATABASE=<source-prefs-file>] "
-            "[OUTPUT=<new-prefs-file>|DRYRUN|APPLY|SAVE]\n"
-            "  DefIconsCLI LIST [FLAT|VERBOSE|ICONS|INHERITED] [DATABASE=<path>]\n"
-            "  DefIconsCLI CHECK [VERBOSE] [TYPE=<name>] [DATABASE=<path>]\n"
-            "  DefIconsCLI CHECK ALL [VERBOSE|QUIET]\n"
-            "  DefIconsCLI INFO TYPE=<name> [DATABASE=<path>]\n"
-            "  DefIconsCLI TEST <filename> [EXPECT <type>]\n"
-            "  DefIconsCLI CLONEICON TYPE=<name> [DRYRUN|APPLY|SAVE]\n"
-            "  DefIconsCLI SETICON TYPE=<name> ICON=<path> [DRYRUN|APPLY|SAVE] [REPLACE] [USESOURCE]\n"
-            "  DefIconsCLI SETTOOL TYPE=<name> {TOOL=<path>|CLEAR} [DRYRUN|APPLY|SAVE] [REPLACE]\n"
-            "  DefIconsCLI DELETEICON TYPE=<name> [DRYRUN|APPLY|SAVE]\n"
-            "  DefIconsCLI BACKUPICON TYPE=<name> FILE=<backup> [SCOPE=ACTIVE|PERSISTENT|EFFECTIVE] [REPLACE]\n"
-            "  DefIconsCLI RESTOREICON TYPE=<name> FILE=<backup> [DRYRUN|APPLY|SAVE] [REPLACE]\n"
-            "  DefIconsCLI SETTOOLTYPE TYPE=<name> KEY=<key> {VALUE=<value>|FLAG|ENABLE|DISABLE} [DRYRUN|APPLY|SAVE] [REPLACE]\n"
-            "  DefIconsCLI DELETETOOLTYPE TYPE=<name> KEY=<key> [DRYRUN|APPLY|SAVE] [REPLACE]\n"
-            "  BACKUP           Back up the selected DefIcons database to a new file\n"
-            "  RESTORE          Restore a verified DefIcons database backup\n"
-            "  EXPORT INI       Export the full database or one portable type as INI\n"
-            "                   TYPE selects one type definition; DATABASE selects the input\n"
-            "  IMPORT INI       Merge or replace a type; omitted output mode is DRYRUN\n"
-            "  DELETE           Remove a leaf or an explicit RECURSIVE subtree\n"
-            "  MOVE             Reposition or reparent an existing subtree\n"
-            "  RENAME           Rename a type without changing its children\n"
-            "  APPLY            Directly update ENV:DefIcons.prefs\n"
-            "  SAVE             Update ENVARC:DefIcons.prefs and synchronise ENV:\n"
-            "  LIST             Display the DefIcons type hierarchy\n"
-            "  LIST FLAT        Print one type name per line\n"
-            "  LIST VERBOSE     Include parent, generation and child status\n"
-            "  LIST ICONS       Inspect persistent default icons\n"
-            "  LIST INHERITED   List types without a dedicated persistent default icon\n"
-            "  CHECK            Validate the database, icons, inheritance and Default Tools\n"
-            "  INFO TYPE=<name> Inspect one type; DATABASE selects the hierarchy\n"
-            "  TEST             Identify a file using the active DefIcons recognition system\n"
-            "  CLONEICON        Create a dedicated default icon from an inherited icon; default mode is DRYRUN\n"
-            "  SETICON          Install a supplied default icon; default mode is DRYRUN\n"
-            "  SETTOOL          Set or CLEAR a default icon's Default Tool; default mode is DRYRUN\n"
-            "  DELETEICON       Delete only the type's dedicated default icon\n"
-            "  BACKUPICON       Copy one resolved default icon to a backup file\n"
-            "  RESTOREICON      Restore one icon backup to APPLY active or SAVE both roots\n"
-            "  SETTOOLTYPE      Add, modify, enable or disable one application ToolType\n"
-            "  DELETETOOLTYPE   Delete one application ToolType without changing other metadata\n"
-            "  UNSAFE           Allow this invocation on Workbench below V47\n");
+            "DefIconsCLI: Hint: Use DefIconsCLI HELP for the command "
+            "reference.\n");
+}
+
+static int help_ascii_upper(int value)
+{
+    if (value >= 'a' && value <= 'z')
+    {
+        return value - 'a' + 'A';
+    }
+    return value;
+}
+
+static int help_is_space(char value)
+{
+    return value == ' ' || value == '\t' || value == '\r' ||
+           value == '\n';
+}
+
+enum StartupAction {
+    STARTUP_NORMAL = 0,
+    STARTUP_INTRO,
+    STARTUP_HELP,
+    STARTUP_HELP_ARGUMENTS
+};
+
+static enum StartupAction classify_startup_arguments(
+    const char *raw_arguments)
+{
+    static const char help_command[] = "HELP";
+    const char *position;
+    size_t index;
+
+    if (raw_arguments == NULL)
+    {
+        return STARTUP_INTRO;
+    }
+    position = raw_arguments;
+    while (help_is_space(*position))
+    {
+        position++;
+    }
+    if (*position == '\0')
+    {
+        return STARTUP_INTRO;
+    }
+    for (index = 0; help_command[index] != '\0'; index++)
+    {
+        if (help_ascii_upper((unsigned char)position[index]) !=
+            help_command[index])
+        {
+            return STARTUP_NORMAL;
+        }
+    }
+    if (position[index] != '\0' && !help_is_space(position[index]))
+    {
+        return STARTUP_NORMAL;
+    }
+    position += 4;
+    while (help_is_space(*position))
+    {
+        position++;
+    }
+    return *position == '\0' ? STARTUP_HELP : STARTUP_HELP_ARGUMENTS;
+}
+
+static int help_write_text(const char *text)
+{
+    BPTR output = Output();
+    size_t written = 0;
+    size_t size;
+
+    if (output == 0 || text == NULL)
+    {
+        return 0;
+    }
+    size = strlen(text);
+    while (written < size)
+    {
+        size_t remaining = size - written;
+        LONG request = remaining > 0x7fffffffUL
+            ? 0x7fffffffL
+            : (LONG)remaining;
+        LONG result = Write(output, (APTR)(text + written), request);
+
+        if (result <= 0)
+        {
+            return 0;
+        }
+        written += (size_t)result;
+    }
+    return 1;
+}
+
+static int help_flush_output(void)
+{
+    BPTR output = Output();
+    return output != 0 && Flush(output);
+}
+
+static int print_intro(void)
+{
+    return help_write_text(
+        "\n"
+        textBold "DefIconsCLI" textReset "  Manage how Workbench recognises and opens files.\n"
+        "\n"
+        "Browse file types and test which type DefIcons assigns to a file.\n"
+        "Add, import or replace file type definitions, or delete types with\n"
+        "no child types. Manage default icons, Default Tools and Tool Types.\n"
+        "Check the DefIcons database for errors, missing icons and\n"
+        "problems with Default Tools.\n"
+        "\n"
+        "Try DefIconsCLI LIST to browse file types.\n"
+        "Use DefIconsCLI HELP for the full command reference.\n\n") &&
+        help_flush_output();
+}
+
+static const char *const help_blocks[] = {
+    "DefIconsCLI help\n"
+    "\n"
+    "Usage: DefIconsCLI <command> [arguments]\n"
+    "Syntax entries below omit the repeated DefIconsCLI prefix.\n"
+    "Braces select alternatives; brackets contain optional arguments.\n"
+    "\n",
+    "Common modes\n"
+    "  IMPORT INI, DELETE, MOVE and RENAME default to DRYRUN. CLONEICON,\n"
+    "  SETICON, DELETEICON, SETTOOL, SETTOOLTYPE, DELETETOOLTYPE and\n"
+    "  RESTOREICON also default to DRYRUN. OUTPUT is only for database edits\n"
+    "  and creates a new offline database file.\n"
+    "  APPLY changes active ENV: state. SAVE changes persistent state first\n"
+    "  and then synchronises active state. These alternatives are exclusive;\n"
+    "  database edits reject DATABASE with APPLY or SAVE.\n"
+    "\n",
+    "  RESTORE with no mode retains its legacy persistent-then-active write.\n"
+    "  BACKUP and BACKUPICON perform their copy immediately. With an explicit\n"
+    "  RESTORE DATABASE, every accepted mode targets that single path.\n"
+    "  UNSAFE overrides only the Workbench V47 floor and is refused by TEST.\n"
+    "\n",
+    "Inspect and diagnose\n"
+    "  LIST [FLAT|VERBOSE|ICONS|INHERITED]\n"
+    "    [DATABASE=<path>]\n"
+    "    Show the type hierarchy. FLAT prints names only; VERBOSE adds\n"
+    "    hierarchy details. ICONS inspects persistent icons; INHERITED lists\n"
+    "    types without a dedicated persistent icon.\n"
+    "\n",
+    "  INFO TYPE=<name> [DATABASE=<path>]\n"
+    "    Report hierarchy, icon sources, Default Tools and ToolTypes for\n"
+    "    one type.\n"
+    "\n",
+    "  TEST <filename> [EXPECT <type>]\n"
+    "    Identify a file through the active native provider. EXPECT makes a\n"
+    "    different result a warning.\n"
+    "\n",
+    "  CHECK [VERBOSE] [TYPE=<name>] [DATABASE=<path>]\n"
+    "    Check one database and, when requested, one type. VERBOSE prints\n"
+    "    successful detail as well as findings.\n"
+    "\n",
+    "  CHECK ALL [VERBOSE|QUIET]\n"
+    "    Compare active and persistent databases, inspect associated icons\n"
+    "    and report bounded DefIconsCLI recovery files. It does not repair.\n"
+    "\n",
+    "Back up and restore the database\n"
+    "  BACKUP FILE=<backup-file> [DATABASE=<path>]\n"
+    "    Validate and copy the selected database to a new backup file.\n"
+    "\n",
+    "  RESTORE FILE=<backup-file> [DATABASE=<path>]\n"
+    "    [DRYRUN|APPLY|SAVE]\n"
+    "    Validate and restore a database. Omit the mode only when the legacy\n"
+    "    persistent-then-active write is intended.\n"
+    "\n",
+    "Import, export and edit recognition types\n"
+    "  EXPORT INI [TYPE=<name>] [DATABASE=<path>]\n"
+    "    Write the full database, or one portable type, as DefIcons INI to\n"
+    "    standard output.\n"
+    "\n",
+    "  IMPORT INI FILE=<ini-file> [DATABASE=<path>]\n"
+    "    [REPLACE|FIRST|LAST|BEFORE=<type>|AFTER=<type>]\n"
+    "    [OUTPUT=<prefs-file>|DRYRUN|APPLY|SAVE]\n"
+    "    Import Scope=Type, or reconstruct Scope=Database. A full database\n"
+    "    requires REPLACE and accepts no positioning argument.\n"
+    "\n",
+    "  MOVE TYPE=<name> [PARENT=<parent>]\n"
+    "    [FIRST|LAST|BEFORE=<type>|AFTER=<type>]\n"
+    "    [DATABASE=<path>]\n"
+    "    [OUTPUT=<prefs-file>|DRYRUN|APPLY|SAVE]\n"
+    "    Reposition or reparent one complete subtree. Supply PARENT or a\n"
+    "    position.\n"
+    "\n",
+    "  RENAME TYPE=<name> NEWNAME=<new-name> [DATABASE=<path>]\n"
+    "    [OUTPUT=<prefs-file>|DRYRUN|APPLY|SAVE]\n"
+    "    Rename a type while retaining its hierarchy, rules and descendants.\n"
+    "\n",
+    "  DELETE TYPE=<name> [RECURSIVE] [DATABASE=<path>]\n"
+    "    [OUTPUT=<prefs-file>|DRYRUN|APPLY|SAVE]\n"
+    "    Delete a leaf, or one subtree when RECURSIVE is explicit.\n"
+    "\n",
+    "Manage default icons\n"
+    "  CLONEICON TYPE=<name> [DRYRUN|APPLY|SAVE]\n"
+    "    Create a dedicated icon from inherited or generic source metadata.\n"
+    "\n",
+    "  SETICON TYPE=<name> ICON=<path>\n"
+    "    [DRYRUN|APPLY|SAVE] [REPLACE] [USESOURCE]\n"
+    "    Install supplied icon artwork while preserving destination metadata\n"
+    "    unless USESOURCE selects the supplied metadata too.\n"
+    "\n",
+    "  DELETEICON TYPE=<name> [DRYRUN|APPLY|SAVE]\n"
+    "    Delete the selected dedicated default icon without changing the\n"
+    "    recognition database.\n"
+    "\n",
+    "  BACKUPICON TYPE=<name> FILE=<backup>\n"
+    "    [SCOPE=ACTIVE|PERSISTENT|EFFECTIVE] [REPLACE]\n"
+    "    Copy one resolved icon byte-for-byte. EFFECTIVE is the default.\n"
+    "\n",
+    "  RESTOREICON TYPE=<name> FILE=<backup>\n"
+    "    [DRYRUN|APPLY|SAVE] [REPLACE]\n"
+    "    Restore one complete validated icon backup byte-for-byte.\n"
+    "\n",
+    "Manage Default Tools and Tool Types\n"
+    "  SETTOOL TYPE=<name> {TOOL=<path>|CLEAR}\n"
+    "    [DRYRUN|APPLY|SAVE] [REPLACE]\n"
+    "    Set or clear a dedicated icon's Default Tool.\n"
+    "\n",
+    "  SETTOOLTYPE TYPE=<name> KEY=<key>\n"
+    "    {VALUE=<value>|FLAG|ENABLE|DISABLE}\n"
+    "    [DRYRUN|APPLY|SAVE] [REPLACE]\n"
+    "    Add or change one application ToolType, or change its enabled state.\n"
+    "\n",
+    "  DELETETOOLTYPE TYPE=<name> KEY=<key>\n"
+    "    [DRYRUN|APPLY|SAVE] [REPLACE]\n"
+    "    Delete one application ToolType; a missing key is a no-op.\n"
+};
+
+static size_t help_block_lines(const char *text)
+{
+    size_t lines = 0;
+
+    while (*text != '\0')
+    {
+        if (*text++ == '\n')
+        {
+            lines++;
+        }
+    }
+    return lines;
+}
+
+static int help_line_equals(const char *line,
+                            size_t length,
+                            const char *expected)
+{
+    size_t expected_length = strlen(expected);
+
+    return length == expected_length &&
+           strncmp(line, expected, length) == 0;
+}
+
+static int help_line_is_heading(const char *line, size_t length)
+{
+    static const char *const headings[] = {
+        "DefIconsCLI help",
+        "Common modes",
+        "Inspect and diagnose",
+        "Back up and restore the database",
+        "Import, export and edit recognition types",
+        "Manage default icons",
+        "Manage Default Tools and Tool Types"
+    };
+    size_t index;
+
+    for (index = 0;
+         index < sizeof(headings) / sizeof(headings[0]);
+         index++)
+    {
+        if (help_line_equals(line, length, headings[index]))
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static int help_line_is_command_syntax(const char *line, size_t length)
+{
+    static const char *const prefixes[] = {
+        "  LIST ",
+        "  INFO TYPE=",
+        "  TEST <",
+        "  CHECK ",
+        "  BACKUP FILE=",
+        "  RESTORE FILE=",
+        "  EXPORT INI ",
+        "  IMPORT INI FILE=",
+        "  MOVE TYPE=",
+        "  RENAME TYPE=",
+        "  DELETE TYPE=",
+        "  CLONEICON TYPE=",
+        "  SETICON TYPE=",
+        "  DELETEICON TYPE=",
+        "  BACKUPICON TYPE=",
+        "  RESTOREICON TYPE=",
+        "  SETTOOL TYPE=",
+        "  SETTOOLTYPE TYPE=",
+        "  DELETETOOLTYPE TYPE="
+    };
+    size_t index;
+
+    for (index = 0;
+         index < sizeof(prefixes) / sizeof(prefixes[0]);
+         index++)
+    {
+        size_t prefix_length = strlen(prefixes[index]);
+
+        if (length >= prefix_length &&
+            strncmp(line, prefixes[index], prefix_length) == 0)
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static int help_write_size(const char *text, size_t size)
+{
+    BPTR output = Output();
+    size_t written = 0;
+
+    if (output == 0 || (text == NULL && size != 0))
+    {
+        return 0;
+    }
+    while (written < size)
+    {
+        size_t remaining = size - written;
+        LONG request = remaining > 0x7fffffffUL
+            ? 0x7fffffffL
+            : (LONG)remaining;
+        LONG result = Write(output, (APTR)(text + written), request);
+
+        if (result <= 0)
+        {
+            return 0;
+        }
+        written += (size_t)result;
+    }
+    return 1;
+}
+
+static int help_write_block(const char *text, int styled)
+{
+    const char *position = text;
+
+    while (*position != '\0')
+    {
+        const char *line_end = strchr(position, '\n');
+        size_t length = line_end == NULL
+            ? strlen(position)
+            : (size_t)(line_end - position);
+        int is_heading = help_line_is_heading(position, length);
+        int is_syntax =
+            help_line_is_command_syntax(position, length);
+
+        if (styled && is_heading &&
+            (!help_write_text(textWhite textBold) ||
+             !help_write_size(position, length) ||
+             !help_write_text(textReset)))
+        {
+            return 0;
+        }
+        else if (styled && is_syntax &&
+                 (!help_write_text(textBold) ||
+                  !help_write_size(position, length) ||
+                  !help_write_text(textReset)))
+        {
+            return 0;
+        }
+        else if (!styled && !help_write_size(position, length))
+        {
+            return 0;
+        }
+        else if (styled && !is_heading && !is_syntax &&
+                 !help_write_size(position, length))
+        {
+            return 0;
+        }
+        if (line_end == NULL)
+        {
+            break;
+        }
+        if (!help_write_text("\n"))
+        {
+            return 0;
+        }
+        position = line_end + 1;
+    }
+    return 1;
+}
+
+static int parse_console_decimal(const char **position, int *value)
+{
+    const char *cursor = *position;
+    unsigned long parsed = 0;
+
+    if (*cursor < '0' || *cursor > '9')
+    {
+        return 0;
+    }
+    while (*cursor >= '0' && *cursor <= '9')
+    {
+        parsed = parsed * 10UL + (unsigned long)(*cursor - '0');
+        if (parsed > 1000UL)
+        {
+            return 0;
+        }
+        cursor++;
+    }
+    *position = cursor;
+    *value = (int)parsed;
+    return 1;
+}
+
+static int parse_console_size_reply(const char *reply,
+                                    int *rows_out,
+                                    int *columns_out)
+{
+    int top;
+    int left;
+    int rows;
+    int columns;
+    const char *position = reply;
+
+    if (position == NULL || *position++ != '\x9b' ||
+        !parse_console_decimal(&position, &top) ||
+        *position++ != ';' ||
+        !parse_console_decimal(&position, &left) ||
+        *position++ != ';' ||
+        !parse_console_decimal(&position, &rows) ||
+        *position++ != ';' ||
+        !parse_console_decimal(&position, &columns) ||
+        *position++ != ' ' || *position++ != 'r' ||
+        *position != '\0' || top != 1 || left != 1)
+    {
+        return 0;
+    }
+    if (rows < 5 || rows > 200 || columns < 20 || columns > 300)
+    {
+        return 0;
+    }
+    *rows_out = rows;
+    *columns_out = columns;
+    return 1;
+}
+
+static size_t probe_help_page_lines(void)
+{
+    BPTR console = 0;
+    char reply[64];
+    size_t reply_size = 0;
+    int raw_entered = 0;
+    int complete = 0;
+    int rows = 0;
+    int columns = 0;
+
+    console = Open((STRPTR)"CONSOLE:", MODE_OLDFILE);
+    if (console == 0)
+    {
+        return 22;
+    }
+    if (!SetMode(console, 1))
+    {
+        Close(console);
+        return 22;
+    }
+    raw_entered = 1;
+    if (Write(console, (APTR)("\x9b" "0 q"), 4) != 4)
+    {
+        goto cleanup;
+    }
+
+    /* Every read follows a bounded wait, including the first response byte. */
+    while (reply_size < sizeof(reply) - 1)
+    {
+        LONG timeout = reply_size == 0 ? 500000L : 100000L;
+        char character;
+
+        if (!WaitForChar(console, timeout) ||
+            Read(console, &character, 1) != 1)
+        {
+            break;
+        }
+        reply[reply_size++] = character;
+        if (character == 'r')
+        {
+            complete = 1;
+            break;
+        }
+    }
+    reply[reply_size] = '\0';
+
+cleanup:
+    if (raw_entered)
+    {
+        SetMode(console, 0);
+    }
+    Close(console);
+    if (complete &&
+        parse_console_size_reply(reply, &rows, &columns))
+    {
+        return columns > 0 && rows > 4
+            ? (size_t)(rows - 2) : 22;
+    }
+    return 22;
+}
+
+enum HelpPagerKey {
+    HELP_PAGER_EOF = 0,
+    HELP_PAGER_NEXT,
+    HELP_PAGER_QUIT
+};
+
+static enum HelpPagerKey help_pager_read_key(BPTR input)
+{
+    for (;;)
+    {
+        char character;
+
+        if ((SetSignal(0, SIGBREAKF_CTRL_C) & SIGBREAKF_CTRL_C) != 0)
+        {
+            return HELP_PAGER_QUIT;
+        }
+        if (!WaitForChar(input, 100000L))
+        {
+            if (!IsInteractive(input))
+            {
+                return HELP_PAGER_EOF;
+            }
+            continue;
+        }
+        if (Read(input, &character, 1) != 1)
+        {
+            return HELP_PAGER_EOF;
+        }
+        if (character == ' ' ||
+            character == '\r' || character == '\n')
+        {
+            return HELP_PAGER_NEXT;
+        }
+        if (character == 'q' || character == 'Q' || character == 3)
+        {
+            return HELP_PAGER_QUIT;
+        }
+    }
+}
+
+static int print_full_help(void)
+{
+    BPTR input = Input();
+    BPTR output = Output();
+    size_t page_lines = 22;
+    size_t lines_on_page = 0;
+    size_t block_index;
+    int interactive = input != 0 && output != 0 &&
+        IsInteractive(input) && IsInteractive(output);
+    int raw_entered = 0;
+    int result = 1;
+
+    if (interactive)
+    {
+        page_lines = probe_help_page_lines();
+        raw_entered = SetMode(input, 1) ? 1 : 0;
+    }
+
+    for (block_index = 0;
+         block_index <
+             sizeof(help_blocks) / sizeof(help_blocks[0]);
+         block_index++)
+    {
+        size_t block_lines =
+            help_block_lines(help_blocks[block_index]);
+
+        if (raw_entered && lines_on_page != 0 &&
+            lines_on_page + block_lines > page_lines)
+        {
+            enum HelpPagerKey key;
+
+            if (!help_write_text(
+                    textReverse textItalic
+                    "Space: next page   Q: quit"
+                    textItalicOff textReverseOff textReset) ||
+                !help_flush_output())
+            {
+                result = 0;
+                break;
+            }
+            key = help_pager_read_key(input);
+            /* Return to column one and erase the pager prompt before the page. */
+            if (!help_write_text("\r\x1b[K"))
+            {
+                result = 0;
+                break;
+            }
+            if (key != HELP_PAGER_NEXT)
+            {
+                if (!help_write_text("\n"))
+                {
+                    result = 0;
+                }
+                break;
+            }
+            lines_on_page = 0;
+        }
+        if (!help_write_block(
+                help_blocks[block_index], interactive))
+        {
+            result = 0;
+            break;
+        }
+        lines_on_page += block_lines;
+    }
+
+    if (raw_entered)
+    {
+        SetMode(input, 0);
+    }
+    if (result)
+    {
+        result = help_flush_output();
+    }
+    return result;
 }
 
 typedef struct DosOutput {
@@ -423,6 +994,7 @@ static int deficons_main(void)
     int check_all = 0;
     int check_quiet = 0;
     int unsafe_enabled = 0;
+    enum StartupAction startup_action;
     DeficonsWorkbenchVersions workbench_versions;
     DeficonsWorkbenchDecision workbench_decision;
     static IconCloneReport clone_report;
@@ -457,6 +1029,34 @@ static int deficons_main(void)
     persistent_database_scope.label = "Persistent";
     persistent_database_scope.path = DATABASE_PERSISTENT_PATH;
     raw_command_line = (const char *)GetArgStr();
+    startup_action = classify_startup_arguments(raw_command_line);
+    if (startup_action == STARTUP_INTRO)
+    {
+        if (!print_intro())
+        {
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: Error: Cannot write the introduction.\n");
+            return RETURN_ERROR;
+        }
+        return RETURN_OK;
+    }
+    if (startup_action == STARTUP_HELP)
+    {
+        if (!print_full_help())
+        {
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: Error: Cannot write the HELP reference.\n");
+            return RETURN_ERROR;
+        }
+        return RETURN_OK;
+    }
+    if (startup_action == STARTUP_HELP_ARGUMENTS)
+    {
+        deficons_diagnostic_printf(
+                "DefIconsCLI: Error: HELP does not accept arguments.\n");
+        print_usage();
+        return RETURN_ERROR;
+    }
     read_args = ReadArgs(DEFICONS_READARGS_TEMPLATE, arguments, NULL);
     if (read_args == NULL)
     {
@@ -852,6 +1452,7 @@ static int deficons_main(void)
             deficons_diagnostic_printf(
                     "DefIconsCLI: Error: DATABASE cannot be used with TEST. "
                     "TEST operates exclusively on the active DefIcons database.\n");
+            print_usage();
             FreeArgs(read_args);
             return RETURN_ERROR;
         }
@@ -872,6 +1473,7 @@ static int deficons_main(void)
             deficons_diagnostic_printf(
                     "DefIconsCLI: Error: The file path exceeds %u characters.\n",
                     (unsigned int)(sizeof(file_path_copy) - 1));
+            print_usage();
             FreeArgs(read_args);
             return RETURN_ERROR;
         }
@@ -881,6 +1483,7 @@ static int deficons_main(void)
             deficons_diagnostic_printf(
                     "DefIconsCLI: Error: The EXPECT type exceeds %u characters.\n",
                     (unsigned int)(DEFICONS_MAX_TYPE_NAME - 1));
+            print_usage();
             FreeArgs(read_args);
             return RETURN_ERROR;
         }
@@ -1006,6 +1609,7 @@ static int deficons_main(void)
             {
                 deficons_diagnostic_printf(
                         "DefIconsCLI: Error: SCOPE must be ACTIVE, PERSISTENT or EFFECTIVE.\n");
+                print_usage();
                 FreeArgs(read_args);
                 return RETURN_ERROR;
             }
@@ -1192,6 +1796,7 @@ static int deficons_main(void)
             deficons_diagnostic_printf(
                     "DefIconsCLI: Error: The TYPE name exceeds %u characters.\n",
                     (unsigned int)(sizeof(type_text_copy) - 1));
+            print_usage();
             FreeArgs(read_args);
             return RETURN_ERROR;
         }
@@ -1206,6 +1811,7 @@ static int deficons_main(void)
             deficons_diagnostic_printf(
                     "DefIconsCLI: Error: The ICON path exceeds %u characters.\n",
                     (unsigned int)(sizeof(icon_path_copy) - 1));
+            print_usage();
             FreeArgs(read_args);
             return RETURN_ERROR;
         }
@@ -1220,6 +1826,7 @@ static int deficons_main(void)
             deficons_diagnostic_printf(
                     "DefIconsCLI: Error: The TOOL path exceeds %u characters.\n",
                     (unsigned int)(sizeof(tool_path_copy) - 1));
+            print_usage();
             FreeArgs(read_args);
             return RETURN_ERROR;
         }
@@ -1234,6 +1841,7 @@ static int deficons_main(void)
             deficons_diagnostic_printf(
                     "DefIconsCLI: Error: The ToolType KEY exceeds %u characters.\n",
                     (unsigned int)(sizeof(tooltype_key_copy) - 1));
+            print_usage();
             FreeArgs(read_args);
             return RETURN_ERROR;
         }
@@ -1248,6 +1856,7 @@ static int deficons_main(void)
             deficons_diagnostic_printf(
                     "DefIconsCLI: Error: The ToolType VALUE exceeds %u characters.\n",
                     (unsigned int)(sizeof(tooltype_value_copy) - 1));
+            print_usage();
             FreeArgs(read_args);
             return RETURN_ERROR;
         }
@@ -1262,6 +1871,7 @@ static int deficons_main(void)
             deficons_diagnostic_printf(
                     "DefIconsCLI: Error: The DATABASE path exceeds %u characters.\n",
                     (unsigned int)(sizeof(database_path_copy) - 1));
+            print_usage();
             FreeArgs(read_args);
             return RETURN_ERROR;
         }
@@ -1276,6 +1886,7 @@ static int deficons_main(void)
             deficons_diagnostic_printf(
                     "DefIconsCLI: Error: The FILE path exceeds %u characters.\n",
                     (unsigned int)(sizeof(ini_path_copy) - 1));
+            print_usage();
             FreeArgs(read_args);
             return RETURN_ERROR;
         }
@@ -1296,6 +1907,7 @@ static int deficons_main(void)
             deficons_diagnostic_printf(
                     "DefIconsCLI: Error: The OUTPUT path exceeds %u characters.\n",
                     (unsigned int)(sizeof(output_path_copy) - 1));
+            print_usage();
             FreeArgs(read_args);
             return RETURN_ERROR;
         }
@@ -1310,6 +1922,8 @@ static int deficons_main(void)
             deficons_diagnostic_printf(
                     "DefIconsCLI: Error: The position reference exceeds %u characters.\n",
                     (unsigned int)(sizeof(reference_type_copy) - 1));
+            print_usage();
+            FreeArgs(read_args);
             return RETURN_ERROR;
         }
         memcpy(reference_type_copy, reference_type_text,
@@ -1321,6 +1935,10 @@ static int deficons_main(void)
         size_t length = strlen(parent_type_text);
         if (length >= sizeof(parent_type_copy))
         {
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: Error: The PARENT type exceeds %u characters.\n",
+                    (unsigned int)(sizeof(parent_type_copy) - 1));
+            print_usage();
             FreeArgs(read_args);
             return RETURN_ERROR;
         }
@@ -1332,6 +1950,10 @@ static int deficons_main(void)
         size_t length = strlen(new_name_text);
         if (length >= sizeof(new_name_copy))
         {
+            deficons_diagnostic_printf(
+                    "DefIconsCLI: Error: The NEWNAME value exceeds %u characters.\n",
+                    (unsigned int)(sizeof(new_name_copy) - 1));
+            print_usage();
             FreeArgs(read_args);
             return RETURN_ERROR;
         }

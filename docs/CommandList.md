@@ -8,6 +8,15 @@ This document describes the public commands implemented by the production
 
 - Command names, command modes and recognition-type names are
   case-insensitive.
+- Invoking `DefIconsCLI` with no arguments, or with whitespace only, prints a
+  short introduction to standard output and returns success without asking
+  for a command.
+- `DefIconsCLI HELP` is case-insensitive and prints the complete command
+  reference. Interactive HELP pages only when input and output are both
+  interactive. Headings use the Amiga console white/bold sequences, command
+  syntax is bold, and the pager prompt is reversed/italic. Redirected HELP
+  is complete, unstyled and prompt-free. Blank invocation and HELP do not
+  open a database or perform the Workbench compatibility check.
 - Keywords may be supplied in ReadArgs-compatible order. Quote a path or value
   containing spaces, for example
   `FILE="Work:Backup Files/DefIcons.prefs"` or `VALUE="A = B C"`.
@@ -17,9 +26,11 @@ This document describes the public commands implemented by the production
 - An explicit `DATABASE` selects an independent source for inspection and
   offline hierarchy editing. For `RESTORE`, it instead selects one independent
   destination. `TEST` and the icon-management commands do not accept it.
-- `UNSAFE` is accepted by every public command except `TEST`. It overrides only
-  the Workbench V47 compatibility floor for that invocation. It does not bypass
-  argument, path, data, overwrite, transaction or rollback protections.
+- `UNSAFE` is accepted by every public operational command except `TEST`. It
+  overrides only the Workbench V47 compatibility floor for that invocation.
+  It does not bypass argument, path, data, overwrite, transaction or rollback
+  protections. HELP and the no-argument introduction bypass compatibility
+  checks and do not accept command options.
 - `DRYRUN`, `APPLY`, `SAVE` and, where supported, `OUTPUT` are mutually
   exclusive. Modes and defaults differ between command families; see the
   command-mode matrix below.
@@ -39,6 +50,7 @@ This document describes the public commands implemented by the production
 
 | Command | Syntax | What it does |
 |---|---|---|
+| `HELP` | `DefIconsCLI HELP` | Displays the grouped command reference. Interactive output is paged; redirected output has no prompts. |
 | `LIST` | `DefIconsCLI LIST [DATABASE=<path>]` | Displays the selected database as an indented type hierarchy. |
 | `LIST FLAT` | `DefIconsCLI LIST FLAT [DATABASE=<path>]` | Prints one type name per line, without a report header or hierarchy details. Suitable for redirection. |
 | `LIST VERBOSE` | `DefIconsCLI LIST VERBOSE [DATABASE=<path>]` | Displays the hierarchy with parent, generation and child status. |
@@ -165,8 +177,12 @@ active.
 - `REPLACE` for a type replaces only its recognition record. It preserves the
   stored spelling, parent, hierarchy position, children and descendants. It
   cannot be combined with positioning.
-- `Scope=Database` is a complete ordered reconstruction. It requires explicit
-  `REPLACE` and rejects all positioning switches.
+- `Scope=Database` is a complete ordered reconstruction rather than a single
+  type merge. It requires explicit `REPLACE`, rejects every positioning switch,
+  and otherwise follows the same DRYRUN, OUTPUT, APPLY or SAVE destination
+  rules as other database edits. Without an explicit destination mode the
+  operation is DRYRUN; with no `DATABASE`, direct DRYRUN/APPLY/SAVE modes use
+  the installed active database as their selected source.
 - Duplicate names, unknown or ambiguous parents, self-parenting and invalid
   hierarchy are refused.
 - A child rule is evaluated after applicable parent recognition conditions.
