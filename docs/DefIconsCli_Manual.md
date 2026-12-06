@@ -1,11 +1,15 @@
 # DefIconsCLI User Manual
 
-Version 1.0.0 for AmigaOS 3.2 (Workbench V47 or later)
+Version 1.0.0 for AmigaOS 3.2 (Workbench V47)
 
 This manual describes DefIconsCLI 1.0.0, identified by the Shell command
-`Version C:DefIconsCLI` as `DefIconsCLI 1.0`. Behaviour described here was
+`Version C:DefIconsCLI` as `DefIconsCLI 1.0 (4.12.2026)`. Behaviour described here was
 checked against the program source and its test reports. Where something
 has not been verified, the manual says so.
+
+For a shorter syntax reference, see the [Command List](CommandList.md).
+For the database format and underlying AmigaOS behaviour, see the
+[DefIcons Technical Reference](DefIcons_Technical_Reference.md).
 
 ## Contents
 
@@ -75,7 +79,9 @@ replacing it. It is useful when you want to:
 
 Most commands that change something do nothing until you ask them to.
 Without a mode keyword they only show a preview of what would happen.
-You then choose one of these:
+The exception is `RESTORE`, which writes immediately unless you explicitly
+specify `DRYRUN`. `BACKUP` and `BACKUPICON` also create their output files
+immediately. You choose one of these modes when making installed changes:
 
 - `APPLY` changes the current session only. The change is lost when the
   Amiga is restarted.
@@ -88,13 +94,18 @@ Section 6 explains it in detail.
 
 ### 2.1 Operating system
 
-DefIconsCLI requires an installed `workbench.library` of version 47 or
-later. In practice this means AmigaOS 3.2.
+DefIconsCLI supports AmigaOS 3.2 with an installed `workbench.library` of
+version 47. Later Workbench major versions pass the minimum-version check,
+but have not been independently verified and are not claimed as supported.
 
-The program checks the installed Workbench version each time it runs. On
-an older system it stops with return code 10 before reading or changing
-anything, and reports the versions it found. AmigaOS 3.1, 3.1.4, 3.5 and
-3.9 provide older Workbench versions and are therefore refused.
+The program checks the installed Workbench version before executing an
+operational command. On an older system, or if the library is missing, the
+command stops with return code 10 before reading a database or making a
+configuration change, and reports the versions it found. AmigaOS 3.1,
+3.1.4, 3.5 and 3.9 normally provide older Workbench versions and are
+therefore refused. Invoking `DefIconsCLI` with no arguments (or only
+whitespace) or with `HELP` displays the introduction or command reference
+without performing this check or opening a database.
 
 There is a switch called `UNSAFE` that skips this check for one command.
 It exists for development and diagnosis only. On older systems it has
@@ -113,8 +124,9 @@ been tested by running it directly from a Shell set to the standard
 
 ### 2.3 Libraries and system components
 
-- `workbench.library` V47 or later (required for every command except
-  `HELP`).
+- `workbench.library` V47 (minimum version for operational commands;
+  later versions pass the check but are unverified). The no-argument
+  introduction and `HELP` do not require it.
 - `icon.library` for all icon-related reports and commands. `SETICON`
   and `SETTOOL` check for `icon.library` V44 or later.
 - The `TEST` command asks the running DefIcons system to identify a file.
@@ -148,8 +160,11 @@ Confirmed by testing:
 
 - AmigaOS 3.2 with Kickstart 47.102, Workbench 47.5 and DefIcons 47.9,
   on an emulated plain 68000 Amiga without a maths coprocessor, with
-  2 MB of Chip RAM and 8 MB of Fast RAM. The final version 1.0.0 program
-  was tested in this configuration.
+  2 MB of Chip RAM and 8 MB of Fast RAM. The latest 1.0.0 compatibility
+  correction build was checked on WinUAE 68000, including direct 4 KB and
+  16 KB Shell stack probes, `CHECK ALL QUIET`, `CLONEICON SAVE` and
+  explicit active and RAM-disk `RESTORE`. These were focused checks, not
+  a repeat of the full acceptance matrix.
 - AmigaOS 3.2 with Kickstart 47.111, Workbench 47.5, `icon.library` 47.5
   and DefIcons 47.9, on a real Amiga 600 with a 68040 accelerator, and on
   an emulated 68030 Amiga using WinUAE. These configurations were tested
@@ -157,7 +172,7 @@ Confirmed by testing:
 - Correct refusal, without a crash, on an emulated 68000 Amiga running
   Kickstart 3.1 with Workbench 2.04.
 
-Expected but not tested:
+Not independently verified:
 
 - Other AmigaOS 3.2.x updates and later Workbench versions. The version
   check accepts them, but they have not been tested.
@@ -165,12 +180,18 @@ Expected but not tested:
 Not supported:
 
 - Any system whose `workbench.library` is older than V47.
-- AROS, MorphOS, AmigaOS 4 and replacement Workbench programs, unless
-  they meet the requirements above. None has been tested.
+- AROS, MorphOS, AmigaOS 4 and replacement Workbench programs. Passing
+  the minimum library-version check does not establish compatibility.
+
+For the exact build identity and scope of testing, see the
+[68000 compatibility corrections report](V1_68000_COMPATIBILITY_CORRECTIONS_REPORT.md)
+and [project status](PROJECT_STATUS.md). The earlier physical A600
+acceptance evidence applies to the builds identified in those reports.
 
 ### 2.6 Memory and disk space
 
-The program is about 210 KB in size. The recognition database is
+The 4 December 2026 compatibility correction build is 214,280 bytes
+(about 209 KiB). The recognition database is
 normally only a few kilobytes. No formal memory requirement has been
 established; it has been tested on systems with 2 MB of Chip RAM and
 between 8 MB and 256 MB of Fast RAM.
@@ -577,7 +598,11 @@ As a result, `ENV:Sys` may appear to contain only a few icons even though
 many more are saved in `ENVARC:Sys`. The others are fetched when needed.
 DefIconsCLI understands this arrangement. Merely reading a setting can
 cause AmigaOS to fetch it into the RAM Disk; this is normal and is not a
-change to your configuration.
+change to your configuration. This includes read-only commands such as
+`INFO`, `CHECK` and `TEST`, and `DRYRUN` previews. You may therefore see
+additional files in `ENV:` afterwards even though DefIconsCLI made no
+configuration change. The persistent settings and existing active
+settings are not edited by a read-only operation.
 
 DefIconsCLI does not change your Startup-Sequence or assigns, and does
 not need them changed.
@@ -588,8 +613,10 @@ Commands that can change something accept these mode keywords. You may
 give only one of them.
 
 - `DRYRUN`: Preview only. The command checks everything it would do and
-  reports the result, but writes nothing. For most commands this is what
-  happens if you give no mode at all.
+  reports the result without writing a new database or icon or changing
+  the installed configuration. AmigaOS may still fetch existing saved
+  settings into `ENV:` as described in section 6.2. For most editing
+  commands this is what happens if you give no mode at all.
 - `APPLY`: Change the active copy in `ENV:` only. The change takes effect
   for the current session and is lost after a restart. This is the
   equivalent of Use.
@@ -611,10 +638,11 @@ following are exceptions:
 
 - `BACKUP` and `BACKUPICON` create their backup file at once. They do
   not change your configuration.
-- `RESTORE` with no mode keyword replaces both the persistent and the
-  active database immediately. This is the older behaviour of the
-  command and is kept for compatibility. Use `RESTORE ... DRYRUN` first
-  if you want a preview.
+- `RESTORE` with no mode keyword writes immediately. Without `DATABASE`
+  it replaces both the persistent and active database; with `DATABASE`
+  it writes only the specified destination. This is the older behaviour
+  of the command and is kept for compatibility. Use `RESTORE ... DRYRUN`
+  first if you want a preview.
 
 ### 6.5 What survives a restart
 
@@ -650,8 +678,10 @@ icon change made earlier with `APPLY` is not copied into `ENVARC:`.
 system layouts make that promise impossible, so `APPLY` is refused:
 
 - If `ENV:DefIcons.prefs` and `ENVARC:deficons.prefs` turn out to be the
-  same file, database `APPLY` is refused. Use `SAVE`, or change the
-  assigns so that the two are separate.
+  same file, database `APPLY` is refused. Use `DRYRUN` to inspect the
+  proposed change, or edit an offline copy. Use `SAVE` only if you intend
+  to make the change permanent. Do not change your system assigns merely
+  to bypass this safety check.
 - `DELETEICON ... APPLY` is refused if a dedicated icon for the type
   still exists in `ENVARC:Sys`. With an on-demand environment, the
   deleted active icon could simply be fetched again from the archive.
@@ -1193,8 +1223,8 @@ DefIconsCLI HELP
   time (Space or Return for the next page, Q or Ctrl-C to stop). When
   redirected to a file, it is written in full without pauses or
   formatting codes.
-- Changes data: no. `HELP` does not read the database and does not
-  perform the Workbench version check.
+- Changes data: no. Neither `HELP` nor the no-argument introduction
+  reads the database or performs the Workbench version check.
 
 Example:
 
@@ -1445,7 +1475,10 @@ DefIconsCLI RESTORE FILE=<backup-file> [DATABASE=<path>] [DRYRUN|APPLY|SAVE]
   - `SAVE` restores `ENVARC:deficons.prefs` and then
     `ENV:DefIcons.prefs`.
 - With `DATABASE`: only that one file is the destination, whichever mode
-  is given. `DRYRUN` still writes nothing.
+  is given. `DRYRUN` still makes no configuration change. If the
+  explicit destination is the installed active database, DefIconsCLI uses
+  the active on-demand ENV: transaction handling; a normal offline copy
+  uses the ordinary file transaction.
 - Changes data: yes, except with `DRYRUN`.
 - Safety: the backup is checked before anything is written. Each
   destination is written to a temporary file, checked, and only then
@@ -2016,7 +2049,10 @@ DefIconsCLI is designed to avoid damaging your configuration:
 - Backup and output files are never written over existing files
   (except `BACKUPICON REPLACE`), and are not allowed inside `ENV:` or
   `ENVARC:`.
-- `REPLACE` must be given before an existing dedicated icon is changed.
+- `REPLACE` is required to replace an existing dedicated icon with
+  `SETICON`, `SETTOOL`, `SETTOOLTYPE`, `DELETETOOLTYPE` or `RESTOREICON`.
+  `CLONEICON` never overwrites, and `DELETEICON` does not accept `REPLACE`.
+  See section 8.7 for preview behaviour.
 
 These safeguards have been tested, but they cannot protect against
 every possibility, such as a power cut or a fault in a filing system
@@ -2062,7 +2098,8 @@ necessary (section 6.8).
 
 ### 9.4 Operations that need extra care
 
-- `RESTORE` without a mode keyword replaces both databases at once.
+- `RESTORE` without a mode keyword writes immediately, replacing both
+  installed databases unless a single `DATABASE` destination is supplied.
 - `IMPORT INI` with a complete database file and `REPLACE` replaces
   every type.
 - `DELETE ... RECURSIVE` removes a type and all types below it.
@@ -2115,9 +2152,11 @@ database comes from another system. See section 10.4.
 
 ### 10.1 "Unsupported installed Workbench"
 
-The program found a Workbench older than V47 and stopped without doing
-anything. DefIconsCLI requires AmigaOS 3.2 or later. Do not use `UNSAFE`
-to get past this check on an older system.
+The program found an installed Workbench older than V47, or could not
+open the required library, and refused the operational command before
+reading or changing the configuration. Use the supported AmigaOS 3.2
+Workbench V47 environment. Later versions pass the check but are
+unverified. Do not use `UNSAFE` to get past this check on an older system.
 
 ### 10.2 The database cannot be found
 
@@ -2151,19 +2190,42 @@ change the installed database need `ENV:DefIcons.prefs` to exist.
 
 ### 10.4 The database is reported as invalid or incompatible
 
-DefIconsCLI only accepts the database layout used by AmigaOS 3.2. A file
-from an older DefIcons, another operating system, or a damaged file is
-refused. Some database files from other AmigaOS versions contain
-duplicate type names or rule actions that DefIconsCLI does not support.
+DefIconsCLI is designed for the database layout used by AmigaOS 3.2.
+Files from another DefIcons release or operating system may be rejected,
+for example because of duplicate type names or unsupported rule actions.
+A structurally valid file may still be incompatible with the native
+Default Icons Preferences editor.
 
 Do not try to use such a file as your installed database. Use a backup
 made on this system, or rebuild the configuration with the Default Icons
 Preferences editor.
 
-`CHECK` may also warn that a rule is longer than the Default Icons
-Preferences editor can handle safely. DefIconsCLI refuses to create such
-rules, so that the editor can still open databases that DefIconsCLI has
-written.
+**Warning: AmigaOS 4.x databases and the AmigaOS 3.2 editor.** A
+reported test with an AmigaOS 4.1 database resulted in a Guru Meditation
+when selecting the `country` type in the AmigaOS 3.2 Default Icons
+Preferences editor. Later controlled tests localised the problem to the
+Advanced Settings view of the editor. Do not load unfamiliar databases
+into the installed preferences editor merely because their file format
+can be parsed.
+
+The `country` rule contains 42 raw data bytes which expand to 132
+characters when displayed with escapes. This expansion is a plausible
+cause of the compatibility problem; the exact internal fault has not
+been established.
+
+DefIconsCLI uses a conservative limit of 80 escaped characters per
+variable recognition operand when generating an edited database. This is
+not a universal DefIcons file-format limit. `CHECK` can report operands
+that exceed it, and a structurally valid database may still be inspected
+or exported without alteration. A targeted leaf `DELETE` or `IMPORT INI ...
+REPLACE` can repair an offending rule or type if the entire resulting
+database satisfies the safeguard. Other incompatible records must not
+remain in the output.
+
+Use a separate backup and prefer inspecting an independent copy with
+`CHECK DATABASE=<path>` before opening it in the native editor. For the
+investigation and the exact limit calculation, see sections 8.4 and 14.6
+of the [DefIcons Technical Reference](DefIcons_Technical_Reference.md).
 
 ### 10.5 Changes disappear after a restart
 
@@ -2264,11 +2326,13 @@ The following apply to version 1.0.0.
 
 Compatibility:
 
-- Only Workbench V47 or later (AmigaOS 3.2) is supported. On older
-  systems the program refuses to run; forcing it with `UNSAFE` has
+- AmigaOS 3.2 with Workbench V47 is supported. Later Workbench versions
+  pass the minimum-version check but are unverified. On older systems
+  operational commands are refused; forcing them with `UNSAFE` has
   caused crashes and resets in testing.
-- Only the AmigaOS 3.2 database layout is accepted. Databases from other
-  systems may be refused.
+- The AmigaOS 3.2 database layout is the supported target. Databases from
+  other systems may be refused or may be unsafe to open in the native
+  editor, even if structurally valid (section 10.4).
 - Testing has used representative icons, filing systems and
   configurations. Unusual handlers, link types and alternative assign
   arrangements have not all been tested.

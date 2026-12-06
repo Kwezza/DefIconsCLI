@@ -1,4 +1,12 @@
-# DefIconsCLI User Manual
+# DefIconsCLI User Manual (historical verification draft)
+
+> **Historical document, superseded.** This file preserves an earlier
+> version of the user manual under its original filename for development
+> history. It is not a standalone verification report and must not be used
+> as current user guidance. See the authoritative
+> [DefIconsCLI User Manual](DefIconsCli_Manual.md), the
+> [Command List](CommandList.md), and the actual test evidence in
+> [Project Status](PROJECT_STATUS.md).
 
 Version 1.0 for AmigaOS 3.2 (Workbench V47 or later)
 
