@@ -22,13 +22,14 @@ The 4 KB Execute execution method remains untested after earlier Execute
 guest interruptions.
 
 **Release status: PHASE 3 COMPLETE - READY FOR FINAL RELEASE PACKAGING.**
-The focused 1.0 pre-release correction pass is complete. Quoted and unquoted
+The earlier focused 1.0 pre-release correction pass is complete. Quoted and unquoted
 `VERBOSE` forms now match, plain `make` selects the production target,
 RESTORE no longer performs a duplicate held-original deletion, and icon
 operation reports and REPLACE refusals identify the command and safety rule.
-The final 68000 host build is 214,000 bytes with SHA-256
+That earlier 68000 host build was 214,000 bytes with SHA-256
 `A1B42E945267A0479043C0CE0887B19FA20348DB493F31BDFC6D8A0F8500E65E`.
-Its `$VER` identity is `DefIconsCLI 1.0 (4.12.2026)`. Full host regression and
+Its `$VER` identity is `DefIconsCLI 1.0 (4.12.2026)`, shared with the newer
+214,280-byte build above, which supersedes it. Full host regression and
 targeted disposable A600 checks passed; WinUAE was not registered in this
 session. See [the corrections report](PRE_RELEASE_V1_CORRECTIONS_REPORT.md).
 The accepted Phase 3 0.9.0 development build remains 207,200 bytes, SHA-256
@@ -1120,6 +1121,11 @@ regression is identified.
   retained physical hardware and associated editor evidence. The separately
   named 45-call icon and 84-call offline-database reports are not present in
   this checkout.
+- [User Manual](DefIconsCli_Manual.md) and [Command List](CommandList.md):
+  authoritative user guidance and concise command syntax for 1.0.0.
+  [USER_MANUAL_VERIFICATION_REPORT.md](USER_MANUAL_VERIFICATION_REPORT.md)
+  is a retained historical draft, not the current manual or a standalone
+  test report.
 - [README](../README.md) and [changelog](../CHANGELOG.md): usage and history;
   some older prose may lag this source-reconciled status.
 - [Original status archive](archive/PROJECT_STATUS_20261125.md): full

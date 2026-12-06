@@ -10,6 +10,19 @@ cloning, and offline `IMPORT INI` merging. If the active database is unavailable
 `ENVARC:deficons.prefs` and then `SYS:Prefs/Env-Archive/deficons.prefs`.
 It does not depend on iTidy2 at build or runtime.
 
+## Documentation
+
+- [User Manual](docs/DefIconsCli_Manual.md): start here for installation,
+  supported systems, step-by-step examples, the complete command reference,
+  safety and troubleshooting.
+- [Command List](docs/CommandList.md): compact syntax and mode reference for
+  experienced users and script authors.
+- [DefIcons Technical Reference](docs/DefIcons_Technical_Reference.md):
+  reverse-engineered database format, recognition, icon and runtime behaviour.
+- [Project Status](docs/PROJECT_STATUS.md): build identity, test evidence and
+  remaining verification; the latest focused 68000 tests are described in the
+  [compatibility corrections report](docs/V1_68000_COMPATIBILITY_CORRECTIONS_REPORT.md).
+
 ## Status
 
 Version 1.0.0 implements:

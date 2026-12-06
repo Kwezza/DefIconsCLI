@@ -42,7 +42,9 @@ This document describes the public commands implemented by the production
   unavailable volume is reported as an error or unverified path instead of
   unexpectedly opening an interactive requester. This is not a timeout
   guarantee for arbitrary filesystem operations.
-- The 1.0 compatibility floor is Workbench V47, subject to `UNSAFE`.
+- The 1.0 supported platform is AmigaOS 3.2 with Workbench V47. Later
+  Workbench major versions pass the compatibility floor but are unverified.
+  The operational-command floor is subject to `UNSAFE` where accepted.
   `SETICON` and `SETTOOL` additionally require icon.library V44 or later.
   `TEST` requires the native V47-compatible DefIcons provider.
 
@@ -85,7 +87,7 @@ This document describes the public commands implemented by the production
 | `CLONEICON` | `DRYRUN` | Inherited/effective active icon for `APPLY`; persistent effective source for `SAVE` | `APPLY` creates only the active dedicated icon. `SAVE` creates persistent and active dedicated copies. | Never overwrites. |
 | `SETICON`, `SETTOOL`, `SETTOOLTYPE`, `DELETETOOLTYPE` | `DRYRUN` | `APPLY` starts from active effective metadata; `SAVE` starts from persistent effective metadata for its persistent stage. | `APPLY` changes active `ENV:Sys`; `SAVE` changes persistent then active. | `REPLACE` is required before changing an existing dedicated target, including a `DRYRUN` preview. A change may create a dedicated icon from inherited metadata without deleting its parent. |
 | `DELETEICON` | `DRYRUN` | Dedicated icons only | `APPLY` removes only active; `SAVE` removes persistent and active. | `REPLACE` is not accepted. `APPLY` is refused if a persistent dedicated icon exists, because that icon can be materialised on demand. |
-| `RESTOREICON` | `DRYRUN` | `FILE` is the complete icon source | `APPLY` restores active; `SAVE` restores persistent then active. | `REPLACE` is required before either selected target is replaced, including a `DRYRUN` preview. |
+| `RESTOREICON` | `DRYRUN` | `FILE` is the complete icon source | `APPLY` restores active; `SAVE` restores persistent then active. | `REPLACE` is required before an existing active target is replaced by `APPLY`, or either existing target by `SAVE`. `DRYRUN` can preview without `REPLACE`. |
 | `BACKUP`, `BACKUPICON` | Immediate copy operation | `BACKUP` reads the selected database. `BACKUPICON` reads active, persistent or effective icon scope. | The `FILE` value is the new output. | The output must be new unless `BACKUPICON REPLACE` is explicit. `BACKUP` has no replace option. |
 
 ### Database editing: `DRYRUN`, `APPLY`, `SAVE` and `OUTPUT`
@@ -118,9 +120,10 @@ For `IMPORT INI`, `DELETE`, `MOVE` and `RENAME`:
 
 ### RESTORE modes
 
-- **Omitted mode immediately modifies installed preferences.** It retains the
+- **Omitted mode writes immediately.** Without `DATABASE`, it retains the
   historical installed-database behaviour: persistent storage is restored
-  first and active storage is synchronised. It is not a preview; use explicit
+  first and active storage is synchronised. With `DATABASE`, only the
+  specified destination is written. It is not a preview; use explicit
   `DRYRUN` first when a non-writing check is required.
 - `DRYRUN` validates the backup and destination set and performs no write.
 - `APPLY` selects only `ENV:DefIcons.prefs` when `DATABASE` is absent.
