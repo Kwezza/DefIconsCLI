@@ -2,14 +2,14 @@
 
 Version 1.0.0 for AmigaOS 3.2 (Workbench V47)
 
-This is the user manual for DefIconsCLI 1.0.0. The Shell command
+This manual describes DefIconsCLI 1.0.0. The Shell command
 `Version C:DefIconsCLI` identifies it as `DefIconsCLI 1.0 (4.12.2026)`;
-the program's reports use version number 1.0.0. The information in this
-manual has been checked against the program source and test reports.
-Where something has not been verified, the manual makes that clear.
+the program's reports use version number 1.0.0. The behaviour described
+here has been checked against the program source and its test reports.
+Where something has not been verified, the manual says so.
 
 For a shorter syntax reference, see the [Command List](CommandList.md).
-For details of the database format and how AmigaOS handles it, see the
+For the database format and underlying AmigaOS behaviour, see the
 [DefIcons Technical Reference](DefIcons_Technical_Reference.md).
 
 ## Contents
@@ -32,16 +32,15 @@ For details of the database format and how AmigaOS handles it, see the
 
 ### 1.1 What DefIconsCLI is
 
-DefIconsCLI is a Shell utility that lets you look at and change the
-DefIcons configuration on an AmigaOS 3.2 system.
+DefIconsCLI is a Shell utility for examining and changing the DefIcons
+configuration of an AmigaOS 3.2 system.
 
-DefIcons is the part of AmigaOS that recognises files that do not have
-their own icon. When you open a drawer with "Show All Files" selected,
-Workbench asks DefIcons to identify each file without an icon. DefIcons
-might decide that a file is a picture, a sound sample or a text file,
-and Workbench then displays a suitable default icon. When you
-double-click one of these files, its default icon's Default Tool
-determines which program opens it.
+DefIcons is the part of AmigaOS that recognises files which have no icon
+of their own. When you open a drawer with "Show All Files" selected,
+Workbench asks DefIcons what each icon-less file is. DefIcons might decide
+that a file is a picture, a sound sample or a text file, and Workbench then
+displays a suitable default icon. When you double-click such a file, the
+Default Tool stored in that default icon decides which program opens it.
 
 DefIconsCLI lets you work with that configuration from the Shell. You can:
 
@@ -60,9 +59,9 @@ DefIconsCLI lets you work with that configuration from the Shell. You can:
 ### 1.2 Why you might want it
 
 AmigaOS 3.2 includes the Default Icons Preferences editor
-(`SYS:Prefs/DefaultIcons`), which is the usual graphical way to edit the
-DefIcons recognition rules. DefIconsCLI is designed to work alongside
-this editor, not replace it. It is useful when you want to:
+(`SYS:Prefs/DefaultIcons`), which is the normal graphical way to edit the
+DefIcons recognition rules. DefIconsCLI complements it rather than
+replacing it. It is useful when you want to:
 
 - answer questions such as "why does this file open in the wrong
   program?" or "which icon will this file get?";
@@ -79,12 +78,11 @@ this editor, not replace it. It is useful when you want to:
 
 ### 1.3 How it works, in brief
 
-Most commands that can change your configuration only show a preview
-if you do not give a mode keyword. They do not make those changes.
-The exception is `RESTORE`, which writes immediately unless you specify
-`DRYRUN`. `BACKUP` and `BACKUPICON` also create their output files
-immediately. When you want to change the installed configuration, you
-can choose one of these modes:
+Most commands that change something do nothing until you ask them to.
+Without a mode keyword they only show a preview of what would happen.
+The exception is `RESTORE`, which writes immediately unless you explicitly
+specify `DRYRUN`. `BACKUP` and `BACKUPICON` also create their output files
+immediately. You choose one of these modes when making installed changes:
 
 - `APPLY` changes the current session only. The change is lost when the
   Amiga is restarted.
@@ -97,41 +95,39 @@ Section 6 explains it in detail.
 
 ### 2.1 Operating system
 
-DefIconsCLI supports AmigaOS 3.2 with an installed `workbench.library`
-of version 47. Later major versions of Workbench pass the
-minimum-version check, but have not been independently verified. Support
-for those versions is not claimed.
+DefIconsCLI supports AmigaOS 3.2 with an installed `workbench.library` of
+version 47. Later Workbench major versions pass the minimum-version check,
+but have not been independently verified and are not claimed as supported.
 
-The program checks the installed Workbench version before running an
-operational command. On an older system, or if the library is missing,
-the command stops with return code 10 before reading a database or
-making a configuration change, and reports the versions it found.
-AmigaOS 3.1, 3.1.4, 3.5 and 3.9 normally provide older Workbench
-versions and are refused as a result. Running `DefIconsCLI` with no
-arguments (or only whitespace) or with `HELP` shows the introduction or
-command reference without performing this check or opening a database.
+The program checks the installed Workbench version before executing an
+operational command. On an older system, or if the library is missing, the
+command stops with return code 10 before reading a database or making a
+configuration change, and reports the versions it found. AmigaOS 3.1,
+3.1.4, 3.5 and 3.9 normally provide older Workbench versions and are
+therefore refused. Invoking `DefIconsCLI` with no arguments (or only
+whitespace) or with `HELP` displays the introduction or command reference
+without performing this check or opening a database.
 
-You can skip this check for one command with the `UNSAFE` switch.
-This is intended only for development and diagnosis. On older systems it has
+There is a switch called `UNSAFE` that skips this check for one command.
+It exists for development and diagnosis only. On older systems it has
 caused the Amiga to crash or reset. Do not use it on a system you care
 about. See section 11.
 
 ### 2.2 Processor
 
 The program is compiled for the Motorola 68000 instruction set, so it
-does not need a 68020 or better, or a maths coprocessor.
+does not need a 68020 or better. It does not need a maths coprocessor.
 
 The program automatically requests a 64 KB (65,536-byte) stack when it
-starts. If the Shell stack is smaller, the program's startup code
-provides the larger stack without changing the Shell's own stack
-setting. You do not need to use the `Stack` command before running the
-program normally from the Shell.
+starts. If the Shell stack is smaller, the program's startup code provides
+the larger stack without changing the Shell's own stack setting. There is
+no need to use the `Stack` command before a normal Shell invocation.
 
-Automatic stack allocation has been verified on a 68000 with 16 KB and 4
-KB Shell stacks. The program's `CHECK ALL QUIET` diagnostic also
-completed when launched directly from a 4 KB Shell. Running the program
-through `Execute` with a 4 KB Shell stack has not been verified with the
-final build (see section 11).
+Automatic stack allocation has been verified on a 68000 with 16 KB and
+4 KB Shell stacks. The program's `CHECK ALL QUIET` diagnostic also
+completed when launched directly from a 4 KB Shell. Invocation through
+`Execute` with a 4 KB Shell stack has not been verified with the final
+build (see section 11).
 
 ### 2.3 Libraries and system components
 
@@ -154,16 +150,16 @@ DefIconsCLI reads and writes the DefIcons recognition database used by
 AmigaOS 3.2, normally stored as `ENV:DefIcons.prefs` and
 `ENVARC:deficons.prefs`.
 
-There is no guarantee that database files from other systems will work. Files from
+Database files from other systems are not guaranteed to work. Files from
 earlier DefIcons releases, other operating systems or replacement
-Workbench programs may store different information. DefIconsCLI checks every
+Workbench programs may use different contents. DefIconsCLI checks every
 database before using it and refuses a file it does not understand,
 rather than guessing. See section 10.4.
 
 Default icons are ordinary Workbench icon files. The commands work with
 classic (planar) icons, NewIcons and AmigaOS 3.5 style colour icons
-(often called GlowIcons). Tests covered representative icons of each
-kind, but not every possible icon variant.
+(often called GlowIcons). Representative icons of each kind have been
+tested. Not every possible icon variant has been tested.
 
 ### 2.5 Tested and untested configurations
 
@@ -187,8 +183,8 @@ Confirmed by testing:
 
 Not independently verified:
 
-- Other AmigaOS 3.2.x updates and later Workbench versions. They pass
-  the version check, but have not been tested.
+- Other AmigaOS 3.2.x updates and later Workbench versions. The version
+  check accepts them, but they have not been tested.
 
 Not supported:
 
@@ -196,11 +192,10 @@ Not supported:
 - AROS, MorphOS, AmigaOS 4 and replacement Workbench programs. Passing
   the minimum library-version check does not establish compatibility.
 
-For details of exactly which builds were tested and what the tests
-covered, see the [68000 compatibility corrections
-report](V1_68000_COMPATIBILITY_CORRECTIONS_REPORT.md) and [project
-status](PROJECT_STATUS.md). The earlier physical A600 acceptance
-evidence applies to the builds identified in those reports.
+For the exact build identity and scope of testing, see the
+[68000 compatibility corrections report](V1_68000_COMPATIBILITY_CORRECTIONS_REPORT.md)
+and [project status](PROJECT_STATUS.md). The earlier physical A600
+acceptance evidence applies to the builds identified in those reports.
 
 ### 2.6 Memory and disk space
 
@@ -218,18 +213,19 @@ were tested on systems with more memory (up to 256 MB of Fast RAM).
 
 DefIconsCLI is a single program file. It has no installer and needs no
 additional assigns, libraries or configuration files beyond the standard
-system requirements in section 2. You do not need to change your Startup-Sequence.
+system requirements in section 2. No change to Startup-Sequence is
+required.
 
-You can run it from any drawer. You do not have to copy it into `C:`,
-but doing so lets you type `DefIconsCLI` from any Shell without giving
-its full path. For example, if the program is in `RAM:`:
+You can run it from any drawer. Copying it into `C:` is optional, but it
+lets you type `DefIconsCLI` from any Shell without giving its full path.
+For example, if the program is in `RAM:`:
 
 ```
 Copy RAM:DefIconsCLI C:
 ```
 
-If you prefer not to add files to `C:`, put it in any drawer you like,
-such as `Work:Tools/`, and run it with its full path:
+If you prefer not to add files to `C:`, put it in a drawer of your
+choice, such as `Work:Tools/`, and run it with its full path:
 
 ```
 Work:Tools/DefIconsCLI LIST
@@ -238,7 +234,8 @@ Work:Tools/DefIconsCLI LIST
 The examples in this manual assume that the program is in `C:` or in
 another directory on your Shell command path.
 
-The program does not have a Workbench icon. It is designed to run from the Shell.
+The program has no Workbench icon and is intended to be run from the
+Shell.
 
 ### 3.2 Running the program
 
@@ -254,17 +251,16 @@ DefIconsCLI
 
 ### 3.3 Built-in help
 
-You can see the complete built-in command summary with:
+The complete command summary is built in:
 
 ```
 DefIconsCLI HELP
 ```
 
-In a Shell window, the program shows help one page at a time. Press the
-Space bar or Return for the next page, or Q (or Ctrl-C) to stop. If you
-redirect the help to a file, DefIconsCLI writes all of it without pauses
-or formatting codes. This is useful if you want to print it or read it
-in an editor:
+In a Shell window the help is shown one page at a time. Press the Space
+bar or Return for the next page, or Q (or Ctrl-C) to stop. If you
+redirect it to a file, it is written in full without pauses or
+formatting codes, which is useful for printing or reading in an editor:
 
 ```
 DefIconsCLI HELP >RAM:DefIconsCLI-help.txt
@@ -280,15 +276,15 @@ Backup files that you created yourself remain wherever you saved them.
 
 ## 4. Understanding DefIcons
 
-You do not need to know how the DefIcons database is stored to use
-DefIconsCLI. This section introduces the concepts used throughout the
-manual.
+You do not need to know how the DefIcons database is stored in order to
+use DefIconsCLI. This section explains the ideas you will meet in the
+rest of the manual.
 
 ### 4.1 Icons and .info files
 
 On the Amiga, the icon for a file is stored in a separate file with the
 same name followed by `.info`. The icon for `Work:Letter.txt` is
-`Work:Letter.txt.info`. As well as the picture, an icon contains other
+`Work:Letter.txt.info`. Besides the picture, an icon holds other
 information, including:
 
 - the icon type, such as Tool icon (a program) or Project icon (a
@@ -300,7 +296,7 @@ information, including:
 
 Many files, particularly those copied from other computers or unpacked
 from archives, have no `.info` file. Workbench can only display them
-when "Show All Files" is selected. This is where DefIcons comes in.
+when "Show All Files" is selected. This is where DefIcons helps.
 
 ### 4.2 How DefIcons recognises files
 
@@ -334,13 +330,13 @@ project
     rexx
 ```
 
-This matters for two reasons.
+This arrangement matters in two ways.
 
-First, DefIcons only considers a child type if its parent's rules have
-already matched. DefIcons only tries the children of `ascii` for files
-it has already identified as readable text. A rule placed under `ascii`
-will therefore never recognise a binary file, however well its own rule
-matches.
+First, a child type is only considered if its parent's rules have
+already matched. The children of `ascii` are only tried for files that
+DefIcons has already decided are readable text. A rule placed under
+`ascii` will therefore never recognise a binary file, however well its
+own rule matches.
 
 Second, a child type can share its parent's default icon. If there is no
 icon for `wav`, the `wav` file uses the icon for `sound`. This is
@@ -350,27 +346,27 @@ The top-level type, usually `project`, is called a root.
 
 ### 4.4 Rule order
 
-For each parent, DefIcons tries the child types from top to bottom. The
-first match wins. If two types could match the same file, DefIcons uses
-the one higher in the list. This is why DefIconsCLI lets you choose the
+Within one parent, types are tried in order from top to bottom, and the
+first match wins. If two types could both match the same file, the one
+higher in the list is used. This is why DefIconsCLI lets you choose the
 position of a type when you add or move it.
 
 ### 4.5 Default icons and def_ files
 
-The default icon DefIcons supplies for a type is an ordinary icon file named `def_`
-followed by the type name and `.info`. The default icon for the type
-`mod` is `def_mod.info`. These files are kept in the `Sys` directory of
-the environment, for example `ENVARC:Sys/def_mod.info`.
+The icon that DefIcons supplies for a type is an ordinary icon file
+named `def_` followed by the type name and `.info`. The default icon for
+the type `mod` is `def_mod.info`. These files are kept in the `Sys`
+directory of the environment, for example `ENVARC:Sys/def_mod.info`.
 
 If a type has its own `def_` icon, this manual calls it a dedicated
 icon. If it has none, DefIconsCLI looks for its parent's icon, then the
-grandparent's, and so on. When a type uses an ancestor's icon, it
-inherits that icon. If no ancestor has an icon either, DefIconsCLI falls
-back to `def_project.info` and then `def_tool.info`.
+grandparent's, and so on. A type that uses an ancestor's icon is said to
+inherit it. If no ancestor has an icon either, DefIconsCLI falls back to
+`def_project.info` and then `def_tool.info`.
 
 Because of inheritance, changing the icon for `sound` affects every
-sound type that has no dedicated icon of its own. If you only want to
-change `wav`, you first give `wav` a dedicated icon. Several DefIconsCLI
+sound type that has no dedicated icon of its own. If you want to change
+only `wav`, you first give `wav` a dedicated icon. Several DefIconsCLI
 commands do this automatically, as explained in section 8.
 
 ### 4.6 Recognition rules versus default icons
@@ -389,26 +385,26 @@ its `def_` icon, and changing an icon does not change any rules.
 ### 4.7 The DefIcons preference database
 
 The recognition rules are stored in one file, the DefIcons preference
-database. On AmigaOS 3.2, you will normally find two copies:
+database. On AmigaOS 3.2 there are normally two copies:
 
 - `ENV:DefIcons.prefs`, the copy used by the current session;
 - `ENVARC:deficons.prefs`, the permanent copy, kept on your system disk
   in `SYS:Prefs/Env-Archive/`.
 
 AmigaDOS file names are not case-sensitive, so `DefIcons.prefs` and
-`deficons.prefs` refer to the same name. Section 6 explains how these
-copies work together.
+`deficons.prefs` refer to the same name. Section 6 explains how the two
+copies relate to each other.
 
 DefIconsCLI can also work on a copy of the database stored anywhere you
 like, such as in `RAM:`. This is a safe way to experiment.
 
 ## 5. Getting started
 
-The commands in this section only read information. They do not change
-your configuration.
+This section uses only commands that read information. None of them
+changes your configuration.
 
 The sample reports below illustrate output from tested AmigaOS 3.2
-configurations. The output you see will depend on your installation.
+configurations. Your output will differ depending on your installation.
 
 ### 5.1 List the recognised file types
 
@@ -416,8 +412,8 @@ configurations. The output you see will depend on your installation.
 DefIconsCLI LIST
 ```
 
-This shows the family tree of all recognised types and the total number
-of types. Child types are indented under their parents:
+This shows the family tree of every recognised type, with children
+indented below their parents, followed by the total:
 
 ```
 DefIconsCLI 1.0.0 - Type Hierarchy
@@ -434,7 +430,7 @@ project
 Total types: 124
 ```
 
-The `Database:` line tells you which database file DefIconsCLI read.
+The `Database:` line shows which database file was read.
 
 For a plain list with one name per line, suitable for saving to a file,
 use `FLAT`:
@@ -473,12 +469,11 @@ ACTIVE (ENV:Sys) - Own
 Active/persistent association: Same
 ```
 
-`Own` means that `mod` has a dedicated icon. For a type that shares its
-parent's icon, the report shows `Inherited`, with the parent named as
-the source type. `Icon type: 4` is the internal number for a Project
-icon.
+`Own` means that `mod` has a dedicated icon. A type that borrows its
+parent's icon shows `Inherited`, with the parent named as the source
+type. `Icon type: 4` is the internal number for a Project icon.
 
-The `Resolution basis` line reminds you that DefIconsCLI checks the
+The `Resolution basis` line is a reminder that DefIconsCLI looks at the
 files on disk. Workbench may still be displaying an older icon that it
 loaded earlier.
 
@@ -505,7 +500,7 @@ Rule1=NAMEPATTERN,"(mod.#?|#?.mod|#?.mod.#?)"
 Rule2=END
 ```
 
-There is only one recognition rule here. It matches any file whose name starts with
+Here the single rule says: recognise any file whose name starts with
 `mod.`, ends with `.mod` or contains `.mod.`. The patterns use normal
 AmigaDOS wildcards.
 
@@ -523,8 +518,8 @@ used. If you expect a particular type, add `EXPECT`:
 DefIconsCLI TEST Work:Documents/Notes.txt EXPECT ascii
 ```
 
-The report ends with `Result: PASS` or `Result: FAIL`. If the type does
-not match, the command returns code 5. This is useful in scripts.
+The report ends with `Result: PASS` or `Result: FAIL`. A mismatch gives
+return code 5, which is useful in scripts.
 
 ### 5.5 See which types have their own icons
 
@@ -543,9 +538,9 @@ that borrow an icon from an ancestor.
 DefIconsCLI CHECK ALL QUIET
 ```
 
-This checks both copies of the database, compares them, and checks every
-default icon and Default Tool they use. At the end, you get a summary
-like this:
+This checks both copies of the database, compares them, and checks
+every default icon and Default Tool they use. It finishes with a
+summary such as:
 
 ```
 Health check complete
@@ -564,7 +559,7 @@ findings.
 
 ### 5.7 Make a backup before changing anything
 
-Make backups before running any command that changes the configuration.
+Before you use any command that changes the configuration, make backups.
 This takes a few seconds:
 
 ```
@@ -573,7 +568,7 @@ DefIconsCLI BACKUP FILE=Work:DefIconsBackup/DefIcons-original.prefs
 DefIconsCLI BACKUPICON TYPE=mod FILE=Work:DefIconsBackup/def_mod.info
 ```
 
-The first DefIconsCLI command backs up the selected recognition database
+The first DefIconsCLI command copies the selected recognition database
 (normally the active database in `ENV:`). The second copies the default
 icon used by one type. Section 9 describes backups and recovery in full,
 including how to keep separate backups when `ENV:` and `ENVARC:` differ.
@@ -589,7 +584,8 @@ AmigaOS keeps settings in two places:
   survives a restart.
 - `ENV:` is the working copy used by the running system. It is normally
   `RAM:ENV`, in the RAM Disk, so its contents are lost when the Amiga is
-  switched off or restarted. During startup, its contents come from `ENVARC:` again.
+  switched off or restarted. During startup it is filled from `ENVARC:`
+  again.
 
 This is why a Preferences editor has both Use and Save buttons. Use
 changes `ENV:` only, so the setting lasts until the next restart. Save
@@ -607,35 +603,35 @@ persistent.
 
 ### 6.2 AmigaOS 3.2 on-demand environment
 
-In older AmigaOS versions, the entire contents of `ENVARC:` were copied
-into `RAM:ENV` during startup. A standard AmigaOS 3.2 Startup-Sequence
-instead links `RAM:ENV` to `ENVARC:`, so files are only loaded from the
-archive when needed.
+Older AmigaOS versions copied the whole of `ENVARC:` into `RAM:ENV`
+during startup. A standard AmigaOS 3.2 Startup-Sequence instead links
+`RAM:ENV` to `ENVARC:`, so that each file is fetched from the archive
+only when something asks for it.
 
-Because of this, `ENV:Sys` might show only a few icons, even though many
-more are saved in `ENVARC:Sys`. The rest are loaded as needed.
-DefIconsCLI works with this setup. Just reading a setting can make
-AmigaOS load it into the RAM Disk. This is normal and does not change
-your configuration. This can happen with read-only commands such as
-`INFO`, `CHECK` and `TEST`, as well as with `DRYRUN` previews. So you
-might see more files in `ENV:` afterwards, even though DefIconsCLI has
-not changed your configuration. Read-only operations do not edit your
-persistent settings or your existing active settings.
+As a result, `ENV:Sys` may appear to contain only a few icons even though
+many more are saved in `ENVARC:Sys`. The others are fetched when needed.
+DefIconsCLI understands this arrangement. Merely reading a setting can
+cause AmigaOS to fetch it into the RAM Disk; this is normal and is not a
+change to your configuration. This includes read-only commands such as
+`INFO`, `CHECK` and `TEST`, and `DRYRUN` previews. You may therefore see
+additional files in `ENV:` afterwards even though DefIconsCLI made no
+configuration change. The persistent settings and existing active
+settings are not edited by a read-only operation.
 
-When you save a new default icon in `ENVARC:`, the matching active icon
-may become available through `ENV:` without a separate write.
-DefIconsCLI checks that the active icon is correct before deciding if it
-needs to write it again. It does not need all saved icons to be copied
-into `ENV:` ahead of time. This was verified during the final 68000
-compatibility correction tests (see section 2.5).
+When a new default icon is saved in `ENVARC:`, the corresponding active
+icon may become available through `ENV:` without a separate write.
+DefIconsCLI checks that the active icon is correct before deciding
+whether another write is needed. It does not require all saved icons
+to be copied into `ENV:` in advance. This behaviour was verified in the
+final 68000 compatibility correction tests (see section 2.5).
 
-DefIconsCLI does not change your Startup-Sequence or assigns, and you do
-not need to change them.
+DefIconsCLI does not change your Startup-Sequence or assigns, and does
+not need them changed.
 
 ### 6.3 The modes: DRYRUN, APPLY, SAVE and OUTPUT
 
-Commands that can make changes accept the following mode keywords. You
-can only use one at a time.
+Commands that can change something accept these mode keywords. You may
+give only one of them.
 
 - `DRYRUN`: Preview only. The command checks everything it would do and
   reports the result without writing a new database or icon or changing
@@ -652,22 +648,22 @@ can only use one at a time.
   new, separate database file and leave the installed database alone. Useful
   for experiments.
 
-The details vary between groups of commands. Section 8 explains the
-rules for each command, and sections 6.4 to 6.7 cover the most important
-differences.
+The precise behaviour differs between families of commands. Each entry
+in section 8 states its own rules. The most important differences are
+described in sections 6.4 to 6.7.
 
 ### 6.4 Which commands write immediately
 
-Most commands only preview unless you give `APPLY` or `SAVE`. There are
-a few exceptions:
+Most commands only preview unless you give `APPLY` or `SAVE`. The
+following are exceptions:
 
 - `BACKUP` and `BACKUPICON` create their backup file at once. They do
   not change your configuration.
 - `RESTORE` with no mode keyword writes immediately. Without `DATABASE`
   it replaces both the persistent and active database; with `DATABASE`
-  it writes only the specified destination. This is how the command
-  originally worked, and that behaviour is kept for compatibility. Use
-  `RESTORE ... DRYRUN` first if you want a preview.
+  it writes only the specified destination. This is the older behaviour
+  of the command and is kept for compatibility. Use `RESTORE ... DRYRUN`
+  first if you want a preview.
 
 ### 6.5 What survives a restart
 
@@ -685,15 +681,15 @@ disappeared after a restart and `SAVE` changes remained.
 
 ### 6.6 Saving after temporary changes
 
-Database commands and icon commands behave differently when you use
-`SAVE` after earlier `APPLY` changes.
+There is an important difference between database commands and icon
+commands when you use `SAVE` after earlier `APPLY` changes.
 
 For database commands (`IMPORT INI`, `DELETE`, `MOVE` and `RENAME`),
-`SAVE` starts from the current active database. This means any earlier
-`APPLY` changes to the rules become permanent at the same time. The
+`SAVE` starts from the current active database. Any earlier `APPLY`
+changes to the rules therefore become permanent at the same time. The
 program warns you before saving if the active and persistent databases
-differ. If you do not want to keep the earlier temporary changes,
-restart the Amiga first, or restore a backup.
+differ. If you do not want earlier temporary changes saved, restart the
+Amiga first, or restore a backup.
 
 For icon commands (`SETICON`, `SETTOOL`, `SETTOOLTYPE`,
 `DELETETOOLTYPE`, `CLONEICON` and `RESTOREICON`), `SAVE` builds the
@@ -702,23 +698,22 @@ icon change made earlier with `APPLY` is not copied into `ENVARC:`.
 
 ### 6.7 When APPLY is refused
 
-`APPLY` promises a change that will disappear at the next restart. With
-some system layouts, DefIconsCLI cannot guarantee that, so it refuses
-`APPLY`:
+`APPLY` promises a change that will disappear at the next restart. Some
+system layouts make that promise impossible, so `APPLY` is refused:
 
 - If `ENV:DefIcons.prefs` and `ENVARC:deficons.prefs` turn out to be the
   same file, database `APPLY` is refused. Use `DRYRUN` to inspect the
-  proposed change, or edit an offline copy. Only use `SAVE` if you want
-  to make the change permanent. Do not change your system assigns just
+  proposed change, or edit an offline copy. Use `SAVE` only if you intend
+  to make the change permanent. Do not change your system assigns merely
   to bypass this safety check.
 - `DELETEICON ... APPLY` is refused if a dedicated icon for the type
-  still exists in `ENVARC:Sys`. With an on-demand environment, AmigaOS
-  could load the deleted active icon from the archive again. Use `SAVE`
-  to remove it from both places.
+  still exists in `ENVARC:Sys`. With an on-demand environment, the
+  deleted active icon could simply be fetched again from the archive.
+  Use `SAVE` to remove it from both places.
 
 ### 6.8 Does Workbench notice the change?
 
-Changing a file on disk does not necessarily change what the running
+Updating a file on disk is not the same as changing what the running
 system is doing. DefIconsCLI does not use any official command to make
 DefIcons reload its rules. After a change it reports:
 
@@ -727,8 +722,8 @@ Recognition engine activation: Not established
 DefIcons may require restarting, or the Amiga may require rebooting.
 ```
 
-This message is a precaution and does not mean the change failed. Here
-is what tests on AmigaOS 3.2 with DefIcons 47.9 showed:
+This is a cautious statement, not a sign of failure. What has been
+observed in testing on AmigaOS 3.2 with DefIcons 47.9:
 
 - Recognition changes made with `APPLY` or `SAVE` were used by the
   running DefIcons system immediately, without a restart.
@@ -737,7 +732,7 @@ is what tests on AmigaOS 3.2 with DefIcons 47.9 showed:
 - `SAVE` changes were still present after a restart, and `APPLY` changes
   were gone.
 
-Your installation may behave differently. If you cannot see a change:
+Other installations may behave differently. If a change does not appear:
 
 1. Use `TEST` to see how the running system now classifies the file.
 2. In Workbench, choose Update from the Window menu for the drawer, or
@@ -752,18 +747,18 @@ Remember that changes made only to `ENV:` are lost after a restart.
 The examples start with simple read-only tasks and work up to changes
 to the recognition rules.
 
-The type names in these examples come from AmigaOS 3.2 installations.
-Follow each example as a separate task unless it forms part of a stated
-sequence. For `CLONEICON`, choose a type with no dedicated icon in
-either scope. File names such as `Work:Music/Tune.mod` and
-`Work:Icons/MyWave.info` are examples. Use files that exist on your
-system instead. Examples that delete or restructure types use a
-disposable type called `dictest`, which you create in example 7.12.
+The type names used are examples from AmigaOS 3.2 installations.
+Treat individual examples as separate tasks unless a sequence is stated.
+For `CLONEICON`, choose a type with no dedicated icon in either scope.
+File names such as `Work:Music/Tune.mod` and `Work:Icons/MyWave.info` are
+examples; substitute files that exist on your system. Examples that
+delete or restructure types use a disposable type called `dictest`,
+which you create in example 7.12.
 
 Use `DRYRUN` before changing preferences, wherever the command supports
 it. Read the preview before repeating the command with `APPLY` or
-`SAVE`. These examples assume you have already created the backup
-drawers and that the type and paths you choose suit your installation.
+`SAVE`. Examples assume the backup drawers exist and that the selected
+type and paths are appropriate for your own system.
 
 ### 7.1 List the recognised file types
 
@@ -774,7 +769,7 @@ DefIconsCLI LIST
 DefIconsCLI LIST FLAT >RAM:types.txt
 ```
 
-Result: you see the family tree on screen and get a plain list in `RAM:types.txt`.
+Result: the family tree on screen, and a plain list in `RAM:types.txt`.
 Nothing is changed.
 
 ### 7.2 Examine the recognition rules of a type
@@ -785,7 +780,7 @@ Goal: understand why files are recognised as `mod`.
 DefIconsCLI EXPORT INI TYPE=mod
 ```
 
-Result: DefIconsCLI prints the rules, as shown in section 5.3. To keep them,
+Result: the rules are printed, as shown in section 5.3. To keep them,
 redirect the output to a file:
 
 ```
@@ -803,7 +798,7 @@ DefIconsCLI TEST Work:Music/Tune.mod
 Result: the report shows the identified type and the Default Tool that
 the file's default icon will use. If the type is right but the program
 is wrong, change the Default Tool (example 7.6). If the type is wrong,
-check the recognition rules (examples 7.12 to 7.14).
+the recognition rules need attention (examples 7.12 to 7.14).
 
 ### 7.4 Check the configuration for problems
 
@@ -823,7 +818,7 @@ Nothing is changed. Section 10 explains common findings.
 
 ### 7.5 Back up before making changes
 
-Goal: keep backup copies you can restore later.
+Goal: keep copies that you can return to later.
 
 ```
 MakeDir Work:DefIconsBackup
@@ -835,8 +830,7 @@ Result: a copy of the database, and a copy of the icon currently used by
 `wav`. If `wav` inherits its icon from `sound`, the report says so, and
 the backup contains the `sound` icon.
 
-You must choose a new backup file name each time so that the file does
-not already exist.
+Backup files must not already exist. Choose a new name each time.
 
 ### 7.6 Change the Default Tool for a type
 
@@ -854,10 +848,10 @@ DefIconsCLI SETTOOL TYPE=wav TOOL=Work:Audio/Player DRYRUN
 ```
 
 If `wav` currently inherits its icon from `sound`, the preview shows
-that DefIconsCLI will create a dedicated `def_wav.info`. This leaves the
-`sound` icon and other sound types unchanged.
+that a dedicated `def_wav.info` will be created. The `sound` icon, and
+other sound types, are not affected.
 
-Try the change just for the current session:
+Try the change for this session only:
 
 ```
 DefIconsCLI SETTOOL TYPE=wav TOOL=Work:Audio/Player APPLY
@@ -872,11 +866,11 @@ DefIconsCLI SETTOOL TYPE=wav TOOL=Work:Audio/Player SAVE REPLACE
 ```
 
 The temporary `APPLY` creates a dedicated active icon if there was none.
-Use `REPLACE` when saving it. This tells DefIconsCLI that you want to
-change an existing icon, even when previewing the change.
+Use `REPLACE` when saving it. This confirms that you intend to change an
+existing icon, even in a preview.
 
 If the program cannot be found, DefIconsCLI warns you but still makes
-the change. To check the result, run `DefIconsCLI INFO TYPE=wav`. To
+the change. To verify the result, run `DefIconsCLI INFO TYPE=wav`. To
 reverse it, restore the original icon if it was dedicated (example
 7.18), or remove the new dedicated icon if it originally inherited its
 icon (example 7.9).
@@ -893,20 +887,19 @@ DefIconsCLI SETTOOLTYPE TYPE=mod KEY=PUBSCREEN VALUE=Workbench DRYRUN REPLACE
 DefIconsCLI SETTOOLTYPE TYPE=mod KEY=PUBSCREEN VALUE=Workbench SAVE REPLACE
 ```
 
-`REPLACE` is needed because `mod` already has a dedicated icon. You also
-need it for the `DRYRUN` preview. DefIconsCLI refuses the preview
-without it. Running the command again with a different value replaces
-the existing entry instead of adding a second one.
+`REPLACE` is needed because `mod` already has a dedicated icon. It is
+needed for the `DRYRUN` preview too; without it the preview is refused.
+Running the command again with a different value replaces the existing
+entry instead of adding a second one.
 
-To add a Tool Type with no value, sometimes called a flag:
+A Tool Type with no value, sometimes called a flag:
 
 ```
 DefIconsCLI SETTOOLTYPE TYPE=mod KEY=QUIET FLAG SAVE REPLACE
 ```
 
-To switch a Tool Type off without deleting it, use the following
-command. DefIconsCLI stores it in brackets as `(QUIET)`, which programs
-ignore:
+Switch a Tool Type off without deleting it. It is stored in brackets as
+`(QUIET)`, which programs ignore:
 
 ```
 DefIconsCLI SETTOOLTYPE TYPE=mod KEY=QUIET DISABLE SAVE REPLACE
@@ -947,12 +940,12 @@ DefIconsCLI SETICON TYPE=wav ICON=Work:Icons/MyWave.info DRYRUN
 DefIconsCLI SETICON TYPE=wav ICON=Work:Icons/MyWave.info SAVE
 ```
 
-DefIconsCLI takes the picture from your icon and keeps the Default Tool
-and Tool Types that `wav` files already use. If you want the Default
-Tool and Tool Types from your icon as well, add `USESOURCE`.
+The picture comes from your icon. The Default Tool and Tool Types that
+`wav` files already use are kept. If you want the Default Tool and Tool
+Types from your icon as well, add `USESOURCE`.
 
-If you already have a drawer open, you may need to choose Update from
-the Window menu before you see the new icon.
+Open drawers may need Update from the Window menu before the new icon
+appears.
 
 ### 7.9 Remove a default icon
 
@@ -968,7 +961,7 @@ The preview names the icon that `wav` files will inherit afterwards.
 Only the `def_wav.info` files are removed; the recognition rules are
 unchanged.
 
-There is no undo. If you think you might want the icon back, back it up with
+There is no undo. If you may want the icon back, back it up with
 `BACKUPICON` first.
 
 ### 7.10 Give a type its own copy of an inherited icon
@@ -983,8 +976,8 @@ DefIconsCLI CLONEICON TYPE=wav SAVE
 
 The icon should look the same, but `wav` now has its own `def_wav.info`.
 With `SAVE`, DefIconsCLI verifies the result in both scopes and never
-overwrites a pre-existing dedicated icon. If `wav` already has its own
-icon in either scope, choose a different type that inherits its icon.
+overwrites a pre-existing dedicated icon. If `wav` already has a dedicated icon in
+either scope, choose another type that inherits its icon instead.
 
 ### 7.11 Make a temporary change, then decide
 
@@ -1004,8 +997,8 @@ repeat it with `SAVE REPLACE`. To discard it, restart the Amiga.
 ### 7.12 Add a new recognised file type
 
 Goal: teach DefIcons to recognise files ending in `.dictest`. This also
-creates the disposable type used in later examples. First, use `LIST` or
-`INFO` to check that the name `dictest` is not already used. Make a
+creates the disposable type used in later examples. Check first that
+the name `dictest` is not already used, using `LIST` or `INFO`. Make a
 database backup before importing.
 
 Create a text file called `RAM:dictest.ini` with a text editor, such as
@@ -1026,7 +1019,8 @@ Rule2=END
 ```
 
 The parent is `project` because the rule depends only on the file name.
-If you placed it under `ascii`, for example, it would only recognise text files.
+Placing it under `ascii`, for example, would mean that it only
+recognised text files.
 
 Preview, then save the new type before `ascii`, so the generic text
 rule does not claim the example file first. This assumes `ascii` is a
@@ -1038,22 +1032,22 @@ DefIconsCLI IMPORT INI FILE=RAM:dictest.ini BEFORE=ascii DRYRUN
 DefIconsCLI IMPORT INI FILE=RAM:dictest.ini BEFORE=ascii SAVE
 ```
 
-If you do not specify a position, the new type becomes its parent's last
-child. To place it elsewhere, add `FIRST`, `LAST`, `BEFORE=<type>` or
+Without a position, a new type becomes the last child of its parent.
+To place it elsewhere, add `FIRST`, `LAST`, `BEFORE=<type>` or
 `AFTER=<type>` to the command. For example, this alternative places
 `dictest` just before `key`, assuming `key` is also a child of
-`project`. This shows an alternative position, not an extra step in the
-`dictest` recognition test.
+`project`. It is an alternative placement example, not another step
+in the `dictest` recognition test.
 
 ```
 DefIconsCLI IMPORT INI FILE=RAM:dictest.ini BEFORE=key SAVE
 ```
 
-You can only import a new type once. DefIconsCLI refuses a second import
-because the name already exists. Use `REPLACE` to change its rules
-(example 7.13) or `MOVE` to change its position.
+A type can only be imported once. Importing it again is refused because
+the name already exists; use `REPLACE` to change its rules (example
+7.13) or `MOVE` to change its position.
 
-Check that it works with a sample file:
+Verify it with a sample file:
 
 ```
 Echo "test" >RAM:sample.dictest
@@ -1115,7 +1109,7 @@ To move a type under a different parent:
 DefIconsCLI MOVE TYPE=dicttest PARENT=archive DRYRUN
 ```
 
-When you move a type, all its children move with it. Moving a type can change
+A moved type takes all its children with it. Moving a type can change
 which files it recognises (section 4.3) and which icon it inherits.
 Renaming does not rename its `def_` icon: a type renamed from `dictest`
 to `dicttest` no longer uses `def_dictest.info`.
@@ -1129,16 +1123,15 @@ DefIconsCLI DELETE TYPE=dicttest DRYRUN
 DefIconsCLI DELETE TYPE=dicttest SAVE
 ```
 
-If the type has children, you must delete them along with the type by
+A type that has children can only be deleted together with them, by
 adding `RECURSIVE`. The preview lists every type that would be removed:
 
 ```
 DefIconsCLI DELETE TYPE=basic RECURSIVE DRYRUN
 ```
 
-Deleting a type does not delete its `def_` icon. If you no longer need
-the icon, remove it separately with `DELETEICON` before deleting the
-type.
+Deleting a type does not delete its `def_` icon. Remove that separately
+with `DELETEICON` before deleting the type if you no longer need it.
 
 Avoid deleting types that came with AmigaOS unless you have a backup.
 
@@ -1161,7 +1154,7 @@ DefIconsCLI IMPORT INI FILE=Work:DefIconsBackup/all-types.ini REPLACE SAVE
 `REPLACE` is required because a complete database file replaces every
 type. It cannot be combined with `FIRST`, `LAST`, `BEFORE` or `AFTER`.
 
-The INI file does not contain default icons. Copy these separately,
+Default icons are not included in the INI file. Copy them separately,
 for example with `BACKUPICON` and `RESTOREICON`.
 
 ### 7.17 Experiment safely on a copy
@@ -1169,8 +1162,8 @@ for example with `BACKUPICON` and `RESTOREICON`.
 Goal: try several changes without touching the installed database.
 
 Use the single-type INI file from example 7.12, and an installed
-database that does not already contain `dictest`. If you need to, finish
-example 7.15 or use a copy of the original backup as `RAM:copy.prefs`
+database that does not already contain `dictest`. If necessary, finish
+example 7.15, or use a copy of the original backup as `RAM:copy.prefs`
 instead of running the first `BACKUP` command below.
 
 ```
@@ -1184,7 +1177,7 @@ DefIconsCLI CHECK DATABASE=RAM:step2.prefs
 `DATABASE=` selects the file to read and `OUTPUT=` the new file to
 create. Each output must be a new file name.
 
-Once you are happy with the result, you can install it with `RESTORE`, after
+When you are satisfied, you can install the result with `RESTORE`, after
 making a backup of your current database:
 
 ```
@@ -1195,7 +1188,7 @@ DefIconsCLI RESTORE FILE=RAM:step2.prefs SAVE
 ### 7.18 Restore earlier backups
 
 Goal: restore the backups from example 7.5 to both installed scopes.
-Use this approach when both scopes should use the same backup.
+This is appropriate when both scopes should use the same backup.
 If you kept separate active and persistent database backups, restore the
 saved database first using `SAVE`, then restore the active backup using
 `APPLY`. For a type that originally had separate dedicated icons in both
@@ -1220,30 +1213,30 @@ DefIconsCLI RESTOREICON TYPE=wav FILE=Work:DefIconsBackup/wav-icon.info SAVE REP
 `RESTOREICON` always creates or replaces a dedicated icon for the type.
 If the type previously inherited its icon in both scopes, use
 `DELETEICON TYPE=wav SAVE` instead to return it to inheritance. If it
-originally had a dedicated icon only in the active environment, remove
-the new dedicated icons with `DELETEICON ... SAVE`, then restore the
-original active icon with `RESTOREICON ... APPLY`. Preview these
-operations first. An active icon cannot be removed by `APPLY` while a
-persistent dedicated icon exists, because AmigaOS can fetch it again
-(see section 6.7).
+originally had only an active dedicated icon, remove the new dedicated
+icons with `DELETEICON ... SAVE`, then restore the original active icon
+with `RESTOREICON ... APPLY`. Preview these operations first. An active
+icon cannot be removed by `APPLY` while a persistent dedicated icon
+exists, because AmigaOS can fetch it again (see section 6.7).
 
 ## 8. Complete command reference
 
 ### 8.1 Reading command templates
 
-Each command uses the same syntax notation as the built-in help:
+The syntax of each command is written in the same style as the built-in
+help:
 
 - `DefIconsCLI` is followed by the command name, such as `LIST`.
-- Type words in capitals as shown. Case does not matter.
+- Words in capitals are typed as shown. Case does not matter.
 - `<name>` stands for a value you supply, such as a type or a path.
 - Square brackets `[ ]` mark something optional. Do not type the
   brackets.
 - A vertical bar `|` separates alternatives; choose one.
-- Braces `{ }` enclose alternatives. You must choose exactly one.
+- Braces `{ }` enclose alternatives of which you must choose exactly one.
 
-You can give keyword arguments, written `KEYWORD=<value>`, in any order
-after the command name. As with other AmigaDOS commands, you can use a
-space instead of `=`, so `TYPE=mod` and `TYPE mod` are equivalent.
+Keyword arguments, written `KEYWORD=<value>`, may be given in any order
+after the command name. As with other AmigaDOS commands, the `=` can be
+replaced by a space, so `TYPE=mod` and `TYPE mod` are equivalent.
 
 A switch, such as `SAVE` or `REPLACE`, is a single word that turns an
 option on.
@@ -1254,8 +1247,8 @@ Quote any value that contains spaces:
 DefIconsCLI BACKUP FILE="Work:Backup Files/DefIcons.prefs"
 ```
 
-Give each keyword no more than once. DefIconsCLI rejects keywords that a
-command does not use rather than ignoring them.
+Each keyword may be given only once. Keywords that a command does not
+use are rejected, not ignored.
 
 `VERBOSE` may be typed with or without quotes; `LIST VERBOSE` and
 `LIST "VERBOSE"` give the same result, as do `CHECK VERBOSE` and
@@ -1276,7 +1269,7 @@ do not use them.
   by every command except `HELP` and `TEST`. It does not relax any other
   check. On unsupported systems it can crash or reset the Amiga.
 
-File and path values can be up to 511 characters long.
+File and path values may be up to 511 characters long.
 
 Return codes are listed in section 8.10.
 
@@ -1327,7 +1320,7 @@ DefIconsCLI LIST [FLAT|VERBOSE|ICONS|INHERITED] [DATABASE=<path>]
 - Default behaviour: show the family tree, indented, with a total.
 - Display modes:
   - `FLAT` prints only the type names, one per line, with no heading.
-    Useful if you want to redirect the list to a file.
+    Suitable for redirecting to a file.
   - `VERBOSE` adds each type's parent, generation (depth in the tree)
     and whether it has children.
   - `ICONS` shows, for every type, the default icon and Default Tool
@@ -1352,7 +1345,7 @@ Related: `INFO`, `CHECK`.
 
 #### INFO
 
-Purpose: show the details of one type.
+Purpose: report everything about one type.
 
 Syntax:
 
@@ -1364,11 +1357,10 @@ DefIconsCLI INFO TYPE=<name> [DATABASE=<path>]
 - Optional arguments: `DATABASE`.
 - Default behaviour: report the type's parent, generation and children,
   then its default icon separately for the active (`ENV:Sys`) and
-  persistent (`ENVARC:Sys`) configuration. For each configuration, the
-  report shows whether the icon is the type's own, inherited, a generic
-  fallback or missing; the source type and file; the icon type; the
-  Default Tool; and the application Tool Types. The report does not
-  include image data.
+  persistent (`ENVARC:Sys`) configuration. For each it shows whether
+  the icon is the type's own, inherited, a generic fallback or missing;
+  the source type and file; the icon type; the Default Tool; and the
+  application Tool Types. Image data is not printed.
 - Changes data: no.
 
 Example:
@@ -1411,9 +1403,9 @@ DefIconsCLI TEST Work:Music/Tune.mod
 DefIconsCLI TEST "Work:My Files/Notes.txt" EXPECT ascii
 ```
 
-Notes: the best way to check whether a change has taken effect is to use
-`TEST`, which reports what DefIcons currently does. It does not apply
-the rules itself.
+Notes: `TEST` reports what DefIcons currently does, which is the best
+way to check whether a change has taken effect. It does not apply the
+rules itself.
 
 Related: `INFO`, `IMPORT INI`.
 
@@ -1432,8 +1424,8 @@ DefIconsCLI CHECK [VERBOSE] [TYPE=<name>] [DATABASE=<path>]
   `DATABASE`.
 - Default behaviour: check the structure and family tree of the database
   and, for every type, its effective default icon, the Tool Types in
-  that icon and its Default Tool. The report lists only problems,
-  followed by a summary.
+  that icon and its Default Tool. Only problems are listed, followed by
+  a summary.
 - `VERBOSE` also lists successful checks.
 - Changes data: no.
 - Return codes: 0 if nothing was found; 5 for warnings or unverified
@@ -1453,9 +1445,9 @@ Notes:
   when `DATABASE` names a different database.
 - CHECK also warns about rules too long for the Default Icons
   Preferences editor to display safely.
-- If a Default Tool is given as a bare name, such as `MultiView`,
-  DefIconsCLI cannot locate it without the Shell's command path. It
-  reports the tool as unverified rather than missing.
+- A Default Tool given as a bare name, such as `MultiView`, cannot be
+  located without the Shell's command path, so it is reported as
+  unverified rather than missing.
 
 Related: `CHECK ALL`, `INFO`.
 
@@ -1473,8 +1465,8 @@ DefIconsCLI CHECK ALL [VERBOSE|QUIET]
 - Optional arguments: `VERBOSE` for more detail, or `QUIET` for problems
   and the summary only.
 - Default behaviour:
-  - read the active and persistent databases separately, check each, and
-    report whether they are identical, equivalent, different or not
+  - read the active and persistent databases separately, check each,
+    and report whether they are identical, equivalent, different or not
     comparable;
   - check the default icons and Default Tools they use, including icons
     present only in the current session;
@@ -1483,9 +1475,8 @@ DefIconsCLI CHECK ALL [VERBOSE|QUIET]
 - Changes data: no. It never repairs or deletes anything.
 - `TYPE` and `DATABASE` are not accepted.
 - Return codes: as for `CHECK`. A completed report can return 5 or 10
-  because warnings or errors were found. If DefIconsCLI rejects the
-  command or cannot finish checking, read the error message to find out
-  why.
+  because warnings or errors were found. If the command is rejected or
+  cannot complete the check, read the error message for the cause.
 
 Example:
 
@@ -1502,7 +1493,7 @@ Related: `CHECK`, `BACKUP`.
 
 #### BACKUP
 
-Purpose: back up a recognition database.
+Purpose: save a copy of a recognition database.
 
 Syntax:
 
@@ -1514,8 +1505,8 @@ DefIconsCLI BACKUP FILE=<backup-file> [DATABASE=<path>]
 - Optional arguments: `DATABASE`, the database to copy. Without it, the
   first database found in the usual order (normally
   `ENV:DefIcons.prefs`) is copied.
-- Default behaviour: check the database, make an exact copy if it is
-  valid, then compare the copy with the original.
+- Default behaviour: check that the database is valid, copy it exactly,
+  and compare the copy with the original.
 - Changes data: creates the backup file only.
 - Limits: databases up to 64 KB.
 - Restrictions: the backup file must not already exist, and its drawer
@@ -1534,7 +1525,7 @@ Related: `RESTORE`, `EXPORT INI`, `BACKUPICON`.
 
 #### RESTORE
 
-Purpose: restore a database backup.
+Purpose: put a database backup back in place.
 
 Syntax:
 
@@ -1552,20 +1543,20 @@ DefIconsCLI RESTORE FILE=<backup-file> [DATABASE=<path>] [DRYRUN|APPLY|SAVE]
   - `APPLY` restores the active database only (`ENV:DefIcons.prefs`).
   - `SAVE` restores `ENVARC:deficons.prefs` and then
     `ENV:DefIcons.prefs`.
-- With `DATABASE`: DefIconsCLI uses only that file as the destination,
-  whichever mode you give. `DRYRUN` still makes no configuration change.
-  If the explicit destination is the installed active database,
-  DefIconsCLI uses the active on-demand ENV: transaction handling; a
-  normal offline copy uses the ordinary file transaction. If you name
-  the installed active database explicitly, the saved database stays
-  unchanged as long as the two are separate files.
+- With `DATABASE`: only that one file is the destination, whichever mode
+  is given. `DRYRUN` still makes no configuration change. If the
+  explicit destination is the installed active database, DefIconsCLI uses
+  the active on-demand ENV: transaction handling; a normal offline copy
+  uses the ordinary file transaction. Naming the installed active
+  database explicitly leaves the saved database unchanged, provided
+  the two are separate files.
 - Changes data: yes, except with `DRYRUN`.
-- Safety: DefIconsCLI checks the backup before writing anything.
-  Ordinary file destinations use a checked temporary replacement. The
-  installed active database, including when named explicitly, is
-  restored using a verified write suited to the AmigaOS 3.2 on-demand
-  environment. If something goes wrong, DefIconsCLI tries to put the
-  original back and reports any recovery files.
+- Safety: the backup is checked before anything is written. Ordinary
+  file destinations use a checked temporary replacement. The installed
+  active database, including when named explicitly, is restored using
+  a verified write suited to the AmigaOS 3.2 on-demand environment.
+  If something fails, DefIconsCLI attempts to put the original back
+  and reports any recovery files.
 - Restrictions: the backup file cannot also be the destination.
 
 Examples:
@@ -1576,7 +1567,7 @@ DefIconsCLI RESTORE FILE=Work:DefIconsBackup/DefIcons-original.prefs SAVE
 DefIconsCLI RESTORE FILE=RAM:saved.prefs DATABASE=RAM:test.prefs
 ```
 
-If you want to restore only the installed active database, prefer `APPLY` without an
+To restore only the installed active database, prefer `APPLY` without an
 explicit destination. Preview the operation first:
 
 ```
@@ -1587,7 +1578,7 @@ DefIconsCLI RESTORE FILE=RAM:saved.prefs APPLY
 This does not change `ENVARC:` when the two installed copies are separate.
 Use `SAVE` without `DATABASE` to restore both.
 
-Warnings: `RESTORE` is designed to replace existing files. Make a new
+Warnings: `RESTORE` replaces existing files deliberately. Make a new
 `BACKUP` of the current database first if you might want it again. Only
 the recognition rules are restored; default icons are not changed.
 
@@ -1608,14 +1599,14 @@ These four commands share the same modes:
 - `DATABASE` may be combined with `DRYRUN` or `OUTPUT`, but not with
   `APPLY` or `SAVE`.
 
-All four commands check the entire resulting database before writing it.
-None of them changes any default icon. If the change you asked for is
-already present, there is no need to rewrite an unchanged file. `SAVE`
-may still synchronise the active and persistent copies when they differ.
+All four check the complete resulting database before writing it, and
+none of them changes any default icon. If the requested change is
+already present, an unchanged file need not be rewritten. `SAVE` may
+still synchronise the active and persistent copies when they differ.
 
 #### EXPORT INI
 
-Purpose: export recognition types as DefIcons INI text.
+Purpose: write recognition types as DefIcons INI text.
 
 Syntax:
 
@@ -1637,8 +1628,8 @@ DefIconsCLI EXPORT INI TYPE=mod >RAM:mod.ini
 ```
 
 Notes: the exported text contains no headings or reports. On the tested
-AmigaOS 3.2 Shell, however, `>` on its own also captures error messages.
-If you want to keep error messages out of the file, redirect them
+AmigaOS 3.2 Shell, however, `>` on its own also captures error
+messages. To keep any error messages out of the file, redirect them
 separately with `*>`, as shown in section 8.10. A single-type export
 contains the type's name, parent and rules only, not its children or
 icon.
@@ -1655,8 +1646,7 @@ The INI format in brief:
 
 Rule actions are `NAMEPATTERN`, `MATCH`, `SEARCH`, `SEARCHSKIPSPACES`,
 `FILESIZE`, `PROTECTION`, `ISASCII`, `MACROCLASS`, `OR` and `END`. The
-easiest way to see how these actions work is to export existing types
-and look at their rules.
+easiest way to learn them is to export existing types and study them.
 
 Related: `IMPORT INI`.
 
@@ -1673,15 +1663,14 @@ DefIconsCLI IMPORT INI FILE=<ini-file> [DATABASE=<path>]
   [OUTPUT=<prefs-file>|DRYRUN|APPLY|SAVE]
 ```
 
-The example spans three lines to make it easier to read. Type the
-command on one line.
+The command is shown on three lines for readability; type it on one.
 
 - Required arguments: the word `INI`, and `FILE`.
 - Optional arguments: one position or `REPLACE`; `DATABASE`; one mode.
 - Default behaviour: preview (`DRYRUN`).
 - For a `Scope=Type` file:
-  - if you do not give a position, the type becomes the last child of
-    the parent named in the file;
+  - with no position, the type is added as the last child of the parent
+    named in the file;
   - `FIRST` or `LAST` makes it the parent's first or last child;
   - `BEFORE=<type>` or `AFTER=<type>` places it next to a sibling with
     the same parent; `AFTER` places it after that sibling's children;
@@ -1689,7 +1678,7 @@ command on one line.
     name. Its spelling, position, parent and children are kept, and the
     parent in the file must match.
 - For a `Scope=Database` file, `REPLACE` is required and positions are
-  not allowed. DefIconsCLI rebuilds the entire database from the file.
+  not allowed. The whole database is rebuilt from the file.
 - Changes data: only with `OUTPUT`, `APPLY` or `SAVE`.
 - Refused: a new type whose name already exists (in any letter case); an
   unknown parent; an invalid file; positions combined with `REPLACE`.
@@ -1723,8 +1712,8 @@ DefIconsCLI DELETE TYPE=<name> [RECURSIVE] [DATABASE=<path>]
 
 - Required arguments: `TYPE`.
 - Optional arguments: `RECURSIVE`; `DATABASE`; one mode.
-- Default behaviour: preview. Without `RECURSIVE`, DefIconsCLI refuses
-  to delete a type that has children.
+- Default behaviour: preview. Without `RECURSIVE`, a type that has
+  children is refused.
 - `RECURSIVE` removes the type and every type below it. The preview
   lists them all.
 - Changes data: only with `OUTPUT`, `APPLY` or `SAVE`.
@@ -1738,7 +1727,7 @@ DefIconsCLI DELETE TYPE=dictest SAVE
 DefIconsCLI DELETE TYPE=basic RECURSIVE DATABASE=RAM:copy.prefs OUTPUT=RAM:nobasic.prefs
 ```
 
-Warnings: deleting types leaves their `def_` icons in place. Deleting
+Warnings: the `def_` icons of deleted types are not removed. Deleting
 a type and importing it again later puts it at the end of its parent
 unless you give a position, which may change which files it recognises.
 
@@ -1759,9 +1748,9 @@ DefIconsCLI MOVE TYPE=<name> [PARENT=<parent>]
 - Required arguments: `TYPE`, and at least one of `PARENT` or a
   position.
 - Optional arguments: `PARENT`; one position; `DATABASE`; one mode.
-- Default behaviour: preview. If you give `PARENT` but no position, the
-  type becomes the new parent's last child. If you give a position but
-  no `PARENT`, the type stays under its current parent.
+- Default behaviour: preview. With `PARENT` but no position, the type
+  becomes the new parent's last child. With a position but no `PARENT`,
+  it stays under its current parent.
 - The type's children always move with it.
 - Changes data: only with `OUTPUT`, `APPLY` or `SAVE`.
 - Restrictions: a type cannot be moved below one of its own children. A
@@ -1797,7 +1786,7 @@ DefIconsCLI RENAME TYPE=<name> NEWNAME=<new-name> [DATABASE=<path>]
 - Default behaviour: preview. The type keeps its rules, position, parent
   and children.
 - Valid names: printable characters only, up to 255 characters, without
-  `/` or `:`, and not matching another type's name, regardless of case. Changing
+  `/` or `:`, and not the same as another type ignoring case. Changing
   only the letter case, such as `wav` to `WAV`, is allowed.
 - Changes data: only with `OUTPUT`, `APPLY` or `SAVE`.
 
@@ -1809,33 +1798,33 @@ DefIconsCLI RENAME TYPE=dictest NEWNAME=dicttest SAVE
 ```
 
 Warnings: the `def_` icon is not renamed. After renaming, the type uses
-the icon matching its new name if one exists, otherwise it inherits its
-parent's icon. Rename or recreate the icon yourself if needed.
+the icon matching its new name if one exists, otherwise it inherits
+from its parent. Rename or recreate the icon yourself if needed.
 
 Related: `MOVE`, `CLONEICON`, `SETICON`.
 
 ### 8.7 Manage default icons
 
 These commands work on the `def_<type>.info` files in `ENV:Sys` and
-`ENVARC:Sys`. They all follow the rules below except for `BACKUPICON`,
-which makes a copy and has no modes:
+`ENVARC:Sys`. Apart from `BACKUPICON`, which simply makes a copy and has
+no modes, they share the following rules:
 
 - No mode, or `DRYRUN`: preview only.
 - `APPLY` changes `ENV:Sys` only; `SAVE` changes `ENVARC:Sys` first and
   then `ENV:Sys`.
 - `DATABASE` is not accepted; the installed database is always used to
   find parents for inheritance.
-- If the type already has a dedicated icon in the scope you are
-  changing, `REPLACE` is required. For `SETICON`, `SETTOOL`,
-  `SETTOOLTYPE` and `DELETETOOLTYPE` it is required even for a `DRYRUN`
-  preview. `RESTOREICON` previews without it, but refuses to restore
-  with `APPLY` or `SAVE` unless you give it. `CLONEICON` never replaces,
-  and `DELETEICON` does not accept `REPLACE`.
+- If the type already has a dedicated icon in the place being changed,
+  `REPLACE` is required. For `SETICON`, `SETTOOL`, `SETTOOLTYPE` and
+  `DELETETOOLTYPE` it is required even for a `DRYRUN` preview.
+  `RESTOREICON` previews without it, but refuses to restore with
+  `APPLY` or `SAVE` unless it is given. `CLONEICON` never replaces, and
+  `DELETEICON` does not accept `REPLACE`.
 - Commands that create or modify an icon create a dedicated icon if
-  needed. When a command keeps existing settings, it takes them from the
-  icon the type currently uses. The parent's icon is not changed.
-  `DELETEICON` removes a dedicated icon from the selected scope or
-  scopes; `BACKUPICON` does not change installed icons.
+  needed. Where the command preserves existing settings, these
+  come from the icon the type currently uses. The parent's icon is
+  not changed. `DELETEICON` removes a dedicated icon from the selected
+  scope or scopes; `BACKUPICON` does not change installed icons.
 - Type names containing `/`, `\`, `:`, `*`, `?` or `#` are refused,
   because they cannot form a safe icon file name.
 
@@ -1855,7 +1844,7 @@ DefIconsCLI CLONEICON TYPE=<name> [DRYRUN|APPLY|SAVE]
   `def_project.info` or `def_tool.info`, byte for byte.
 - With `SAVE`, DefIconsCLI creates the persistent icon first and verifies
   the active icon. If the on-demand environment already supplies the
-  correct icon, DefIconsCLI does not need a separate active write.
+  correct icon, no separate active write is needed.
 - Restrictions: both active and persistent destinations are checked
   before copying. The command refuses an existing dedicated icon in
   either scope, even with `APPLY` or `DRYRUN`. It never overwrites a
@@ -1886,8 +1875,8 @@ DefIconsCLI SETICON TYPE=<name> ICON=<path> [DRYRUN|APPLY|SAVE]
 - Optional arguments: one mode; `REPLACE`; `USESOURCE`.
 - Default behaviour: preview. When applied, the picture (normal and
   selected images, including NewIcons and colour icon images) and the
-  icon type come from your icon. DefIconsCLI keeps the Default Tool and
-  Tool Types that the type already uses.
+  icon type come from your icon. The Default Tool and Tool Types that
+  the type already uses are kept.
 - `USESOURCE` takes the Default Tool and Tool Types from your icon as
   well.
 - Requirements: `icon.library` V44 or later.
@@ -1900,9 +1889,9 @@ DefIconsCLI SETICON TYPE=wav ICON=Work:Icons/MyWave.info SAVE REPLACE
 DefIconsCLI SETICON TYPE=wav ICON=Work:Icons/MyWave.info SAVE USESOURCE
 ```
 
-Warnings: when DefIconsCLI replaces an existing dedicated icon, it keeps
-a backup copy and shows its location in the report. Make your own backup
-with `BACKUPICON` as well.
+Warnings: when an existing dedicated icon is replaced, a backup copy is
+kept and its location is shown in the report. Make your own backup with
+`BACKUPICON` as well.
 
 Related: `BACKUPICON`, `RESTOREICON`, `SETTOOL`.
 
@@ -1918,13 +1907,13 @@ DefIconsCLI DELETEICON TYPE=<name> [DRYRUN|APPLY|SAVE]
 ```
 
 - Required arguments: `TYPE`.
-- Default behaviour: preview the removal and show which icon the type
-  will inherit afterwards.
+- Default behaviour: preview, naming the icon that will be inherited
+  afterwards.
 - `APPLY` removes only the active icon, and is refused if a permanent
   dedicated icon exists (section 6.7). `SAVE` removes both.
 - `REPLACE` is not accepted.
-- If the type has no dedicated icon, the report says that there is no
-  need to change anything.
+- If the type has no dedicated icon, the report says that no change is
+  necessary.
 - Changes data: yes, with `APPLY` or `SAVE`. Recognition rules are not
   changed.
 
@@ -1973,7 +1962,7 @@ Related: `RESTOREICON`, `BACKUP`.
 
 #### RESTOREICON
 
-Purpose: restore an icon backup as a type's dedicated icon.
+Purpose: put an icon backup back as a type's dedicated icon.
 
 Syntax:
 
@@ -1983,15 +1972,13 @@ DefIconsCLI RESTOREICON TYPE=<name> FILE=<backup> [DRYRUN|APPLY|SAVE]
 ```
 
 - Required arguments: `TYPE` and `FILE`.
-- Default behaviour: preview. DefIconsCLI checks that the backup is a
-  valid icon.
-- Behaviour: DefIconsCLI installs the complete backup byte for byte,
-  including the picture, Default Tool, Tool Types and other icon
-  settings.
+- Default behaviour: preview. The backup is checked to be a valid icon.
+- Behaviour: the complete backup, including picture, Default Tool, Tool
+  Types and other icon settings, is installed byte for byte.
 - `REPLACE` is required to restore over an existing dedicated icon with
   `APPLY` or `SAVE`. A `DRYRUN` preview does not need it, so include
-  `REPLACE` in the preview if you plan to use it when restoring the
-  icon.
+  `REPLACE` in the preview if you intend to use it for the real
+  restore.
 
 Example:
 
@@ -1999,8 +1986,8 @@ Example:
 DefIconsCLI RESTOREICON TYPE=mod FILE=Work:DefIconsBackup/def_mod.info SAVE REPLACE
 ```
 
-Notes: the restored icon is always dedicated to the type, even if you
-backed up an inherited icon.
+Notes: the restored icon is always dedicated to the type, even if the
+backup was taken from an inherited icon.
 
 Related: `BACKUPICON`, `DELETEICON`.
 
@@ -2022,9 +2009,8 @@ DefIconsCLI SETTOOL TYPE=<name> {TOOL=<path>|CLEAR} [DRYRUN|APPLY|SAVE]
 - Required arguments: `TYPE`, and either `TOOL` or `CLEAR`.
 - `TOOL=<path>` sets the program used to open files of this type.
 - `CLEAR` removes the Default Tool. Workbench will then have no program
-  to open files of this type when you double-click them.
-- Default behaviour: preview. DefIconsCLI keeps everything else in the
-  icon.
+  with which to open files of this type when they are double-clicked.
+- Default behaviour: preview. Everything else in the icon is kept.
 - A missing program produces a warning but does not stop the change.
 - Requirements: `icon.library` V44 or later.
 
@@ -2057,10 +2043,10 @@ DefIconsCLI SETTOOLTYPE TYPE=<name> KEY=<key>
   - `DISABLE` puts an existing entry in brackets, such as `(KEY=value)`,
     so programs ignore it;
   - `ENABLE` removes the brackets again.
-- Default behaviour: preview. DefIconsCLI keeps the other Tool Types,
-  their order and the rest of the icon.
-- Keys: matched regardless of case; up to 127 printable characters; no
-  spaces, `=`, `(` or `)`.
+- Default behaviour: preview. Other Tool Types, their order and the rest
+  of the icon are kept.
+- Keys: matched regardless of case; up to 127 printable characters;
+  no spaces, `=`, `(` or `)`.
 - Values: up to 1023 characters. Quote values containing spaces.
 - Refused: keys `IM1` to `IM8`, which hold NewIcons picture data;
   `ENABLE` or `DISABLE` for a key that does not exist; a key that
@@ -2093,9 +2079,9 @@ DefIconsCLI DELETETOOLTYPE TYPE=<name> KEY=<key> [DRYRUN|APPLY|SAVE]
 ```
 
 - Required arguments: `TYPE` and `KEY`.
-- Default behaviour: preview. The command removes the entry whether it
-  is enabled or disabled. If the key does not exist, nothing happens and
-  the command succeeds.
+- Default behaviour: preview. Removes the entry whether it is enabled or
+  disabled. If the key does not exist, nothing happens and the command
+  succeeds.
 
 Example:
 
@@ -2120,8 +2106,8 @@ Related: `SETTOOLTYPE`.
 
 ### 8.10 Return codes
 
-DefIconsCLI sets the standard AmigaDOS return code. You can test it in
-scripts with `If WARN` or `If ERROR`.
+DefIconsCLI sets the standard AmigaDOS return code, which scripts can
+test with `If WARN` or `If ERROR`.
 
 - 0: success, a successful preview, or nothing needed to be done.
 - 5 (WARN): a warning or non-matching result, such as `CHECK` warnings,
@@ -2134,10 +2120,10 @@ scripts with `If WARN` or `If ERROR`.
 - 20 (FAIL): not enough memory, or the running system does not provide
   the identification service needed by `TEST`.
 
-DefIconsCLI sends messages to the Shell's error output where AmigaOS
-provides one. On the tested AmigaOS 3.2 Shell, an ordinary `>`
-redirection captures both the normal output and the messages. To keep an
-exported file free of messages, redirect them separately with `*>`:
+Messages are sent to the Shell's error output where AmigaOS provides
+one. On the tested AmigaOS 3.2 Shell, an ordinary `>` redirection
+captures both the normal output and the messages. To keep an exported
+file free of messages, redirect them separately with `*>`:
 
 ```
 DefIconsCLI EXPORT INI >RAM:all.ini *>RAM:errors.txt
@@ -2156,18 +2142,19 @@ DefIconsCLI is designed to avoid damaging your configuration:
   updates use verified writes suitable for the on-demand environment.
   DefIconsCLI checks the result and avoids redundant active icon writes
   when the intended icon is already available.
-- If something goes wrong part-way through a change, DefIconsCLI tries
-  to put the original files back and reports the result.
-- Backup and output files are never written over existing files (except
-  `BACKUPICON REPLACE`), and are not allowed inside `ENV:` or `ENVARC:`.
+- If a change fails part-way, DefIconsCLI tries to put the original
+  files back and reports the result.
+- Backup and output files are never written over existing files
+  (except `BACKUPICON REPLACE`), and are not allowed inside `ENV:` or
+  `ENVARC:`.
 - `REPLACE` is required to replace an existing dedicated icon with
-  `SETICON`, `SETTOOL`, `SETTOOLTYPE`, `DELETETOOLTYPE` or
-  `RESTOREICON`. `CLONEICON` never overwrites, and `DELETEICON` does not
-  accept `REPLACE`. See section 8.7 for preview behaviour.
+  `SETICON`, `SETTOOL`, `SETTOOLTYPE`, `DELETETOOLTYPE` or `RESTOREICON`.
+  `CLONEICON` never overwrites, and `DELETEICON` does not accept `REPLACE`.
+  See section 8.7 for preview behaviour.
 
-These safeguards have been tested, but they cannot cover everything. For
-example, a power cut or a filing system fault can occur while writing.
-Keep your own backups.
+These safeguards have been tested, but they cannot protect against
+every possibility, such as a power cut or a fault in a filing system
+during writing. Keep your own backups.
 
 ### 9.2 What to back up
 
@@ -2194,15 +2181,14 @@ Before making changes, back up:
 
 If your active and persistent settings differ, keep separate backups
 before changing them. For the saved database, use `BACKUP` with
-`DATABASE=ENVARC:deficons.prefs`. For a saved icon, use `BACKUPICON`
-with `SCOPE=PERSISTENT`. To back up the active copies specifically, use
+`DATABASE=ENVARC:deficons.prefs`. For a saved icon, use `BACKUPICON` with
+`SCOPE=PERSISTENT`. To explicitly back up the active copies, use
 `DATABASE=ENV:DefIcons.prefs` or `SCOPE=ACTIVE` respectively. Choose
-separate, new backup file names. Make a note of whether each icon is
-dedicated or inherited so you can restore its original inheritance
-state.
+separate, new backup file names. Record whether each icon is dedicated
+or inherited so that you can restore its original inheritance state.
 
-Keep backups on a disk other than the RAM Disk, as AmigaOS clears the
-RAM Disk when you restart the Amiga.
+Store backups on a disk other than the RAM Disk, which is cleared when
+the Amiga is restarted.
 
 ### 9.3 Restoring
 
@@ -2240,11 +2226,10 @@ Always read the `DRYRUN` preview first.
 ### 9.5 Copies kept by icon commands
 
 Before an icon command replaces an existing dedicated icon, DefIconsCLI
-copies the original and checks the copy. If DefIconsCLI keeps a copy
-after the command finishes, the report shows its location as
-`Active backup` or `Persistent backup`. DefIconsCLI does not remove
-these copies automatically. They are useful for recovery, but are not a
-substitute for your own backups.
+copies the original and checks the copy. Where a copy is kept after the
+command finishes, the report shows its location as `Active backup` or
+`Persistent backup`. Such copies are not removed automatically. They are
+useful for recovery, but are not a substitute for your own backups.
 
 ### 9.6 Recovery files after a failure
 
@@ -2263,11 +2248,11 @@ delete them until you have checked that your configuration is correct,
 for example with `CHECK ALL` and `INFO`. If in doubt, restore your own
 backup first.
 
-Sometimes a completed change may leave a temporary file or drawer that
-DefIconsCLI cannot remove. Read the cleanup warning and inspect the
-reported location before removing anything. A cleanup warning does not
-necessarily mean the change failed. Check both the reported transaction
-outcome and the return code.
+A completed change may occasionally leave a temporary file or drawer
+that cannot be removed. Read the cleanup warning and inspect the
+reported location before removing anything. A cleanup warning need not
+mean that the change failed. Check both the reported transaction outcome
+and the return code.
 
 ### 9.7 Incompatible database files
 
@@ -2279,37 +2264,35 @@ database comes from another system. See section 10.4.
 
 ### 10.1 "Unsupported installed Workbench"
 
-DefIconsCLI either found an installed Workbench older than V47 or could
-not open the required library. It refused the operational command before
-reading or changing your configuration. Use the supported AmigaOS 3.2
+The program found an installed Workbench older than V47, or could not
+open the required library, and refused the operational command before
+reading or changing the configuration. Use the supported AmigaOS 3.2
 Workbench V47 environment. Later versions pass the check but are
-unverified. Do not use `UNSAFE` to get past this check on an older
-system.
+unverified. Do not use `UNSAFE` to get past this check on an older system.
 
 ### 10.2 The database cannot be found
 
 Without `DATABASE`, DefIconsCLI looks for `ENV:DefIcons.prefs`, then
-`ENVARC:deficons.prefs`, then `SYS:Prefs/Env-Archive/deficons.prefs`. If
-it cannot find any of these files, the DefIcons preferences have
-probably never been saved, or `ENV:` or `ENVARC:` is not assigned. Check
-the assigns with:
+`ENVARC:deficons.prefs`, then `SYS:Prefs/Env-Archive/deficons.prefs`.
+If none exists, the DefIcons preferences have probably never been saved,
+or `ENV:` or `ENVARC:` is not assigned. Check the assigns with:
 
 ```
 Assign
 ```
 
-If you have a backup, restore it with `RESTORE ... SAVE`. The usual
-commands for editing the installed database need `ENV:DefIcons.prefs` to
-be available.
+If you have a backup, restore it with `RESTORE ... SAVE`. Regular
+installed database editing commands need `ENV:DefIcons.prefs` to be
+available.
 
 ### 10.3 A file is not recognised, or is recognised as the wrong type
 
 1. Run `DefIconsCLI TEST <file>` to see the current result.
 2. Use `EXPORT INI TYPE=<type>` to read the rules of the type you
    expected.
-3. Check the type's parent with `INFO`. DefIcons only tries a child type
-   if its parent's rules matched. For example, it only tries types under
-   `ascii` for text files.
+3. Check the type's parent with `INFO`. A child type is only tried if
+   the parent's rules matched; for example, types under `ascii` are only
+   tried for text files.
 4. Check the order and the more specific types. An earlier sibling with
    a broader rule may match first, and a child type may claim the file
    before you expect it to. For example, on a standard installation a
@@ -2321,12 +2304,12 @@ be available.
 ### 10.4 The database is reported as invalid or incompatible
 
 DefIconsCLI is designed for the database layout used by AmigaOS 3.2.
-DefIconsCLI may reject files from another DefIcons release or operating
-system, for example if they contain duplicate type names or unsupported
-rule actions. A structurally valid file may still be incompatible with
-the native Default Icons Preferences editor.
+Files from another DefIcons release or operating system may be rejected,
+for example because of duplicate type names or unsupported rule actions.
+A structurally valid file may still be incompatible with the native
+Default Icons Preferences editor.
 
-Do not try to use an incompatible file as your installed database. Use a backup
+Do not try to use such a file as your installed database. Use a backup
 made on this system, or rebuild the configuration with the Default Icons
 Preferences editor.
 
@@ -2335,43 +2318,45 @@ reported test with an AmigaOS 4.1 database resulted in a Guru Meditation
 when selecting the `country` type in the AmigaOS 3.2 Default Icons
 Preferences editor. Later controlled tests localised the problem to the
 Advanced Settings view of the editor. Do not load unfamiliar databases
-into the installed preferences editor just because their file format can be parsed.
+into the installed preferences editor merely because their file format
+can be parsed.
 
 The `country` rule contains 42 raw data bytes which expand to 132
-characters when displayed with escapes. This expansion could explain the
-compatibility problem, but the exact internal fault has not been
-established.
+characters when displayed with escapes. This expansion is a plausible
+cause of the compatibility problem; the exact internal fault has not
+been established.
 
 DefIconsCLI uses a conservative limit of 80 escaped characters per
 variable recognition operand when generating an edited database. This is
 not a universal DefIcons file-format limit. `CHECK` can report operands
-that exceed it, and you can still inspect or export a structurally valid database without changing it. A targeted leaf `DELETE` or `IMPORT INI ...
+that exceed it, and a structurally valid database may still be inspected
+or exported without alteration. A targeted leaf `DELETE` or `IMPORT INI ...
 REPLACE` can repair an offending rule or type if the entire resulting
 database satisfies the safeguard. Other incompatible records must not
 remain in the output.
 
-Use a separate backup. Where possible, inspect an independent copy with
+Use a separate backup and prefer inspecting an independent copy with
 `CHECK DATABASE=<path>` before opening it in the native editor. For the
 investigation and the exact limit calculation, see sections 8.4 and 14.6
 of the [DefIcons Technical Reference](DefIcons_Technical_Reference.md).
 
 ### 10.5 Changes disappear after a restart
 
-If you made the change with `APPLY`, it only affects the current session.
+If the change was made with `APPLY`, it only affects the current session.
 Repeat it with `SAVE`, using `REPLACE` for an existing dedicated icon
 where the command requires it. Use `CHECK ALL` to see whether the active and
 persistent databases differ.
 
 ### 10.6 A saved change does not appear in Workbench
 
-Even though the files have changed, Workbench may still show icons it
+The files have been changed, but Workbench may still be showing icons it
 loaded earlier. Choose Update from the Window menu for the drawer, or
 close and reopen it. Use `TEST` to confirm what DefIcons now reports. If
 necessary, restart the Amiga. See section 6.8.
 
 ### 10.7 ENV: and ENVARC: show different contents
 
-This difference is often normal:
+This is often normal:
 
 - With the AmigaOS 3.2 on-demand environment, `ENV:Sys` lists only the
   icons that have been used so far (section 6.2).
@@ -2392,9 +2377,9 @@ with `SETICON`.
 ### 10.9 Common CHECK findings
 
 - `Default Tool: <unset>; associated project files may not open`:
-  Workbench has no program to open these files when you double-click
-  them. Set a tool with `SETTOOL` if you want one. On a standard
-  installation several types have no Default Tool.
+  Workbench has no program with which to open these files when they are
+  double-clicked. Set a tool with `SETTOOL` if you want one. On a
+  standard installation several types have no Default Tool.
 - "Default Tool location could not be accessed": the program's volume is
   not available, or the path is wrong. The path is reported as
   unverified, not missing.
@@ -2442,9 +2427,10 @@ with `SETICON`.
 ### 10.11 Protected files and drawers
 
 If a database or icon is protected against writing or deletion, or the
-disk is write-protected, the change fails with a DOS error. DefIconsCLI
-tries to put the original back. Check the protection bits with `List`
-and change them with `Protect` if appropriate, then try again.
+disk is write-protected, the change fails with a DOS error, and
+DefIconsCLI tries to put the original back. Check the protection bits
+with `List` and change them with `Protect` if appropriate, then try
+again.
 
 When a volume is not mounted, DefIconsCLI reports an error instead of
 opening a "Please insert volume" requester.
@@ -2469,8 +2455,8 @@ Compatibility:
 Behaviour:
 
 - DefIconsCLI does not tell the running DefIcons system or Workbench to
-  reload. Changes took effect immediately on the tested systems, but
-  this is not guaranteed (section 6.8).
+  reload. Immediate effect was observed on the tested systems but is not
+  guaranteed (section 6.8).
 - A type that is not already at the top level cannot be moved to the top
   level.
 - Renaming, moving or deleting a type never renames, moves or deletes
@@ -2487,9 +2473,9 @@ Behaviour:
   not evaluate recognition rules itself. The exact meaning of some
   rarely used rule settings has not been fully established, although
   they are always preserved exactly.
-- DefIconsCLI cannot check Default Tools given without a full path.
-- DefIconsCLI cannot fully protect against a power cut or system failure
-  during a change.
+- Default Tools given without a full path cannot be checked.
+- A power cut or system failure during a change cannot be fully guarded
+  against.
 
 Not yet verified for this release:
 
@@ -2497,48 +2483,44 @@ Not yet verified for this release:
   changes have been checked on an emulated Amiga, but not repeated on
   real hardware.
 - Low-stack invocation through `Execute` has not been verified with the
-  final 1.0.0 build. Starting the program directly from the Shell with
-  automatic stack allocation has been verified (section 2.2). This is a
-  limitation of the testing. It does not mean you need to increase the
-  stack for ordinary Shell use.
+  final 1.0.0 build. Direct Shell startup with automatic stack allocation
+  has been verified (section 2.2). This is a testing limitation, not a
+  requirement to increase the stack for ordinary Shell use.
 
 ## 12. Glossary
 
-- Active: The settings currently in use, held in `ENV:`. Lost at restart
-  unless saved.
+- Active: The settings in use now, held in `ENV:`. Lost at restart unless
+  saved.
 - APPLY: DefIconsCLI mode that changes the active settings only.
-- Assign: A logical name such as `ENV:` or `C:` that stands for a
-  directory.
-- Child type: A type placed under another type in the DefIcons family
-  tree.
+- Assign: A logical name such as `ENV:` or `C:` that stands for a directory.
+- Child type: A type placed under another type in the DefIcons family tree.
 - Dedicated icon: A default icon belonging to one type, such as
   `def_wav.info` for `wav`.
-- Default icon: An icon supplied by DefIcons for files that have no
-  `.info` file.
-- Default Tool: The program, stored in a Project icon, that opens the
-  file when it is double-clicked.
+- Default icon: An icon supplied by DefIcons for files that have no `.info`
+  file.
+- Default Tool: The program, stored in a Project icon, that opens the file
+  when it is double-clicked.
 - DefIcons: The AmigaOS program (`C:DefIcons`) that identifies files and
   supplies default icons.
 - DRYRUN: DefIconsCLI mode that previews a change without making it.
 - `ENV:`: The working environment directory, normally `RAM:ENV`.
 - `ENVARC:`: The permanent environment directory, normally
   `SYS:Prefs/Env-Archive`.
-- Inherited icon: An icon a type shares with a parent or another
-  ancestor because it has no icon of its own.
+- Inherited icon: An icon that a type borrows from a parent or other
+  ancestor because it has none of its own.
 - INI file: The plain-text format DefIconsCLI uses to export and import
   recognition types.
 - Parent type: The type directly above another type in the family tree.
 - Persistent: The saved settings in `ENVARC:`, which survive a restart.
 - Project icon: An icon representing a document or data file.
-- Protection bits: File attributes, such as read, write, execute and
-  delete, shown by `List` and changed by `Protect`.
-- Recognition database: The DefIcons preference file that holds all
-  types and their rules.
-- Recognition rule: A test, such as a file name pattern or bytes at a
-  fixed position, that decides whether a file belongs to a type.
+- Protection bits: File attributes, such as read, write, execute and delete,
+  shown by `List` and changed by `Protect`.
+- Recognition database: The DefIcons preference file holding all types and
+  their rules.
+- Recognition rule: A test, such as a file name pattern or bytes at a fixed
+  position, that decides whether a file belongs to a type.
 - Root type: A type at the top of the family tree, usually `project`.
-- SAVE: DefIconsCLI mode that changes the persistent and active
-  settings.
+- SAVE: DefIconsCLI mode that changes the persistent and active settings.
 - Startup-Sequence: The script in `S:` that AmigaOS runs when it starts.
 - Tool icon: An icon representing a program.
 - Tool Types: Lines of text in an icon that pass settings to a program.
@@ -2554,13 +2536,13 @@ Project website:
 https://github.com/Kwezza/DefIconsCLI
 ```
 
-If you find a problem, please report it through the project website. Include the
+Please report problems through the project website. Include the
 DefIconsCLI version shown by `Version C:DefIconsCLI`, your AmigaOS
 version, the exact command you typed, and the full output.
 
-DefIconsCLI is released under the MIT License. You can find the licence
-in the `LICENSE` file supplied with DefIconsCLI and in the project
-repository. It is also reproduced here:
+DefIconsCLI is released under the MIT License. The licence is in the
+file `LICENSE` supplied with DefIconsCLI and in the project repository,
+and is reproduced here:
 
 ```
 MIT License
@@ -2590,4 +2572,3 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 DefIconsCLI is an independent utility. DefIcons, the Default Icons
 Preferences editor, Workbench and AmigaOS are not part of DefIconsCLI
 and are not included with it.
-

@@ -4,9 +4,9 @@ Version 1.0.0 for AmigaOS 3.2
 
 By Kerry Thompson
 
-This guide explains how to install DefIconsCLI and use it to manage the way Workbench recognises and opens files. It includes practical examples for the most common tasks.
+This guide explains how to install DefIconsCLI and use it to manage the way Workbench recognises and opens files. It includes examples for the most common tasks.
 
-If you need the complete command syntax, more detailed explanations of how the program works or information about unusual configurations, see the [full reference manual](DefIconsCli_Manual_style1.md).
+If you need the complete command syntax, more detailed explanations of how the program works or information about unusual configurations, see the full reference manual at github.com/Kwezza/DefIconsCLI/blob/main/docs/DefIconsCli_Manual.md
 
 ## Contents
 
@@ -55,15 +55,13 @@ DefIconsCLI requires:
 - A Motorola 68000 processor or better.
 - The standard AmigaOS libraries, including `icon.library`.
 
-DefIcons itself must be installed and running if you want to identify files with `TEST` or see the effects of your changes in Workbench.
+DefIcons itself must be installed and running if you want to identify files or see the effects of your changes in Workbench.
 
-You do not need a maths coprocessor or any additional third-party software. DefIconsCLI automatically allocates the stack it needs when run normally from the Shell.
+The program has been tested on an emulated 68000 Amiga with 2 MB of Chip RAM and 8 MB of Fast RAM. Earlier builds were also tested on a real Amiga 600 with a 68040 accelerator. It needs at least 300KB free to work.
 
-The program has been tested on an emulated 68000 Amiga with 2 MB of Chip RAM and 8 MB of Fast RAM. Earlier builds were also tested on a real Amiga 600 with a 68040 accelerator. No formal minimum memory requirement has been established.
+Earlier versions of AmigaOS are not supported. Later Workbench versions pass the version check but have not been verified.
 
-Earlier versions of AmigaOS are not supported. Later Workbench versions pass the version check but have not been independently verified.
-
-See section 2 of the [full reference manual](DefIconsCli_Manual_style1.md#2-system-requirements) for detailed compatibility and testing information.
+See section 2 of the [full reference manual](DefIconsCli_Manual.md#2-system-requirements) for detailed compatibility and testing information.
 
 ## 3. Installation
 
@@ -529,7 +527,7 @@ DefIconsCLI IMPORT INI FILE=Work:DefIconsBackup/all-types.ini REPLACE SAVE
 
 **This replaces the entire recognition database.** Default icons are not included in the export and must be copied separately.
 
-If you want to experiment with a database without changing the installed configuration, use `DATABASE` to select a source copy and `OUTPUT` to create a new database file. See the [full reference manual](DefIconsCli_Manual_style1.md#717-experiment-safely-on-a-copy) for examples.
+If you want to experiment with a database without changing the installed configuration, use `DATABASE` to select a source copy and `OUTPUT` to create a new database file. See the [full reference manual](DefIconsCli_Manual.md#717-experiment-safely-on-a-copy) for examples.
 
 ## 9. Backups and recovery
 
@@ -583,7 +581,7 @@ DefIconsCLI RESTOREICON TYPE=wav FILE=Work:DefIconsBackup/wav-original.info SAVE
 
 If the type originally inherited its icon in both configurations, use `DELETEICON ... SAVE` instead to remove the dedicated icon and return it to inheritance.
 
-If you had separate active and saved database backups before a change, restore the saved database first using `SAVE`, then restore the active database using `APPLY`. Icon inheritance can also differ between the two configurations; see the [recovery examples in the full manual](DefIconsCli_Manual_style1.md#718-restore-earlier-backups) before restoring such a setup.
+If you had separate active and saved database backups before a change, restore the saved database first using `SAVE`, then restore the active database using `APPLY`. Icon inheritance can also differ between the two configurations; see the [recovery examples in the full manual](DefIconsCli_Manual.md#718-restore-earlier-backups) before restoring such a setup.
 
 After restoring, run `CHECK ALL` and check the result in Workbench.
 
@@ -667,7 +665,7 @@ If the report cannot verify the location of a Default Tool, check the path and w
 
 Do not attempt to use a database from another operating system or DefIcons version simply because its format appears similar.
 
-In particular, AmigaOS 4 databases can cause problems in the AmigaOS 3.2 Default Icons Preferences editor. Use a compatible backup and read the [full reference manual](DefIconsCli_Manual_style1.md#104-the-database-is-reported-as-invalid-or-incompatible) for more information.
+In particular, AmigaOS 4 databases can cause problems in the AmigaOS 3.2 Default Icons Preferences editor. Use a compatible backup and read the [full reference manual](DefIconsCli_Manual.md#104-the-database-is-reported-as-invalid-or-incompatible) for more information.
 
 ### Unsupported Workbench version
 
@@ -677,7 +675,7 @@ DefIconsCLI requires Workbench V47. Do not bypass the version check on an older 
 
 The following documents are available from the [DefIconsCLI project website](https://github.com/Kwezza/DefIconsCLI):
 
-- [Full reference manual](DefIconsCli_Manual_style1.md): detailed command syntax, worked examples, safety information, compatibility testing and known limitations.
+- [Full reference manual](DefIconsCli_Manual.md): detailed command syntax, worked examples, safety information, compatibility testing and known limitations.
 - [Command List](CommandList.md): a compact reference to all supported commands and options.
 - [DefIcons Technical Reference](DefIcons_Technical_Reference.md): an independent technical resource covering the recognition database format, default icons and AmigaOS behaviour.
 
