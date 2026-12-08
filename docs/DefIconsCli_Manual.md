@@ -2,17 +2,135 @@
 
 Version 1.0.0 for AmigaOS 3.2 (Workbench V47)
 
-This is the user manual for DefIconsCLI 1.0.0. The Shell command
-`Version C:DefIconsCLI` identifies it as `DefIconsCLI 1.0 (4.12.2026)`;
-the program's reports use version number 1.0.0. The information in this
-manual has been checked against the program source and test reports.
-Where something has not been verified, the manual makes that clear.
+Use DefIconsCLI from the Amiga Shell to see how DefIcons recognises a
+file, change the icon or program it uses in Workbench, or add rules for
+a new file type. The Quick Start below walks you through these tasks.
 
 For a shorter syntax reference, see the [Command List](CommandList.md).
 For details of the database format and how AmigaOS handles it, see the
 [DefIcons Technical Reference](DefIcons_Technical_Reference.md).
 
+## Quick Start
+
+### 1. Open a Shell
+
+Use AmigaOS 3.2 (Workbench V47) with DefIcons running. If you unpacked
+`DefIconsCLI` to the RAM Disk, copy it to `C:` to run it from any Shell.
+
+```
+Copy RAM:DefIconsCLI C:
+DefIconsCLI LIST
+```
+
+`LIST` shows the file types DefIcons knows about. Type `DefIconsCLI HELP`
+for the built-in command reference.
+
+### 2. Check a file
+
+Replace the example path with a file on your Amiga. Quote paths that
+contain spaces.
+
+```
+DefIconsCLI TEST "Work:Audio/My Sample.wav"
+```
+
+`TEST` shows the recognised type, icon and Default Tool. If it reports
+`Real .info file: Yes`, Workbench uses the file's own icon. To try a
+default icon change, choose a file without its own `.info` and select
+**Show All Files** in its Workbench drawer.
+
+If `TEST` reports `wav`, run `DefIconsCLI INFO TYPE=wav` to see the
+current and saved icons and their Default Tools.
+
+### 3. Try a different Default Tool
+
+Replace `Work:Audio/Player` with the full path to your player. If `INFO`
+shows `Own` for either icon, back up the dedicated icon and add `REPLACE`
+to the command, including the preview. See [What to back up](#92-what-to-back-up).
+
+```
+DefIconsCLI SETTOOL TYPE=wav TOOL=Work:Audio/Player DRYRUN
+```
+
+Read the preview, then repeat with `APPLY` in place of `DRYRUN` to try it
+until you restart. In Workbench, choose **Update** from the **Window**
+menu and double-click your test file. To keep the change, preview again
+with `DRYRUN REPLACE`, then repeat with `SAVE REPLACE`.
+
+### 4. Export an INI file and import a new type
+
+Use `LIST` to check that `mod` exists, `quicknote` is unused and `ascii`
+is a child of `project`. Export `mod` to use as a template.
+
+```
+DefIconsCLI EXPORT INI TYPE=mod >RAM:quicknote.ini *>RAM:quicknote-errors.txt
+```
+
+If the export succeeds, open `RAM:quicknote.ini` in a text editor and
+change `Name=` to `quicknote`, `Parent=` to `project` and replace the
+`[Rules]` section as shown below. This matches file names ending in
+`.quicknote`.
+
+```ini
+[DefIcons]
+Version=1
+Scope=Type
+
+[Type]
+Name=quicknote
+Parent=project
+
+[Rules]
+Rule1=NAMEPATTERN,"#?.quicknote"
+Rule2=END
+```
+
+Preview inserting the new type before the general `ascii` rule so
+DefIcons tries `quicknote` first.
+
+```
+DefIconsCLI IMPORT INI FILE=RAM:quicknote.ini BEFORE=ascii DRYRUN
+```
+
+Before saving, back up your recognition database to disk. If the active
+and saved databases differ, back up both. `SAVE` also keeps any earlier
+session-only changes to the recognition database. See
+[What to back up](#92-what-to-back-up).
+
+When the preview looks right and your backups are in place, save the
+new type and test it with a sample file.
+
+```
+DefIconsCLI IMPORT INI FILE=RAM:quicknote.ini BEFORE=ascii SAVE
+Echo "test" >RAM:sample.quicknote
+DefIconsCLI TEST RAM:sample.quicknote EXPECT quicknote
+```
+
+### 5. Update an existing type's rules
+
+To make `quicknote` recognise `.qnote` as well, edit `RAM:quicknote.ini`
+and set `Rule1=NAMEPATTERN,"#?.(quicknote|qnote)"`. Keep `Name=` and
+`Parent=` as they are. Preview the new rules with `REPLACE`.
+
+```
+DefIconsCLI IMPORT INI FILE=RAM:quicknote.ini REPLACE DRYRUN
+```
+
+When the preview looks right, save the updated rules and test the
+second extension.
+
+```
+DefIconsCLI IMPORT INI FILE=RAM:quicknote.ini REPLACE SAVE
+Echo "test" >RAM:sample.qnote
+DefIconsCLI TEST RAM:sample.qnote EXPECT quicknote
+```
+
+Use [the INI command reference](#86-import-export-and-edit-recognition-types)
+for more on importing, exporting and editing rules.
+
 ## Contents
+
+- [Quick Start](#quick-start)
 
 1. [Introduction](#1-introduction)
 2. [System requirements](#2-system-requirements)
