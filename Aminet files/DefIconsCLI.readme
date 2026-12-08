@@ -1,0 +1,50 @@
+Short: Manage DefIcons from the Shell
+Author: Kerry Thompson
+Uploader: kwezza@gmail.com (Kerry Thompson)
+Type: util/wb
+Version: 1.0.0
+Architecture: m68k-amigaos >= 3.2.0
+
+DefIconsCLI is an Amiga Shell utility that complements the Default Icons
+Preferences editor in AmigaOS 3.2. It was originally built to make it
+easier to add recognition types from scripts.
+
+What you can do
+===============
+
+- List recognition types and see which default icon and Default Tool
+  each type uses.
+- Test a file to see how DefIcons recognises it and check for problems
+  such as missing icons or programs.
+- Import and export individual recognition types or entire databases in
+  INI format. Update rules, or move, rename or delete types.
+- Install, clone or remove default icons. Set or clear their Default Tools
+  and edit their Tool Types.
+- Back up and restore the recognition database and individual icons.
+- Preview changes with DRYRUN, try them for the current session with
+  APPLY, or keep them across restarts with SAVE where supported.
+
+Getting started
+===============
+
+Requires AmigaOS 3.2 with workbench.library V47 and a 68000 or better.
+DefIcons must be running for native file identification.
+
+From the unpacked drawer, copy the executable to C: and try listing
+the recognition types:
+
+  Copy DefIconsCLI C:
+  DefIconsCLI LIST
+
+Run DefIconsCLI HELP for the built-in command reference.
+
+Documentation and source
+========================
+
+https://github.com/Kwezza/DefIconsCLI
+
+The docs directory contains the User Manual (DefIconsCli_Manual.md),
+the Command List (CommandList.md) and the DefIcons Technical Reference
+(DefIcons_Technical_Reference.md).
+
+DefIconsCLI is licensed under the MIT License.
