@@ -1,3 +1,0 @@
-DefIconsCLI: using database compat/I-escaped-128.prefs
-DefIconsCLI: compatibility violation in compat/I-escaped-128.prefs: type 'crashI128', opcode 1 at byte 52 expands to 128 characters (limit 80)
-DefIconsCLI: cannot edit database compat/I-escaped-128.prefs: 1 incompatible operand

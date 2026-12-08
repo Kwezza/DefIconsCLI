@@ -1,7 +1,0 @@
-Source: test-output/BR-BR-20261125A/Work/original.prefs
-Backup: test-output/BR-BR-20261125A/Work/workflow-backup.prefs
-Types: 124
-Bytes copied: 2752
-Backup verification: PASS
-
-Backup completed successfully.

@@ -1,3 +1,0 @@
-rc=0
-icon.library 47.5
-

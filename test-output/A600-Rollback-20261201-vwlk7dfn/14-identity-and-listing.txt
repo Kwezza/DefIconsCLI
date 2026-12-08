@@ -1,6 +1,0 @@
-List C:DefIcons
-A600 (192.168.11.195):
-rc=0
-Directory "C:" on Tuesday 01-Dec-26
-DefIcons                       9588 --p-rwed 28-Mar-25 02:22:32
-1 file - 9K bytes - 20 blocks used

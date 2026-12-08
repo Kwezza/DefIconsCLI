@@ -1,2 +1,0 @@
-C:\VBCC/bin/vc +aos68k -c99 -cpu=68000 -O2 -size -Isrc -c tests/native/test_external_link_transaction.c -o build/test_external_link_transaction.o
-C:\VBCC/bin/vc +aos68k -cpu=68000 -O2 -size -final -lamiga -lauto -o build/test_external_link_transaction build/test_external_link_transaction.o build/icon_clone_amiga.o build/icon_clone.o build/icon_mutation.o build/icon_resolver.o build/icon_resolver_amiga.o build/deficons_diagnostics.o

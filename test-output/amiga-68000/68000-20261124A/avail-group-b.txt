@@ -1,4 +1,0 @@
-Type  Available    In-Use   Maximum   Largest
-chip    1988888     91880   2080768   1988824
-fast    6533824   1854784   8388608   6502888
-total   8522712   1946664  10469376   6502888

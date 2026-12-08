@@ -1,1 +1,0 @@
-DefIconsCLI: invalid JSON at schemaVersion: invalid DefIcons recognition definition (byte 19)

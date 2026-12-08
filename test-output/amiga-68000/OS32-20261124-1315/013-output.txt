@@ -1,1 +1,0 @@
-DefIconsCLI: unsupported DefIcons database format or rule action in tests/fixtures/68000/malformed-hunk.prefs at byte 20 (detail 4294967295)

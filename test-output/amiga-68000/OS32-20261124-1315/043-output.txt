@@ -1,1 +1,0 @@
-DefIconsCLI: invalid JSON at type: JSON does not match the DefIconsType schema (byte 50)

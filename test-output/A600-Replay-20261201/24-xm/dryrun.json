@@ -1,9 +1,0 @@
-{
-  "phase": "reply",
-  "label": "dryrun",
-  "status": "returned",
-  "rc": 0,
-  "seconds": 0.2412092999984452,
-  "stdout": "DefIconsCLI 0.8.0 - Set Default Tool\n\nDatabase:          ENV:DefIcons.prefs\nOperation:         SETTOOL\nType:              xm\nMode:              DRYRUN\nStatus:            Validation passed\nSource icon:       Workbench:Prefs/Env-Archive/Sys/def_music.info\nEffective source:  music\nActive Default Tool: SYS:Programs/EaglePlayer/Eagleplayer\nPersistent Default Tool: SYS:Programs/EaglePlayer/Eagleplayer\nPolicy:            CHANGE DEFAULT TOOL\nActive target:     ENV:Sys/def_xm.info (Not present)\nPersistent target: ENVARC:Sys/def_xm.info (Not present)\n\nAction: Would update the Default Tool.\nNo icon files or Default Tools changed.\n",
-  "stderr": ""
-}

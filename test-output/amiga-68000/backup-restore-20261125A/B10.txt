@@ -1,1 +1,0 @@
-DefIconsCLI: invalid source database: unsupported DefIcons database format or rule action at byte 20 (detail 4294967295)

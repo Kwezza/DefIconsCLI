@@ -1,7 +1,0 @@
-Restore source: test-output/BR-BR-20261125A/Work/workflow-backup.prefs
-Types: 124
-Bytes restored: 2752
-Destination verification: PASS
-
-Database files restored successfully.
-DefIcons may require a restart to load the restored rules.

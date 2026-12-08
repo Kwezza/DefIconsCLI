@@ -1,3 +1,0 @@
-.KEY NAME
-.DEF NAME "Amiga"
-Echo "Hello, <NAME>!"

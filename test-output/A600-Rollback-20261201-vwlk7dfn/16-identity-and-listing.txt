@@ -1,4 +1,0 @@
-Version workbench.library FULL
-A600 (192.168.11.195):
-rc=0
-workbench.library 47.42 (01/01/2025)

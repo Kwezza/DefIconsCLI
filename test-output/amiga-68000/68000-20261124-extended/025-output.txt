@@ -1,1 +1,0 @@
-DefIconsCLI: cannot open DefIcons database tests/fixtures/68000/not-found.prefs (DOS error 205)

@@ -1,7 +1,0 @@
-Source: test-output/BR-BR-20261125A/Work/replaced.prefs
-Backup: test-output/BR-BR-20261125A/Backups/replaced.prefs
-Types: 125
-Bytes copied: 2776
-Backup verification: PASS
-
-Backup completed successfully.

@@ -1,1 +1,0 @@
-DefIconsCLI: truncated DefIcons database in tests/fixtures/68000/empty.prefs at byte 0

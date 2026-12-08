@@ -1,9 +1,0 @@
-{
-  "phase": "reply",
-  "label": "dryrun",
-  "status": "returned",
-  "rc": 0,
-  "seconds": 0.21380339999814169,
-  "stdout": "DefIconsCLI 0.8.0 - Set Default Tool\n\nDatabase:          ENV:DefIcons.prefs\nOperation:         SETTOOL\nType:              archive\nMode:              DRYRUN\nStatus:            Validation passed\nSource icon:       Workbench:Prefs/Env-Archive/Sys/def_archive.info\nEffective source:  archive\nActive Default Tool: (not set)\nPersistent Default Tool: (not set)\nPolicy:            CLEAR DEFAULT TOOL\nActive target:     ENV:Sys/def_archive.info (Present)\nPersistent target: ENVARC:Sys/def_archive.info (Present)\n\nAction: Would update the Default Tool.\nNo icon files or Default Tools changed.\n",
-  "stderr": ""
-}

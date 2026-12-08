@@ -1,7 +1,0 @@
-Source: ENV:deficons.prefs
-Backup: test-output/BR-BR-20261125A/InstalledBackup.prefs
-Types: 124
-Bytes copied: 2752
-Backup verification: PASS
-
-Backup completed successfully.

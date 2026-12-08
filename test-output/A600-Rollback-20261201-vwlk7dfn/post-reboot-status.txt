@@ -1,7 +1,0 @@
-A600 (192.168.11.195):
-rc=0
-Process  1: stk 65536, gv 150, pri   0 Loaded as command: Status
-Process  2: stk  4096, gv 150, pri   0 Loaded as command: NetLogViewer
-Process  3: stk  4000, gv 150, pri   0 Loaded as command: TCP/IP Superserver
-Process  4: stk  4096, gv 150, pri   2 Loaded as command: C:amigentd
-Process  5: stk  8000, gv 150, pri   1 Loaded as command: Workbench

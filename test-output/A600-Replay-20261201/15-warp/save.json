@@ -1,9 +1,0 @@
-{
-  "phase": "reply",
-  "label": "save",
-  "status": "returned",
-  "rc": 0,
-  "seconds": 0.599109499999031,
-  "stdout": "DefIconsCLI 0.8.0 - Set Default Tool\n\nDatabase:          ENV:DefIcons.prefs\nOperation:         SETTOOL\nType:              warp\nMode:              SAVE\nStatus:            Completed successfully\nSource icon:       Workbench:Prefs/Env-Archive/Sys/def_diskarchive.info\nEffective source:  diskarchive\nActive Default Tool: Workbench:Utilities/Voodoo-X/Voodoo-X\nPersistent Default Tool: Workbench:Utilities/Voodoo-X/Voodoo-X\nPolicy:            CHANGE DEFAULT TOOL\nActive target:     ENV:Sys/def_warp.info (Present)\nPersistent target: ENVARC:Sys/def_warp.info (Created)\n\nResults\n  Persistent (ENVARC:): Saved and verified\n  Active (ENV:):        Updated and verified\n",
-  "stderr": ""
-}

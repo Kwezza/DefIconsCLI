@@ -1,2 +1,0 @@
-DefIconsCLI fixture notes
-A small plain ASCII document for Workbench.

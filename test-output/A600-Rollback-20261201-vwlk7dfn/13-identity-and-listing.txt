@@ -1,5 +1,0 @@
-Version SYS:WBStartup/DefIcons FILE FULL
-A600 (192.168.11.195):
-rc=20
-object not found
-Version failed returncode 20
