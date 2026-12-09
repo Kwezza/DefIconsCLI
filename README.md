@@ -49,6 +49,10 @@ I originally built DefIconsCLI to make it easier to add new recognition types fr
 
 Many editing commands let you preview a change with `DRYRUN`, try it for the current session with `APPLY`, or keep it across restarts with `SAVE`. Run `DefIconsCLI HELP` for the syntax and options, or see the [full Command List](docs/CommandList.md).
 
+## AI Usage
+
+DefIconsCLI was created and documented with AI assistance.
+
 ## License
 
 DefIconsCLI is licensed under the [MIT License](LICENSE).
