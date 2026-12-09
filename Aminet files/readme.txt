@@ -290,11 +290,10 @@ time you start the Amiga.
 
 DefIconsCLI follows the same idea:
 
-  Mode     What it does
-  -------- -----------------------------------------------------------------------
-  DRYRUN   Shows what would happen without changing the configuration.
-  APPLY    Changes the current session only. The change is lost after a restart.
-  SAVE     Changes the saved settings and the current session.
+- DRYRUN: Shows what would happen without changing the configuration.
+- APPLY: Changes the current session only. The change is lost after a
+  restart.
+- SAVE: Changes the saved settings and the current session.
 
 Most editing commands show a preview if you leave out the mode.
 
@@ -424,8 +423,12 @@ Add or change Tool Types
 For example, add the Tool Type PUBSCREEN=Workbench to the dedicated MOD
 icon:
 
-    DefIconsCLI SETTOOLTYPE TYPE=mod KEY=PUBSCREEN VALUE=Workbench DRYRUN REPLACE
-    DefIconsCLI SETTOOLTYPE TYPE=mod KEY=PUBSCREEN VALUE=Workbench SAVE REPLACE
+Use a short Shell alias to keep these examples within 72 columns, including
+their indentation in the plain-text guide:
+
+    Alias DI DefIconsCLI
+    DI SETTOOLTYPE TYPE=mod KEY=PUBSCREEN VALUE=Workbench DRYRUN REPLACE
+    DI SETTOOLTYPE TYPE=mod KEY=PUBSCREEN VALUE=Workbench SAVE REPLACE
 
 You can change the value later by repeating the command with a new value.
 
@@ -598,13 +601,13 @@ Share recognition rules with another Amiga
 
 You can export the whole database:
 
-    DefIconsCLI EXPORT INI >Work:DefIconsBackup/all-types.ini
+    DefIconsCLI EXPORT INI >Work:DIBackup/all.ini
 
 On another Amiga running AmigaOS 3.2, back up its database, then preview and
 import the file:
 
-    DefIconsCLI IMPORT INI FILE=Work:DefIconsBackup/all-types.ini REPLACE DRYRUN
-    DefIconsCLI IMPORT INI FILE=Work:DefIconsBackup/all-types.ini REPLACE SAVE
+    DefIconsCLI IMPORT INI FILE=Work:DIBackup/all.ini REPLACE DRYRUN
+    DefIconsCLI IMPORT INI FILE=Work:DIBackup/all.ini REPLACE SAVE
 
 This replaces the entire recognition database. Default icons are not
 included in the export and must be copied separately.
@@ -621,15 +624,15 @@ Make a backup
 
 Create a backup directory on your hard disk or other permanent storage:
 
-    MakeDir Work:DefIconsBackup
+    MakeDir Work:DIBackup
 
 Back up the recognition database:
 
-    DefIconsCLI BACKUP FILE=Work:DefIconsBackup/DefIcons-original.prefs
+    DefIconsCLI BACKUP FILE=Work:DIBackup/original.prefs
 
 Back up the default icon used by a type:
 
-    DefIconsCLI BACKUPICON TYPE=wav FILE=Work:DefIconsBackup/wav-original.info
+    DefIconsCLI BACKUPICON TYPE=wav FILE=Work:DIBackup/wav.info
 
 Keep track of whether the type originally had its own dedicated icon or
 inherited an icon from another type.
@@ -647,8 +650,8 @@ Restore a database
 
 To restore a backup to the active and saved configuration:
 
-    DefIconsCLI RESTORE FILE=Work:DefIconsBackup/DefIcons-original.prefs DRYRUN
-    DefIconsCLI RESTORE FILE=Work:DefIconsBackup/DefIcons-original.prefs SAVE
+    DefIconsCLI RESTORE FILE=Work:DIBackup/original.prefs DRYRUN
+    DefIconsCLI RESTORE FILE=Work:DIBackup/original.prefs SAVE
 
 This restores the recognition database, not the default icons.
 
@@ -657,10 +660,11 @@ Use APPLY instead of SAVE to restore only the active database.
 Restore an icon
 ---------------
 
-To restore an earlier dedicated WAV icon:
+To restore an earlier dedicated WAV icon, use the short DI alias:
 
-    DefIconsCLI RESTOREICON TYPE=wav FILE=Work:DefIconsBackup/wav-original.info DRYRUN REPLACE
-    DefIconsCLI RESTOREICON TYPE=wav FILE=Work:DefIconsBackup/wav-original.info SAVE REPLACE
+    Alias DI DefIconsCLI
+    DI RESTOREICON TYPE=wav FILE=Work:DIBackup/wav.info DRYRUN REPLACE
+    DI RESTOREICON TYPE=wav FILE=Work:DIBackup/wav.info SAVE REPLACE
 
 If the type originally inherited its icon in both configurations, use
 DELETEICON ... SAVE instead to remove the dedicated icon and return it to
@@ -681,29 +685,29 @@ Keep your own backups.
 10. Command summary
 ===================
 
-  Command          Purpose
-  ---------------- -----------------------------------------------------------------------
-  HELP             Display the built-in command reference.
-  LIST             List recognised file types, with several display options.
-  INFO             Show information about a particular type and its icons.
-  TEST             Ask the running DefIcons system to identify a file.
-  CHECK            Check a recognition database and the icons and Default Tools it uses.
-  CHECK ALL        Check the active and saved configuration together.
-  BACKUP           Save an exact copy of a recognition database.
-  RESTORE          Restore a recognition database backup.
-  EXPORT INI       Export recognition rules as text.
-  IMPORT INI       Add a type, replace its rules or replace the whole database.
-  DELETE           Remove a recognition type, optionally with its children.
-  MOVE             Change a type's parent or position.
-  RENAME           Change a type's name.
-  CLONEICON        Give a type its own copy of an inherited icon.
-  SETICON          Change a type's default icon picture, with options for its settings.
-  DELETEICON       Remove a dedicated default icon.
-  BACKUPICON       Back up the icon used by a type.
-  RESTOREICON      Restore a backup as a dedicated default icon.
-  SETTOOL          Set or clear the Default Tool.
-  SETTOOLTYPE      Add, change, enable or disable a Tool Type.
-  DELETETOOLTYPE   Remove a Tool Type.
+- HELP: Display the built-in command reference.
+- LIST: List recognised file types, with several display options.
+- INFO: Show information about a particular type and its icons.
+- TEST: Ask the running DefIcons system to identify a file.
+- CHECK: Check a recognition database and the icons and Default Tools it
+  uses.
+- CHECK ALL: Check the active and saved configuration together.
+- BACKUP: Save an exact copy of a recognition database.
+- RESTORE: Restore a recognition database backup.
+- EXPORT INI: Export recognition rules as text.
+- IMPORT INI: Add a type, replace its rules or replace the whole database.
+- DELETE: Remove a recognition type, optionally with its children.
+- MOVE: Change a type's parent or position.
+- RENAME: Change a type's name.
+- CLONEICON: Give a type its own copy of an inherited icon.
+- SETICON: Change a type's default icon picture, with options for its
+  settings.
+- DELETEICON: Remove a dedicated default icon.
+- BACKUPICON: Back up the icon used by a type.
+- RESTOREICON: Restore a backup as a dedicated default icon.
+- SETTOOL: Set or clear the Default Tool.
+- SETTOOLTYPE: Add, change, enable or disable a Tool Type.
+- DELETETOOLTYPE: Remove a Tool Type.
 
 For full syntax and options, see the Command List or use DefIconsCLI HELP.
 
@@ -784,7 +788,7 @@ version simply because its format appears similar.
 
 In particular, AmigaOS 4 databases can cause problems in the AmigaOS 3.2
 Default Icons Preferences editor. Use a compatible backup and read the full
-reference manual for more information.
+reference manual, section 10.4, for more information.
 
 Unsupported Workbench version
 -----------------------------
