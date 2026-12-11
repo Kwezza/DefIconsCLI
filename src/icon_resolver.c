@@ -70,9 +70,7 @@ int icon_resolver_path_matches_scope(const char *path, IconScope scope)
                     ascii_starts_with(path, "RAM Disk:ENV/Sys/");
     int is_persistent = ascii_starts_with(path, "ENVARC:Sys/") ||
                         ascii_starts_with(
-                            path, "SYS:Prefs/Env-Archive/Sys/") ||
-                        ascii_starts_with(
-                            path, "Workbench:Prefs/Env-Archive/Sys/");
+                            path, "SYS:Prefs/Env-Archive/Sys/");
 
     if (scope == ICON_SCOPE_ACTIVE)
     {
@@ -365,9 +363,14 @@ int icon_resolver_resolve(IconResolver *resolver,
     }
     direct_status = direct_candidate->status;
 
-    if (direct_status == ICON_PROBE_ERROR)
+    if (direct_status == ICON_PROBE_ERROR ||
+        direct_status == ICON_PROBE_UNAVAILABLE)
     {
-        if (!set_resolution(resolution_out, ICON_STATUS_ERROR,
+        IconStatus resolution_status =
+            direct_status == ICON_PROBE_UNAVAILABLE
+                ? ICON_STATUS_UNAVAILABLE : ICON_STATUS_ERROR;
+
+        if (!set_resolution(resolution_out, resolution_status,
                             scope,
                             resolver->types[type_index].type_name,
                             direct_candidate,
@@ -449,9 +452,14 @@ int icon_resolver_resolve(IconResolver *resolver,
             return 0;
         }
         status = candidate->status;
-        if (status == ICON_PROBE_ERROR)
+        if (status == ICON_PROBE_ERROR ||
+            status == ICON_PROBE_UNAVAILABLE)
         {
-            if (!set_resolution(resolution_out, ICON_STATUS_ERROR,
+            IconStatus resolution_status =
+                status == ICON_PROBE_UNAVAILABLE
+                    ? ICON_STATUS_UNAVAILABLE : ICON_STATUS_ERROR;
+
+            if (!set_resolution(resolution_out, resolution_status,
                                 scope,
                                 resolver->types[current].type_name,
                                 candidate, candidate->error_code))
@@ -521,9 +529,14 @@ int icon_resolver_resolve(IconResolver *resolver,
             return 0;
         }
         status = candidate->status;
-        if (status == ICON_PROBE_ERROR)
+        if (status == ICON_PROBE_ERROR ||
+            status == ICON_PROBE_UNAVAILABLE)
         {
-            if (!set_resolution(resolution_out, ICON_STATUS_ERROR,
+            IconStatus resolution_status =
+                status == ICON_PROBE_UNAVAILABLE
+                    ? ICON_STATUS_UNAVAILABLE : ICON_STATUS_ERROR;
+
+            if (!set_resolution(resolution_out, resolution_status,
                                 scope, fallback_name,
                                 candidate, candidate->error_code))
             {
@@ -574,6 +587,8 @@ int icon_resolutions_equivalent(const IconResolution *left,
     }
     if (left->status == ICON_STATUS_ERROR ||
         right->status == ICON_STATUS_ERROR ||
+        left->status == ICON_STATUS_UNAVAILABLE ||
+        right->status == ICON_STATUS_UNAVAILABLE ||
         left->used_fallback || right->used_fallback ||
         (left->status == ICON_STATUS_MISSING &&
          right->status == ICON_STATUS_MISSING))
@@ -631,6 +646,8 @@ const char *icon_status_name(IconStatus status)
             return "Fallback";
         case ICON_STATUS_MISSING:
             return "Missing";
+        case ICON_STATUS_UNAVAILABLE:
+            return "Unavailable";
         case ICON_STATUS_ERROR:
         default:
             return "Error";

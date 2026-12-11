@@ -100,13 +100,10 @@ static int copy_with_trailing_slash(const char *source,
 }
 
 static int inspect_root(const char *root,
-                        char *physical_root,
-                        size_t physical_root_size,
                         long *error_code_out,
                         const char **operation_out)
 {
     BPTR lock;
-    char path[DEFICONS_ICON_PATH_MAX];
 
     lock = Lock((STRPTR)root, ACCESS_READ);
     if (lock == 0)
@@ -115,24 +112,30 @@ static int inspect_root(const char *root,
         *operation_out = "Lock";
         return 0;
     }
-    if (!NameFromLock(lock, (STRPTR)path, (LONG)sizeof(path)))
-    {
-        *error_code_out = (long)IoErr();
-        *operation_out = "NameFromLock";
-        UnLock(lock);
-        return 0;
-    }
     UnLock(lock);
-
-    if (!copy_with_trailing_slash(path, physical_root,
-                                  physical_root_size))
-    {
-        *error_code_out = (long)ERROR_LINE_TOO_LONG;
-        *operation_out = "path construction";
-        return 0;
-    }
     *error_code_out = 0;
     return 1;
+}
+
+static int roots_are_same(const char *left, const char *right)
+{
+    BPTR left_lock = Lock((STRPTR)left, ACCESS_READ);
+    BPTR right_lock = Lock((STRPTR)right, ACCESS_READ);
+    int same = -1;
+
+    if (left_lock != 0 && right_lock != 0)
+    {
+        same = SameLock(left_lock, right_lock) == LOCK_SAME;
+    }
+    if (left_lock != 0)
+    {
+        UnLock(left_lock);
+    }
+    if (right_lock != 0)
+    {
+        UnLock(right_lock);
+    }
+    return same;
 }
 
 static int prepare_scope(IconProbeContext *context, IconScope scope)
@@ -140,12 +143,10 @@ static int prepare_scope(IconProbeContext *context, IconScope scope)
     static const char *persistent_root = "SYS:Prefs/Env-Archive/Sys";
     static const char *persistent_prefix =
         "SYS:Prefs/Env-Archive/Sys/";
-    char physical_root[DEFICONS_ICON_PATH_MAX];
     long primary_error = 0;
     long fallback_error = 0;
     const char *primary_operation = NULL;
     const char *fallback_operation = NULL;
-    int physical_scope;
     size_t scope_index = (size_t)scope;
 
     if (context->scope_checked[scope_index])
@@ -155,25 +156,27 @@ static int prepare_scope(IconProbeContext *context, IconScope scope)
     context->scope_checked[scope_index] = 1;
     context->source_scope[scope_index] = scope;
 
-    if (inspect_root(primary_scope_root(scope), physical_root,
-                     sizeof(physical_root), &primary_error,
+    if (inspect_root(primary_scope_root(scope), &primary_error,
                      &primary_operation))
     {
-        physical_scope = icon_resolver_path_matches_scope(
-            physical_root, scope);
-        if (physical_scope == 1)
+        if (!copy_with_trailing_slash(
+                primary_scope_prefix(scope),
+                context->search_prefix[scope_index],
+                sizeof(context->search_prefix[scope_index])))
         {
-            if (!copy_with_trailing_slash(primary_scope_prefix(scope),
-                                          context->search_prefix[scope_index],
-                                          sizeof(context->search_prefix[scope_index])))
-            {
-                context->scope_error[scope_index] =
-                    (long)ERROR_LINE_TOO_LONG;
-                return 0;
-            }
-            context->scope_ready[scope_index] = 1;
-            return 1;
+            context->scope_error[scope_index] =
+                (long)ERROR_LINE_TOO_LONG;
+            return 0;
         }
+        if (scope == ICON_SCOPE_ACTIVE &&
+            (roots_are_same(primary_scope_root(scope), "ENVARC:Sys") == 1 ||
+             roots_are_same(primary_scope_root(scope),
+                            persistent_root) == 1))
+        {
+            context->source_scope[scope_index] = ICON_SCOPE_PERSISTENT;
+        }
+        context->scope_ready[scope_index] = 1;
+        return 1;
     }
 
     context->scope_fallback[scope_index] = 1;
@@ -181,8 +184,7 @@ static int prepare_scope(IconProbeContext *context, IconScope scope)
     {
         report_probe_failure(primary_scope_root(scope), primary_error);
     }
-    if (!inspect_root(persistent_root, physical_root,
-                      sizeof(physical_root), &fallback_error,
+    if (!inspect_root(persistent_root, &fallback_error,
                       &fallback_operation))
     {
         report_probe_failure(persistent_root, fallback_error);
@@ -193,15 +195,6 @@ static int prepare_scope(IconProbeContext *context, IconScope scope)
             context->scope_error[scope_index] =
                 (long)ERROR_OBJECT_NOT_FOUND;
         }
-        return 0;
-    }
-
-    physical_scope = icon_resolver_path_matches_scope(
-        physical_root, ICON_SCOPE_PERSISTENT);
-    if (physical_scope != 1)
-    {
-        context->scope_error[scope_index] =
-            (long)ERROR_OBJECT_NOT_FOUND;
         return 0;
     }
 
@@ -258,19 +251,6 @@ static int make_candidate_path(const char *prefix,
     }
     memcpy(candidate_path, prefix, prefix_size);
     memcpy(candidate_path + prefix_size, file_name, file_size + 1);
-    return 1;
-}
-
-static int remove_info_suffix(char *path)
-{
-    size_t length = strlen(path);
-
-    if (length < 5 ||
-        !icon_resolver_name_equal(path + length - 5, ".info"))
-    {
-        return 0;
-    }
-    path[length - 5] = '\0';
     return 1;
 }
 
@@ -370,7 +350,6 @@ IconProbeStatus icon_resolver_probe_amiga(const char *icon_path_without_info,
     char *tool_copy = NULL;
     char **tooltypes_copy = NULL;
     long error_code;
-    int scope_match;
 
     *icon_type_out = 0;
     *source_scope_out = ICON_SCOPE_ACTIVE;
@@ -386,7 +365,7 @@ IconProbeStatus icon_resolver_probe_amiga(const char *icon_path_without_info,
     if (IconBase == NULL || context != &probe_context ||
         context->icon_library != IconBase)
     {
-        return ICON_PROBE_ERROR;
+        return ICON_PROBE_UNAVAILABLE;
     }
     if (icon_resolver_path_matches_scope(
             icon_path_without_info, ICON_SCOPE_ACTIVE) == 1)
@@ -400,7 +379,7 @@ IconProbeStatus icon_resolver_probe_amiga(const char *icon_path_without_info,
     }
     else
     {
-        return ICON_PROBE_ERROR;
+        return ICON_PROBE_UNAVAILABLE;
     }
 
     if (!prepare_scope(context, requested_scope))
@@ -408,7 +387,7 @@ IconProbeStatus icon_resolver_probe_amiga(const char *icon_path_without_info,
         *source_scope_out = context->source_scope[requested_scope];
         *used_fallback_out = context->scope_fallback[requested_scope];
         *error_code_out = context->scope_error[requested_scope];
-        return ICON_PROBE_ERROR;
+        return ICON_PROBE_UNAVAILABLE;
     }
     source_scope = context->source_scope[requested_scope];
     *source_scope_out = source_scope;
@@ -419,7 +398,7 @@ IconProbeStatus icon_resolver_probe_amiga(const char *icon_path_without_info,
                              sizeof(candidate_path)) ||
         !append_info_suffix(candidate_path, file_path, sizeof(file_path)))
     {
-        return ICON_PROBE_ERROR;
+        return ICON_PROBE_UNAVAILABLE;
     }
 
     file = Open((STRPTR)file_path, MODE_OLDFILE);
@@ -433,7 +412,7 @@ IconProbeStatus icon_resolver_probe_amiga(const char *icon_path_without_info,
             return ICON_PROBE_MISSING;
         }
         report_probe_failure(file_path, (long)error_code);
-        return ICON_PROBE_ERROR;
+        return ICON_PROBE_UNAVAILABLE;
     }
     Close(file);
 
@@ -442,7 +421,7 @@ IconProbeStatus icon_resolver_probe_amiga(const char *icon_path_without_info,
     {
         *error_code_out = (long)IoErr();
         report_probe_failure(file_path, *error_code_out);
-        return ICON_PROBE_ERROR;
+        return ICON_PROBE_UNAVAILABLE;
     }
     if (!NameFromLock(file_lock, (STRPTR)physical_path,
                       (LONG)sizeof(physical_path)))
@@ -450,44 +429,16 @@ IconProbeStatus icon_resolver_probe_amiga(const char *icon_path_without_info,
         *error_code_out = (long)IoErr();
         report_probe_failure(file_path, *error_code_out);
         UnLock(file_lock);
-        return ICON_PROBE_ERROR;
+        return ICON_PROBE_UNAVAILABLE;
     }
     UnLock(file_lock);
 
-    scope_match = icon_resolver_path_matches_scope(physical_path,
-                                                    source_scope);
-    if (scope_match == 0)
-    {
-        if (requested_scope == ICON_SCOPE_ACTIVE &&
-            source_scope == ICON_SCOPE_ACTIVE &&
-            icon_resolver_path_matches_scope(
-                physical_path, ICON_SCOPE_PERSISTENT) == 1)
-        {
-            source_scope = ICON_SCOPE_PERSISTENT;
-            *source_scope_out = source_scope;
-        }
-        else
-        {
-            return ICON_PROBE_MISSING;
-        }
-    }
-    if (scope_match < 0)
-    {
-        *error_code_out = (long)ERROR_OBJECT_NOT_FOUND;
-        return ICON_PROBE_ERROR;
-    }
-
-    if (strlen(physical_path) >= sizeof(icon_load_path))
+    if (strlen(candidate_path) >= sizeof(icon_load_path))
     {
         *error_code_out = (long)ERROR_LINE_TOO_LONG;
-        return ICON_PROBE_ERROR;
+        return ICON_PROBE_UNAVAILABLE;
     }
-    strcpy(icon_load_path, physical_path);
-    if (!remove_info_suffix(icon_load_path))
-    {
-        *error_code_out = (long)ERROR_OBJECT_WRONG_TYPE;
-        return ICON_PROBE_ERROR;
-    }
+    strcpy(icon_load_path, candidate_path);
 
     disk_object = GetDiskObject((STRPTR)icon_load_path);
     if (disk_object == NULL)

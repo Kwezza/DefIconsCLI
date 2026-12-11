@@ -331,15 +331,18 @@ static int report_icon_failure(
     }
 
     memset(&finding, 0, sizeof(finding));
-    finding.severity = DEFICONS_CHECK_ERROR;
+    finding.severity = resolution->status == ICON_STATUS_UNAVAILABLE
+        ? DEFICONS_CHECK_UNVERIFIED : DEFICONS_CHECK_ERROR;
     finding.type_name = types[type_index].type_name;
     finding.source_type = resolution->source_type[0] != '\0'
         ? resolution->source_type
         : types[report_index].type_name;
     finding.path = resolution_path(resolution);
     finding.detail = resolution->status == ICON_STATUS_ERROR
-        ? "effective icon could not be loaded by icon.library"
-        : "no direct, inherited, or generic default icon is available";
+        ? "existing effective icon could not be loaded by icon.library"
+        : resolution->status == ICON_STATUS_UNAVAILABLE
+            ? "effective icon location could not be inspected"
+            : "no direct, inherited, or generic default icon is available";
     finding.error_code = resolution->error_code;
     report_finding(&finding, callback, context, summary);
     return 1;
@@ -636,13 +639,24 @@ int deficons_check_run(
                 return 0;
             }
         }
-        else
+        else if (resolution.status == ICON_STATUS_ERROR)
         {
             summary_out->invalid_icons++;
             if (!report_icon_failure(
                 database->types, index,
                 &resolution, &checked,
                 finding_callback, finding_context, summary_out))
+            {
+                release_checked_paths(&checked);
+                return 0;
+            }
+        }
+        else
+        {
+            if (!report_icon_failure(
+                    database->types, index,
+                    &resolution, &checked,
+                    finding_callback, finding_context, summary_out))
             {
                 release_checked_paths(&checked);
                 return 0;
@@ -730,6 +744,16 @@ int deficons_check_run_all(
         if (active.direct_status == ICON_PROBE_ERROR)
         {
             summary_out->invalid_icons++;
+            if (!report_icon_failure(
+                    database->types, index, &active, &active_checked,
+                    finding_callback, finding_context, summary_out))
+            {
+                release_checked_paths(&active_checked);
+                return 0;
+            }
+        }
+        else if (active.direct_status == ICON_PROBE_UNAVAILABLE)
+        {
             if (!report_icon_failure(
                     database->types, index, &active, &active_checked,
                     finding_callback, finding_context, summary_out))

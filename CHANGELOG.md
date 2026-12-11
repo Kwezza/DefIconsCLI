@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0
+
+- Fix default-icon resolution on systems whose boot volume has a custom name.
+- Distinguish inaccessible icon locations from corrupt icons.
+
 ## 1.0.0
 
 - Promote the project release identity to 1.0.0.
@@ -14,7 +19,6 @@
   materialisation and reject corrupt materialisation as failure.
 - Route explicit active ENV: database destinations through the verified
   lazy-ENV restoration transaction while preserving ordinary file destinations.
-
 ## Current development
 
 - Add `CHECK ALL [VERBOSE|QUIET]` with independent active/persistent database

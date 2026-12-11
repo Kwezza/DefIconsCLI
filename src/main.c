@@ -34,7 +34,7 @@ size_t __stack = 65536UL;
 #define DATABASE_DEFAULT_PATH "SYS:Prefs/Env-Archive/deficons.prefs"
 #define DATABASE_BUFFER_SIZE (DEFICONS_MAX_DATABASE_SIZE + 1UL)
 
-const char version_tag[] = "\0$VER: DefIconsCLI 1.0 (4.12.2026)";
+const char version_tag[] = "\0$VER: DefIconsCLI 1.1 (11.12.2026)";
 
 static void print_usage(void)
 {

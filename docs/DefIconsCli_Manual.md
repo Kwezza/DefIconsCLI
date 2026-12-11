@@ -1,6 +1,6 @@
 # DefIconsCLI User Manual
 
-Version 1.0.0 for AmigaOS 3.2 (Workbench V47)
+Version 1.1.0 for AmigaOS 3.2 (Workbench V47)
 
 Use DefIconsCLI from the Amiga Shell to see how DefIcons recognises a
 file, change the icon or program it uses in Workbench, or add rules for
@@ -538,7 +538,7 @@ This shows the family tree of all recognised types and the total number
 of types. Child types are indented under their parents:
 
 ```
-DefIconsCLI 1.0.0 - Type Hierarchy
+DefIconsCLI 1.1.0 - Type Hierarchy
 Database: ENV:DefIcons.prefs
 
 project
@@ -571,7 +571,7 @@ DefIconsCLI INFO TYPE=mod
 the current session and the permanent configuration. For example:
 
 ```
-DefIconsCLI 1.0.0 - Type Information
+DefIconsCLI 1.1.0 - Type Information
 
 Database:       ENV:DefIcons.prefs
 Type:           mod
@@ -2600,7 +2600,10 @@ Behaviour:
   original. Use `RESTOREICON` for an exact copy.
 - `LIST ICONS` and `LIST INHERITED` show the permanent icons only.
 - `CHECK` and `CHECK ALL` do not repair anything, do not delete recovery
-  files, do not look for unused icons and do not check icon pictures.
+  files, do not look for unused icons and do not check icon pictures. Scope
+  validation uses logical `ENV:`/`ENVARC:` paths and DOS object identity, so
+  custom boot-volume names do not affect the associated-icon check. A location
+  that cannot be inspected is reported as unverified, not as a corrupt icon.
 - `TEST` reports what the running DefIcons system does; DefIconsCLI does
   not evaluate recognition rules itself. The exact meaning of some
   rarely used rule settings has not been fully established, although

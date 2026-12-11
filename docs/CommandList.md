@@ -241,6 +241,13 @@ command-path context, so they are normally reported as **unverified**, not as
 missing. An inaccessible absolute or assign-based location is also unverified
 when its existence cannot be established.
 
+Associated default icons are resolved through their logical `ENV:Sys` and
+`ENVARC:Sys` paths. Physical volume names are display information only, so a
+renamed boot volume does not affect icon validation. If an existing icon cannot
+be loaded by `icon.library`, it is reported as corrupt; if the location cannot
+be inspected before loading, the result is unverified and is not counted as
+corruption.
+
 `QUIET` suppresses non-actionable detail but retains actionable findings and
 the summary. `CHECK ALL` does not inventory dedicated `ENV:` cache residency,
 deliberately materialise lazy archive entries, detect unassociated or orphaned

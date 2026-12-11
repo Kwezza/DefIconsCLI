@@ -1,7 +1,7 @@
 DefIconsCLI User Guide
 ======================
 
-Version 1.0.0 for AmigaOS 3.2
+Version 1.1.0 for AmigaOS 3.2
 
 By Kerry Thompson
 

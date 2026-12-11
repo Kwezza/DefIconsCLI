@@ -19,14 +19,16 @@ typedef enum IconStatus {
     ICON_STATUS_INHERITED,
     ICON_STATUS_FALLBACK,
     ICON_STATUS_MISSING,
-    ICON_STATUS_ERROR
+    ICON_STATUS_ERROR,
+    ICON_STATUS_UNAVAILABLE
 } IconStatus;
 
 typedef enum IconProbeStatus {
     ICON_PROBE_FOUND = 0,
     ICON_PROBE_MISSING,
     ICON_PROBE_ERROR,
-    ICON_PROBE_OUT_OF_MEMORY
+    ICON_PROBE_OUT_OF_MEMORY,
+    ICON_PROBE_UNAVAILABLE
 } IconProbeStatus;
 
 typedef struct IconCandidate {
